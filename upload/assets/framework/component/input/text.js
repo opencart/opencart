@@ -95,7 +95,7 @@ export class InputText extends WebComponent {
 	}
 
 	render() {
-		this.addEventListener('focus', this.handleFocus.bind(this));
+		this.addListener('focus', this.handleFocus.bind(this));
 
         return `
 			<label @ref="label" for="input-text">${this.label}</label>

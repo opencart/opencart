@@ -30,10 +30,10 @@ export default class ForgottenReset extends WebComponent {
 			url: 'action.php?route=account/forgotten.reset&language=' + local.get('language') + '&reset_token=' + this.#token,
 			data: this.form.getData(),
             handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+                this.form.submitting = true;
             },
             handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+                this.form.submitting = false;
             },
             handleSuccess: (json) => {
                 // Display error messages

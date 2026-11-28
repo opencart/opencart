@@ -9,13 +9,13 @@ export default class AccountLogin extends WebComponent {
 	#token = '';
 
     async render() {
-        //if (customer.isLogged()) return;
+        if (customer.isLogged()) return;
 
         return loader.template('account/login', [ language ]);
     }
 
     async handleConnect() {
-        //if (customer.isLogged()) return;
+        if (customer.isLogged()) return;
 
         let json = await ajax.get('action.php?route=account/login.token&language=' + local.get('language'));
 
@@ -27,18 +27,20 @@ export default class AccountLogin extends WebComponent {
     async handleSubmit(e) {
         e.preventDefault();
 
-		//if (customer.isLogged()) return;
+		if (customer.isLogged()) return;
 
 		await ajax.post({
 			url: 'action.php?route=account/login&language=' + local.get('language') + '&login_token=' + this.#token,
 			data: this.form.getData(),
             handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+                this.form.submitting = true;
             },
             handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+                this.form.submitting = false;
             },
-            handleSuccess: (json) => {
+			handleSuccess: (json) => {
+				console.log('onSuccess', json);
+				
                 if (json.has('error')) {
                     this.form.setError(json.get('error'));
                 }

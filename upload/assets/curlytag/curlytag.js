@@ -837,10 +837,7 @@ export class CurlyTag {
 
                 if (Array.isArray(value)) return value.length > 0;
 
-                return (
-                    Object.keys(value).length > 0 &&
-                    value.constructor === Object
-                );
+                return (Object.keys(value).length > 0 && value.constructor === Object);
                 break;
         }
 
@@ -857,13 +854,9 @@ export class CurlyTag {
         // Quoted strings are matched first and returned unchanged, so words inside
         // them are never replaced. Lookarounds skip property names (item.not) and
         // identifiers that only contain the word (not_found, order, $and).
-        let regex =
-            /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|(?<![\w$.])(and|or|not)(?![\w$])/g;
+        let regex = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|(?<![\w$.])(and|or|not)(?![\w$])/g;
 
-        return code.replace(
-            regex,
-            (match, quoted, word) => quoted ?? operators[word],
-        );
+        return code.replace(regex, (match, quoted, word) => quoted ?? operators[word]);
     }
 
     /**
@@ -982,9 +975,7 @@ export class CurlyTag {
      * set var = expression | filter1 | filter2
      */
     handleAssign(token, stack, ctx, index) {
-        let match = token.value.match(
-            /^(?:assign|set)\s(\w+)\s=\s([^|]+?)\s*(?:\s*\|\s*(.+))?$/,
-        );
+        let match = token.value.match(/^(?:assign|set)\s(\w+)\s=\s([^|]+?)\s*(?:\s*\|\s*(.+))?$/);
 
         if (!match) {
             console.log(
@@ -1030,9 +1021,7 @@ export class CurlyTag {
         let match = token.value.match(/^echo\s([^|]+?)\s*(?:\s*\|\s*(.+))?$/);
 
         if (!match) {
-            console.log(
-                `[Template] Invalid echo ${token.raw ? 'File ' + this.name + ' line ' + token.line + ' column ' + token.column + ': ' + token.raw : 'line ' + token.line + ' column ' + token.column}`,
-            );
+            console.log(`[Template] Invalid echo ${token.raw ? 'File ' + this.name + ' line ' + token.line + ' column ' + token.column + ': ' + token.raw : 'line ' + token.line + ' column ' + token.column}`);
 
             return;
         }
@@ -1061,9 +1050,7 @@ export class CurlyTag {
         let match = token.value.match(/^if\s(.+)$/);
 
         if (!match) {
-            console.log(
-                `[Template] Invalid 'if' syntax ${token.raw ? 'File ' + this.name + ' line ' + token.line + ' column ' + token.column + ': ' + token.raw : 'line ' + token.line + ' column ' + token.column}`,
-            );
+            console.log(`[Template] Invalid 'if' syntax ${token.raw ? 'File ' + this.name + ' line ' + token.line + ' column ' + token.column + ': ' + token.raw : 'line ' + token.line + ' column ' + token.column}`);
 
             stack.push({
                 type: 'if',

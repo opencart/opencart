@@ -9,7 +9,7 @@ const language = await loader.language('account/address_list');
 
 export default class AddressList extends WebComponent {
     render() {
-        //if (!customer.isLogged()) return;
+        if (!customer.isLogged()) return;
 
         let data = new Map();
 
@@ -18,17 +18,17 @@ export default class AddressList extends WebComponent {
         return loader.template('account/address_list', [ data, language, config ]);
     }
 
-    handleDelete(e) {
+    async handleDelete(e) {
         e.preventDefault();
 
         //if (!customer.isLogged()) return;
 
-        ajax.get('action.php?route=account/address.delete&language=' + local.get('language') + '&customer_token=' + customer.getToken() + '&address_id=' + e.target.value, {
+        await ajax.get('action.php?route=account/address.delete&language=' + local.get('language') + '&customer_token=' + customer.getToken() + '&address_id=' + e.target.value, {
             handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+                this.form.submitting = true;
             },
             handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+                this.form.submitting = false;
             },
             handleSuccess: (json) => {
                 if (json.has('error')) {

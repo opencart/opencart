@@ -3,25 +3,24 @@ import { session } from './session.js';
 
 const config = await loader.config('default');
 
-// Customer data
-const data = session.has('customer') ? await session.get('customer') : {};
-
 export default class Customer {
     static #instance = null;
     #data = new Map();
 	
-    constructor() {
-        this.#data = new Map(Object.entries(data));
+	constructor() {
+		if (session.has('customer')) session.get('customer').then(this.login.bind(this));
     }
 
     login(data) {
-        this.#data = new Map(...this.#data.entries());
+        this.#data = new Map(Object.entries(data));
 
-        session.set('customer', this.#data);
+		if (!session.has('customer')) session.set('customer', data);
     }
 
     logout() {
-        this.#data.clear();
+		this.#data.clear();
+		
+        session.remove('customer');
     }
 
     isLogged() {

@@ -47,8 +47,8 @@ export class WebComponent extends HTMLElement {
 		for (let name of attributes) {
 			let key = 'handle' + name.split(/[_-]/).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(``);
 
-			this.addListener(name, (e) => {	
-				if (typeof this[key] === 'function') this[key](e.detail.name, e.detail.value_new, e.detail.value_old);
+			if (typeof this[key] === 'function') this.addListener(name, (e) => {
+				this[key](e.detail.name, e.detail.value_new, e.detail.value_old);
 			});
 		}
 	}
@@ -56,8 +56,8 @@ export class WebComponent extends HTMLElement {
 	/** Override: CSS files to adopt into the shadow root, as names stylesheet.resolve() knows. */
 	stylesheets() {
 		return [
-			'stylesheet/stylesheet.css',
-			'fontawesome/css/all.css'
+			//'stylesheet/stylesheet.css',
+			//'fontawesome/css/all.css'
 		];
 	}
 
@@ -90,10 +90,8 @@ export class WebComponent extends HTMLElement {
 	async disconnectedCallback() {
 		this.#renders = 0;
 		
-		console.log('disconnected');
-
 		for (let { name, listener } of this.#listeners) { 
-			this.removeEventListener(`[${name}]`, listener.bind(this));
+			this.removeEventListener(`[${name}]`, listener);
 		}
 
 		this.binder.destroy();

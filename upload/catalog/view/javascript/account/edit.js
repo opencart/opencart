@@ -9,7 +9,7 @@ const language = await loader.language('account/edit');
 
 export default class AccountEdit extends WebComponent {
     async render() {
-        //if (!customer.isLogged()) return;
+        if (!customer.isLogged()) return;
 
         let data = new Map();
 
@@ -24,19 +24,19 @@ export default class AccountEdit extends WebComponent {
     async handleSubmit(e) {
         e.preventDefault();
 
-        //if (!customer.isLogged()) return;
+        if (!customer.isLogged()) return;
 
 		await ajax.post({
 			url: 'action.php?route=account/edit&language=' + local.get('language') + '&customer_token=' + customer.getToken(),
 			data: this.form.getData(),
-            handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+			handleSend: () => {
+                this.form.submitting = true;
             },
-            handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+			handleComplete: () => {
+                this.form.submitting = false;
             },
 			handleSuccess: (json) => {
-				this.form.alert.innerHTML = ``;
+				console.log(json)
 
                 // Display error messages
                 if (json.has('error')) {
@@ -45,7 +45,7 @@ export default class AccountEdit extends WebComponent {
 
                 // Display success message
 				if (json.has('success')) {
-					this.form.alert.insertAdjacentHTML('afterbegin', `<alert type="success">${json.get('success')}</alert>`);
+					this.form.setSuccess(json.get('success'));
                 }
             },
             handleError: (e) => {

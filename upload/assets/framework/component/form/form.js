@@ -60,32 +60,30 @@ customElements.define('form-submit', class extends WebComponent {
 	}
 
 	handleSubmitting(name, value) {
-        if (this.submitter) this.submitter.submitting = value !== null;
+		if (this.submitter) this.submitter.submitting = value !== null;
     }
 	
 	handleDisabled(name, value) {
 		if (this.submitter) this.submitter.disabled = value !== null;
 	}
 
-	setSuccess(success) { 
-		this.alert.prepend(`<ui-alert type="success">${success}</ui-alert>`);
-
+	setSuccess(success) {
 		let inputs = this.getInputs();
 
 		for (let input of inputs) {
-			//input.setError('');
+			input.setError('');
 		}
-	}
 
-	reset() {
-		let inputs = this.getInputs();
-
-		for (let input of inputs) {
-			input.reset();
-		}
+		this.alert.innerHTML = `<ui-alert type="success">${success}</ui-alert>`;
 	}
 
 	setError(error) {
+		let inputs = this.getInputs();
+
+		for (let input of inputs) {
+			input.setError('');
+		}
+
 		if (typeof error === 'string') {
 			this.alert.innerHTML = `<ui-alert type="error">${error}</ui-alert>`;
 						
@@ -94,13 +92,9 @@ customElements.define('form-submit', class extends WebComponent {
 
 		if (error.warning) this.alert.innerHTML = `<ui-alert type="warning">${error.warning}</ui-alert>`;
 
-		let inputs = this.getInputs();
-
 		for (let input of inputs) {
 			console.log(`Resetting input: ${input.name}`);
-			
-			input.reset();
-
+		
 			if (input.name in error) {
 				input.setError(error[input.name]);
 			} else {

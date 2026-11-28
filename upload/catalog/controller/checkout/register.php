@@ -55,7 +55,7 @@ class Register extends \Opencart\System\Engine\Controller {
 
 		// Validate cart has products and has stock.
 		if (!$this->cart->hasProducts() || (!$this->cart->hasStock() && !$this->config->get('config_stock_checkout')) || !$this->cart->hasMinimum()) {
-			$json['redirect'] = $this->url->link('checkout/cart', 'language=' . $this->config->get('config_language'), true);
+			$json['error']['warning'] = $this->language->get('error_product');
 		}
 
 		if (!$json) {

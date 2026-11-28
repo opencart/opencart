@@ -35,7 +35,7 @@ export default class AccountRegister extends WebComponent {
 	async handleSubmit(e) {
 		e.preventDefault();
 	
-        //if (customer.isLogged()) return;
+        if (customer.isLogged()) return;
 		
 		console.log(e);
 		
@@ -80,4 +80,4 @@ export default class AccountRegister extends WebComponent {
     }
 }
 
-customElements.define('account-register', AccountRegister);
+customElements.define('account-register', AccountRegister); 

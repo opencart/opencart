@@ -9,7 +9,7 @@ const language = await loader.language('account/address_form');
 
 export default class AddressForm extends WebComponent {
     async render() {
-        //if (!customer.isLogged()) return;
+        if (!customer.isLogged()) return;
 
         let data = new Map();
 
@@ -47,16 +47,12 @@ export default class AddressForm extends WebComponent {
     }
 
     async handleConnect() {
-		//if (customer.isLogged()) return;
+		if (!customer.isLogged()) return;
 		
 		// Add event listener for country change
-		this.form.country.addEventListener('[value]', this.handleCountry.bind(this));
+		this.form.country.addListener('[value]', this.handleCountry.bind(this));
 	}
 	
-	handleDisconnect() { 
-		this.form.country.removeEventListener('[value]', this.handleCountry.bind(this));
-	}
-
 	async handleCountry(e) {
 		this.form.postcode.required = this.form.country.postcode_required == 1;
 		this.form.zone.country_id = e.detail.value_new;
@@ -65,7 +61,7 @@ export default class AddressForm extends WebComponent {
     async handleSubmit(e) {
         e.preventDefault();
 
-        //if (!customer.isLogged()) return;
+        if (!customer.isLogged()) return;
 
 		await ajax.post({
 			url: 'action.php?route=account/address&language=' + local.get('language') + '&customer_token=' + customer.getToken(),
@@ -77,14 +73,12 @@ export default class AddressForm extends WebComponent {
                 this.form.submitting = false;
             },
 			handleSuccess: (json) => {
-				this.form.alert.innerHTML = ``;
-
                 if (json.has('error')) {
                     this.form.setError(json.get('error'));
                 }
 
                 if (json.has('success')) {
-                    this.form.alert.innerHTML = `<alert type="success">${json.get('success')}</alert>`;
+                    this.form.setSuccess(json.get('success'));
                 }
             },
             handleError: (e) => {

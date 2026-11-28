@@ -12,7 +12,7 @@ export default class AuthorizeUnlock extends WebComponent {
 	#token = '';
 
     async render() {
-        //if (customer.isLogged()) return;
+        if (customer.isLogged()) return;
 
         return loader.template('account/authorize_unlock', [ language ]);
     }
@@ -28,16 +28,16 @@ export default class AuthorizeUnlock extends WebComponent {
     async handleSubmit(e) {
         e.preventDefault();
 
-        //if (customer.isLogged()) return;
+        if (customer.isLogged()) return;
 
 		await ajax.post({
 			url: 'action.php?route=account/authorize.send&language=' + local.get('language') + '&authorize_token=' + this.#token,
 			data: this.form.getData(),
             handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+                this.form.submitting = true;
             },
             handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+                this.form.submitting = false;
             },
             handleSuccess: (json) => {
                 if (json.has('redirect')) {

@@ -34,20 +34,22 @@ export default class InformationGdpr extends WebComponent {
 		await ajax.post({
 			url: 'action.php?route=information/gdpr.action&language=' + local.get('language') + '&customer_token=' + customer.getToken(),
 			data: this.form.getData(),
-            handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+			handleSend: () => {
+                this.form.submitting = true;
             },
-            handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+			handleComplete: () => {
+                this.form.submitting = false;
             },
-            handleSuccess: (json) => {
+			handleSuccess: (json) => {
+				console.log('onSuccess', json);
+				
                 if (json.has('error')) {
                     this.form.setError(json.get('error'));
                 }
 
                 // Display success message
                 if (json.has('success')) {
-                    this.form.alert.innerHTML = `<alert type="success">${json.get('success')}</alert>`;
+                    this.form.setSuccess(json.get('success'));
                 }
             },
             handleError: (e) => {

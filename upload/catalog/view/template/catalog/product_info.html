@@ -1,7 +1,7 @@
 <div class="row mb-3">
-  <div class="col-sm" {% if not thumb && not images %} hidden{% endif %}>
+  <div class="col-sm" {% if not thumb && not images %}hidden{% endif %}>
     <div class="image magnific-popup">
-      <a href="{{ popup }}" title="{{ name }}"><img src="{{ thumb }}" title="{{ name }}" alt="{{ name }}" class="img-thumbnail mb-3" {% if not thumb %} hidden{% endif %} /></a>
+      <a href="{{ popup }}" title="{{ name }}"><img src="{{ thumb }}" title="{{ name }}" alt="{{ name }}" class="img-thumbnail mb-3" {% if not thumb %}hidden{% endif %} /></a>
       <div {% if not images %} hidden{% endif %}>
         {% for image in images %}<a href="{{ image.popup }}" title="{{ name }}"><img src="{{ image.thumb }}" title="{{ name }}" alt="{{ name }}" class="img-thumbnail" style="width: 74px" /></a>{% endfor %}
       </div>
@@ -10,44 +10,31 @@
 
   <div class="col-sm">
     <h1>{{ name }}</h1>
-
     <ul class="list-unstyled mb-1">
-      <li {% if not manufacturer %} hidden{% endif %}>{{ text_manufacturer }}: <strong><a href="catalog/manufacturer_info.js?manufacturer_id={{ manufacturer_id }}" :click="link">{{ manufacturer }}</a></strong></li>
-
+      <li {% if not manufacturer %}hidden{% endif %}>{{ text_manufacturer }}: <strong><a href="catalog/manufacturer_info.js?manufacturer_id={{ manufacturer_id }}" :click="link">{{ manufacturer }}</a></strong></li>
       <li>{{ text_model }}: <strong>{{ model }}</strong></li>
-
       {% for product_code in product_codes %}
       <li>{{ product_code.code }}: <strong>{{ product_code.value }}</strong></li>
       {% endfor %}
-
       <li>{{ text_stock }}: <strong><span class="text-{% if stock %}success{% else %}danger{% endif %}">{{ stock_status }}</span></strong></li>
     </ul>
 
-    {% if config_review_status && rating %}
-    <review-rating @ref="rating" rating="{{ rating }}"></review-rating>
-    {% endif %}
+    <review-rating @ref="rating" rating="{{ rating }}" {% if not config_review_status || not rating %}hidden{% endif %}></review-rating>
 
+    <ul class="list-unstyled" {% if not price %}hidden{% endif %}>
 
-    {% if price %}
-    <ul class="list-unstyled">
-
-      {% if !special %}
-      <li>
+      <li {% if not special %}hidden{% endif %}>
         <h2><span class="price-new">{{ price | tax: tax_class_id, config_tax | currency: currency }}</span></h2>
       </li>
-      {% else %}
-      <li><span class="price-old">{{ price | tax: tax_class_id, config_tax | currency: currency }}</span></li>
-      <li>
+
+      <li {% if not special %}hidden{% endif %}><span class="price-old">{{ price | tax: tax_class_id, config_tax | currency: currency }}</span></li>
+      <li {% if not special %}hidden{% endif %}>
         <h2><span class="price-new">{{ special | tax: tax_class_id, config_tax | currency: currency }}</span></h2>
       </li>
-      {% endif %}
+
 
       {% if tax %}
       <li>{{ text_tax }} {{ tax | currency: currency }}</li>
-      {% endif %}
-
-      {% if points %}
-      <li>{{ text_points }} {{ points }}</li>
       {% endif %}
 
       {% if discounts %}
@@ -56,180 +43,189 @@
       </li>
       {% for discount in discounts %}
       <li>{{ discount.quantity }} {{ text_discount }} {{ discount.price | tax: tax_class_id, config_tax | currency: currency }}</li>
-      {% endfor %} {% endif %}
+      {% endfor %}
+      {% endif %}
     </ul>
-    {% endif %}
 
-    <form-submit @ref="form" @custom-submit="handleSubmit">
-      <div class="btn-group">
-        <button type="button" class="btn btn-light btn-lg" @click="addToWishList" title="{{ button_wishlist }}"><i class="fa-solid fa-heart"></i></button>
-        <button type="button" class="btn btn-light btn-lg" @click="addToCompare" title="{{ button_compare }}"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
-      </div>
+    <form-submit @ref="form">
+      <template>
+        <div class="btn-group">
+          <button type="button" class="btn btn-light btn-lg" @click="addToWishList" title="{{ button_wishlist }}"><i class="fa-solid fa-heart"></i></button>
+          <button type="button" class="btn btn-light btn-lg" @click="addToCompare" title="{{ button_compare }}"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+        </div>
 
-      <input type="hidden" name="product_id" value="{{ product_id }}" />
-      <input type="hidden" name="quantity" value="{{ minimum }}" />
+        <input type="hidden" name="product_id" value="{{ product_id }}" />
+        <input type="hidden" name="quantity" value="{{ minimum }}" />
+      </template>
     </form-submit>
 
     <br />
     <div id="product">
       <form-submit @ref="form" @custom-submit="addToCart">
-        {% if options %}
-        <hr>
-        <h3>{{ text_option }}</h3>
-        <div>
-          {% for option in options %}
-
-          {% if option.type == 'select' %}
-          <div class="mb-3">
-            <input-select name="option[{{ option.product_option_id }}]" {% if option.required %} required{% endif %}>
-              <template>
-                <option value="">{{ text_select }}</option>
-                {% for option_value in option.option_value %}
-                <option value="{{ option_value.product_option_value_id }}">{{ option_value.name }}{% if option_value.price %} ({{ option_value.price | tax: tax_class_id, config_tax | currency: currency }}){% endif %}</option>
-                {% endfor %}
-              </template>
-            </input-select>
-          </div>
-          {% endif %}
-
-          {% if option.type == 'radio' %}
-
-          <div class="mb-3{% if option.required %} required{% endif %}">
-            <label class="form-label">{{ option.name }}</label>
-            <div id="input-option-{{ option.product_option_id }}">
-              {% for option_value in option.option_value %}
-              <div class="form-check">
-                <input type="radio" name="option[{{ option.product_option_id }}]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-input" />
-                <label for="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-label">{% if option_value.image %}<img src="{{ option_value.image }}" alt="{{ option_value.name }} {% if option_value.price %}{{ option_value.price_prefix }} {{ option_value.price }}{% endif %}" class="img-thumbnail" />{% endif %} {{ option_value.name }}{% if option_value.price %} ({{ option_value.price | tax: tax_class_id, config_tax | currency: currency }}){% endif %}</label>
-              </div>
-              {% endfor %}
-            </div>
-            <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
-          </div>
-
-          {% endif %}
-
-          {% if option.type == 'checkbox' %}
-
-          <div class="mb-3{% if option.required %} required{% endif %}">
-            <label class="form-label">{{ option.name }}</label>
-            <div id="input-option-{{ option.product_option_id }}">
-
-              {% for option_value in option.option_value %}
-              <div class="form-check">
-                <input type="checkbox" name="option[{{ option.product_option_id }}][]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-input" />
-                <label for="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-label">{% if option_value.image %} <img src="{{ option_value.image }}" alt="{{ option_value.name }} {% if option_value.price %}{{ option_value.price_prefix }} {{ option_value.price }}{% endif %}" class="img-thumbnail" />{% endif %} {{ option_value.name }} {% if option_value.price %}({{ option_value.price | tax: tax_class_id, config_tax | currency: currency }}) {% endif %}</label>
-              </div>
-              {% endfor %}
-
-            </div>
-            <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
-          </div>
-
-          {% endif %}
-
-          {% if option.type == 'text' %}
-          <div class="mb-3">
-            <input-text label="{{ option.name }}" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" {% if option.required %}required{% endif %}></input-text>
-          </div>
-          {% endif %}
-
-          {% if option.type == 'textarea' %}
-          <div class="mb-3">
-            <input-textarea label="{{ option.name }}" name="option[{{ option.product_option_id }}]" rows="5" {% if option.required %}required{% endif %}>{{ option.value }}</textarea>
-          </div>
-          {% endif %}
-
-          {% if option.type == 'date' %}
-          <div class="mb-3">
-            <input-date label="{{ option.name }}" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" {% if option.required %}required{% endif %} />
-          </div>
-          {% endif %}
-
-          {% if option.type == 'time' %}
-          <div class="mb-3">
-            <input-time label="{{ option.name }}" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" {% if option.required %}required{% endif %} />
-          </div>
-          {% endif %}
-
-          {% if option.type == 'datetime' %}
-          <div class="mb-3">
-            <input-datetime label="{{ option.name }}" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" {% if option.required %}required{% endif %} />
-          </div>
-          {% endif %}
-
-          {% endfor %}
-        </div>
-        {% endif %}
-
-        {% if option.type == 'file' %}
-        <div class="mb-3{% if option.required %} required{% endif %}">
-          <label for="button-upload-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
+        <template>
+          {% if options %}
+          <hr>
+          <h3>{{ text_option }}</h3>
           <div>
-            <button type="button" id="button-upload-{{ option.product_option_id }}" data-oc-toggle="upload" data-oc-url="{{ upload }}" data-oc-target="#input-option-{{ option.product_option_id }}" data-oc-size-max="{{ config_file_max_size }}" data-oc-size-error="{{ error_upload_size }}" class="btn btn-light btn-block"><i class="fa-solid fa-upload"></i> {{ button_upload }}</button>
-            <input type="hidden" name="option[{{ option.product_option_id }}]" value="" id="input-option-{{ option.product_option_id }}" />
-          </div>
-          <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
-        </div>
-        {% endif %}
+            {% for option in options %}
 
-        {% if subscription_plans %}
-        <hr />
-        <h3>{{ text_subscription }}</h3>
-        <div class="mb-3">
-          <select name="subscription_plan_id" id="input-subscription" @change="handleChange" class="form-select" required>
-            <option value="">{{ text_select }}</option>
-
-            {% for subscription_plan in subscription_plans %}
-
-            {% assign subscription_price subscription_plan.price | tax: tax_class_id, config_tax | currency: currency %}
-
-            {% if subscription_plan.duration %}
-            <option value="{{ subscription_plan.subscription_plan_id }}">{{ text_subscription_duration | replace_first: '%s', subscription_plan.price | replace_first: '%d', subscription_plan.cycle | replace_first: '%s', subscription_plan.frequency | replace_first: '%d', subscription_plan.duration }}</option>
-            {% else %}
-            <option value="{{ subscription_plan.subscription_plan_id }}">{{ text_subscription_cancel | replace_first: '%s', subscription_plan.price | replace_first: '%d', subscription_plan.cycle }}</option>
+            {% if option.type == 'select' %}
+            <div class="mb-3">
+              <input-select name="option[{{ option.product_option_id }}]" {% if option.required %} required{% endif %}>
+                <template>
+                  <option value="">{{ text_select }}</option>
+                  {% for option_value in option.option_value %}
+                  <option value="{{ option_value.product_option_value_id }}">{{ option_value.name }}{% if option_value.price %} ({{ option_value.price | tax: tax_class_id, config_tax | currency: currency }}){% endif %}</option>
+                  {% endfor %}
+                </template>
+              </input-select>
+            </div>
             {% endif %}
 
+            {% if option.type == 'radio' %}
+
+            <div class="mb-3{% if option.required %} required{% endif %}">
+              <label class="form-label">{{ option.name }}</label>
+              <div id="input-option-{{ option.product_option_id }}">
+                {% for option_value in option.option_value %}
+                <div class="form-check">
+                  <input type="radio" name="option[{{ option.product_option_id }}]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-input" />
+                  <label for="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-label">{% if option_value.image %}<img src="{{ option_value.image }}" alt="{{ option_value.name }} {% if option_value.price %}{{ option_value.price_prefix }} {{ option_value.price }}{% endif %}" class="img-thumbnail" />{% endif %} {{ option_value.name }}{% if option_value.price %} ({{ option_value.price | tax: tax_class_id, config_tax | currency: currency }}){% endif %}</label>
+                </div>
+                {% endfor %}
+              </div>
+              <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+            </div>
+
+            {% endif %}
+
+            {% if option.type == 'checkbox' %}
+
+            <div class="mb-3{% if option.required %} required{% endif %}">
+              <label class="form-label">{{ option.name }}</label>
+              <div id="input-option-{{ option.product_option_id }}">
+
+                {% for option_value in option.option_value %}
+                <div class="form-check">
+                  <input type="checkbox" name="option[{{ option.product_option_id }}][]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-input" />
+                  <label for="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-label">{% if option_value.image %} <img src="{{ option_value.image }}" alt="{{ option_value.name }} {% if option_value.price %}{{ option_value.price_prefix }} {{ option_value.price }}{% endif %}" class="img-thumbnail" />{% endif %} {{ option_value.name }} {% if option_value.price %}({{ option_value.price | tax: tax_class_id, config_tax | currency: currency }}) {% endif %}</label>
+                </div>
+                {% endfor %}
+
+              </div>
+              <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+            </div>
+
+            {% endif %}
+
+            {% if option.type == 'text' %}
+            <div class="mb-3">
+              <input-text label="{{ option.name }}" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" {% if option.required %}required{% endif %}></input-text>
+            </div>
+            {% endif %}
+
+            {% if option.type == 'textarea' %}
+            <div class="mb-3">
+              <input-textarea label="{{ option.name }}" name="option[{{ option.product_option_id }}]" rows="5" {% if option.required %}required{% endif %}>{{ option.value }}</textarea>
+            </div>
+            {% endif %}
+
+            {% if option.type == 'date' %}
+            <div class="mb-3">
+              <input-date label="{{ option.name }}" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" {% if option.required %}required{% endif %} />
+            </div>
+            {% endif %}
+
+            {% if option.type == 'time' %}
+            <div class="mb-3">
+              <input-time label="{{ option.name }}" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" {% if option.required %}required{% endif %} />
+            </div>
+            {% endif %}
+
+            {% if option.type == 'datetime' %}
+            <div class="mb-3">
+              <input-datetime label="{{ option.name }}" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" {% if option.required %}required{% endif %} />
+            </div>
+            {% endif %}
+
+            {% if option.type == 'file' %}
+            <div class="mb-3{% if option.required %} required{% endif %}">
+              <label for="button-upload-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
+              <div>
+                <button type="button" id="button-upload-{{ option.product_option_id }}" data-oc-toggle="upload" data-oc-url="{{ upload }}" data-oc-target="#input-option-{{ option.product_option_id }}" data-oc-size-max="{{ config_file_max_size }}" data-oc-size-error="{{ error_upload_size }}" class="btn btn-light btn-block"><i class="fa-solid fa-upload"></i> {{ button_upload }}</button>
+                <input type="hidden" name="option[{{ option.product_option_id }}]" value="" id="input-option-{{ option.product_option_id }}" />
+              </div>
+              <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+            </div>
+            {% endif %}
+
+
+            {% endfor %}
+          </div>
+          {% endif %}
+
+
+
+          {% if subscription_plans %}
+          <hr />
+          <h3>{{ text_subscription }}</h3>
+          <div class="mb-3">
+            <select name="subscription_plan_id" id="input-subscription" @change="handleChange" class="form-select" required>
+              <option value="">{{ text_select }}</option>
+
+              {% for subscription_plan in subscription_plans %}
+
+              {% assign subscription_price subscription_plan.price | tax: tax_class_id, config_tax | currency: currency %}
+
+              {% if subscription_plan.duration %}
+              <option value="{{ subscription_plan.subscription_plan_id }}">{{ text_subscription_duration | replace_first: '%s', subscription_plan.price | replace_first: '%d', subscription_plan.cycle | replace_first: '%s', subscription_plan.frequency | replace_first: '%d', subscription_plan.duration }}</option>
+              {% else %}
+              <option value="{{ subscription_plan.subscription_plan_id }}">{{ text_subscription_cancel | replace_first: '%s', subscription_plan.price | replace_first: '%d', subscription_plan.cycle }}</option>
+              {% endif %}
+
+              {% endfor %}
+
+            </select>
+
+            {% for subscription_plan in subscription_plans %}
+            <div id="subscription-description-{{ subscription_plan.subscription_plan_id }}" class="form-text subscription d-none">{{ subscription_plan.description }}</div>
             {% endfor %}
 
-          </select>
-
-          {% for subscription_plan in subscription_plans %}
-          <div id="subscription-description-{{ subscription_plan.subscription_plan_id }}" class="form-text subscription d-none">{{ subscription_plan.description }}</div>
-          {% endfor %}
-
-          <div id="error-subscription" class="invalid-feedback"></div>
-        </div>
-        {% endif %}
-
-        <div class="mb-3">
-          <div class="input-group">
-            <div class="input-group-text">{{ entry_qty }}</div>
-            <input type="number" name="quantity" value="{{ minimum }}" size="2" id="input-quantity" @ref="quantity" class="form-control" />
-            <button type="submit" id="button-cart" class="btn btn-primary btn-lg btn-block">{{ button_cart }}</button>
+            <div id="error-subscription" class="invalid-feedback"></div>
           </div>
-          <div id="error-quantity" class="form-text"></div>
-          <input type="hidden" name="product_id" value="{{ product_id }}" id="input-product-id" />
-        </div>
+          {% endif %}
 
-        {% if minimum > 1 %}
-        <div class="alert alert-warning"><i class="fa-solid fa-circle-info"></i> {{ text_minimum | replace: '%s', minimum }}</div>
-        {% endif %}
+          <div class="mb-3">
+            <div class="input-group">
+              <div class="input-group-text">{{ entry_qty }}</div>
+              <input type="number" name="quantity" value="{{ minimum }}" size="2" id="input-quantity" @ref="quantity" class="form-control" />
+              <button type="submit" id="button-cart" class="btn btn-primary btn-lg btn-block">{{ button_cart }}</button>
+            </div>
+            <div id="error-quantity" class="form-text"></div>
+            <input type="hidden" name="product_id" value="{{ product_id }}" id="input-product-id" />
+          </div>
+
+          {% if minimum > 1 %}
+          <div class="alert alert-warning"><i class="fa-solid fa-circle-info"></i> {{ text_minimum | replace: '%s', minimum }}</div>
+          {% endif %}
+        </template>
       </form-submit>
+
     </div>
   </div>
 </div>
 
 <ul class="nav nav-tabs">
   <li class="nav-item"><a href="#tab-description" data-bs-toggle="tab" class="nav-link active">{{ tab_description }}</a></li>
-  <li class="nav-item" {% if not attribute_groups %} hidden{% endif %}><a href="#tab-specification" data-bs-toggle="tab" class="nav-link">{{ tab_attribute }}</a></li>
-  <li class="nav-item" {% if not config_review_status %} hidden{% endif %}><a href="#tab-review" data-bs-toggle="tab" class="nav-link">{{ tab_review | replace_first: '%s', review_total }}</a></li>
+  <li class="nav-item" {% if not attribute_groups %}hidden{% endif %}><a href="#tab-specification" data-bs-toggle="tab" class="nav-link">{{ tab_attribute }}</a></li>
+  <li class="nav-item" {% if not config_review_status %}hidden{% endif %}><a href="#tab-review" data-bs-toggle="tab" class="nav-link">{{ tab_review | replace_first: '%s', review_total }}</a></li>
 </ul>
 <div class="tab-content">
   <div id="tab-description" class="tab-pane fade show active mb-4">
     {{ description }}
-    <p {% if not tags %} hidden{% endif %}><strong>{{ text_tags }}</strong> {% for tag in tags %} <a href="{{ tag }}">{{ tag }}</a>{% if !loop.last %},{% endif %} {% endfor %}</p>
+    <p {% if not tags %} hidden{% endif %}><strong>{{ text_tags }}</strong> {% for tag in tags %} <a href="{{ tag }}">{{ tag }}</a>{% if !loop.last %},{% endif %}{% endfor %}</p>
   </div>
+
   {% if attribute_groups %}
   <div id="tab-specification" class="tab-pane fade">
     <div class="table-responsive">
@@ -253,11 +249,11 @@
     </div>
   </div>
   {% endif %}
-  {% if config_review_status %}
-  <div id="tab-review" class="tab-pane fade mb-4">
+
+  <div id="tab-review" class="tab-pane fade mb-4" {% if not config_review_status %}hidden{% endif %}>
     <review-form product_id="{{ product_id }}"></review-form>
     <review-list product_id="{{ product_id }}"></review-list>
   </div>
-  {% endif %}
+
 </div>
 {{ related }}

@@ -17,10 +17,12 @@
           <h2>{{ text_returning_customer }}</h2>
           <p><strong>{{ text_i_am_returning_customer }}</strong></p>
           <div class="mb-3">
-            <input-email label="{{ entry_email }}" name="email" value=""></input-email>
+            <form-label for="input-email">{{ entry_email }}</form-label>
+            <input-email id="input-email" label="{{ entry_email }}" name="email" value=""></input-email>
           </div>
           <div class="mb-3">
-            <input-password label="{{ entry_password }}" name="password" value="" class="mb-1"></input-password>
+            <form-label for="input-password">{{ entry_password }}</form-label>
+            <input-password id="input-password" label="{{ entry_password }}" name="password" value="" class="mb-1"></input-password>
             <a href="account/forgotten.js" :click="dialog">{{ text_forgotten }}</a>
           </div>
           <div class="text-end">

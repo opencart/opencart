@@ -9,34 +9,41 @@
         <legend>{{ text_your_details }}</legend>
         <div class="row row-cols-1 row-cols-md-2">
           <div class="mb-3 col">
-            <input-text label="{{ entry_firstname }}" name="firstname" value=""></input-text>
+            <form-label for="input-firstname">{{ entry_firstname }}</form-label>
+            <input-text name="firstname" value="" id="input-firstname" required></input-text>
           </div>
           <div class="mb-3 col">
-            <input-text label="{{ entry_lastname }}" name="lastname" value=""></input-text>
+            <form-label for="input-lastname">{{ entry_lastname }}</form-label>
+            <input-text name="lastname" value="" id="input-lastname" required></input-text>
           </div>
           <div class="mb-3 col">
-            <input-email label="{{ entry_email }}" name="email" value="test123@test123.com"></input-email>
+            <form-label for="input-email">{{ entry_email }}</form-label>
+            <input-email id="input-email" label="{{ entry_email }}" name="email" value="test123@test123.com" required></input-email>
           </div>
           <div class="mb-3 col" {% if not config_telephone_status %}hidden{% endif %}>
-            <input-tel label="{{ entry_telephone }}" name="telephone" value="0123456789" {% if config_telephone_required %}required{% endif %}></input-tel>
+            <form-label for="input-telephone">{{ entry_telephone }}</form-label>
+            <input-tel id="input-telephone" label="{{ entry_telephone }}" name="telephone" value="0123456789" {% if config_telephone_required %}required{% endif %}></input-tel>
           </div>
         </div>
       </fieldset>
       <fieldset>
         <legend>{{ text_your_password }}</legend>
         <div class="mb-3">
-          <input-password label="{{ entry_password }}" name="password" value="abcABC123!@#" required></input-password>
+          <form-label for="input-password">{{ entry_password }}</form-label>
+          <input-password id="input-password" label="{{ entry_password }}" name="password" value="abcABC123!@#" required></input-password>
         </div>
       </fieldset>
       <fieldset>
         <legend>{{ text_newsletter }}</legend>
         <div class="mb-3">
-          <input-switch label="{{ entry_newsletter }}" name="newsletter" value="1"></input-switch>
+          <form-label for="input-newsletter">{{ entry_newsletter }}</form-label>
+          <input-switch id="input-newsletter" label="{{ entry_newsletter }}" name="newsletter" value="1"></input-switch>
         </div>
       </fieldset>
       <account-captcha type="{{ config_captcha }}" {% if not config_captcha %}hidden{% endif %}></account-captcha>
       <div class="text-end">
-        <input-switch label="{{ text_agree }}" name="agree" value="1" {% if not config_account_id %}hidden{% endif %}></input-switch>
+        <form-label for="input-agree">{{ text_agree }}</form-label>
+        <input-switch id="input-agree" label="{{ text_agree }}" name="agree" value="1" {% if not config_account_id %}hidden{% endif %}></input-switch>
         <button-submit @ref="submitter" @custom-click="submit">{{ button_continue }}</button-submit>
       </div>
     </div>

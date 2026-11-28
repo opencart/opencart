@@ -26,11 +26,11 @@ export default class AccountReset extends WebComponent {
 		await ajax.post({
 			url: 'action.php?route=account/reset&language=' + local.get('language') + '&reset_token=' + this.#token,
 			data: this.form.getData(),
-			handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+            handleSend: () => {
+                this.form.submitting = true;
             },
             handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+                this.form.submitting = false;
             },
             handleSuccess: (json) => {
                 // Display error messages

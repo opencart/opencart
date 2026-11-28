@@ -17,16 +17,16 @@
           <li class="list-inline-item">
             <div class="dropdown">
               <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown"><i class="fa-solid fa-user"></i> <span class="d-none d-lg-inline">{{ text_account }}</span> <i class="fa-solid fa-caret-down"></i></a>
-              <ul class="dropdown-menu dropdown-menu-right" {% if logged %} hidden{% endif %}>
+              <ul class="dropdown-menu dropdown-menu-right" {% if logged %}hidden{% endif %}>
                 <li><a href="account/register.js" :click="dialog" class="dropdown-item">{{ text_register }}</a></li>
                 <li><a href="account/login.js" :click="dialog" class="dropdown-item">{{ text_login }}</a></li>
               </ul>
-              <ul class="dropdown-menu dropdown-menu-right" {% if not logged %} hidden{% endif %}>
+              <ul class="dropdown-menu dropdown-menu-right" {% if not logged %}hidden{% endif %}>
                 <li><a href="account/account.js" :click="link" class="dropdown-item">{{ text_account }}</a></li>
                 <li><a href="account/order.js" :click="link" class="dropdown-item">{{ text_order }}</a></li>
                 <li><a href="account/transaction.js" :click="link" class="dropdown-item">{{ text_transaction }}</a></li>
                 <li><a href="account/download.js" :click="link" class="dropdown-item">{{ text_download }}</a></li>
-                <li><a href="account/logout.js" :click="link" class="dropdown-item">{{ text_logout }}</a></li>
+                <li><a href="account/logout.js" :click="dialog" class="dropdown-item">{{ text_logout }}</a></li>
               </ul>
             </div>
           </li>
@@ -43,8 +43,8 @@
   <div class="container">
     <div class="row">
       <div class="col-md-3 col-lg-4">
-        <div id="logo"><a href="{{ config_url }}" :click="link"><img src="{{ config_url }}image/{{ config_logo }}" title="{{ config_name }}" alt="{{ config_name }}" class="img-fluid" {% if not config_logo %} hidden{% endif %} /></a>
-          <h1><a href="{{ config_url }}" :click="link" class="img-fluid" {% if config_logo %} hidden{% endif %}>{{ config_name }}</a></h1>
+        <div id="logo"><a href="{{ config_url }}" :click="link"><img src="{{ config_url }}image/{{ config_logo }}" title="{{ config_name }}" alt="{{ config_name }}" class="img-fluid" {% if not config_logo %}hidden{% endif %} /></a>
+          <h1><a href="{{ config_url }}" :click="link" class="img-fluid" {% if config_logo %}hidden{% endif %}>{{ config_name }}</a></h1>
         </div>
       </div>
       <div class="col-md-5">

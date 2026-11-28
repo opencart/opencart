@@ -34,7 +34,7 @@ export default class ProductInfo extends WebComponent {
             if (discount.type == 'F') {
                 data.set('special', parseFloat(discount.price));
             } else if (discount.type == 'P') {
-                data.set('special', parseFloat(product.get('price') - Number(product.get('price') * (discount.price / 100))));s
+                data.set('special', parseFloat(product.get('price') - Number(product.get('price') * (discount.price / 100))));
             } else if (discount.type == 'S') {
                 data.set('special', parseFloat(product.get('price') - Number(discount.price)));
             }
@@ -134,10 +134,10 @@ export default class ProductInfo extends WebComponent {
 			url: 'action.php?route=checkout/cart.add',
 			data: this.form.getData(),
             handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+                this.form.submitting = true;
             },
             handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+                this.form.submitting = false;
             },
             handleSuccess: async (json) => {
                 // Display error messages
@@ -152,7 +152,7 @@ export default class ProductInfo extends WebComponent {
                     // Code to use [] with js
                     let option = new Map();
 
-                    let inputs = [...form].filter(input => input[0].indexOf('option') !== -1);
+                    let inputs = [...this.form].filter(input => input[0].indexOf('option') !== -1);
 
                     for (let [key, value] of inputs) {
                         let option_id = key.match(/\[([^\]]*)\]/)[1];
@@ -166,7 +166,7 @@ export default class ProductInfo extends WebComponent {
                         }
                     }
 
-                    await cart.add(form.get('product_id'), form.get('quantity'), option, form.get('subscription_plan_id'));
+                    await cart.add(this.form.get('product_id'), this.form.get('quantity'), option, this.form.get('subscription_plan_id'));
                 }
             },
             handleError: (e) => {
@@ -179,7 +179,11 @@ export default class ProductInfo extends WebComponent {
         e.preventDefault();
 
         console.log('addToWishList');
-        console.log(e);
+		console.log(e);
+		
+
+
+
     }
 
     async addToCompare(e){
@@ -189,19 +193,16 @@ export default class ProductInfo extends WebComponent {
         console.log(e);
     }
 
-    handleClick(e) {
-        e.preventDefault();
-
-        console.log('onClick');
-        console.log(e);
-    }
-
     handleChange(e) {
         let subscription = e.currentTarget.value;
 
         subscription.classList.add('d-none');
 
-        //$('#subscription-description-' + $(element).val()).classList.remove('d-none');
+		let description = document.getElementById('subscription-description-' + subscription);
+		
+		if (description) {
+			description.classList.remove('d-none');
+		}
     }
 
     popup() {
@@ -216,3 +217,19 @@ export default class ProductInfo extends WebComponent {
 }
 
 customElements.define('product-info', ProductInfo);
+
+customElements.define('product-wishlist', class ProductWishlist extends WebComponent { 
+	render() {
+		return html`
+			<button type="button" class="btn btn-light btn-lg" @click="onClick" title="{{ button_wishlist }}"><i class="fa-solid fa-heart"></i></button>
+		`;
+	}
+
+	onClick() {
+		console.log('submitting wishlist');
+	}
+});
+
+customElements.define('product-compare', class ProductCompare extends WebComponent { 
+
+});

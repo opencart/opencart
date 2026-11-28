@@ -11,9 +11,9 @@
               <p>{{ text_security }}</p>
               <p>{{ text_code }}</p>
               <div class="mb-3">
-                <label for="input-code" class="form-label">{{ entry_code }}</label>
+                <form-label for="input-code">{{ entry_code }}</form-label>
                 <div class="input-group">
-                  <input-text name="code" value="" required></input-text>
+                  <input-text name="code" value="" id="input-code" required></input-text>
                   <button type="button" id="button-send" class="btn btn-danger"><i class="fa-solid fa-mail-bulk"></i> {{ button_send }}</button>
                 </div>
                 <div id="error-code" class="invalid-feedback"></div>

@@ -4,7 +4,8 @@
     <div @ref="alert"></div>
     <fieldset>
       <div class="row mb-3 mb-0">
-        <div class="col-md-9"><input-switch label="{{ entry_newsletter }}" name="newsletter" value="1" {% if newsletter %} checked{% endif %}></input-switch></div>
+        <form-label for="input-newsletter">{{ entry_newsletter }}</form-label>
+        <div class="col-md-9"><input-switch label="{{ entry_newsletter }}" name="newsletter" value="1" {% if newsletter %}checked{% endif %}></input-switch></div>
       </div>
     </fieldset>
     <div class="text-end">

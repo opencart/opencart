@@ -36,12 +36,14 @@ export default class ReturnForm extends WebComponent {
 			url: 'action.php?route=account/return_form&language=' + local.get('language') + '&token=' + this.#token,
 			data: this.form.getData(),
             handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+                this.form.submitting = true;
             },
             handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+                this.form.submitting = false;
             },
-            handleSuccess: (json) => {
+			handleSuccess: (json) => {
+				console.log('onSuccess', json);
+				
                 // Display error messages
                 if (json.has('error')) {
                     this.form.setError(json.get('error'));
@@ -49,7 +51,7 @@ export default class ReturnForm extends WebComponent {
 
                 // Display success message
                 if (json.has('success')) {
-                    this.form.setSuccess(json.get('success'));
+                    this.form.alert.innerHTML = `<alert type="success">${json.get('success')}</alert>`;
                 }
             },
             handleError: (e) => {

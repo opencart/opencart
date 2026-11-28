@@ -59,7 +59,7 @@ export default class InformationContact extends WebComponent {
 
                 // Display success message
                 if (json.has('success')) {
-                    this.form.alert.innerHTML = `<alert type="success">${json.get('success')}</alert>`;
+                    this.form.setSuccess(json.get('success'));
                 }
             },
             handleError: (e) => {

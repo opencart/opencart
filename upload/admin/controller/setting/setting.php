@@ -201,6 +201,7 @@ class Setting extends \Opencart\System\Engine\Controller {
 		$data['config_gdpr_id'] = $this->config->get('config_gdpr_id');
 		$data['config_gdpr_limit'] = $this->config->get('config_gdpr_limit');
 		$data['config_gdpr_remove_immediate'] = $this->config->get('config_gdpr_remove_immediate');
+		$data['config_gdpr_login'] = $this->config->get('config_gdpr_login');
 
 		// Tax
 		$data['config_tax'] = $this->config->get('config_tax');

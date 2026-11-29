@@ -454,6 +454,11 @@ class Setting extends \Opencart\System\Engine\Controller {
 			'value' => 'review'
 		];
 
+		$data['mail_alerts'][] = [
+			'text'  => $this->language->get('text_mail_gdpr'),
+			'value' => 'gdpr'
+		];
+
 		$data['config_mail_alert_email'] = $this->config->get('config_mail_alert_email');
 
 		// Server

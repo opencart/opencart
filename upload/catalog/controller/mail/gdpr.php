@@ -201,4 +201,90 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			}
 		}
 	}
+
+	/**
+	 * Alert
+	 *
+	 * catalog/model/account/gdpr.editStatus/after
+	 *
+	 * @param string            $route
+	 * @param array<int, mixed> $args
+	 * @param mixed             $output
+	 *
+	 * @throws \Exception
+	 *
+	 * @return void
+	 */
+	public function alert(string &$route, array &$args, &$output): void {
+		if (isset($args[0])) {
+			$gdpr_id = $args[0];
+		} else {
+			$gdpr_id = 0;
+		}
+
+		if (isset($args[1])) {
+			$status = $args[1];
+		} else {
+			$status = 0;
+		}
+
+		// Send to main admin email if GDPR alert email is enabled
+		if ((int)$status === 1 && in_array('gdpr', (array)$this->config->get('config_mail_alert'))) {
+			// GDPR
+			$this->load->model('account/gdpr');
+
+			$gdpr_info = $this->model_account_gdpr->getGdpr((int)$gdpr_id);
+
+			if ($gdpr_info) {
+				$this->load->language('mail/gdpr_alert');
+
+				$store_name = html_entity_decode($this->config->get('config_name'), ENT_QUOTES, 'UTF-8');
+
+				$subject = sprintf($this->language->get('text_subject'), $store_name);
+
+				$data['email'] = $gdpr_info['email'];
+				$data['action'] = $this->language->get('text_' . $gdpr_info['action']);
+
+				if (isset($gdpr_info['date_added'])) {
+					$data['date_added'] = $gdpr_info['date_added'];
+				} else {
+					$data['date_added'] = '';
+				}
+
+				$data['store'] = $store_name;
+				$data['store_url'] = $this->config->get('config_url');
+
+				if ($this->config->get('config_mail_engine')) {
+					$mail_option = [
+						'parameter'     => $this->config->get('config_mail_parameter'),
+						'smtp_hostname' => $this->config->get('config_mail_smtp_hostname'),
+						'smtp_username' => $this->config->get('config_mail_smtp_username'),
+						'smtp_password' => html_entity_decode($this->config->get('config_mail_smtp_password'), ENT_QUOTES, 'UTF-8'),
+						'smtp_port'     => $this->config->get('config_mail_smtp_port'),
+						'smtp_timeout'  => $this->config->get('config_mail_smtp_timeout')
+					];
+
+					$mail = new \Opencart\System\Library\Mail($this->config->get('config_mail_engine'), $mail_option);
+					$mail->setTo($this->config->get('config_email'));
+					$mail->setFrom($this->config->get('config_email'));
+					$mail->setSender($store_name);
+					$mail->setSubject($subject);
+					$mail->setHtml($this->load->view('mail/gdpr_alert', $data));
+					$mail->send();
+
+					// Send to additional alert emails if GDPR alert email is enabled
+					$emails = explode(',', (string)$this->config->get('config_mail_alert_email'));
+
+					foreach ($emails as $email) {
+						$email = trim($email);
+
+						if (oc_strlen($email) && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+							$mail->setTo($email);
+							$mail->send();
+						}
+					}
+				}
+			}
+		}
+	}
 }

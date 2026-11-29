@@ -148,6 +148,12 @@ class Upgrade5 extends \Opencart\System\Engine\Controller {
 			];
 
 			$events[] = [
+				'code'    => 'mail_gdpr_alert',
+				'trigger' => 'catalog/model/account/gdpr.editStatus/after',
+				'action'  => 'mail/gdpr.alert'
+			];
+
+			$events[] = [
 				'code'    => 'statistics_review_add',
 				'trigger' => 'catalog/model/catalog/review.addReview/after',
 				'action'  => 'event/statistics.addReview'

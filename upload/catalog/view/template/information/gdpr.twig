@@ -18,7 +18,7 @@
           <div class="mb-3">
             <p><label for="input-email" class="form-check-label">{{ text_email }}</label></p>
             <div class="input-group">
-              <input type="text" name="email" value="{{ email }}" placeholder="{{ entry_email }}" id="input-email" class="form-control"/>
+              <input type="text" name="email" value="{{ email }}" placeholder="{{ entry_email }}" id="input-email" class="form-control"{% if gdpr_login %} readonly{% endif %}/>
               <div class="input-group-text"><i class="fa-solid fa-envelope"></i></div>
             </div>
             <div id="error-email" class="invalid-feedback"></div>

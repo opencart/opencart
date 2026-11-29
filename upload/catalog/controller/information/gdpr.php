@@ -18,6 +18,13 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		$information_info = $this->model_catalog_information->getInformation((int)$this->config->get('config_gdpr_id'));
 
 		if ($information_info) {
+			// Only allow logged in customers to make GDPR requests
+			if ($this->config->get('config_gdpr_login') && !$this->customer->isLogged()) {
+				$this->session->data['redirect'] = $this->url->link('information/gdpr', 'language=' . $this->config->get('config_language'));
+
+				$this->response->redirect($this->url->link('account/login', 'language=' . $this->config->get('config_language'), true));
+			}
+
 			$this->load->language('information/gdpr');
 
 			$this->document->setTitle($this->language->get('heading_title'));
@@ -41,6 +48,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			$data['gdpr'] = $this->url->link('information/information', 'language=' . $this->config->get('config_language') . '&information_id=' . $information_info['information_id']);
 
 			$data['email'] = $this->customer->getEmail();
+			$data['gdpr_login'] = $this->config->get('config_gdpr_login');
 			$data['store'] = $this->config->get('config_name');
 			$data['limit'] = $this->config->get('config_gdpr_limit');
 
@@ -106,6 +114,22 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		];
 
 		$post_info = $this->request->post + $required;
+
+		// Only allow logged in customers to make GDPR requests for their own account
+		if ($this->config->get('config_gdpr_login')) {
+			if (!$this->customer->isLogged()) {
+				$this->session->data['redirect'] = $this->url->link('information/gdpr', 'language=' . $this->config->get('config_language'));
+
+				$json['redirect'] = $this->url->link('account/login', 'language=' . $this->config->get('config_language'), true);
+
+				$this->response->addHeader('Content-Type: application/json');
+				$this->response->setOutput(json_encode($json));
+
+				return;
+			}
+
+			$post_info['email'] = $this->customer->getEmail();
+		}
 
 		// Validate E-Mail
 		if (!oc_validate_email($post_info['email'])) {

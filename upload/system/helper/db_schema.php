@@ -7944,5 +7944,104 @@ function oc_db_schema() {
 		'collate' => 'utf8mb4_unicode_ci'
 	];
 
+	$tables[] = [
+		'name'  => 'withdrawal',
+		'field' => [
+			[
+				'name'           => 'withdrawal_id',
+				'type'           => 'int(11)',
+				'auto_increment' => true
+			],
+			[
+				'name'    => 'store_id',
+				'type'    => 'int(11)',
+				'default' => '0'
+			],
+			[
+				'name' => 'order_id',
+				'type' => 'int(11)'
+			],
+			[
+				'name'    => 'language_id',
+				'type'    => 'int(11)',
+				'default' => '0'
+			],
+			[
+				'name' => 'declaration',
+				'type' => 'text'
+			],
+			[
+				'name'    => 'customer_notified',
+				'type'    => 'tinyint(1)',
+				'default' => '0'
+			],
+			[
+				'name'    => 'store_notified',
+				'type'    => 'tinyint(1)',
+				'default' => '0'
+			],
+			[
+				'name' => 'date_added',
+				'type' => 'datetime'
+			]
+		],
+		'primary' => [
+			'withdrawal_id'
+		],
+		'index'   => [
+			[
+				'name' => 'order_id',
+				'key'  => [
+					'order_id'
+				]
+			]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
+		'name'  => 'withdrawal_product',
+		'field' => [
+			[
+				'name'           => 'withdrawal_product_id',
+				'type'           => 'int(11)',
+				'auto_increment' => true
+			],
+			[
+				'name' => 'withdrawal_id',
+				'type' => 'int(11)'
+			],
+			[
+				'name' => 'order_product_id',
+				'type' => 'int(11)'
+			],
+			[
+				'name' => 'name',
+				'type' => 'varchar(255)'
+			],
+			[
+				'name'    => 'quantity',
+				'type'    => 'int(4)',
+				'default' => '0'
+			]
+		],
+		'primary' => [
+			'withdrawal_product_id'
+		],
+		'index'   => [
+			[
+				'name' => 'withdrawal_id',
+				'key'  => [
+					'withdrawal_id'
+				]
+			]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
 	return $tables;
 }

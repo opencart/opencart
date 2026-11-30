@@ -1,0 +1,81 @@
+{{ header }}
+<div id="information-withdrawal" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <h1>{{ heading_title }}</h1>
+      <p>{{ text_intro }}</p>
+      {% if warning %}
+        <div class="alert alert-danger">{{ warning }}</div>
+      {% endif %}
+      {% if step == 'disabled' %}
+        <p>{{ text_disabled }}</p>
+      {% elseif step == 'lookup' %}
+        <p>{{ text_lookup }}</p>
+        <form action="{{ action_lookup }}" method="post">
+          <div class="mb-3">
+            <label for="input-order" class="form-label">{{ entry_order }}</label>
+            <input type="text" name="order_id" value="" id="input-order" class="form-control" inputmode="numeric"/>
+          </div>
+          <div class="mb-3">
+            <label for="input-email" class="form-label">{{ entry_email }}</label>
+            <input type="email" name="email" value="" id="input-email" class="form-control"/>
+          </div>
+          <input type="hidden" name="token" value="{{ token }}"/>
+          <button type="submit" class="btn btn-primary">{{ button_lookup }}</button>
+        </form>
+      {% elseif step == 'products' %}
+        <p>{{ text_products }}</p>
+        <form action="{{ action_review }}" method="post">
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>{{ text_product }}</th>
+                  <th class="text-end">{{ text_ordered }}</th>
+                  <th class="text-end" style="width: 12rem;">{{ text_withdraw }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for product in products %}
+                  <tr>
+                    <td>{{ product.name }}</td>
+                    <td class="text-end">{{ product.quantity }}</td>
+                    <td class="text-end"><input type="number" name="quantity[{{ product.order_product_id }}]" value="" min="0" max="{{ product.quantity }}" class="form-control"/></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div class="form-check mb-3">
+            <input type="checkbox" name="all" value="1" id="input-all" class="form-check-input"/>
+            <label for="input-all" class="form-check-label">{{ text_all }}</label>
+          </div>
+          <input type="hidden" name="token" value="{{ token }}"/>
+          <button type="submit" class="btn btn-primary">{{ button_review }}</button>
+        </form>
+      {% elseif step == 'review' %}
+        <p>{{ text_review }}</p>
+        <pre class="border rounded p-3">{{ declaration }}</pre>
+        <form action="{{ action_confirm }}" method="post">
+          <input type="hidden" name="token" value="{{ token }}"/>
+          <a href="{{ back }}" class="btn btn-light">{{ button_back }}</a>
+          <button type="submit" class="btn btn-primary">{{ button_confirm }}</button>
+        </form>
+      {% elseif step == 'done' %}
+        <div class="alert alert-success">{{ text_done }}</div>
+        <pre class="border rounded p-3">{{ declaration }}</pre>
+        {% if mailed %}
+          <p>{{ text_done_note }}</p>
+        {% else %}
+          <p>{{ text_mail_failed }}</p>
+        {% endif %}
+      {% endif %}
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+{{ footer }}

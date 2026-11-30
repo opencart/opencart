@@ -207,6 +207,13 @@ class Upgrade12 extends \Opencart\System\Engine\Controller {
 			$this->removeByName($dir_opencart, 'ddos');
 			$this->removeByNameFromDB('ddos');
 
+			// Invoice retention. 0 keeps the single GDPR clock until the merchant sets the years.
+			$fiscal_query = $this->db->query("SELECT `setting_id` FROM `" . DB_PREFIX . "setting` WHERE `store_id` = '0' AND `key` = 'config_gdpr_fiscal_limit'");
+
+			if (!$fiscal_query->num_rows) {
+				$this->db->query("INSERT INTO `" . DB_PREFIX . "setting` SET `store_id` = '0', `code` = 'config', `key` = 'config_gdpr_fiscal_limit', `value` = '0', `serialized` = '0'");
+			}
+
 		} catch (\ErrorException $exception) {
 			$json['error'] = sprintf($this->language->get('error_exception'), $exception->getCode(), $exception->getMessage(), $exception->getFile(), $exception->getLine());
 		}

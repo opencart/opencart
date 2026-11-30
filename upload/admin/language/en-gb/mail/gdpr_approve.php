@@ -12,4 +12,5 @@ $_['text_thanks']  = 'Thanks,';
 $_['text_gdpr_immediate']   = 'Your GDPR data deletion request has been approved and your account has now been deleted.';
 $_['text_q_immediate']      = 'Q. Why do you still keep some of my order details?';
 $_['text_a_immediate']      = 'A. Orders and returns from the last <strong>%s days</strong> are kept, cut down to what is needed, only so any fraud detection, chargebacks or refunds can be processed. They are anonymised once that time has passed. Please contact us about any disputes.';
+$_['text_a_fiscal']         = 'A. Orders and returns from the last <strong>%s days</strong> are kept so any fraud detection, chargebacks or refunds can be processed. The buyer\'s name and address stay on the invoice until 31 December of the order\'s calendar year plus <strong>%s years</strong>, because tax law still requires that record. The account is already deleted, and these orders are not attached to a later registration. Please contact us about any disputes.';
 $_['text_delete_immediate'] = 'You will receive an email when these records have been anonymised.';

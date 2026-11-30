@@ -1,4 +1,7 @@
 <?php
+// Text
+$_['text_success']   = 'Success: You are now logged in!';
+
 // Error
 $_['error_token']    = 'Achtung: Ungültige Token-Sitzung. Bitte erneut anmelden!';
 $_['error_login']    = 'Achtung: Keine Übereinstimmung für E-Mail-Adresse und/oder Passwort.';

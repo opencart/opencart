@@ -135,23 +135,21 @@ export class InputText extends WebComponent {
 		this.input.toggleAttribute('readonly', value !== null);
 	}
 
-	reset() { 
-		this.input.classList.remove('is-invalid');
-
-		this.internal.states.delete('invalid');
-	}
-
 	setError(error) {
-		//this.input.setCustomValidity(error);
+		if (error == '') {
+			this.error.textContent = '';
 
-        this.input.classList.toggle('is-invalid', !!error);
+			this.input.classList.remove('is-invalid');
 
-        this.error.textContent = error ?? '';
-
-		if (error) {
-			this.internal.states.add('invalid');
-		} else {
 			this.internal.states.delete('invalid');
+		} else { 
+			this.input.classList.toggle('is-invalid', true);
+
+			this.error.textContent = error;
+
+			this.internal.states.add('invalid');
+			
+			//this.input.setCustomValidity(error);
 		}
 	}
 

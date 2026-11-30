@@ -83,8 +83,8 @@ export class InputTextarea extends WebComponent {
 
     render() {
 		return `
-			<label @ref="label" for="input">${this.label}</label>
-			<textarea name="${this.name}"${this.label ? ` placeholder="${this.label}"` : ``}  id="input"${this.disabled ? ` disabled` : ``}${this.readonly ? ` readonly` : ``}${this.required ? ` required` : ''} @ref="input" @input="onInput" @change="onChange" class="form-control">${this.value}</textarea>
+			<label @ref="label" for="input-textarea">${this.label}</label>
+			<textarea name="${this.name}"${this.label ? ` placeholder="${this.label}"` : ``}  id="input-textarea"${this.disabled ? ` disabled` : ``}${this.readonly ? ` readonly` : ``}${this.required ? ` required` : ''} @ref="input" @input="onInput" @change="onChange" class="form-control">${this.value}</textarea>
 			<div @ref="error" class="invalid-feedback"></div>
 		`;
 	}
@@ -121,22 +121,22 @@ export class InputTextarea extends WebComponent {
 		this.input.toggleAttribute('readonly', value !== null);
 	}
 
-	reset() { 
-		this.input.classList.remove('is-invalid');
-
-		this.internal.states.delete('invalid');
-	}
-	
     // Updates the field in place, so nothing the user typed (or focus) is lost.
     setError(error) {
-        this.input.classList.toggle('is-invalid', !!error);
+		if (error == '') {
+			this.error.textContent = '';
 
-        this.error.textContent = error ?? '';
+			this.input.classList.remove('is-invalid');
 
-		if (error) {
-			this.internal.states.add('invalid');
-		} else {
 			this.internal.states.delete('invalid');
+		} else { 
+			this.input.classList.toggle('is-invalid', true);
+
+			this.error.textContent = error;
+
+			this.internal.states.add('invalid');
+			
+			//this.input.setCustomValidity(error);
 		}
     }
 }

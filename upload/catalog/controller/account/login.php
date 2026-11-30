@@ -29,7 +29,7 @@ class Login extends \Opencart\System\Engine\Controller {
 		$this->customer->logout();
 
 		if (!isset($this->request->get['login_token']) || !isset($this->session->data['login_token']) || ($this->request->get['login_token'] != $this->session->data['login_token'])) {
-			$json['redirect'] = $this->url->link('account/login', 'language=' . $this->config->get('config_language'), true);
+			$json['error']['warning'] = $this->language->get('error_token');
 		}
 
 		if (!$json) {
@@ -57,6 +57,8 @@ class Login extends \Opencart\System\Engine\Controller {
 		}
 
 		if (!$json) {
+			$json['success'] = $this->language->get('text_success');
+
 			// Unset any previous data stored in the session.
 			unset($this->session->data['order_id']);
 			unset($this->session->data['shipping_method']);
@@ -96,18 +98,21 @@ class Login extends \Opencart\System\Engine\Controller {
 
 			$this->model_account_customer->deleteLoginAttempts($post_info['email']);
 			
+			$this->load->model('account/address');
+			$this->load->model('account/wishlist');
+
 			// Return the details of signing up
 			$json['customer'] = [
-				'customer_id'       => $customer_id,
-				'customer_group_id' => $customer_group_id,
-				'firstname'         => $post_info['firstname'],
-				'lastname'          => $post_info['lastname'],
-				'email'             => $post_info['email'],
-				'telephone'         => $post_info['telephone'],
-				'newsletter'        => $post_info['newsletter'],
+				'customer_id'       => $customer_info['customer_id'],
+				'customer_group_id' => $customer_info['customer_group_id'],
+				'firstname'         => $customer_info['firstname'],
+				'lastname'          => $customer_info['lastname'],
+				'email'             => $customer_info['email'],
+				'telephone'         => $customer_info['telephone'],
+				'newsletter'        => $customer_info['newsletter'],
 				'products'          => $this->cart->getProducts(),
-				'addresses'         => $this->model_account_customer->getAddresses(),
-				'wishlist'          => $this->model_account_wishlist->getWishlist(),
+				'addresses'         => $this->model_account_address->getAddresses($customer_info['customer_id']),
+				'wishlist'          => $this->model_account_wishlist->getWishlist($customer_info['customer_id']),
 				'token'             => $this->session->data['customer_token']
 			];
 		}

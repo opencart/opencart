@@ -11,16 +11,14 @@ let items = [];
 
 //session.delete('cart');
 
-if (session.has('cart')) {
-    items = await session.get('cart');
-}
-
 export default class Cart {
     static #instance = null;
     #data = new Map();
     #items = new Map();
 
-    constructor() {
+	constructor() {
+		if (session.has('cart')) session.get('cart').then(cart => items = cart);
+
         for (let item of items) {
             this.add(item.product_id, item.quantity, [...item.option], item.subscription_plan_id);
         }

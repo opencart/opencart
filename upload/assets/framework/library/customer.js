@@ -20,7 +20,7 @@ export default class Customer {
     logout() {
 		this.#data.clear();
 		
-        session.remove('customer');
+        session.delete('customer');
     }
 
     isLogged() {

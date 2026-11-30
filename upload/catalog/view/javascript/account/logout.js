@@ -2,7 +2,7 @@ import { WebComponent } from '../index.js';
 import { loader, ajax, cart, customer, local } from '../index.js';
 
 // Language
-const language = await loader.language('account/login');
+const language = await loader.language('account/logout');
 
 export default class AccountLogout extends WebComponent {
 	static formAssociated = true;
@@ -11,8 +11,10 @@ export default class AccountLogout extends WebComponent {
         return loader.template('account/logout', [ language ]);
     }
 
-    async handleConnect(e) {
-        e.preventDefault();
+	async handleConnect() {
+		console.log('handleConnect called');
+		
+		customer.logout();
 
 		await ajax.get({
 			url: 'action.php?route=account/logout&language=' + local.get('language'),
@@ -23,8 +25,6 @@ export default class AccountLogout extends WebComponent {
 
                 // Display success message
                 if (json.has('success')) {
-                    this.form.setSuccess(json.get('success'));
-
 					this.global.get('header').update();
 					this.global.get('content').update();
 					this.global.get('footer').update();

@@ -1,6 +1,9 @@
 import { WebComponent } from '../index.js';
 import { loader, ajax, local, customer } from '../index.js';
 
+// Config
+const config = await loader.config('default');
+
 // Language
 const language = await loader.language('information/gdpr');
 
@@ -8,8 +11,12 @@ export default class InformationGdpr extends WebComponent {
 	static formAssociated = true;
 	#token = '';
 
-    async render() {
-        return loader.template('information/gdpr', [ language ]);
+	async render() {
+		let data = new Map();
+		
+		data.set('email', customer.getEmail());
+
+        return loader.template('information/gdpr', [ language, config, data ]);
 	}
 	
 	async handleConnect() {
@@ -47,7 +54,6 @@ export default class InformationGdpr extends WebComponent {
                     this.form.setError(json.get('error'));
                 }
 
-                // Display success message
                 if (json.has('success')) {
                     this.form.setSuccess(json.get('success'));
                 }

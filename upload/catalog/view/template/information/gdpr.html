@@ -1,7 +1,8 @@
 <h1>{{ heading_title }}</h1>
-<p>{{ text_gdpr | format: store, gdpr, title }}</p>
+<p>{{ text_gdpr | format: config_name, 'gdpr', title }}</p>
 <form-submit @ref="form" @custom-submit="handleSubmit">
   <template>
+    <div @ref="alert"></div>
     <fieldset>
       <legend id="account">{{ text_verification }}</legend>
       <div class="mb-3">
@@ -28,9 +29,9 @@
       <div id="collapse-remove" class="alert alert-warning collapse">
         <p><i class="fa-solid fa-triangle-exclamation"></i> {{ text_warning }}</p>
         <ul>
-          <li>{{ text_access | format: store }}</li>
+          <li>{{ text_access | format: config_name }}</li>
           <li>{{ text_history }}</li>
-          <li>{{ text_limit | format: limit }}</li>
+          <li>{{ text_limit | format: config_gdpr_limit }}</li>
         </ul>
       </div>
     </fieldset>

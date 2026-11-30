@@ -30,12 +30,10 @@ class Logout extends \Opencart\System\Engine\Controller {
 			unset($this->session->data['payment_methods']);
 			unset($this->session->data['comment']);
 			unset($this->session->data['coupon']);
-			unset($this->session->data['reward']);
-
-			$json['success'] = $this->language->get('text_success');
-
 		}
 		
+		$json['success'] = $this->language->get('text_success');
+
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
 	}

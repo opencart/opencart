@@ -3,7 +3,7 @@
 <form-submit @ref="form" @custom-submit="handleSubmit">
   <template>
     <div {% if not success %}hidden{% endif %}><i class="bi bi-check-circle"></i> {{ text_success }}</div>
-    <div {% if success %}hidden{% endif %}>
+    <div {% if not success %}hidden{% endif %}>
       <fieldset>
         <legend>{{ text_order }}</legend>
         <div class="mb-3">
@@ -16,37 +16,30 @@
       <fieldset>
         <legend>{{ text_customer }}</legend>
         <div class="mb-3">
-          <form-label for="input-firstname">{{ entry_firstname }}</form-label>
-          <input-text id="input-firstname" label="{{ entry_firstname }}" name="firstname" value="{{ firstname }}" required></input-text>
+          <input-text label="{{ entry_firstname }}" name="firstname" value="{{ firstname }}" required></input-text>
         </div>
         <div class="mb-3">
-          <form-label for="input-lastname">{{ entry_lastname }}</form-label>
-          <input-text id="input-lastname" label="{{ entry_lastname }}" name="lastname" value="{{ lastname }}" required></input-text>
+          <input-text label="{{ entry_lastname }}" name="lastname" value="{{ lastname }}" required></input-text>
         </div>
         <div class="mb-3">
-          <form-label for="input-email">{{ entry_email }}</form-label>
-          <input-email id="input-email" label="{{ entry_email }}" name="email" value="{{ email }}" required></input-email>
+          <input-email label="{{ entry_email }}" name="email" value="{{ email }}" required></input-email>
         </div>
         {% if config_telephone_status %}
         <div class="mb-3">
-          <form-label for="input-telephone">{{ entry_telephone }}</form-label>
-          <input-tel id="input-telephone" label="{{ entry_telephone }}" name="telephone" value="{{ telephone }}" {% if config_telephone_required %} required{% endif %}></input-tel>
+          <input-tel label="{{ entry_telephone }}" name="telephone" value="{{ telephone }}" {% if config_telephone_required %} required{% endif %}></input-tel>
         </div>
         {% endif %}
       </fieldset>
       <fieldset>
         <legend>{{ text_product }}</legend>
         <div class="mb-3">
-          <form-label for="input-product">{{ entry_product }}</form-label>
-          <input type="hidden" name="product_id" value="{{ product_id }}" />
           <input-autocomplete label="{{ entry_product }}" name="product" value="" required></input-autocomplete>
+          <input type="hidden" name="product_id" value="{{ product_id }}" />
         </div>
         <div class="mb-3">
-          <form-label for="input-model">{{ entry_model }}</form-label>
           <input-text id="input-model" label="{{ entry_model }}" name="model" value="" required></input-text>
         </div>
         <div class="mb-3">
-          <form-label for="input-quantity">{{ entry_quantity }}</form-label>
           <input-number id="input-quantity" label="{{ entry_quantity }}" name="quantity" value="1" required></input-number>
         </div>
         <div class="row mb-3">

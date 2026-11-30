@@ -18,7 +18,7 @@ export default class ReturnForm extends WebComponent {
 
 		data.set('success', !customer.isLogged());
 
-        return loader.template('account/return_form', [ language, data ]);
+        return loader.template('account/return_form', [ language, config, data ]);
     }
 
     async handleConnect() {
@@ -33,7 +33,7 @@ export default class ReturnForm extends WebComponent {
         e.preventDefault();
 
 		await ajax.post({
-			url: 'action.php?route=account/return_form&language=' + local.get('language') + '&token=' + this.#token,
+			url: 'action.php?route=account/returns.save&language=' + local.get('language') + '&token=' + this.#token,
 			data: this.form.getData(),
             handleSend: () => {
                 this.form.submitting = true;
@@ -44,14 +44,12 @@ export default class ReturnForm extends WebComponent {
 			handleSuccess: (json) => {
 				console.log('onSuccess', json);
 				
-                // Display error messages
                 if (json.has('error')) {
                     this.form.setError(json.get('error'));
                 }
 
-                // Display success message
-                if (json.has('success')) {
-                    this.form.alert.innerHTML = `<alert type="success">${json.get('success')}</alert>`;
+				if (json.has('success')) {
+					this.form.setSuccess(json.get('success'));
                 }
             },
             handleError: (e) => {

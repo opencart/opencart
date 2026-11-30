@@ -1,4 +1,7 @@
 <?php
+// Text
+$_['text_success']   = 'Success: You are now logged in!';
+
 // Error
 $_['error_token']    = 'Warning: Invalid token session. Please login again!';
 $_['error_login']    = 'Warning: No match for E-Mail Address and/or Password.';

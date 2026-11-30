@@ -20,6 +20,9 @@
         <ul class="list-unstyled">
           <li><a href="{{ contact }}">{{ text_contact }}</a></li>
           <li><a href="{{ return }}">{{ text_return }}</a></li>
+          {% if withdrawal %}
+            <li><a href="{{ withdrawal }}">{{ text_withdrawal }}</a></li>
+          {% endif %}
           {% if gdpr %}
             <li><a href="{{ gdpr }}">{{ text_gdpr }}</a></li>
           {% endif %}

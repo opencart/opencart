@@ -57,6 +57,7 @@ $_['text_product']             = 'Produits';
 $_['text_reports']             = 'Rapports';
 $_['text_review']              = 'Avis';
 $_['text_return']              = 'Retours';
+$_['text_withdrawal']          = 'Rétractations';
 $_['text_return_action']       = 'Actions de Retour';
 $_['text_return_reason']       = 'Raisons de Retour';
 $_['text_return_status']       = 'Statuts de Retour';

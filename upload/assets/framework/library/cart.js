@@ -7,21 +7,17 @@ import { weight } from './weight.js';
 // Config
 const config = await loader.config('default');
 
-let items = [];
-
-//session.delete('cart');
-
 export default class Cart {
     static #instance = null;
     #data = new Map();
     #items = new Map();
 
 	constructor() {
-		if (session.has('cart')) session.get('cart').then(cart => items = cart);
-
-        for (let item of items) {
-            this.add(item.product_id, item.quantity, [...item.option], item.subscription_plan_id);
-        }
+		if (session.has('cart')) session.get('cart').then(items => {
+			for (let item of items) {
+				this.add(item.product_id, item.quantity, [...item.option], item.subscription_plan_id);
+			}
+		});
     }
 
     async add(product_id, quantity, option, subscription_plan_id) {

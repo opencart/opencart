@@ -68,7 +68,7 @@ customElements.define('form-submit', class extends WebComponent {
 	}
 
 	setSuccess(success) {
-		this.alert.innerHTML = `<ui-alert type="success">${success}</ui-alert>`;
+		if (this.alert) this.alert.innerHTML = `<ui-alert type="success">${success}</ui-alert>`;
 
 		let inputs = this.getInputs();
 
@@ -78,15 +78,15 @@ customElements.define('form-submit', class extends WebComponent {
 	}
 
 	setError(error) {
-		this.alert.innerHTML = ``;
+		if (this.alert) this.alert.innerHTML = ``;
 
 		if (typeof error === 'string') {
-			this.alert.innerHTML = `<ui-alert type="error">${error}</ui-alert>`;
+			if (this.alert) this.alert.innerHTML = `<ui-alert type="error">${error}</ui-alert>`;
 						
 			return;
 		}
 
-		if (error.warning) this.alert.innerHTML = `<ui-alert type="warning">${error.warning}</ui-alert>`;
+		if (error.warning && this.alert) this.alert.innerHTML = `<ui-alert type="warning">${error.warning}</ui-alert>`;
 		
 		let inputs = this.getInputs();
 		

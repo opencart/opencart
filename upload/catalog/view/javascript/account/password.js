@@ -16,8 +16,7 @@ export default class AccountPassword extends WebComponent {
 
         if (!customer.isLogged()) return;
 
-		await ajax.post({
-			url: 'action.php?route=account/password&language=' + local.get('language') + '&customer_token=' + customer.getToken(),
+		await ajax.post('action.php?route=account/password&language=' + local.get('language') + '&customer_token=' + customer.getToken(), {
 			data: this.form.getData(),
 			handleSend: () => {
                 this.form.submitting = true;

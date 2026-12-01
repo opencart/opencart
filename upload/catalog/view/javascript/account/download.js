@@ -1,11 +1,12 @@
 import { WebComponent } from '../index.js';
 import { loader, customer } from '../index.js';
 
+// Language
 const language = await loader.language('account/download');
 
 export default class AccountDownload extends WebComponent {
-    render() {
-        //if (!customer.isLogged()) return;
+    async render() {
+        if (!customer.isLogged()) return;
 
         let data = new Map();
 

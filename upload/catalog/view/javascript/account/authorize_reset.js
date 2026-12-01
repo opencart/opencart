@@ -30,14 +30,13 @@ export default class AuthorizeReset extends WebComponent {
 
         //if (customer.isLogged()) return;
 
-		await ajax.post({
-			url: 'action.php?route=account/authorize.send&language=' + local.get('language'),
+		await ajax.post('action.php?route=account/authorize.send&language=' + local.get('language'), {
 			data: this.form.getData(),
             handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+                this.form.submitting = true;
             },
             handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+                this.form.submitting = false;
             },
             handleSuccess: (json) => {
                 if (json.has('redirect')) {

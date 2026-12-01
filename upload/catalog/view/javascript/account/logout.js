@@ -15,16 +15,14 @@ export default class AccountLogout extends WebComponent {
 		console.log('handleConnect called');
 		
 		customer.logout();
-
-		await ajax.get({
-			url: 'action.php?route=account/logout&language=' + local.get('language'),
-            handleSuccess: (json) => {
-                if (json.has('error')) {
-                    this.form.setError(json.get('error'));
-                }
-
+		cart.clear();
+		
+		await ajax.get('action.php?route=account/logout&language=' + local.get('language'), {
+			handleSuccess: (json) => {
+				console.log('onSuccess', json);
+				
                 // Display success message
-                if (json.has('success')) {
+				if (json.has('success')) {
 					this.global.get('header').update();
 					this.global.get('content').update();
 					this.global.get('footer').update();

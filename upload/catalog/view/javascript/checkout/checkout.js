@@ -22,7 +22,7 @@ export default class CheckoutCheckout extends WebComponent {
         data.set('shipping', cart.hasShipping());
         data.set('download', cart.hasDownload());
 
-        return loader.template('checkout/checkout', [ data, language, config ]);
+        return loader.template('checkout/checkout', [ language, config, data ]);
     }
 }
 

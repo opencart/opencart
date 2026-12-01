@@ -110,11 +110,12 @@ class Login extends \Opencart\System\Engine\Controller {
 				'email'             => $customer_info['email'],
 				'telephone'         => $customer_info['telephone'],
 				'newsletter'        => $customer_info['newsletter'],
-				'products'          => $this->cart->getProducts(),
 				'addresses'         => $this->model_account_address->getAddresses($customer_info['customer_id']),
 				'wishlist'          => $this->model_account_wishlist->getWishlist($customer_info['customer_id']),
 				'token'             => $this->session->data['customer_token']
 			];
+			
+			$json['products'] = $this->cart->getProducts();
 		}
 
 		$this->response->addHeader('Content-Type: application/json');

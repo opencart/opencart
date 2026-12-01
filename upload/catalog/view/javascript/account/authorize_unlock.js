@@ -30,8 +30,7 @@ export default class AuthorizeUnlock extends WebComponent {
 
         if (customer.isLogged()) return;
 
-		await ajax.post({
-			url: 'action.php?route=account/authorize.send&language=' + local.get('language') + '&authorize_token=' + this.#token,
+		await ajax.post('action.php?route=account/authorize.send&language=' + local.get('language') + '&authorize_token=' + this.#token, {
 			data: this.form.getData(),
             handleSend: () => {
                 this.form.submitting = true;

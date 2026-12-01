@@ -26,8 +26,7 @@ export default class AccountForgotten extends WebComponent {
 
         if (customer.isLogged()) return;
 
-		await ajax.post({
-			url: 'action.php?route=account/forgotten&language=' + local.get('language') + '&token=' + this.#token,
+		await ajax.post('action.php?route=account/forgotten&language=' + local.get('language') + '&token=' + this.#token, {
 			data: this.form.getData(),
             handleSend: () => {
                 this.form.submitting = true;

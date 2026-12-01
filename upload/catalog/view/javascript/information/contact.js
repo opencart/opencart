@@ -41,8 +41,7 @@ export default class InformationContact extends WebComponent {
     async handleSubmit(e) {
         e.preventDefault();
 
-		await ajax.post({
-			url: 'action.php?route=information/contact.send&language=' + local.get('language') + '&contact_token=' + this.#token,
+		await ajax.post('action.php?route=information/contact.send&language=' + local.get('language') + '&contact_token=' + this.#token, {
 			data: this.form.getData(),
 			handleSend: () => {
                 this.form.submitting = true;

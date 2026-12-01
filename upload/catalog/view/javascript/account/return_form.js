@@ -32,8 +32,7 @@ export default class ReturnForm extends WebComponent {
     async handleSubmit(e) {
         e.preventDefault();
 
-		await ajax.post({
-			url: 'action.php?route=account/returns.save&language=' + local.get('language') + '&token=' + this.#token,
+		await ajax.post('action.php?route=account/returns.save&language=' + local.get('language') + '&token=' + this.#token, {
 			data: this.form.getData(),
             handleSend: () => {
                 this.form.submitting = true;

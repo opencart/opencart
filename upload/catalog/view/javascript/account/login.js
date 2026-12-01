@@ -29,8 +29,7 @@ export default class AccountLogin extends WebComponent {
 
 		if (customer.isLogged()) return;
 
-		await ajax.post({
-			url: 'action.php?route=account/login&language=' + local.get('language') + '&login_token=' + this.#token,
+		await ajax.post('action.php?route=account/login&language=' + local.get('language') + '&login_token=' + this.#token, {
 			data: this.form.getData(),
             handleSend: () => {
                 this.form.submitting = true;
@@ -51,8 +50,10 @@ export default class AccountLogin extends WebComponent {
 
                     customer.login(json.get('customer'));
 
-                    if (json.has('products')) {
-
+					if (json.has('products')) {
+						//for (let [ key, value ] of json.get('products')) {
+							//cart.addProduct(value.product_id, value.quantity, value.option, value.subscription_plan_id);
+						//}
 					}
 					
 					this.global.get('header').update();

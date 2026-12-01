@@ -36,13 +36,13 @@ export default class AddressList extends WebComponent {
                 }
 
                 if (json.has('success')) {
-                    this.alert.append('<ui-alert type="success">' + json.get('success') + '</ui-alert>');
+                    this.form.setSuccess(json.get('success'));
 
                     this.update();
                 }
             },
-            handleError: function(xhr, ajaxOptions, thrownError) {
-                console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+            handleError: (e) => {
+                console.log('onError', e);
             }
         });
     }

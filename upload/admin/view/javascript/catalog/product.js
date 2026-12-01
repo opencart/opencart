@@ -494,13 +494,6 @@ $('#option').on('click', '.btn-primary', function() {
 
     $('.modal').remove();
 
-    html = '<div id="modal-option" class="modal fade">';
-    html += '  <div class="modal-dialog">';
-    html += '    <div class="modal-content">';
-    html += '      <div class="modal-header">';
-    html += '        <h5 class="modal-title"><i class="fa-solid fa-pencil"></i> {{ text_option_value|escape('js') }}</h5> <button type="button" class="btn-close" data-bs-dismiss="modal"></button>';
-    html += '      </div>';
-    html += '      <div class="modal-body">';
     html += '        <div class="mb-3">';
     html += '      	   <label for="input-modal-option-value" class="form-label">{{ entry_option_value|escape('js') }}</label>';
     html += '      	   <select name="option_value_id" id="input-modal-option-value" class="form-select">';
@@ -603,9 +596,7 @@ $('#option').on('click', '.btn-primary', function() {
     html += '      <div class="modal-footer">';
     html += '	       <button type="button" id="button-save" data-option-row="' + $(element).attr('data-option-row') + '" data-option-value-row="' + element.option_value_row + '" class="btn btn-primary">{{ button_save|escape('js') }}</button> <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ button_cancel|escape('js') }}</button>';
     html += '      </div>';
-    html += '    </div>';
-    html += '  </div>';
-    html += '</div>';
+
 
     $('body').append(html);
 

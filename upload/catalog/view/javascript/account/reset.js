@@ -23,8 +23,7 @@ export default class AccountReset extends WebComponent {
     async handleSubmit(e) {
         e.preventDefault();
 
-		await ajax.post({
-			url: 'action.php?route=account/reset&language=' + local.get('language') + '&reset_token=' + this.#token,
+		await ajax.post('action.php?route=account/reset&language=' + local.get('language') + '&reset_token=' + this.#token, {
 			data: this.form.getData(),
             handleSend: () => {
                 this.form.submitting = true;

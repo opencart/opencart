@@ -38,8 +38,7 @@ export default class InformationGdpr extends WebComponent {
     async handleSubmit(e) {
         e.preventDefault();
 
-		await ajax.post({
-			url: 'action.php?route=information/gdpr.action&language=' + local.get('language') + '&customer_token=' + customer.getToken(),
+		await ajax.post('action.php?route=information/gdpr.action&language=' + local.get('language') + '&customer_token=' + customer.getToken(), {
 			data: this.form.getData(),
 			handleSend: () => {
                 this.form.submitting = true;

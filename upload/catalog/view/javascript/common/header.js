@@ -19,6 +19,6 @@ customElements.define('common-header', class extends WebComponent {
         data.set('logged', customer.isLogged());
         data.set('wishlist', customer.isLogged() ? customer.getWishlist().length : 0);
 
-        return await loader.template('common/header', [ data, language, config ]);
+        return await loader.template('common/header', [ language, config, data ]);
 	}
 });

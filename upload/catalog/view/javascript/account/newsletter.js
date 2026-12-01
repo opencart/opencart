@@ -20,8 +20,7 @@ export default class AccountNewsletter extends WebComponent {
 
         if (!customer.isLogged()) return;
 
-		await ajax.post({
-			url: 'action.php?route=account/newsletter&language=' + local.get('language') + '&customer_token=' + customer.getToken(),
+		await ajax.post('action.php?route=account/newsletter&language=' + local.get('language') + '&customer_token=' + customer.getToken(), { 
 			data: this.form.getData(),
 			handleSend: () => {
                 this.form.submitting = true;
@@ -34,7 +33,7 @@ export default class AccountNewsletter extends WebComponent {
 								
                 // Display error messages
                 if (json.has('error')) {
-                    this.form.setSuccess(json.get('success'));
+                    this.form.setError(json.get('error'));
                 }
 
                 // Display success message

@@ -81,6 +81,8 @@ class Address extends \Opencart\System\Engine\Controller {
 		}
 
 		if (!$json) {
+			$json['success'] = $this->language->get('text_edit');
+
 			// Address
 			$this->load->model('account/address');
 
@@ -118,8 +120,6 @@ class Address extends \Opencart\System\Engine\Controller {
 					unset($this->session->data['payment_method']);
 					unset($this->session->data['payment_methods']);
 				}
-
-				$json['success'] = $this->language->get('text_edit');
 			}
 		}
 

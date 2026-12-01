@@ -26,8 +26,7 @@ export default class CheckoutCart extends WebComponent {
     async editProduct(e) {
         e.preventDefault();
 
-		await ajax.post({
-			url: 'action.php?route=checkout/cart.add&language=' + local.get('language'),
+		await ajax.post('action.php?route=checkout/cart.add&language=' + local.get('language'), {
 			data: this.form.getData(),
             handleSend: () => {
                 this.form.toggleAttribute('submitting', true);
@@ -63,8 +62,7 @@ export default class CheckoutCart extends WebComponent {
 
         var element = this;
 
-		await ajax.post({
-			url: 'action.php?route=checkout/cart.delete&language=' + local.get('language'),
+		await ajax.post('action.php?route=checkout/cart.delete&language=' + local.get('language'), {
 			data: this.form.getData(),
 			handleSend: () => {
                 this.form.toggleAttribute('submitting', true);

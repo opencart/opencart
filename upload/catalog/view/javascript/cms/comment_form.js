@@ -35,11 +35,8 @@ customElements.define('comment-form', class extends WebComponent {
     async handleSubmit(e) {
         e.preventDefault();
 
-        let form = this.form.getData();
-
-		await ajax.post({
-			url: 'action.php?route=cms/comment',
-			data: form,
+		await ajax.post('action.php?route=cms/comment', {
+			data: this.form.getData(),
             handleSend: () => {
                 this.form.toggleAttribute('submitting', true);
             },

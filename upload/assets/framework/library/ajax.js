@@ -33,12 +33,12 @@ export default class Ajax {
      *   }
      * });
      */
-	async request(option = {}) {
-		if (!option.url) {
+	async request(url, option = {}) {
+		if (!url) {
 			throw new Error('URL is required');
 		};			
 		
-		let url = option.url.startsWith('http') ? option.url : `${document.baseURI}${option.url}`;
+		url = url.startsWith('http') ? url : `${document.baseURI}${url}`;
 
         // Default Config
 		let config = {
@@ -101,46 +101,40 @@ export default class Ajax {
      * @return {Promise<*>} resolves with the parsed response body
      */
     get(url, option = {}) {
-        const query = new URLSearchParams(option.data).toString();
-
-        return this.request({
-            url: query ? `${url}?${query}` : url,
+        return this.request(url, {
             method: 'GET',
             ...option
         });
     }
 
-    post(option = {}) {
-        return this.request({
-            url: option.url,
+    post(url, option = {}) {
+        return this.request(url, {
             method: 'POST',
             body: option.data,
             ...option
         });
     }
 
-    put(option = {}) {
-		return this.request({
-            url: option.url,
+    put(url, option = {}) {
+		return this.request(url, {
             method: 'PUT',
             body: option.data,	
             ...option
         });
     }
 
-    patch(option = {}) {
-        return this.request({
-            url: option.url,
+    patch(url, option = {}) {
+        return this.request(url, {
             method: 'PATCH',
             body: option.data,
             ...option
         });
     }
 
-    delete(option = {}) {
-        return this.request({
-            url: option.url,
+    delete(url, option = {}) {
+        return this.request(url, {
             method: 'DELETE',
+            body: option.data,
             ...option
         });
     }

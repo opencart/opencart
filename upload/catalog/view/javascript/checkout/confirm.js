@@ -24,8 +24,7 @@ customElements.define('checkout-confirm', class extends WebComponent {
     async handleSubmit(e) {
         e.preventDefault();
 
-		await ajax.post({
-			url: 'action.php?route=checkout/cart.add&language=' + local.get('language'),
+		await ajax.post('action.php?route=checkout/cart.add&language=' + local.get('language'), {
 			data: this.form.getData(),
             handleSend: () => {
                 this.form.toggleAttribute('submitting', true);

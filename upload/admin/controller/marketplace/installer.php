@@ -28,12 +28,16 @@ class Installer extends \Opencart\System\Engine\Controller {
 			'href' => $this->url->link('marketplace/installer', 'user_token=' . $this->session->data['user_token'])
 		];
 
-		// Use the configuration option to get the max file size both from upload_max_filesize and post_max_size
-		$upload_max_filesize = min(((int)preg_filter('/[^0-9]/', '', ini_get('upload_max_filesize')) * 1024 * 1024), ((int)preg_filter('/[^0-9]/', '', ini_get('post_max_size')) * 1024 * 1024));
+		$upload_max_filesize = $this->parseIniQuantity((string)ini_get('upload_max_filesize'));
+		$post_max_size = $this->parseIniQuantity((string)ini_get('post_max_size'));
+
+		// Non-positive limits are disabled for multipart uploads. The POST limit
+		// includes multipart overhead, so this is an upper bound on the file size.
+		$upload_max_filesize = min($upload_max_filesize > 0 ? $upload_max_filesize : PHP_INT_MAX, $post_max_size > 0 ? $post_max_size : PHP_INT_MAX);
 
 		$data['error_upload_size'] = sprintf($this->language->get('error_upload_size'), $upload_max_filesize / 1024 / 1024);
 
-		$data['config_file_max_size'] =  $upload_max_filesize;
+		$data['config_file_max_size'] = $upload_max_filesize;
 
 		$data['upload'] = $this->url->link('tool/installer.upload', 'user_token=' . $this->session->data['user_token']);
 
@@ -818,5 +822,32 @@ class Installer extends \Opencart\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Parse an INI size quantity in bytes.
+	 *
+	 * @param string $value
+	 *
+	 * @return int
+	 */
+	private function parseIniQuantity(string $value): int {
+		if (function_exists('ini_parse_quantity')) {
+			// PHP has already diagnosed invalid INI settings when loading them.
+			return @ini_parse_quantity($value);
+		}
+
+		// PHP 8.1 uses a base-0 integer prefix and a final K, M or G suffix.
+		// Shifts retain the native integer width without converting to float.
+		preg_match('/^\s*[+-]?(?:0[xX][0-9a-fA-F]+|0[0-7]*|[1-9][0-9]*)/', $value, $matches);
+
+		$number = intval($matches[0] ?? '0', 0);
+
+		return $number << match (strtolower(substr($value, -1))) {
+			'g'     => 30,
+			'm'     => 20,
+			'k'     => 10,
+			default => 0
+		};
 	}
 }

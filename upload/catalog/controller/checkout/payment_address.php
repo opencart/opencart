@@ -15,7 +15,7 @@ class PaymentAddress extends \Opencart\System\Engine\Controller {
 		$this->load->language('checkout/payment_address');
 
 		$data['error_upload_size'] = sprintf($this->language->get('error_upload_size'), $this->config->get('config_file_max_size'));
-		$data['config_file_max_size'] = ((int)$this->config->get('config_file_max_size') * 1024 * 1024);
+		$data['config_file_max_size'] = (int)((float)$this->config->get('config_file_max_size') * 1024 * 1024);
 
 		$this->session->data['upload_token'] = oc_token(32);
 

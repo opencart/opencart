@@ -5878,6 +5878,15 @@ function oc_db_schema() {
 				'field' => 'customer_group_id'
 			]
 		],
+		'index' => [
+			[
+				'name' => 'product_id',
+				'key'  => [
+					'product_id',
+					'customer_group_id'
+				]
+			]
+		],
 		'engine'  => 'InnoDB',
 		'charset' => 'utf8mb4',
 		'collate' => 'utf8mb4_unicode_ci'

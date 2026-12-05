@@ -99,6 +99,28 @@ namespace {
 				$receipt['stage'] = 'tls';
 				$receipt['outcome'] = $mode === 'starttls' ? 'rejected' : 'disconnected';
 				fwrite($socket, $mode === 'starttls' ? "550 SYNTHETIC-RAW-RESPONSE\r\n" : "220 start TLS\r\n");
+
+				if ($mode === 'tls') {
+					// Consume ClientHello before sending a bad record, so a TCP reset
+					// cannot hide the native TLS diagnostic behind a plain disconnect.
+					$header = '';
+					while (strlen($header) < 5) {
+						$part = fread($socket, 5 - strlen($header));
+						if ($part === false || $part === '') { break; }
+						$header .= $part;
+					}
+					$length = strlen($header) === 5 ? unpack('n', substr($header, 3, 2))[1] : 0;
+					$hello = '';
+
+					while (strlen($hello) < $length) {
+						$part = fread($socket, $length - strlen($hello));
+						if ($part === false || $part === '') { break; }
+						$hello .= $part;
+					}
+
+					if (!$length || strlen($hello) !== $length) { exit(5); }
+					fwrite($socket, "SYNTHETIC-RAW-RESPONSE\r\n");
+				}
 				break;
 			} elseif ($line === 'AUTH LOGIN') {
 				$auth = 1;
@@ -180,9 +202,9 @@ namespace {
 
 	function observe(callable $operation): array {
 		$warnings = [];
-		set_error_handler(function(int $severity) use (&$warnings): bool {
+		set_error_handler(function(int $severity, string $message) use (&$warnings): bool {
 			if (error_reporting() & $severity) {
-				$warnings[] = $severity;
+				$warnings[] = ['severity' => $severity, 'message' => $message];
 			}
 
 			return true;
@@ -325,7 +347,12 @@ namespace {
 			$error = $observed['error'];
 			check($report, 'SMTP/' . $mode . '/RESULT', $accepted ? 'accepted' : 'transport', $error ? (is_a($error, $transport) ? 'transport' : get_class($error)) : ($observed['result'] === true ? 'accepted' : 'other'));
 			check($report, 'SMTP/' . $mode . '/MESSAGE', $message, $error ? $error->getMessage() : '');
-			check($report, 'SMTP/' . $mode . '/WARNINGS', [], $observed['warnings']);
+			if ($mode === 'tls') {
+				check($report, 'SMTP/' . $mode . '/WARNINGS', true, (bool)$observed['warnings'] && count(array_filter($observed['warnings'],
+					fn(array $warning): bool => $warning['severity'] === E_WARNING && str_starts_with($warning['message'], 'stream_socket_enable_crypto():'))) === count($observed['warnings']));
+			} else {
+				check($report, 'SMTP/' . $mode . '/WARNINGS', [], $observed['warnings']);
+			}
 			check($report, 'SMTP/' . $mode . '/RECEIPT', ['stage' => $stage, 'outcome' => $outcome, 'recipients' => $recipients, 'accepted' => $accepted], $receipt);
 			check($report, 'SMTP/' . $mode . '/EXCEPTION_COMPATIBLE', true, !$error || $error instanceof Exception);
 		}
@@ -336,7 +363,8 @@ namespace {
 		$observed = observe(fn() => makeMail('smtp', $port)->send());
 		fclose($reserved);
 		check($report, 'SMTP/unavailable/RESULT', true, is_a($observed['error'], $transport));
-		check($report, 'SMTP/unavailable/WARNINGS', [], $observed['warnings']);
+		check($report, 'SMTP/unavailable/WARNINGS', true, count($observed['warnings']) === 1 &&
+			$observed['warnings'][0]['severity'] === E_WARNING && (bool)preg_match('/^fsockopen\(\):.*(?:Connection refused|actively refused)/i', $observed['warnings'][0]['message']));
 		check($report, 'SMTP/unavailable/SANITIZED', true, (bool)preg_match('/^Error: Could not connect to SMTP server \([0-9]+\)!$/', $observed['error'] ? $observed['error']->getMessage() : ''));
 
 		foreach (['hostname', 'username', 'password', 'port', 'timeout'] as $option) {

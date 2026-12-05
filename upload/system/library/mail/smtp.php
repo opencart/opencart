@@ -150,7 +150,7 @@ class Smtp {
 			$hostname = $this->option['smtp_hostname'];
 		}
 
-		$handle = @fsockopen($hostname, $this->option['smtp_port'], $errno, $errstr, $this->option['smtp_timeout']);
+		$handle = fsockopen($hostname, $this->option['smtp_port'], $errno, $errstr, $this->option['smtp_timeout']);
 
 		if (!$handle) {
 			throw new TransportException('Error: Could not connect to SMTP server (' . $errno . ')!');
@@ -161,17 +161,17 @@ class Smtp {
 				stream_set_timeout($handle, $this->option['smtp_timeout'], 0);
 			}
 
-			while ($line = @fgets($handle, 515)) {
+			while ($line = fgets($handle, 515)) {
 				if (substr($line, 3, 1) == ' ') {
 					break;
 				}
 			}
 
-			@fwrite($handle, 'EHLO ' . getenv('SERVER_NAME') . "\r\n");
+			fwrite($handle, 'EHLO ' . getenv('SERVER_NAME') . "\r\n");
 
 			$reply = '';
 
-			while ($line = @fgets($handle, 515)) {
+			while ($line = fgets($handle, 515)) {
 				$reply .= $line;
 
 				//some SMTP servers respond with 220 code before responding with 250. hence, we need to ignore 220 response string
@@ -189,41 +189,41 @@ class Smtp {
 			}
 
 			if (substr($this->option['smtp_hostname'], 0, 3) == 'tls') {
-				@fwrite($handle, 'STARTTLS' . "\r\n");
+				fwrite($handle, 'STARTTLS' . "\r\n");
 
 				$this->handleReply($handle, 220, 'Error: STARTTLS not accepted from server!');
 
-				if (@stream_socket_enable_crypto($handle, true, STREAM_CRYPTO_METHOD_TLS_CLIENT) !== true) {
+				if (stream_socket_enable_crypto($handle, true, STREAM_CRYPTO_METHOD_TLS_CLIENT) !== true) {
 					throw new TransportException('Error: TLS could not be established!');
 				}
 
-				@fwrite($handle, 'EHLO ' . getenv('SERVER_NAME') . "\r\n");
+				fwrite($handle, 'EHLO ' . getenv('SERVER_NAME') . "\r\n");
 
 				$this->handleReply($handle, 250, 'Error: EHLO not accepted from server!');
 			}
 
-			@fwrite($handle, 'AUTH LOGIN' . "\r\n");
+			fwrite($handle, 'AUTH LOGIN' . "\r\n");
 
 			$this->handleReply($handle, 334, 'Error: AUTH LOGIN not accepted from server!');
 
-			@fwrite($handle, base64_encode($this->option['smtp_username']) . "\r\n");
+			fwrite($handle, base64_encode($this->option['smtp_username']) . "\r\n");
 
 			$this->handleReply($handle, 334, 'Error: Username not accepted from server!');
 
-			@fwrite($handle, base64_encode($this->option['smtp_password']) . "\r\n");
+			fwrite($handle, base64_encode($this->option['smtp_password']) . "\r\n");
 
 			$this->handleReply($handle, 235, 'Error: Password not accepted from server!');
 
 			if ($this->option['verp']) {
-				@fwrite($handle, 'MAIL FROM: <' . $this->option['from'] . '>XVERP' . "\r\n");
+				fwrite($handle, 'MAIL FROM: <' . $this->option['from'] . '>XVERP' . "\r\n");
 			} else {
-				@fwrite($handle, 'MAIL FROM: <' . $this->option['from'] . '>' . "\r\n");
+				fwrite($handle, 'MAIL FROM: <' . $this->option['from'] . '>' . "\r\n");
 			}
 
 			$this->handleReply($handle, 250, 'Error: MAIL FROM not accepted from server!');
 
 			if (!is_array($this->option['to'])) {
-				@fwrite($handle, 'RCPT TO: <' . $this->option['to'] . '>' . "\r\n");
+				fwrite($handle, 'RCPT TO: <' . $this->option['to'] . '>' . "\r\n");
 
 				$reply = $this->handleReply($handle, false, 'RCPT TO [!array]');
 
@@ -232,7 +232,7 @@ class Smtp {
 				}
 			} else {
 				foreach ($this->option['to'] as $recipient) {
-					@fwrite($handle, 'RCPT TO: <' . $recipient . '>' . "\r\n");
+					fwrite($handle, 'RCPT TO: <' . $recipient . '>' . "\r\n");
 
 					$reply = $this->handleReply($handle, false, 'RCPT TO [array]');
 
@@ -242,7 +242,7 @@ class Smtp {
 				}
 			}
 
-			@fwrite($handle, 'DATA' . "\r\n");
+			fwrite($handle, 'DATA' . "\r\n");
 
 			$this->handleReply($handle, 354, 'Error: DATA not accepted from server!');
 
@@ -257,11 +257,11 @@ class Smtp {
 				$results = ($line === '') ? [''] : str_split($line, 998);
 
 				foreach ($results as $result) {
-					@fwrite($handle, $result . "\r\n");
+					fwrite($handle, $result . "\r\n");
 				}
 			}
 
-			@fwrite($handle, '.' . "\r\n");
+			fwrite($handle, '.' . "\r\n");
 
 			$this->handleReply($handle, 250, 'Error: DATA not accepted from server!');
 
@@ -282,7 +282,7 @@ class Smtp {
 	private function handleReply($handle, $status_code = false, $error_text = false, int $counter = 0): string {
 		$reply = '';
 
-		while (($line = @fgets($handle, 515)) !== false) {
+		while (($line = fgets($handle, 515)) !== false) {
 			$reply .= $line;
 
 			if (substr($line, 3, 1) == ' ') {

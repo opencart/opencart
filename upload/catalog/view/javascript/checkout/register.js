@@ -32,8 +32,8 @@ export default class CheckoutRegister extends WebComponent {
 
 		console.log(json);
 
-        if (json.has('token')) {
-            this.#token = json.get('token');
+        if (json.token) {
+            this.#token = json.token;
 		}
     }
 
@@ -55,16 +55,14 @@ export default class CheckoutRegister extends WebComponent {
 			handleSuccess: (json) => {
 				console.log('onSuccess', json);
 
-                if (json.has('error')) {
-                    this.form.setError(json.get('error'));
+                if (json.error) {
+                    this.form.setError(json.error);
                 }
 
                 // Display success message
-                if (json.has('success')) {
-					this.form.setSuccess(json.get('success'));
+                if (json.success) {
+					this.form.setSuccess(json.success);
 					
-                    this.form.toggleAttribute('disabled', true);
-
                     //$('#input-shipping-method').val('');
                     //$('#input-payment-method').val('');
 				}

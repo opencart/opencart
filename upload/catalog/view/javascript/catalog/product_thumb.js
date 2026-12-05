@@ -55,18 +55,18 @@ customElements.define('product-thumb', class extends WebComponent {
                 this.form.toggleAttribute('submitting', false);
             },
             handleSuccess: (json) => {
-                if (json.has('redirect')) {
-                    location = json.get('redirect');
+                if (json.redirect) {
+                    location = json.redirect;
                 }
 
                 // Display error messages
-                if (json.has('error')) {
-                    this.form.setError(json.get('error'));
+                if (json.error) {
+                    this.form.setError(json.error);
                 }
 
                 // Display success message
-                if (json.has('success')) {
-                    this.alert.append('<ui-alert type="success">' + json.get('success') + '</ui-alert>');
+                if (json.success) {
+                    this.alert.append('<ui-alert type="success">' + json.success + '</ui-alert>');
 
                    // cart.add(cart);
                 }

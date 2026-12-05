@@ -20,8 +20,8 @@ customElements.define('review-form', class extends WebComponent {
     async handleConnect() {
         let json = await ajax.get('action.php?route=account/review.token&language=' + local.get('language') + '&customer_token=' + customer.getToken());
 
-        if (json.has('token')) {
-            this.#token = json.get('token');
+        if (json.token) {
+            this.#token = json.token;
 		}
 		
 		this.form.addEventListener('form-submit', this.handleSubmit.bind(this));
@@ -39,12 +39,12 @@ customElements.define('review-form', class extends WebComponent {
                 this.form.toggleAttribute('submitting', false);
             },
             handleSuccess: (json) => {
-                if (json.has('error')) {
-                    this.form.setError(json.get('error'));
+                if (json.error) {
+                    this.form.setError(json.error);
                 }
 
-                if (json.has('success')) {
-                    this.form.setSuccess(json.get('success'));
+                if (json.success) {
+                    this.form.setSuccess(json.success);
                 }
             },
             handleError: (xhr, ajaxOptions, thrownError) => {

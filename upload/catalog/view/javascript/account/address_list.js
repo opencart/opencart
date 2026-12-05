@@ -31,12 +31,12 @@ export default class AddressList extends WebComponent {
                 this.form.submitting = false;
             },
             handleSuccess: (json) => {
-                if (json.has('error')) {
-                    this.form.setError(json.get('error'));
+                if (json.error) {
+                    this.form.setError(json.error);
                 }
 
-                if (json.has('success')) {
-                    this.form.setSuccess(json.get('success'));
+                if (json.success) {
+                    this.form.setSuccess(json.success);
 
                     this.update();
                 }

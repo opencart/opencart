@@ -41,12 +41,12 @@ export default class AccountWishlist extends WebComponent {
             handleSuccess: (json) => {
                 console.log(json);
 
-                if (json.has('error')) {
-                    $('#alert').prepend('<ui-alert type="danger">' + json.get('error') + '</ui-alert>');
+                if (json.error) {
+                    $('#alert').prepend('<ui-alert type="danger">' + json.error + '</ui-alert>');
                 }
 
-                if (json.has('success')) {
-                    $('#alert').prepend('<ui-alert type="alert-success">' + json.get('success') + '</ui-alert>');
+                if (json.success) {
+                    $('#alert').prepend('<ui-alert type="alert-success">' + json.success + '</ui-alert>');
                 }
             },
             handleError: (xhr, ajaxOptions, thrownError) => {

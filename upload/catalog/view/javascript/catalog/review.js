@@ -7,7 +7,7 @@ const config = await loader.config('default');
 // Language
 const language = await loader.language('catalog/review');
 
-customElements.define('review', class extends WebComponent {
+customElements.define('catalog-review', class extends WebComponent {
     async render(){
         let data = new Map();
 

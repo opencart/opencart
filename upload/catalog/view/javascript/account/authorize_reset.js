@@ -20,8 +20,8 @@ export default class AuthorizeReset extends WebComponent {
 	async handleConnect() {
         let json = await ajax.get('action.php?route=information/contact.token&language=' + local.get('language'));
 
-        if (json.has('token')) {
-            this.#token = json.get('token');
+        if (json.token) {
+            this.#token = json.token;
 		}
 	}
 	
@@ -39,16 +39,16 @@ export default class AuthorizeReset extends WebComponent {
                 this.form.submitting = false;
             },
             handleSuccess: (json) => {
-                if (json.has('redirect')) {
-                    location = json.get('redirect');
+                if (json.redirect) {
+                    location = json.redirect;
                 }
 
-                if (json.has('error')) {
-                    this.form.setError(json.get('error'));
+                if (json.error) {
+                    this.form.setError(json.error);
                 }
 
-                if (json.has('success')) {
-                    this.form.setSuccess(json.get('success'));
+                if (json.success) {
+                    this.form.setSuccess(json.success);
                 }
             },
             handleError: (xhr, ajaxOptions, thrownError) => {

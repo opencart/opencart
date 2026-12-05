@@ -81,12 +81,12 @@ export default class ShippingAddress extends WebComponent {
                 this.form.set('submitting', false);
             },
             handleSuccess: (json) => {
-                if (json.has('error')) {
-                    this.form.set('error', json.get('error'));
+                if (json.error) {
+                    this.form.set('error', json.error);
                 }
 
-                if (json.has('success')) {
-                    this.form.set('success', json.get('success'));
+                if (json.success) {
+                    this.form.set('success', json.success);
 
                     $('#form-shipping-address')[0].reset();
 

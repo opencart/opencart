@@ -38,13 +38,13 @@ export default class AccountEdit extends WebComponent {
 				console.log(json)
 
                 // Display error messages
-                if (json.has('error')) {
-                    this.form.setError(json.get('error'));
+                if (json.error) {
+                    this.form.setError(json.error);
                 }
 
                 // Display success message
-				if (json.has('success')) {
-					this.form.setSuccess(json.get('success'));
+				if (json.success) {
+					this.form.setSuccess(json.success);
                 }
             },
             handleError: (e) => {

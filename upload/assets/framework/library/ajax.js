@@ -14,7 +14,7 @@ export default class Ajax {
      *
      * let ajax = new Ajax();
      *
-     * ajax.request({
+     * await ajax.request({
      *   url: 'index.php?route=account/login',
      *   type: 'GET',
      *   headers: {},
@@ -57,13 +57,7 @@ export default class Ajax {
             let response_type = response.headers.get('content-type');
 
             if (response_type && response_type.includes('application/json')) {
-                let data = await response.json();
-
-                if (!Array.isArray(data)) {
-                    result = new Map(Object.entries(data));
-                } else {
-                    result = data;
-                }
+                result = await response.json();
             } else {
                 result = await response.text();
             }

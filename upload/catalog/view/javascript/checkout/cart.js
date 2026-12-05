@@ -28,20 +28,20 @@ export default class CheckoutCart extends WebComponent {
 
 		await ajax.post('action.php?route=checkout/cart.add&language=' + local.get('language'), {
 			data: this.form.getData(),
-            handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+			handleSend: () => {
+                this.form.submitting = true;
             },
-            handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+			handleComplete: () => {
+                this.form.submitting = false;
             },
             handleSuccess: (json) => {
-                if (json.has('error')) {
-                    this.form.setError(json.get('error'));
+                if (json.error) {
+                    this.form.setError(json.error);
                 }
 
                 // Display success message
-                if (json.has('success')) {
-                    this.form.setSuccess(json.get('success'));
+                if (json.success) {
+                    this.form.setSuccess(json.success);
 
                     //console.log(Object.fromEntries(form));
                     for (let product of json['products']) {
@@ -65,10 +65,10 @@ export default class CheckoutCart extends WebComponent {
 		await ajax.post('action.php?route=checkout/cart.delete&language=' + local.get('language'), {
 			data: this.form.getData(),
 			handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+                this.form.submitting = true;
             },
             handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+                this.form.submitting = false;
             },
             handleSuccess: (json) => {
                 console.log(json);
@@ -77,12 +77,12 @@ export default class CheckoutCart extends WebComponent {
                     location = json['redirect'];
                 }
 
-                if (json.has('error')) {
+                if (json.error) {
                     //$('#alert').prepend('<ui-alert type="danger">' + json['error'] + '</ui-alert>');
                 }
 
-                if (json.has('success')) {
-                   // $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json.get('success') + '</ui-alert>');
+                if (json.success) {
+                   // $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json.success + '</ui-alert>');
 
                     //$('#shopping-cart').load('action.php?route=checkout/cart.list&language={{ language }}');
                 }
@@ -130,8 +130,8 @@ $('#shopping-cart').on('submit', '#output-cart form', function(e) {
                 $('#alert').prepend('<ui-alert type="danger">' + json['error'] + '</ui-alert>');
             }
 
-            if (json.has('success')) {
-                $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json.get('success') + '</ui-alert>');
+            if (json.success) {
+                $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json.success + '</ui-alert>');
 
                 $('#shopping-cart').load('action.php?route=checkout/cart.list&language={{ language }}', {}, function() {
                     $('#cart').load('action.php?route=common/cart.info&language={{ language }}');

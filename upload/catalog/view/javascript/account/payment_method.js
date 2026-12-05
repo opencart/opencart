@@ -25,12 +25,12 @@ export default class AccountPayment extends WebComponent {
 			handleSuccess: (json) => {
 				console.log('onSuccess', json);
 				
-                if (json.has('error')) {
-                    this.form.setError(json.get('error'));
+                if (json.error) {
+                    this.form.setError(json.error);
                 }
 
-				if (json.has('success')) {
-					this.form.setSuccess(json.get('success'));
+				if (json.success) {
+					this.form.setSuccess(json.success);
                 }
             },
             handleError: (e) => {

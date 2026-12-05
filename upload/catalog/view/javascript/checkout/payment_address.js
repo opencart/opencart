@@ -77,29 +77,29 @@ export default class PaymentAddress extends WebComponent {
                 this.form.toggleAttribute('submitting', false);
             },
             handleSuccess: (json) => {
-                if (json.has('redirect')) {
-                    location = json.get('redirect');
+                if (json.redirect) {
+                    location = json.redirect;
                 }
 
-                if (json.has('error')) {
-                    this.form.setError(json.get('error'));
+                if (json.error) {
+                    this.form.setError(json.error);
                 }
 
-                if (json.has('success')) {
-                    this.form.setSuccess(json.get('success'));
+                if (json.success) {
+                    this.form.setSuccess(json.success);
 
                     this.update();
                 }
 
-                if (json.has('success')) {
-                    $('#alert').prepend('<ui-alert type="success">' + json.get('success') + '</ui-alert>');
+                if (json.success) {
+                    $('#alert').prepend('<ui-alert type="success">' + json.success + '</ui-alert>');
 
                     $('#form-payment-address')[0].reset();
 
                     var html = '<option value="">{{ text_select }}</option>';
 
-                    if (json.has('addresses')) {
-                        for (let i in json.get('addresses')) {
+                    if (json.addresses) {
+                        for (let i in json.addresses) {
                             html += '<option value="' + json['addresses'][i]['address_id'] + '">' + json['addresses'][i]['firstname'] + ' ' + json['addresses'][i]['lastname'] + ', ' + (json['addresses'][i]['company'] ? json['addresses'][i]['company'] + ', ' : '') + json['addresses'][i]['address_1'] + ', ' + json['addresses'][i]['city'] + ', ' + json['addresses'][i]['zone'] + ', ' + json['addresses'][i]['country'] + '</option>';
                         }
                     }

@@ -19,8 +19,8 @@ export default class AccountLogin extends WebComponent {
 
         let json = await ajax.get('action.php?route=account/login.token&language=' + local.get('language'));
 
-        if (json.has('token')) {
-            this.#token = json.get('token');
+        if (json.token) {
+            this.#token = json.token;
 		}
     }
 
@@ -40,20 +40,20 @@ export default class AccountLogin extends WebComponent {
 			handleSuccess: (json) => {
 				console.log('onSuccess', json);
 				
-                if (json.has('error')) {
-                    this.form.setError(json.get('error'));
+                if (json.error) {
+                    this.form.setError(json.error);
                 }
 
                 // Display success message
-                if (json.has('success')) {
-                    this.form.setSuccess(json.get('success'));
+                if (json.success) {
+                    this.form.setSuccess(json.success);
 
-                    customer.login(json.get('customer'));
+                    customer.login(json.customer);
 
-					if (json.has('products')) {
-						//for (let [ key, value ] of json.get('products')) {
-							//cart.addProduct(value.product_id, value.quantity, value.option, value.subscription_plan_id);
-						//}
+					if (json.products) {
+						for (let [ key, value ] of Object.entries(json.products)) {
+							cart.add(value.product_id, value.quantity, value.option, value.subscription_plan_id);
+						}
 					}
 					
 					this.global.get('header').update();

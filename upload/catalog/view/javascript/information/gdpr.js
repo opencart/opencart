@@ -22,8 +22,8 @@ export default class InformationGdpr extends WebComponent {
 	async handleConnect() {
 		let json = await ajax.get('action.php?route=information/contact.token&language=' + local.get('language'));
 
-        if (json.has('token')) {
-            this.#token = json.get('token');
+        if (json.token) {
+            this.#token = json.token;
 		}
 	}
 
@@ -49,12 +49,12 @@ export default class InformationGdpr extends WebComponent {
 			handleSuccess: (json) => {
 				console.log('onSuccess', json);
 				
-                if (json.has('error')) {
-                    this.form.setError(json.get('error'));
+                if (json.error) {
+                    this.form.setError(json.error);
                 }
 
-                if (json.has('success')) {
-                    this.form.setSuccess(json.get('success'));
+                if (json.success) {
+                    this.form.setSuccess(json.success);
                 }
             },
             handleError: (e) => {

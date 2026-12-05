@@ -140,13 +140,13 @@ export default class ProductInfo extends WebComponent {
             },
             handleSuccess: async (json) => {
                 // Display error messages
-                if (json.has('error')) {
-                    this.form.setError(json.get('error'));
+                if (json.error) {
+                    this.form.setError(json.error);
                 }
 
                 // Display success message
-                if (json.has('success')) {
-                    this.form.setSuccess(json.get('success'));
+                if (json.success) {
+                    this.form.setSuccess(json.success);
 
                     // Code to use [] with js
                     let option = new Map();
@@ -189,7 +189,10 @@ export default class ProductInfo extends WebComponent {
         e.preventDefault();
 
         console.log('addToCompare');
-        console.log(e);
+		console.log(e);
+		
+
+		
     }
 
     handleChange(e) {

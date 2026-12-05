@@ -153,11 +153,11 @@ customElements.define('input-upload', class extends WebComponent {
             },
             handleSuccess: async (json) => {
                 console.log(json);
-                console.log(json.get('error'));
+                console.log(json.error);
 
                 // Display error messages
-                if (json.has('error')) {
-                    let errors = Object.entries(json.get('error'));
+                if (json.error) {
+                    let errors = Object.entries(json.error);
 
                     console.log(errors);
 
@@ -173,8 +173,8 @@ customElements.define('input-upload', class extends WebComponent {
                 }
 
                 // Display success message
-                if (json.has('success')) {
-                    this.state.set('success', json.get('success'));
+                if (json.success) {
+                    this.state.set('success', json.success);
 
                     this.update();
                 }
@@ -210,8 +210,8 @@ customElements.define('input-upload', class extends WebComponent {
                         alert(json['error']);
                     }
 
-                    if (json.has('success')) {
-                        alert(json.get('success'));
+                    if (json.success) {
+                        alert(json.success);
                     }
 
                     if (json['code']) {

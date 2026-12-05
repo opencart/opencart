@@ -27,7 +27,7 @@ customElements.define('payment-method', class extends WebComponent {
 
         var first = true;
 
-        for (let [ payment_method ] of json.get('payment_methods')) {
+        for (let [ payment_method ] of json.payment_methods) {
             html += '<p><strong>' + payment_method.name + '</strong></p>';
 
             if (!payment_method.error) {
@@ -76,20 +76,20 @@ customElements.define('payment-method', class extends WebComponent {
 
 		await ajax.post('action.php?route=checkout/payment_method&language=' + local.get('language'), {
 			data: this.form.getData(),
-            handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+			handleSend: () => {
+                this.form.submitting = true;
             },
-            handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+			handleComplete: () => {
+                this.form.submitting = false;
             },
             handleSuccess: (json) => {
-                if (json.has('error')) {
-                    this.form.setError(json.get('error'));
+                if (json.error) {
+                    this.form.setError(json.error);
                 }
 
                 // Display success message
-                if (json.has('success')) {
-                    this.state.set('success', json.get('success'));
+                if (json.success) {
+                    this.state.set('success', json.success);
 
 
                     $('#modal-payment').modal('hide');

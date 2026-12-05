@@ -22,7 +22,7 @@ export default class AccountLogout extends WebComponent {
 				console.log('onSuccess', json);
 				
                 // Display success message
-				if (json.has('success')) {
+				if (json.success) {
 					this.global.get('header').update();
 					this.global.get('content').update();
 					this.global.get('footer').update();

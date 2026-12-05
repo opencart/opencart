@@ -28,16 +28,16 @@ export default class CatalogCompare extends WebComponent {
                 this.form.toggleAttribute('submitting', false);
             },
             handleSuccess: async (json) => {
-                if (json.has('error')) {
-                    this.form.setError(json.get('error'));
+                if (json.error) {
+                    this.form.setError(json.error);
                 }
 
                 // Display success message
-                if (json.has('success')) {
+                if (json.success) {
                     let alert = this.form.querySelector('#alert');
 
                     if (alert) {
-                        alert.prepend('<ui-alert type="success">' + json.get('success') + '</ui-alert>');
+                        alert.prepend('<ui-alert type="success">' + json.success + '</ui-alert>');
                     }
 
                     // Code to use [] with js

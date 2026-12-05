@@ -1,5 +1,6 @@
 import { loader } from './loader.js';
 import { customer } from './customer.js';
+import { local } from './local.js';
 import { session } from './session.js';
 import { tax } from './tax.js';
 import { weight } from './weight.js';
@@ -14,16 +15,20 @@ export default class Cart {
 
 	constructor() {
 		if (session.has('cart')) session.get('cart').then(items => {
+			console.log(items);
+
 			for (let item of items) {
 				this.add(item.product_id, item.quantity, [...item.option], item.subscription_plan_id);
 			}
 		});
+
+		console.log(this.#items);
     }
 
     async add(product_id, quantity, option, subscription_plan_id) {
         // Load product data information
         if (!this.#data.has(product_id)) {
-            let product = await loader.storage('product/product-' + product_id);
+            let product = await loader.storage('product/product-' + Number(product_id));
 
             if (!product) return;
 
@@ -74,184 +79,190 @@ export default class Cart {
             let stock_status = true;
 
             let product_info = this.#data.get(item.product_id);
+			
+			console.log(product_info);
+			
+			if (product_info == undefined && item.quantity <= 0) continue;
 
-            if (product_info !== undefined && item.quantity > 0) {
-                let stock = product_info.quantity;
+			let stock = product_info.get('quantity');
 
-                let option_price = 0;
-                let option_points = 0;
-                let option_weight = 0;
+			let option_price = 0;
+			let option_points = 0;
+			let option_weight = 0;
 
-                let option_data = [];
+			let option_data = [];
 
-                for (let [key, value] of [...item.option]) {
-                    // Get option info
-                    let option_info = product_info.options.find(option => option.product_option_id == key);
+			for (let [key, value] of Object.entries(item.option)) {
+				// Get option info
+				let option_info = product_info.get('options').find(option => option.product_option_id == key);
+				
+				if (!option_info) continue;
 
-                    if (option_info.type == 'select' || option_info.type == 'radio') {
-                        let option_value_info = option_info.option_value.find(option => option.product_option_value_id == value);
+				if (option_info.get('type') == 'select' || option_info.get('type') == 'radio') {
+					let option_value_info = option_info.get('option_value').find(option => option.get('product_option_value_id') == value);
 
-                        option_price += Number(option_value_info.price);
-                        option_points += Number(option_value_info.points);
-                        option_weight += Number(option_value_info.weight);
+					if (!option_value_info) continue;
 
-                        if (option_value_info.subtract && (!option_value_info.quantity || (option_value_info.quantity < item.quantity))) {
-                            stock_status = false;
-                        }
+					option_price += Number(option_value_info.get('price'));
+					option_points += Number(option_value_info.get('points'));
+					option_weight += Number(option_value_info.get('weight'));
 
-                        option_data.push({
-                            product_option_id: option_info.product_option_id,
-                            product_option_value_id: option_value_info.product_option_value_id,
-                            option_id: option_info.option_id,
-                            option_value_id: option_value_info.option_value_id,
-                            name: option_info.description[config.config_language].name,
-                            value: option_value_info.description[config.config_language].name,
-                            type: option_info.type,
-                            quantity: Number(item.quantity),
-                            subtract: option_value_info.subtract,
-                            price: Number(option_value_info.price),
-                            points: Number(option_value_info.points),
-                            weight: Number(option_value_info.weight)
-                        });
-                    } else if (option_info.type == 'checkbox' && Array.isArray(value)) {
-                        for (let product_option_value_id of value) {
-                            let option_value_info = option_info.option_value.find(option => option.product_option_value_id == product_option_value_id);
+					if (option_value_info.get('subtract') && (!option_value_info.get('quantity') || (option_value_info.get('quantity') < item.quantity))) {
+						stock_status = false;
+					}
 
-                            if (option_value_info) {
-                                option_price += option_value_info.price;
-                                option_points += option_value_info.points;
-                                option_weight += option_value_info.weight;
+					option_data.push({
+						product_option_id: option_info.get('product_option_id'),
+						product_option_value_id: option_value_info.get('product_option_value_id'),
+						option_id: option_info.get('option_id'),
+						option_value_id: option_value_info.get('option_value_id'),
+						name: option_info.get('description')[local.get('language')].name,
+						value: option_value_info.get('description')[local.get('language')].name,
+						type: option_info.get('type'),
+						quantity: Number(item.quantity),
+						subtract: option_value_info.get('subtract'),
+						price: Number(option_value_info.get('price')),
+						points: Number(option_value_info.get('points')),
+						weight: Number(option_value_info.get('weight'))
+					});
+				} else if (option_info.get('type') == 'checkbox' && Array.isArray(value)) {
+					for (let product_option_value_id of value) {
+						let option_value_info = option_info.get('option_value').find(option => option.get('product_option_value_id') == product_option_value_id);
+						
+						if (!option_value_info) continue;
+						
+						option_price += Number(option_value_info.get('price'));
+						option_points += Number(option_value_info.get('points'));
+						option_weight += Number(option_value_info.get('weight'));
 
-                                if (option_value_info.subtract && (!option_value_info.quantity || (option_value_info.quantity < item.quantity))) {
-                                    stock_status = false;
-                                }
+						if (option_value_info.get('subtract') && (!option_value_info.get('quantity') || (option_value_info.get('quantity') < item.quantity))) {
+							stock_status = false;
+						}
 
-                                option_data.push({
-                                    product_option_id: option_info.product_option_id,
-                                    product_option_value_id: option_value_info.product_option_value_id,
-                                    name: option_info.description[config.config_language].name,
-                                    value: option_value_info.description[config.config_language].name,
-                                    type: option_info.type,
-                                    quantity: Number(item.quantity),
-                                    subtract: option_value_info.subtract,
-                                    price: Number(option_value_info.price),
-                                    points: Number(option_value_info.points),
-                                    weight: Number(option_value_info.weight)
-                                });
-                            }
-                        }
-                    } else if (option_info.type == 'text' || option_info.type == 'textarea' || option_info.type == 'file' || option_info.type == 'date' || option_info.type == 'datetime' || option_info.type == 'time') {
-                        option_data.push({
-                            product_option_id: option_info.product_option_id,
-                            product_option_value_id: 0,
-                            name: option_info.description[config.config_language].name,
-                            option_value_id: 0,
-                            value: value,
-                            quantity: 0,
-                            subtract: 0,
-                            price: 0,
-                            points: 0,
-                            weight: 0
-                        });
-                    }
-                }
+						option_data.push({
+							product_option_id: option_info.get('product_option_id'),
+							product_option_value_id: option_value_info.get('product_option_value_id'),
+							name: option_info.get('description')[local.get('language')].name,
+							value: option_value_info.get('description')[local.get('language')].name,
+							type: option_info.get('type'),
+							quantity: Number(item.quantity),
+							subtract: option_value_info.get('subtract'),
+							price: Number(option_value_info.get('price')),
+							points: Number(option_value_info.get('points')),
+							weight: Number(option_value_info.get('weight'))
+						});
+					}
+				} else if (option_info.get('type') == 'text' || option_info.get('type') == 'textarea' || option_info.get('type') == 'file' || option_info.get('type') == 'date' || option_info.get('type') == 'datetime' || option_info.get('type') == 'time') {
+					option_data.push({
+						product_option_id: option_info.get('product_option_id'),
+						product_option_value_id: 0,
+						name: option_info.get('description')[local.get('language')].name,
+						option_value_id: 0,
+						value: value,
+						quantity: 0,
+						subtract: 0,
+						price: 0,
+						points: 0,
+						weight: 0
+					});
+				}
+			}
 
-                // Get total products of the same product but with different options
-                let product_total = 0;
+			// Get total products of the same product but with different options
+			let product_total = 0;
 
-                for (let item_2 of this.items.values()) {
-                    if (item_2.product_id == item.product_id) {
-                        product_total += Number(item_2.quantity);
-                    }
-                }
+			for (let item_2 of [...this.#items.values()]) {
+				if (item_2.product_id == item.product_id) {
+					product_total += Number(item_2.quantity);
+				}
+			}
 
-                let price = Number(product_info.price + option_price);
+			let price = Number(product_info.price + option_price);
 
-                let subscription_data = [];
+			let subscription_data = [];
 
-                // Get option info
-                let subscription_info = product_info.subscription_plans.find(subscription_plan => subscription_plan.subscription_plan_id == item.subscription_plan_id && subscription_plan.customer_group_id == customer.getGroupId());
+			// Get option info
+			let subscription_info = product_info.get('subscription_plans').find(subscription_plan => subscription_plan.subscription_plan_id == item.subscription_plan_id && subscription_plan.customer_group_id == customer.getGroupId());
 
-                if (subscription_info) {
-                    subscription_data.push({
-                        subscription_plan_id: subscription_info.subscription_plan_id,
-                        customer_group_id: subscription_info.customer_group_id,
-                        name: subscription_info.description[config.config_language].name,
-                        trial_price: Number(subscription_info.trial_price),
-                        trial_frequency: subscription_info.trial_frequency,
-                        trial_duration: subscription_info.trial_duration,
-                        trial_cycle: subscription_info.trial_cycle,
-                        trial_status: subscription_info.trial_status,
-                        cycle: subscription_info.cycle,
-                        frequency: subscription_info.frequency,
-                        duration: Number(subscription_info.duration),
-                        remaining: Number(subscription_info.duration),
-                        price: Number(subscription_info.price),
-                        sort_order: subscription_info.sort_order
-                    });
+			if (subscription_info) {
+				subscription_data.push({
+					subscription_plan_id: subscription_info.subscription_plan_id,
+					customer_group_id: subscription_info.customer_group_id,
+					name: subscription_info.description[local.get('language')].name,
+					trial_price: Number(subscription_info.trial_price),
+					trial_frequency: subscription_info.trial_frequency,
+					trial_duration: subscription_info.trial_duration,
+					trial_cycle: subscription_info.trial_cycle,
+					trial_status: subscription_info.trial_status,
+					cycle: subscription_info.cycle,
+					frequency: subscription_info.frequency,
+					duration: Number(subscription_info.duration),
+					remaining: Number(subscription_info.duration),
+					price: Number(subscription_info.price),
+					sort_order: subscription_info.sort_order
+				});
 
-                    // Set the new price if is subscription product
-                    price = Number(subscription_info.price);
+				// Set the new price if is subscription product
+				price = Number(subscription_info.price);
 
-                    if (subscription_info.trial_status) {
-                        price = Number(subscription_info.trial_price);
-                    }
-                }
+				if (subscription_info.trial_status) {
+					price = Number(subscription_info.trial_price);
+				}
+			}
 
-                // Product Discounts
-                let discount_info = product_info.discounts.find(discount => discount.customer_group_id == customer.getGroupId() && discount.quantity <= product_total);
+			// Product Discounts
+			let discount_info = product_info.get('discounts').find(discount => discount.customer_group_id == customer.getGroupId() && discount.quantity <= product_total);
 
-                if (discount_info) {
-                    if (discount_info.type == 'F') {
-                        // Fixed Price
-                        price = Number(discount_info.price + option_price);
-                        // Percentage
-                        price -= Number(price * (discount_info.price / 100));
-                    } else if (discount_info.type == 'S') {
-                        // Subtract
-                        price -= Number(discount_info.price);
-                    }
-                }
+			if (discount_info) {
+				if (discount_info.type == 'F') {
+					// Fixed Price
+					price = Number(discount_info.price + option_price);
+					// Percentage
+					price -= Number(price * (discount_info.price / 100));
+				} else if (discount_info.type == 'S') {
+					// Subtract
+					price -= Number(discount_info.price);
+				}
+			}
 
-                // Stock
-                if (!product_info.quantity || (product_info.quantity < product_total)) {
-                    stock_status = false;
-                }
+			// Stock
+			if (!product_info.get('quantity') || (product_info.get('quantity') < product_total)) {
+				stock_status = false;
+			}
 
-                let minimum = true;
+			let minimum = true;
 
-                // Minimum Quantity
-                if (product_info.minimum > product_total) {
-                    minimum = false;
-                }
+			// Minimum Quantity
+			if (product_info.get('minimum') > product_total) {
+				minimum = false;
+			}
 
-                product_data.push({
-                    //key: item.key,
-                    product_id: product_info.product_id,
-                    name: product_info.description[config.config_language].name,
-                    model: product_info.model,
-                    image: product_info.image,
-                    thumb: product_info.thumb,
-                    option: option_data,
-                    subscription: subscription_data,
-                    shipping: product_info.shipping,
-                    download: product_info.download,
-                    quantity: Number(item.quantity),
-                    minimum: Number(product_info.minimum),
-                    minimum_status: minimum,
-                    stock: stock,
-                    stock_status: stock_status,
-                    tax_class_id: Number(product_info.tax_class_id),
-                    price: Number(price),
-                    total: Number(price * item.quantity),
-                    weight: Number((product_info.weight + option_weight) * item.quantity),
-                    weight_class_id: Number(product_info.weight_class_id),
-                    length: Number(product_info.length),
-                    width: Number(product_info.width),
-                    height: Number(product_info.height),
-                    length_class_id: Number(product_info.length_class_id)
-                });
-            }
+			product_data.push({
+				//key: item.key,
+				product_id: product_info.get('product_id'),
+				name: product_info.get('description')[local.get('language')].name,
+				model: product_info.get('model'),
+				image: product_info.get('image'),
+				thumb: product_info.get('thumb'),
+				option: option_data,
+				subscription: subscription_data,
+				shipping: product_info.get('shipping'),
+				download: product_info.get('download'),
+				quantity: Number(item.quantity),
+				minimum: Number(product_info.get('minimum')),
+				minimum_status: minimum,
+				stock: product_info.get('stock'),
+				stock_status: stock_status,
+				tax_class_id: Number(product_info.get('tax_class_id')),
+				price: Number(price),
+				total: Number(price * item.quantity),
+				weight: Number((product_info.get('weight') + option_weight) * item.quantity),
+				weight_class_id: Number(product_info.get('weight_class_id')),
+				length: Number(product_info.get('length')),
+				width: Number(product_info.get('width')),
+				height: Number(product_info.get('height')),
+				length_class_id: Number(product_info.get('length_class_id'))
+			});
         }
 
         return product_data;

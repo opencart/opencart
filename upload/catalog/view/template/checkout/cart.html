@@ -1,6 +1,11 @@
 <h1>{{ heading_title }}{% if weight %} ({{ weight }}){% endif %}</h1>
 <div class="row">
-  <div class="col"> {% if products %} {% if error_stock %} <div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> {{ error_stock }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> {% endif %} <div class="table-responsive">
+  <div class="col">
+    {% if products %}
+    {% if error_stock %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> {{ error_stock }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endif %}
+    <div class="table-responsive">
       <table class="table table-bordered">
         <thead>
           <tr>
@@ -37,19 +42,32 @@
             <td class="text-end">{{ product.product | tax: product.tax_class_id, config_tax | currency: currency }}</td>
             <td class="text-end">{{ product.total | tax: product.tax_class_id, config_tax | currency: currency }}</td>
           </tr> {% endfor %} </tbody>
-        <tfoot> {% for total in totals %} <tr>
+        <tfoot>
+          {% for total in totals %}
+          <tr>
             <td colspan="4" class="text-end"><strong>{{ total.title }}</strong></td>
             <td class="text-end">{{ total.value | currency: currency }}</td>
-          </tr> {% endfor %} </tfoot>
+          </tr>
+          {% endfor %}
+        </tfoot>
       </table>
     </div>
     <br />
     <div class="row">
       <div class="col"><a href="common/home.js" :click="link" class="btn btn-primary">{{ button_continue }}</a></div>
-      <div class="col text-end"><a href="checkout/checkout.js" :click="link" class="btn btn-primary">{{ button_checkout }}</a></div>
-    </div> {% else %} <p>{{ text_no_results }}</p>
-    <div class="text-end"><a href="common/home.js" :click="link" class="btn btn-primary">{{ button_continue }}</a></div> {% endif %}
+      <div class="col text-end"><a href="checkout/checkout.js" :click="dialog" class="btn btn-primary">{{ button_checkout }}</a></div>
+    </div>
+    {% else %}
+
+    <p>{{ text_no_results }}</p>
+    <div class="text-end"><a href="common/home.js" :click="link" class="btn btn-primary">{{ button_continue }}</a></div>
+    {% endif %}
   </div>
-</div> {% if modules %} <h2>{{ text_next }}</h2>
+</div> {% if modules %}
+<h2>{{ text_next }}</h2>
 <p>{{ text_next_choice }}</p>
-<div id="accordion" class="accordion"> {% for module in modules %} {{ module }} {% endfor %} </div> {% endif %}
+<div id="accordion" class="accordion">
+  {% for module in modules %} {{ module }}
+  {% endfor %}
+</div>
+{% endif %}

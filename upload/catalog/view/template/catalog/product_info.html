@@ -1,15 +1,18 @@
 <div class="row mb-3">
   <div class="col-sm" {% if not thumb && not images %}hidden{% endif %}>
+
     <div class="image magnific-popup">
       <a href="{{ popup }}" title="{{ name }}"><img src="{{ thumb }}" title="{{ name }}" alt="{{ name }}" class="img-thumbnail mb-3" {% if not thumb %}hidden{% endif %} /></a>
-      <div {% if not images %} hidden{% endif %}>
+      <div {% if not images %}hidden{% endif %}>
         {% for image in images %}<a href="{{ image.popup }}" title="{{ name }}"><img src="{{ image.thumb }}" title="{{ name }}" alt="{{ name }}" class="img-thumbnail" style="width: 74px" /></a>{% endfor %}
       </div>
     </div>
+
   </div>
 
   <div class="col-sm">
     <h1>{{ name }}</h1>
+
     <ul class="list-unstyled mb-1">
       <li {% if not manufacturer %}hidden{% endif %}>{{ text_manufacturer }}: <strong><a href="catalog/manufacturer_info.js?manufacturer_id={{ manufacturer_id }}" :click="link">{{ manufacturer }}</a></strong></li>
       <li>{{ text_model }}: <strong>{{ model }}</strong></li>
@@ -32,7 +35,6 @@
         <h2><span class="price-new">{{ special | tax: tax_class_id, config_tax | currency: currency }}</span></h2>
       </li>
 
-
       {% if tax %}
       <li>{{ text_tax }} {{ tax | currency: currency }}</li>
       {% endif %}
@@ -44,25 +46,22 @@
       {% for discount in discounts %}
       <li>{{ discount.quantity }} {{ text_discount }} {{ discount.price | tax: tax_class_id, config_tax | currency: currency }}</li>
       {% endfor %}
+
       {% endif %}
     </ul>
 
-    <form-submit @ref="form">
-      <template>
-        <div class="btn-group">
-          <button type="button" class="btn btn-light btn-lg" @click="addToWishList" title="{{ button_wishlist }}"><i class="fa-solid fa-heart"></i></button>
-          <button type="button" class="btn btn-light btn-lg" @click="addToCompare" title="{{ button_compare }}"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
-        </div>
-
-        <input type="hidden" name="product_id" value="{{ product_id }}" />
-        <input type="hidden" name="quantity" value="{{ minimum }}" />
-      </template>
-    </form-submit>
+    <div class="btn-group">
+      <button type="button" class="btn btn-light btn-lg" @click="addToWishList" title="{{ button_wishlist }}"><i class="fa-solid fa-heart"></i></button>
+      <button type="button" class="btn btn-light btn-lg" @click="addToCompare" title="{{ button_compare }}"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+    </div>
 
     <br />
     <div id="product">
       <form-submit @ref="form" @custom-submit="addToCart">
         <template>
+          <input type="hidden" name="product_id" value="{{ product_id }}" />
+          <input type="hidden" name="quantity" value="{{ minimum }}" />
+
           {% if options %}
           <hr>
           <h3>{{ text_option }}</h3>
@@ -159,12 +158,9 @@
             </div>
             {% endif %}
 
-
             {% endfor %}
           </div>
           {% endif %}
-
-
 
           {% if subscription_plans %}
           <hr />
@@ -208,6 +204,7 @@
           {% if minimum > 1 %}
           <div class="alert alert-warning"><i class="fa-solid fa-circle-info"></i> {{ text_minimum | replace: '%s', minimum }}</div>
           {% endif %}
+
         </template>
       </form-submit>
 

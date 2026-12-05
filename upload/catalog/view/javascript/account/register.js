@@ -14,10 +14,8 @@ export default class AccountRegister extends WebComponent {
 
     async render() {
 		let data = new Map();
-
-		//data.set('success', customer.isLogged());
 		
-		data.set('success', this.success);
+		data.set('success', this.success || customer.isLogged());
 		
 		return loader.template('account/register', [ language, config, data ]);
     }
@@ -27,8 +25,8 @@ export default class AccountRegister extends WebComponent {
 
         let json = await ajax.get('action.php?route=account/register.token&language=' + local.get('language'));
 
-        if (json.has('token')) {
-            this.#token = json.get('token');
+        if (json.token) {
+            this.#token = json.token;
 		}
 	}
 
@@ -51,15 +49,15 @@ export default class AccountRegister extends WebComponent {
 				console.log('onSuccess', json);
 				
                 // Display error messages
-				if (json.has('error')) {
-                    this.form.setError(json.get('error'));
+				if (json.error) {
+                    this.form.setError(json.error);
                 }
 
                 // Display success message
-				if (json.has('success')) {
-					customer.login(json.get('customer'));
+				if (json.success) {
+					customer.login(json.customer);
 					
-					this.success = true;
+					this.success = json.success;
 
 					this.update()
 					

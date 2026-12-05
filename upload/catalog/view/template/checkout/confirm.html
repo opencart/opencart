@@ -8,45 +8,45 @@
     </thead>
     <tbody>
       {% for product in products %}
-        <tr>
-          <td>{{ product.quantity }}x <a href="catalog/product.js?product_id={{ product.product_id }}">{{ product.name }}</a>
+      <tr>
+        <td>{{ product.quantity }}x <a href="catalog/product.js?product_id={{ product.product_id }}">{{ product.name }}</a>
 
-            <ul class="list-unstyled mb-0">
-              <li>
-                <small> - {{ text_model }}: {{ product.model }}</small>
-              </li>
-              {% for option in product.option %}
-                <li>
-                  <small> - {{ option.name }}: {{ option.value }}</small>
-                </li>
-              {% endfor %}
+          <ul class="list-unstyled mb-0">
+            <li>
+              <small> - {{ text_model }}: {{ product.model }}</small>
+            </li>
+            {% for option in product.option %}
+            <li>
+              <small> - {{ option.name }}: {{ option.value }}</small>
+            </li>
+            {% endfor %}
 
-              {% if product.subscription %}
-                <li>
-                  <small> - {{ text_subscription }}: {{ product.subscription }}</small>
-                </li>
-              {% endif %}
+            {% if product.subscription %}
+            <li>
+              <small> - {{ text_subscription }}: {{ product.subscription }}</small>
+            </li>
+            {% endif %}
 
-            </ul>
-          </td>
-          <td class="text-end">{{ product.total | currency: currency_code }}</td>
-        </tr>
+          </ul>
+        </td>
+        <td class="text-end">{{ product.total | currency: currency_code }}</td>
+      </tr>
       {% endfor %}
     </tbody>
     <tfoot>
       {% for total in totals %}
-        <tr>
-          <td class="text-end"><strong>{{ total.title }}</strong></td>
-          <td class="text-end">{{ total.value | currency: currency_code }}</td>
-        </tr>
+      <tr>
+        <td class="text-end"><strong>{{ total.title }}</strong></td>
+        <td class="text-end">{{ total.value | currency: currency_code }}</td>
+      </tr>
       {% endfor %}
     </tfoot>
   </table>
 </div>
 <div id="checkout-payment">
   {% if payment %}
-    {{ payment }}
+  {{ payment }}
   {% else %}
-    <div class="text-end"><button type="button" class="btn btn-primary" disabled>{{ button_confirm }}</button></div>
+  <div class="text-end"><button type="button" class="btn btn-primary" disabled>{{ button_confirm }}</button></div>
   {% endif %}
 </div>

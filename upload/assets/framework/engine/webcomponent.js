@@ -81,7 +81,7 @@ export class WebComponent extends HTMLElement {
 
 			this.#renders++;
 		}
-		
+	
 		if (typeof this.handleConnect === 'function') {
 			await this.handleConnect();
 		}

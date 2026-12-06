@@ -73,7 +73,7 @@ customElements.define('form-submit', class extends WebComponent {
 		let inputs = this.getInputs();
 
 		for (let input of inputs) {
-			input.setError('');
+			if (typeof input.setError === 'function') input.setError('');
 		}
 	}
 
@@ -92,9 +92,9 @@ customElements.define('form-submit', class extends WebComponent {
 		
 		for (let input of inputs) {
 			if (input.name in error) {
-				input.setError(error[input.name]);
+				if (typeof input.setError === 'function') input.setError(error[input.name]);
 			} else {
-				input.setError('');
+				if (typeof input.setError === 'function') input.setError('');
 			}
 		}
 	}

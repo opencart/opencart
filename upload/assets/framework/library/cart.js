@@ -278,12 +278,14 @@ export default class Cart {
     }
 
     has(product_id) {
-        return this.data.has(product_id);
+        return this.#data.has(product_id);
     }
 
     clear() {
-		this.items = [];
+		this.#items = [];
 		
+		this.#data.clear();
+
         session.delete('cart');
     }
 
@@ -415,7 +417,7 @@ export default class Cart {
      * $cart = $this->cart->hasProducts();
      */
     hasProducts() {
-        return this.items.size > 0;
+        return this.#items.size > 0;
     }
 
     /**

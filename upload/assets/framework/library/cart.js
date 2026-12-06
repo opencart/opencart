@@ -11,78 +11,83 @@ const config = await loader.config('default');
 export default class Cart {
     static #instance = null;
     #data = new Map();
-    #items = new Map();
+    #items = [];
 
 	constructor() {
-		if (session.has('cart')) session.get('cart').then(items => {
-			console.log(items);
+		if (!session.has('cart')) return;
+		
+		//session.delete('cart');
 
+		session.get('cart').then(items => {
 			for (let item of items) {
-				this.add(item.product_id, item.quantity, [...item.option], item.subscription_plan_id);
+				this.add(item.product_id, item.quantity, item.option, item.subscription_plan_id);
 			}
 		});
 
 		console.log(this.#items);
     }
 
-    async add(product_id, quantity, option, subscription_plan_id) {
+	async add(product_id, quantity, option, subscription_plan_id = 0) {
+		product_id = Number(product_id);
+		quantity = Number(quantity);
+		subscription_plan_id = Number(subscription_plan_id);
+		
+		console.log('add', product_id, quantity, option, subscription_plan_id);
+
         // Load product data information
         if (!this.#data.has(product_id)) {
-            let product = await loader.storage('product/product-' + Number(product_id));
+            let product = await loader.storage('product/product-' + product_id);
 
             if (!product) return;
 
             this.#data.set(product_id, product);
         }
 
-        // Create a key from item data
-        let key = JSON.stringify({ product_id, option, subscription_plan_id });
+		let index = this.#items.findIndex(item => item.product_id == product_id && JSON.stringify(item.option) == JSON.stringify(option) && item.subscription_plan_id == subscription_plan_id);
 
-        // If item exists just increase quantity
-        if (this.#items.has(key)) quantity = Number(this.#items.get(key).quantity) + Number(quantity);
+		console.log(index);
 
-        // Assign to quantity to item
-        let item = {
-            product_id: product_id,
-            quantity: quantity,
-            option: option ? [...option] : [],
-            subscription_plan_id: subscription_plan_id
-        };
-
-        this.#items.set(key, item);
+		if (index !== -1) {
+			this.#items[index].quantity += quantity;
+		} else {
+			this.#items.push({
+				product_id: product_id,
+				quantity: quantity,
+				option: option ? option : {},
+				subscription_plan_id: subscription_plan_id
+			});
+		}
 
         // Update the session
-        session.set('cart', [...this.#items.values()]);
+        session.set('cart', [...this.#items]);
     }
 
-    update(key, quantity) {
-        if (this.#items.has(key)) {
+	update(index, quantity) {
+        if (index in this.#items) {
             // If item exists just increase quantity
-            this.#items.set(key, Object.assign(this.#items.get(key), { quantity: quantity }));
+            this.#items[index].quantity = Number(quantity);
 
             // Update the session
-            session.set('cart', [...this.#items.values()]);
+            session.set('cart', [...this.#items]);
         }
     }
 
-    remove(key) {
-        this.#items.delete(key);
+    remove(index) {
+        if (index in this.#items) this.#items.splice(index, 1);
 
         // Update the session
-        session.set('cart', [...this.#items.values()]);
+        session.set('cart', [...this.#items]);
     }
 
     getProducts() {
         let product_data = [];
 
-        for (let item of [...this.#items.values()]) {
+        for (let item of this.#items) {
             let stock_status = true;
 
             let product_info = this.#data.get(item.product_id);
-			
-			console.log(product_info);
-			
-			if (product_info == undefined && item.quantity <= 0) continue;
+
+			if (!product_info || item.quantity <= 0) continue;
 
 			let stock = product_info.get('quantity');
 
@@ -93,70 +98,74 @@ export default class Cart {
 			let option_data = [];
 
 			for (let [key, value] of Object.entries(item.option)) {
+				console.log(key, value);
+
 				// Get option info
 				let option_info = product_info.get('options').find(option => option.product_option_id == key);
 				
+				console.log(option_info);
+
 				if (!option_info) continue;
 
-				if (option_info.get('type') == 'select' || option_info.get('type') == 'radio') {
-					let option_value_info = option_info.get('option_value').find(option => option.get('product_option_value_id') == value);
+				if (option_info.type == 'select' || option_info.type == 'radio') {
+					let option_value_info = option_info.option_value.find(option => option.product_option_value_id == value.product_option_value_id);
 
 					if (!option_value_info) continue;
 
-					option_price += Number(option_value_info.get('price'));
-					option_points += Number(option_value_info.get('points'));
-					option_weight += Number(option_value_info.get('weight'));
+					option_price += Number(option_value_info.price);
+					option_points += Number(option_value_info.points);
+					option_weight += Number(option_value_info.weight);
 
-					if (option_value_info.get('subtract') && (!option_value_info.get('quantity') || (option_value_info.get('quantity') < item.quantity))) {
+					if (option_value_info.subtract && (!option_value_info.quantity || (option_value_info.quantity < item.quantity))) {
 						stock_status = false;
 					}
 
 					option_data.push({
-						product_option_id: option_info.get('product_option_id'),
-						product_option_value_id: option_value_info.get('product_option_value_id'),
-						option_id: option_info.get('option_id'),
-						option_value_id: option_value_info.get('option_value_id'),
-						name: option_info.get('description')[local.get('language')].name,
-						value: option_value_info.get('description')[local.get('language')].name,
-						type: option_info.get('type'),
+						product_option_id: option_info.product_option_id,
+						product_option_value_id: option_value_info.product_option_value_id,
+						option_id: option_info.option_id,
+						option_value_id: option_value_info.option_value_id,
+						name: option_info.description[local.get('language')].name,
+						value: option_value_info.description[local.get('language')].name,
+						type: option_info.type,
 						quantity: Number(item.quantity),
-						subtract: option_value_info.get('subtract'),
-						price: Number(option_value_info.get('price')),
-						points: Number(option_value_info.get('points')),
-						weight: Number(option_value_info.get('weight'))
+						subtract: option_value_info.subtract,
+						price: Number(option_value_info.price),
+						points: Number(option_value_info.points),
+						weight: Number(option_value_info.weight)
 					});
-				} else if (option_info.get('type') == 'checkbox' && Array.isArray(value)) {
+				} else if (option_info.type == 'checkbox' && Array.isArray(value)) {
 					for (let product_option_value_id of value) {
-						let option_value_info = option_info.get('option_value').find(option => option.get('product_option_value_id') == product_option_value_id);
+						let option_value_info = option_info.option_value.find(option => option.product_option_value_id == product_option_value_id);
 						
 						if (!option_value_info) continue;
 						
-						option_price += Number(option_value_info.get('price'));
-						option_points += Number(option_value_info.get('points'));
-						option_weight += Number(option_value_info.get('weight'));
+						option_price += Number(option_value_info.price);
+						option_points += Number(option_value_info.points);
+						option_weight += Number(option_value_info.weight);
 
-						if (option_value_info.get('subtract') && (!option_value_info.get('quantity') || (option_value_info.get('quantity') < item.quantity))) {
+						if (option_value_info.subtract && (!option_value_info.quantity || (option_value_info.quantity < item.quantity))) {
 							stock_status = false;
 						}
 
 						option_data.push({
-							product_option_id: option_info.get('product_option_id'),
-							product_option_value_id: option_value_info.get('product_option_value_id'),
-							name: option_info.get('description')[local.get('language')].name,
-							value: option_value_info.get('description')[local.get('language')].name,
-							type: option_info.get('type'),
+							product_option_id: option_info.product_option_id,
+							product_option_value_id: option_value_info.product_option_value_id,
+							name: option_info.description[local.get('language')].name,
+							value: option_value_info.description[local.get('language')].name,
+							type: option_info.type,
 							quantity: Number(item.quantity),
-							subtract: option_value_info.get('subtract'),
-							price: Number(option_value_info.get('price')),
-							points: Number(option_value_info.get('points')),
-							weight: Number(option_value_info.get('weight'))
+							subtract: option_value_info.subtract,
+							price: Number(option_value_info.price),
+							points: Number(option_value_info.points),
+							weight: Number(option_value_info.weight)
 						});
 					}
-				} else if (option_info.get('type') == 'text' || option_info.get('type') == 'textarea' || option_info.get('type') == 'file' || option_info.get('type') == 'date' || option_info.get('type') == 'datetime' || option_info.get('type') == 'time') {
+				} else if (option_info.type == 'text' || option_info.type == 'textarea' || option_info.type == 'file' || option_info.type == 'date' || option_info.type == 'datetime' || option_info.type == 'time') {
 					option_data.push({
-						product_option_id: option_info.get('product_option_id'),
+						product_option_id: option_info.product_option_id,
 						product_option_value_id: 0,
-						name: option_info.get('description')[local.get('language')].name,
+						name: option_info.description[local.get('language')].name,
 						option_value_id: 0,
 						value: value,
 						quantity: 0,
@@ -238,7 +247,7 @@ export default class Cart {
 			}
 
 			product_data.push({
-				//key: item.key,
+				key: item.key,
 				product_id: product_info.get('product_id'),
 				name: product_info.get('description')[local.get('language')].name,
 				model: product_info.get('model'),
@@ -273,7 +282,9 @@ export default class Cart {
     }
 
     clear() {
-        this.items = [];
+		this.items = [];
+		
+        session.delete('cart');
     }
 
     /**

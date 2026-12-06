@@ -10,9 +10,11 @@ const language = await loader.language('account/register');
 export default class AccountRegister extends WebComponent {
 	static formAssociated = true;
 	#token = '';
-	success = false;
+	success = '';
 
-    async render() {
+	async render() {
+		if (customer.isLogged()) return;
+
 		let data = new Map();
 		
 		data.set('success', this.success || customer.isLogged());
@@ -21,7 +23,7 @@ export default class AccountRegister extends WebComponent {
     }
 
     async handleConnect() {
-        //if (customer.isLogged()) return;
+        if (customer.isLogged()) return;
 
         let json = await ajax.get('action.php?route=account/register.token&language=' + local.get('language'));
 
@@ -48,12 +50,10 @@ export default class AccountRegister extends WebComponent {
 			handleSuccess: (json) => {
 				console.log('onSuccess', json);
 				
-                // Display error messages
 				if (json.error) {
                     this.form.setError(json.error);
                 }
 
-                // Display success message
 				if (json.success) {
 					customer.login(json.customer);
 					

@@ -2,7 +2,7 @@
   {% assign amount = total | currency: currency %}
   <button type="button" @ref="button"><i class="fa-solid fa-cart-shopping"></i> {{ text_items | replace_first: '%s', quantity | replace_first: '%s', amount }}</button>
   <ul @ref="dropdown" class="dropdown-menu dropdown-menu-end p-2">
-    <li{% if not products %} hidden{% endif %}>
+    <li {% if not products %}hidden{% endif %}>
       <table class="table table-striped mb-2">
         {% for product in products %}
         <tr>
@@ -44,8 +44,9 @@
         </tr>
         {% endfor %}
       </table>
-      <p class="text-end"><a href="checkout/cart.js" :click="link"><strong><i class="fa-solid fa-cart-shopping"></i> {{ text_cart }}</strong></a>&nbsp;&nbsp;&nbsp;<a href="checkout/checkout.js" :click="link"><strong><i class="fa-solid fa-share"></i> {{ text_checkout }}</strong></a></p>
-      </li>
-      <li class="text-center p-4" {% if products %} hidden{% endif %}>{{ text_no_results }}</li>
+
+      <p class="text-end"><a href="checkout/cart.js" :click="link"><strong><i class="fa-solid fa-cart-shopping"></i> {{ text_cart }}</strong></a>&nbsp;&nbsp;&nbsp;<a href="checkout/checkout.js" :click="dialog"><strong><i class="fa-solid fa-share"></i> {{ text_checkout }}</strong></a></p>
+    </li>
+    <li class="text-center p-4" {% if products %}hidden{% endif %}>{{ text_no_results }}</li>
   </ul>
 </div>

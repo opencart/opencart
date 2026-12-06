@@ -130,8 +130,10 @@ export default class ProductInfo extends WebComponent {
     async addToCart(e){
         e.preventDefault();
 
+		let form = this.form.getData();
+
 		await ajax.post('action.php?route=checkout/cart.add', {
-			data: this.form.getData(),
+			data: form,
             handleSend: () => {
                 this.form.submitting = true;
             },
@@ -149,23 +151,23 @@ export default class ProductInfo extends WebComponent {
                     this.form.setSuccess(json.success);
 
                     // Code to use [] with js
-                    let option = new Map();
+					let option = {};
 
-                    let inputs = [...this.form].filter(input => input[0].indexOf('option') !== -1);
+                    let inputs = [...form].filter(input => input[0].indexOf('option') !== -1);
 
                     for (let [key, value] of inputs) {
-                        let option_id = key.match(/\[([^\]]*)\]/)[1];
+                        let option_id = Number(key.match(/\[([^\]]*)\]/)[1]);
 
                         if (key.substr(-2) !== '[]') {
-                            option.set(option_id, value);
-                        } else if (!option.has(option_id)) {
-                            option.set(option_id, [value]);
+                            option[option_id] = value;
+                        } else if (option_id in option) {
+                            option[option_id] = [value];
                         } else {
-                            option.set(option_id, [...option.get(option_id), value]);
+                            option[option_id] = [...option[option_id], value];
                         }
                     }
 
-                    await cart.add(this.form.get('product_id'), this.form.get('quantity'), option, this.form.get('subscription_plan_id'));
+                    await cart.add(form.get('product_id'), form.get('quantity'), option, Number(form.get('subscription_plan_id')));
                 }
             },
             handleError: (e) => {

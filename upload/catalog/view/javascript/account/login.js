@@ -7,9 +7,14 @@ const language = await loader.language('account/login');
 export default class AccountLogin extends WebComponent {
 	static formAssociated = true;
 	#token = '';
+	success = '';
 
     async render() {
         if (customer.isLogged()) return;
+	
+		let data = new Map();
+
+		data.set('success', this.success || customer.isLogged());
 
         return loader.template('account/login', [ language ]);
     }
@@ -46,7 +51,7 @@ export default class AccountLogin extends WebComponent {
 
                 // Display success message
                 if (json.success) {
-                    this.form.setSuccess(json.success);
+                    this.success = json.success;
 
                     customer.login(json.customer);
 

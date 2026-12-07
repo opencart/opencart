@@ -28,7 +28,7 @@ class Register extends \Opencart\System\Engine\Controller {
 
 		$post_info = $this->request->post + $required;
 
-		if (!isset($this->request->get['register_token']) || !isset($this->session->data['register_token']) || ($this->session->data['register_token'] != $this->request->get['register_token'])) {
+		if (!isset($this->request->get['register_token']) || !isset($this->session->data['register_token']) || (!is_string($this->request->get['register_token']) || !hash_equals($this->session->data['register_token'], $this->request->get['register_token']))) {
 			$json['redirect'] = $this->url->link('account/register', 'language=' . $this->config->get('config_language'), true);
 		}
 

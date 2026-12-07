@@ -26,7 +26,7 @@ class Header extends \Opencart\System\Engine\Controller {
 
 		$this->load->language('common/header');
 
-		if (!isset($this->request->get['user_token']) || !isset($this->session->data['user_token']) || ($this->request->get['user_token'] != $this->session->data['user_token'])) {
+		if (!isset($this->request->get['user_token']) || !isset($this->session->data['user_token']) || (!is_string($this->request->get['user_token']) || !hash_equals($this->session->data['user_token'], $this->request->get['user_token']))) {
 			$data['logged'] = false;
 
 			$data['home'] = $this->url->link('common/login');

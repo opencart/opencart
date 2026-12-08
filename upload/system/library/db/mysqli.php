@@ -17,6 +17,7 @@ class MySQLi implements QueryConnectionInterface {
 	private ?\mysqli $connection;
 	private ParameterProcessor $parameterProcessor;
 	private int $affected = 0;
+	private bool $inTransaction = false;
 
 	/**
 	 * Constructor
@@ -253,9 +254,9 @@ class MySQLi implements QueryConnectionInterface {
 		}
 
 		if ($references && !call_user_func_array(
-			[$statement, 'bind_result'],
-			$references
-		)) {
+				[$statement, 'bind_result'],
+				$references
+			)) {
 			throw new \RuntimeException('Could not bind SQL result: ' . $statement->error);
 		}
 
@@ -290,6 +291,70 @@ class MySQLi implements QueryConnectionInterface {
 		$this->affected = (int)$statement->affected_rows;
 
 		return $this->affected;
+	}
+
+	public function transaction(callable $callback): mixed {
+		$this->beginTransaction();
+
+		try {
+			$result = $callback($this);
+
+			$this->commit();
+
+			return $result;
+		} catch (\Throwable $e) {
+			if ($this->inTransaction()) {
+				$this->rollback();
+			}
+
+			throw $e;
+		}
+	}
+
+	public function beginTransaction(): void {
+		if ($this->inTransaction) {
+			throw new \RuntimeException('Transaction already started');
+		}
+
+		if (!$this->connection->begin_transaction()) {
+			throw new \RuntimeException(
+				'Could not start transaction: ' . $this->connection->error
+			);
+		}
+
+		$this->inTransaction = true;
+	}
+
+	public function commit(): void {
+		if (!$this->inTransaction) {
+			throw new \RuntimeException('No active transaction');
+		}
+
+		if (!$this->connection->commit()) {
+			throw new \RuntimeException(
+				'Could not commit transaction: ' . $this->connection->error
+			);
+		}
+
+		$this->inTransaction = false;
+	}
+
+	public function rollback(): void {
+		if (!$this->inTransaction) {
+			throw new \RuntimeException('No active transaction');
+		}
+
+		if (!$this->connection->rollback()) {
+			throw new \RuntimeException(
+				'Could not rollback transaction: ' . $this->connection->error
+			);
+		}
+
+		$this->inTransaction = false;
+	}
+
+	public function inTransaction(): bool {
+		return $this->inTransaction;
 	}
 
 	/**

@@ -128,6 +128,26 @@ class DB {
 		return $this->adaptor->executeStatement($sql, $bindings, $types);
 	}
 
+	public function transaction(callable $callback): mixed {
+		return $this->adaptor->transaction($callback);
+	}
+
+	public function beginTransaction(): void {
+		$this->adaptor->beginTransaction();
+	}
+
+	public function commit(): void {
+		$this->adaptor->commit();
+	}
+
+	public function rollback(): void {
+		$this->adaptor->rollback();
+	}
+
+	public function inTransaction(): bool {
+		return $this->adaptor->inTransaction();
+	}
+
 	public function registerQueryClass(string $queryType, string $class, bool $replace = false): void {
 		$this->getQueryFactory()->registerQueryClass($queryType, $class, $replace);
 	}

@@ -207,6 +207,64 @@ class PDO implements QueryConnectionInterface {
 		return $this->affected;
 	}
 
+	public function transaction(callable $callback): mixed {
+		$this->beginTransaction();
+
+		try {
+			$result = $callback($this);
+
+			$this->commit();
+
+			return $result;
+		} catch (\Throwable $e) {
+			if ($this->inTransaction()) {
+				$this->rollback();
+			}
+
+			throw $e;
+		}
+	}
+
+	public function beginTransaction(): void {
+		if ($this->inTransaction()) {
+			throw new \RuntimeException('Transaction already started');
+		}
+
+		if (!$this->connection->beginTransaction()) {
+			throw new \RuntimeException(
+				'Could not start transaction'
+			);
+		}
+	}
+
+	public function commit(): void {
+		if (!$this->inTransaction()) {
+			throw new \RuntimeException('No active transaction');
+		}
+
+		if (!$this->connection->commit()) {
+			throw new \RuntimeException(
+				'Could not commit transaction'
+			);
+		}
+	}
+
+	public function rollback(): void {
+		if (!$this->inTransaction()) {
+			throw new \RuntimeException('No active transaction');
+		}
+
+		if (!$this->connection->rollBack()) {
+			throw new \RuntimeException(
+				'Could not rollback transaction'
+			);
+		}
+	}
+
+	public function inTransaction(): bool {
+		return $this->connection->inTransaction();
+	}
+
 	/**
 	 * Escape
 	 *

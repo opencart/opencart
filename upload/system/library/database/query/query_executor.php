@@ -134,14 +134,11 @@ final class QueryExecutor {
 	public function executeStatement(AbstractQuery $query): int {
 		[$query, $eventName] = $this->prepareQuery($query);
 
+		$sql = $query->getStatement();
 		$bindings = $query->getBindValues();
 		$types = $this->inferBindingTypes($bindings);
 
-		$result = $this->connection->executeStatement(
-			$query->getStatement(),
-			$bindings,
-			$types
-		);
+		$result = $this->connection->executeStatement($sql, $bindings, $types);
 
 		if ($eventName !== null) {
 			$this->triggerEvent($eventName, 'after', $query, $result);
@@ -158,14 +155,11 @@ final class QueryExecutor {
 	private function executeQuery(AbstractQuery $query): \stdClass {
 		[$query, $eventName] = $this->prepareQuery($query);
 
+		$sql = $query->getStatement();
 		$bindings = $query->getBindValues();
 		$types = $this->inferBindingTypes($bindings);
 
-		$result = $this->connection->executeQuery(
-			$query->getStatement(),
-			$bindings,
-			$types
-		);
+		$result = $this->connection->executeQuery($sql, $bindings, $types);
 
 		$this->validateResult($result);
 

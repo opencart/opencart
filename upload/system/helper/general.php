@@ -11,113 +11,17 @@ function oc_token(int $length = 32): string {
 }
 
 /**
- * Check whether an IP address is in a list of IP addresses and/or CIDR ranges.
- *
- * @param string        $ip   IPv4 or IPv6 address
- * @param array<string> $list e.g. ['10.0.0.1', '10.0.0.0/8', '2001:db8::/32']
- *
- * @return bool
- */
-function oc_ip_in_list(string $ip, array $list): bool {
-	$ip_bin = @inet_pton($ip);
-
-	if ($ip_bin === false) {
-		return false;
-	}
-
-	foreach ($list as $entry) {
-		$parts = explode('/', trim((string)$entry), 2);
-
-		$net_bin = @inet_pton($parts[0]);
-
-		// Skip invalid entries and entries of a different IP family
-		if ($net_bin === false || strlen($net_bin) !== strlen($ip_bin)) {
-			continue;
-		}
-
-		$max_bits = strlen($net_bin) * 8;
-
-		if (!isset($parts[1])) {
-			$bits = $max_bits;
-		} elseif (ctype_digit($parts[1]) && (int)$parts[1] <= $max_bits) {
-			$bits = (int)$parts[1];
-		} else {
-			continue;
-		}
-
-		$bytes = intdiv($bits, 8);
-		$remainder = $bits % 8;
-
-		if (substr($ip_bin, 0, $bytes) !== substr($net_bin, 0, $bytes)) {
-			continue;
-		}
-
-		if ($remainder) {
-			$mask = (0xFF << (8 - $remainder)) & 0xFF;
-
-			if ((ord($ip_bin[$bytes]) & $mask) !== (ord($net_bin[$bytes]) & $mask)) {
-				continue;
-			}
-		}
-
-		return true;
-	}
-
-	return false;
-}
-
-/**
  * Get the IP address of the client.
  *
- * Headers such as X-Forwarded-For can be set to any value by the client, so they are
- * only used when the request came from a reverse proxy that is listed in the optional
- * TRUSTED_PROXIES constant (array of IP addresses / CIDR ranges), for example in config.php:
- *
- * define('TRUSTED_PROXIES', ['127.0.0.1', '10.0.0.0/8']);
- *
- * Otherwise the address of the connecting peer (REMOTE_ADDR) is returned.
+ * This is the address of the connecting peer (REMOTE_ADDR). Request headers such as X-Forwarded-For
+ * can be set to any value by the client, so they are not read here. Sites behind a reverse proxy or
+ * CDN should let the web server resolve the real client address, for example with Apache mod_remoteip
+ * or the nginx ngx_http_realip_module, which then provide it in REMOTE_ADDR.
  *
  * @return string
  */
 function oc_get_ip(): string {
-	$remote = isset($_SERVER['REMOTE_ADDR']) ? (string)$_SERVER['REMOTE_ADDR'] : '';
-
-	$trusted = defined('TRUSTED_PROXIES') ? (array)TRUSTED_PROXIES : [];
-
-	if (!$trusted || !oc_ip_in_list($remote, $trusted)) {
-		return $remote;
-	}
-
-	$headers = [
-		'HTTP_CF_CONNECTING_IP', // CloudFlare
-		'HTTP_X_FORWARDED_FOR',  // AWS LB and other reverse-proxies
-		'HTTP_X_REAL_IP',
-		'HTTP_X_CLIENT_IP',
-		'HTTP_CLIENT_IP',
-		'HTTP_X_CLUSTER_CLIENT_IP',
-	];
-
-	foreach ($headers as $header) {
-		if (empty($_SERVER[$header])) {
-			continue;
-		}
-
-		// Each proxy appends the address it received the request from, so walk the list from the right
-		// and use the first address that is not one of our own proxies.
-		foreach (array_reverse(explode(',', (string)$_SERVER[$header])) as $ip) {
-			$ip = trim($ip);
-
-			if (!filter_var($ip, FILTER_VALIDATE_IP)) {
-				break;
-			}
-
-			if (!oc_ip_in_list($ip, $trusted)) {
-				return $ip;
-			}
-		}
-	}
-
-	return $remote;
+	return isset($_SERVER['REMOTE_ADDR']) ? (string)$_SERVER['REMOTE_ADDR'] : '';
 }
 
 // Sting functions

@@ -10,29 +10,18 @@ function oc_token(int $length = 32): string {
 	return substr(bin2hex(random_bytes($length)), 0, $length);
 }
 
-/** @return string */
+/**
+ * Get the IP address of the client.
+ *
+ * This is the address of the connecting peer (REMOTE_ADDR). Request headers such as X-Forwarded-For
+ * can be set to any value by the client, so they are not read here. Sites behind a reverse proxy or
+ * CDN should let the web server resolve the real client address, for example with Apache mod_remoteip
+ * or the nginx ngx_http_realip_module, which then provide it in REMOTE_ADDR.
+ *
+ * @return string
+ */
 function oc_get_ip(): string {
-	$headers = [
-		'HTTP_CF_CONNECTING_IP', // CloudFlare
-		'HTTP_X_FORWARDED_FOR',  // AWS LB and other reverse-proxies
-		'HTTP_X_REAL_IP',
-		'HTTP_X_CLIENT_IP',
-		'HTTP_CLIENT_IP',
-		'HTTP_X_CLUSTER_CLIENT_IP',
-	];
-
-	foreach ($headers as $header) {
-		if (array_key_exists($header, $_SERVER)) {
-			$ip = $_SERVER[$header];
-
-			// This line might or might not be used.
-			$ip = trim(explode(',', $ip)[0]);
-
-			return $ip;
-		}
-	}
-
-	return $_SERVER['REMOTE_ADDR'];
+	return isset($_SERVER['REMOTE_ADDR']) ? (string)$_SERVER['REMOTE_ADDR'] : '';
 }
 
 // Sting functions

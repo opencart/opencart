@@ -244,6 +244,7 @@ class Affiliate extends \Opencart\System\Engine\Model {
 			'name',
 			'ca.tracking',
 			'ca.commission',
+			'ca.balance',
 			'ca.status',
 			'ca.date_added'
 		];

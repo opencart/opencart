@@ -8,8 +8,8 @@
           <th><a href="{{ sort_key }}"{% if sort == 'key' %} class="{{ order|lower }}"{% endif %}>{{ column_key }}</a></th>
           <th><a href="{{ sort_value }}"{% if sort == 'value' %} class="{{ order|lower }}"{% endif %}>{{ column_value }}</a></th>
           <th><a href="{{ sort_sort_order }}"{% if sort == 'sort_order' %} class="{{ order|lower }}"{% endif %}>{{ column_sort_order }}</a></th>
-          <th class="d-none d-lg-table-cell"><a href="{{ sort_store }}"{% if sort == 'store' %} class="{{ order|lower }}"{% endif %}>{{ column_store }}</a></th>
-          <th class="text-center d-none d-lg-table-cell"><a href="{{ sort_language }}"{% if sort == 'language' %} class="{{ order|lower }}"{% endif %}>{{ column_language }}</a></th>
+          <th class="d-none d-lg-table-cell"><a href="{{ sort_store }}"{% if sort == 'store_id' %} class="{{ order|lower }}"{% endif %}>{{ column_store }}</a></th>
+          <th class="text-center d-none d-lg-table-cell"><a href="{{ sort_language }}"{% if sort == 'language_id' %} class="{{ order|lower }}"{% endif %}>{{ column_language }}</a></th>
           <th class="text-end">{{ column_action }}</th>
         </tr>
       </thead>

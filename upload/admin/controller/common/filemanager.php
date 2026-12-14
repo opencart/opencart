@@ -54,12 +54,22 @@ class FileManager extends \Opencart\System\Engine\Controller {
 		$this->load->language('common/filemanager');
 
 		$base = DIR_IMAGE . 'catalog/';
+		$real_base = realpath($base);
+		$real_base = ($real_base !== false) ? rtrim(str_replace('\\', '/', $real_base), '/') . '/' : $base;
 
 		// Make sure we have the correct directory
 		if (isset($this->request->get['directory'])) {
 			$directory = $base . html_entity_decode($this->request->get['directory'], ENT_QUOTES, 'UTF-8') . '/';
 		} else {
 			$directory = $base;
+		}
+
+		$real_directory = realpath($directory);
+
+		if ($real_directory === false || !is_dir($real_directory) || !str_starts_with(rtrim(str_replace('\\', '/', $real_directory), '/') . '/', $real_base)) {
+			$directory = $base;
+		} else {
+			$directory = rtrim(str_replace('\\', '/', $real_directory), '/') . '/';
 		}
 
 		if (isset($this->request->get['filter_name'])) {
@@ -328,7 +338,9 @@ class FileManager extends \Opencart\System\Engine\Controller {
 						'webp'
 					];
 
-					if (!in_array(strtolower(substr($filename, strrpos($filename, '.') + 1)), $allowed)) {
+					$ext_pos = strrpos($filename, '.');
+
+					if ($ext_pos === false || !in_array(strtolower(substr($filename, $ext_pos + 1)), $allowed, true)) {
 						$json['error'] = $this->language->get('error_file_type');
 					}
 
@@ -343,7 +355,22 @@ class FileManager extends \Opencart\System\Engine\Controller {
 						'image/webp'
 					];
 
-					if (!in_array($file['type'], $allowed)) {
+					if (!in_array($file['type'], $allowed, true)) {
+						$json['error'] = $this->language->get('error_file_type');
+					}
+
+					// Verify real image content
+					$allowed_types = [
+						IMAGETYPE_ICO,
+						IMAGETYPE_JPEG,
+						IMAGETYPE_PNG,
+						IMAGETYPE_GIF,
+						IMAGETYPE_WEBP
+					];
+
+					$image_info = @getimagesize($file['tmp_name']);
+
+					if ($image_info === false || !in_array($image_info[2], $allowed_types, true)) {
 						$json['error'] = $this->language->get('error_file_type');
 					}
 
@@ -449,13 +476,25 @@ class FileManager extends \Opencart\System\Engine\Controller {
 			$paths = [];
 		}
 
+		$real_base = realpath($base);
+		$real_base = ($real_base !== false) ? rtrim(str_replace('\\', '/', $real_base), '/') . '/' : $base;
+
 		// Loop through each path to run validations
 		foreach ($paths as $path) {
 			// Convert any html encoded characters.
-			$path = html_entity_decode($path, ENT_QUOTES, 'UTF-8');
+			$path = html_entity_decode((string)$path, ENT_QUOTES, 'UTF-8');
+			$real_path = realpath($base . $path);
 
-			// Check path exists
-			if (($path == $base) || (substr(str_replace('\\', '/', realpath($base . $path)) . '/', 0, strlen($base)) != $base)) {
+			if ($real_path === false) {
+				$json['error'] = $this->language->get('error_delete');
+
+				break;
+			}
+
+			$real_path_norm = rtrim(str_replace('\\', '/', $real_path), '/');
+
+			// Reject deleting the base catalog directory itself or anything outside it
+			if ($real_path_norm == rtrim($real_base, '/') || !str_starts_with($real_path_norm . '/', $real_base)) {
 				$json['error'] = $this->language->get('error_delete');
 
 				break;
@@ -465,7 +504,8 @@ class FileManager extends \Opencart\System\Engine\Controller {
 		if (!$json) {
 			// Loop through each path
 			foreach ($paths as $path) {
-				$path = rtrim($base . html_entity_decode($path, ENT_QUOTES, 'UTF-8'), '/');
+				$files = [];
+				$path = rtrim($base . html_entity_decode((string)$path, ENT_QUOTES, 'UTF-8'), '/');
 
 				// Make path into an array
 				$directory = [$path];

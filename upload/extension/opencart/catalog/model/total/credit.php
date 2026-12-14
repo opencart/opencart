@@ -50,7 +50,9 @@ class Credit extends \Opencart\System\Engine\Model {
 	public function confirm(array $order_info, array $order_total): int {
 		$this->load->language('extension/opencart/total/credit');
 
-		if (!$order_info['customer_id']) {
+		$amount = (float)$order_total['value'];
+
+		if (!$order_info['customer_id'] || $amount >= 0) {
 			return 0;
 		}
 
@@ -66,11 +68,10 @@ class Credit extends \Opencart\System\Engine\Model {
 			return (int)$this->config->get('config_fraud_status_id');
 		}
 
-		// The order total value holds the used credit as a negative amount
-		$status = round($this->model_account_transaction->getTransactionTotal($order_info['customer_id']) + (float)$order_total['value'], 4) >= 0;
+		$status = round($this->model_account_transaction->getTransactionTotal($order_info['customer_id']), 4) >= round(abs($amount), 4);
 
 		if ($status) {
-			$this->model_account_transaction->addTransaction($order_info['customer_id'], $order_info['order_id'], sprintf($this->language->get('text_order_id'), (int)$order_info['order_id']), (float)$order_total['value']);
+			$this->model_account_transaction->addTransaction($order_info['customer_id'], $order_info['order_id'], sprintf($this->language->get('text_order_id'), (int)$order_info['order_id']), $amount);
 		}
 
 		$this->db->query("DO RELEASE_LOCK('" . $this->db->escape($lock) . "')");

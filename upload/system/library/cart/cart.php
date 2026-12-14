@@ -148,7 +148,7 @@ class Cart {
 									] + $option_query->row + $option_value_query->row;
 								}
 							} elseif ($option_query->row['type'] == 'checkbox' && is_array($value)) {
-								foreach ($value as $product_option_value_id) {
+								foreach (array_unique(array_map('intval', $value)) as $product_option_value_id) {
 									$option_value_query = $this->db->query("SELECT `pov`.`option_value_id`, `pov`.`quantity`, `pov`.`subtract`, `pov`.`price`, `pov`.`price_prefix`, `pov`.`points`, `pov`.`points_prefix`, `pov`.`weight`, `pov`.`weight_prefix`, `ovd`.`name` FROM `" . DB_PREFIX . "product_option_value` `pov` LEFT JOIN `" . DB_PREFIX . "option_value_description` `ovd` ON (`pov`.`option_value_id` = `ovd`.option_value_id) WHERE `pov`.product_option_value_id = '" . (int)$product_option_value_id . "' AND `pov`.product_option_id = '" . (int)$product_option_id . "' AND `ovd`.language_id = '" . (int)$this->config->get('config_language_id') . "'");
 
 									if ($option_value_query->num_rows) {
@@ -242,6 +242,10 @@ class Cart {
 						}
 					}
 
+					if ($price < 0) {
+						$price = 0;
+					}
+
 					// Stock
 					if (!$product_query->row['quantity'] || ($product_query->row['quantity'] < $product_total)) {
 						$stock_status = false;
@@ -284,8 +288,8 @@ class Cart {
 						'price'          => $price,
 						'total'          => $price * $cart['quantity'],
 						'reward'         => $reward * $cart['quantity'],
-						'points'         => $product_query->row['points'] ? ($product_query->row['points'] + $option_points) * $cart['quantity'] : 0,
-						'weight'         => ($product_query->row['weight'] + $option_weight) * $cart['quantity'],
+						'points'         => $product_query->row['points'] ? max(0, $product_query->row['points'] + $option_points) * $cart['quantity'] : 0,
+						'weight'         => max(0, $product_query->row['weight'] + $option_weight) * $cart['quantity'],
 					] + $product_query->row;
 
 					// Use with order editor and subscriptions

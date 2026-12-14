@@ -35,11 +35,17 @@ class Factory {
 	 * @return \Exception|\Opencart\System\Engine\Controller
 	 */
 	public function controller(string $route): object {
-		// Sanitize the call
-		$route = preg_replace('/[^a-zA-Z0-9_\/]/', '', $route);
+		// Require a canonical route so startup gates, events, and controller resolution always agree
+		$sanitized = (string)preg_replace('/[^a-zA-Z0-9_\/]/', '', $route);
+		$class_part = str_replace(['_', '/'], ['', '\\'], ucwords($sanitized, '_/'));
+		$canonical = trim(str_replace('\\', '/', strtolower((string)preg_replace('~([a-z])([A-Z]|[0-9])~', '\1_\2', $class_part))), '/');
+
+		if ($route === '' || $route !== $sanitized || $route !== $canonical) {
+			return new \Exception('Error: Could not load controller ' . $route . '!');
+		}
 
 		// Class path
-		$class = 'Opencart\\' . $this->registry->get('config')->get('application') . '\Controller\\' . str_replace(['_', '/'], ['', '\\'], ucwords($route, '_/'));
+		$class = 'Opencart\\' . $this->registry->get('config')->get('application') . '\Controller\\' . $class_part;
 
 		if (class_exists($class)) {
 			return new $class($this->registry);

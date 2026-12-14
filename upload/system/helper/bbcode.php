@@ -40,18 +40,6 @@ function oc_bbcode_decode(string $string): string {
 	$pattern[6] = '/\[list\=(1|A|a|I|i)\](.*?)\[\/list\]/is';
 	$replace[6] = '<ol type="$1">$2</ol>';
 
-	// Image
-	$pattern[8] = '/\[img\](.*?)\[\/img\]/is';
-	$replace[8] = '<img src="$1" alt="" class="img-fluid" />';
-
-	// URL
-	$pattern[9] = '/\[url\](.*?)\[\/url\]/is';
-	$replace[9] = '<a href="$1" rel="nofollow" target="_blank">$1</a>';
-
-	// URL (named)
-	$pattern[10] = '/\[url\=([^\[]+?)\](.*?)\[\/url\]/is';
-	$replace[10] = '<a href="$1" rel="nofollow" target="_blank">$2</a>';
-
 	// Font Size
 	$pattern[11] = '/\[size\=([\-\+]?\d+)\](.*?)\[\/size\]/is';
 	$replace[11] = '<span style="font-size: $1%;">$2</span>';
@@ -61,8 +49,31 @@ function oc_bbcode_decode(string $string): string {
 	$replace[12] = '<span style="color: $1;">$2</span>';
 
 	// YouTube
-	$pattern[13] = '/\[youtube\](.*?)\[\/youtube\]/is';
-	$replace[13] = '<iframe width="560" height="315" src="http://www.youtube.com/embed/$1" allowfullscreen></iframe>';
+	$pattern[13] = '/\[youtube\]([a-zA-Z0-9_-]+)\[\/youtube\]/i';
+	$replace[13] = '<iframe width="560" height="315" src="https://www.youtube.com/embed/$1" allowfullscreen></iframe>';
 
-	return preg_replace($pattern, $replace, $string);
+	$string = preg_replace($pattern, $replace, $string) ?? $string;
+
+	// Image
+	$string = preg_replace_callback('/\[img\](https?:\/\/[^\s"\'<>\[\]\x00-\x1f\x7f]+)\[\/img\]/i', static function(array $matches): string {
+		$url = htmlspecialchars($matches[1], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+
+		return '<img src="' . $url . '" alt="" class="img-fluid" />';
+	}, $string) ?? $string;
+
+	// URL
+	$string = preg_replace_callback('/\[url\]((?:https?:\/\/|mailto:)[^\s"\'<>\[\]\x00-\x1f\x7f]+)\[\/url\]/i', static function(array $matches): string {
+		$url = htmlspecialchars($matches[1], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+
+		return '<a href="' . $url . '" rel="nofollow noopener noreferrer" target="_blank">' . $url . '</a>';
+	}, $string) ?? $string;
+
+	// URL (named)
+	$string = preg_replace_callback('/\[url=((?:https?:\/\/|mailto:)[^\s"\'<>\[\]\x00-\x1f\x7f]+)\](.*?)\[\/url\]/is', static function(array $matches): string {
+		$url = htmlspecialchars($matches[1], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+
+		return '<a href="' . $url . '" rel="nofollow noopener noreferrer" target="_blank">' . $matches[2] . '</a>';
+	}, $string) ?? $string;
+
+	return $string;
 }

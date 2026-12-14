@@ -95,7 +95,7 @@ class Subscription extends \Opencart\System\Engine\Controller {
 				// Validate customer
 				$customer_info = $this->model_account_customer->getCustomer($result['customer_id']);
 
-				if ($customer_info && $this->customer->login($customer_info['email'], '', true)) {
+				if ($customer_info && $store->customer->login($customer_info['email'], '', true)) {
 					$store->session->data['customer'] = $customer_info;
 				} else {
 					$error['customer'] = $this->language->get('error_customer');
@@ -389,8 +389,9 @@ class Subscription extends \Opencart\System\Engine\Controller {
 					}
 				}
 
-				// 7. Clean up data by clearing cart.
+				// 7. Clean up data by clearing cart and customer session.
 				$store->cart->clear();
+				$store->customer->logout();
 
 				// 8. Deleting the current session so we are not creating infinite sessions.
 				$store->session->destroy();

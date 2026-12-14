@@ -281,7 +281,7 @@ class Installer extends \Opencart\System\Engine\Controller {
 			}
 
 			// 3. Validate is ocmod file and the extension code cannot escape the extension directory.
-			if (substr($filename, -10) != '.ocmod.zip' || $code == '.' || $code == '..') {
+			if (substr($filename, -10) != '.ocmod.zip' || !preg_match('/^[a-zA-Z0-9_-]+$/', $code)) {
 				$json['error'] = $this->language->get('error_file_type');
 			}
 
@@ -297,6 +297,8 @@ class Installer extends \Opencart\System\Engine\Controller {
 			if ($this->request->files['file']['error'] != UPLOAD_ERR_OK) {
 				$json['error'] = $this->language->get('error_upload_' . $this->request->files['file']['error']);
 			}
+
+			$this->load->model('setting/extension');
 
 			if ($this->model_setting_extension->getInstallByCode($code)) {
 				$json['error'] = $this->language->get('error_installed');
@@ -383,7 +385,7 @@ class Installer extends \Opencart\System\Engine\Controller {
 		}
 
 		if (isset($this->request->get['page'])) {
-			$page = (int)$this->request->get['page'];
+			$page = max(1, (int)$this->request->get['page']);
 		} else {
 			$page = 1;
 		}
@@ -398,6 +400,10 @@ class Installer extends \Opencart\System\Engine\Controller {
 		$extension_install_info = $this->model_setting_extension->getInstall($extension_install_id);
 
 		if ($extension_install_info) {
+			if (!preg_match('/^[a-zA-Z0-9_-]+$/', (string)$extension_install_info['code'])) {
+				$json['error'] = $this->language->get('error_extension');
+			}
+
 			$file = DIR_STORAGE . 'marketplace/' . $extension_install_info['code'] . '.ocmod.zip';
 
 			if (!is_file($file)) {
@@ -426,14 +432,37 @@ class Installer extends \Opencart\System\Engine\Controller {
 				$start = ($page - 1) * $limit;
 				$end = $start > ($total - $limit) ? $total : ($start + $limit);
 
+				$blocked_image_ext = [
+					'php',
+					'phtml',
+					'phar',
+					'php3',
+					'php4',
+					'php5',
+					'php7',
+					'php8',
+					'pht',
+					'shtml',
+					'htaccess',
+					'htpasswd',
+					'cgi',
+					'pl',
+					'py',
+					'sh'
+				];
+
 				// Check if any of the files already exist.
 				for ($i = $start; $i < $end; $i++) {
 					$source = $zip->getNameIndex($i);
 
-					$destination = str_replace('\\', '/', $source);
+					$destination = ltrim(str_replace('\\', '/', $source), '/');
 
-					// Reject any entry that traverses outside the install directory
-					if (in_array('..', explode('/', $destination))) {
+					while (str_starts_with($destination, './')) {
+						$destination = substr($destination, 2);
+					}
+
+					// Reject any entry that is empty, contains null bytes, or traverses outside the install directory
+					if (!$destination || str_contains($destination, "\0") || in_array('..', explode('/', $destination), true)) {
 						continue;
 					}
 
@@ -449,6 +478,14 @@ class Installer extends \Opencart\System\Engine\Controller {
 
 					// image > image
 					if (substr($destination, 0, 6) == 'image/') {
+						$entry_name = basename($destination);
+						$ext_pos = strrpos($entry_name, '.');
+						$entry_ext = ($ext_pos !== false) ? strtolower(substr($entry_name, $ext_pos + 1)) : '';
+
+						if (substr($source, -1) != '/' && (str_starts_with($entry_name, '.') || in_array($entry_ext, $blocked_image_ext, true))) {
+							continue;
+						}
+
 						$path = $destination;
 						$base = substr(DIR_IMAGE, 0, -6);
 					}
@@ -675,7 +712,9 @@ class Installer extends \Opencart\System\Engine\Controller {
 		$extension_install_info = $this->model_setting_extension->getInstall($extension_install_id);
 
 		if ($extension_install_info) {
-			if ($extension_install_info['code'] == 'opencart') {
+			if (!preg_match('/^[a-zA-Z0-9_-]+$/', (string)$extension_install_info['code'])) {
+				$json['error'] = $this->language->get('error_extension');
+			} elseif ($extension_install_info['code'] == 'opencart') {
 				$json['error'] = $this->language->get('error_default');
 			}
 
@@ -799,7 +838,9 @@ class Installer extends \Opencart\System\Engine\Controller {
 
 		$extension_install_info = $this->model_setting_extension->getInstall($extension_install_id);
 
-		if ($extension_install_info && $extension_install_info['code'] == 'opencart') {
+		if ($extension_install_info && !preg_match('/^[a-zA-Z0-9_-]+$/', (string)$extension_install_info['code'])) {
+			$json['error'] = $this->language->get('error_extension');
+		} elseif ($extension_install_info && $extension_install_info['code'] == 'opencart') {
 			$json['error'] = $this->language->get('error_default');
 		}
 

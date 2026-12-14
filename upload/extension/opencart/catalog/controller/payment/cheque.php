@@ -38,7 +38,7 @@ class Cheque extends \Opencart\System\Engine\Controller {
 
 			$order_info = $this->model_checkout_order->getOrder($this->session->data['order_id']);
 
-			if (!$order_info) {
+			if (!$order_info || $order_info['order_status_id']) {
 				$json['redirect'] = $this->url->link('checkout/failure', 'language=' . $this->config->get('config_language'), true);
 
 				unset($this->session->data['order_id']);

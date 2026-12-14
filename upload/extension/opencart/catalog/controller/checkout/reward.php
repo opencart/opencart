@@ -92,6 +92,9 @@ class Reward extends \Opencart\System\Engine\Controller {
 			} else {
 				unset($this->session->data['reward']);
 			}
+
+			unset($this->session->data['payment_method']);
+			unset($this->session->data['payment_methods']);
 		}
 
 		$this->response->addHeader('Content-Type: application/json');

@@ -27,10 +27,13 @@ class Mail {
 	 */
 	public function send(): bool {
 		if (is_array($this->option['to'])) {
-			$to = implode(',', $this->option['to']);
+			$to = implode(',', array_map(fn ($addr): string => $this->sanitizeHeader((string)$addr), $this->option['to']));
 		} else {
-			$to = $this->option['to'];
+			$to = $this->sanitizeHeader((string)$this->option['to']);
 		}
+
+		$from = $this->sanitizeHeader((string)$this->option['from']);
+		$reply_to = !empty($this->option['reply_to']) ? $this->sanitizeHeader((string)$this->option['reply_to']) : '';
 
 		$eol = "\r\n";
 
@@ -38,15 +41,15 @@ class Mail {
 
 		$header  = 'MIME-Version: 1.0' . $eol;
 		$header .= 'Date: ' . date('D, d M Y H:i:s O') . $eol;
-		$header .= 'From: =?UTF-8?B?' . base64_encode($this->option['sender']) . '?= <' . $this->option['from'] . '>' . $eol;
+		$header .= 'From: =?UTF-8?B?' . base64_encode($this->option['sender']) . '?= <' . $from . '>' . $eol;
 
-		if (empty($this->option['reply_to'])) {
-			$header .= 'Reply-To: =?UTF-8?B?' . base64_encode($this->option['sender']) . '?= <' . $this->option['from'] . '>' . $eol;
+		if (!$reply_to) {
+			$header .= 'Reply-To: =?UTF-8?B?' . base64_encode($this->option['sender']) . '?= <' . $from . '>' . $eol;
 		} else {
-			$header .= 'Reply-To: =?UTF-8?B?' . base64_encode($this->option['reply_to']) . '?= <' . $this->option['reply_to'] . '>' . $eol;
+			$header .= 'Reply-To: =?UTF-8?B?' . base64_encode($reply_to) . '?= <' . $reply_to . '>' . $eol;
 		}
 
-		$header .= 'Return-Path: ' . $this->option['from'] . $eol;
+		$header .= 'Return-Path: ' . $from . $eol;
 		$header .= 'X-Mailer: PHP/' . PHP_VERSION . $eol;
 		$header .= 'Content-Type: multipart/mixed; boundary="' . $boundary . '"' . $eol . $eol;
 
@@ -94,12 +97,14 @@ class Mail {
 
 					fclose($handle);
 
+					$attachment_name = str_replace('"', '', $this->sanitizeHeader(basename($attachment)));
+
 					$message .= '--' . $boundary . $eol;
-					$message .= 'Content-Type: application/octet-stream; name="' . basename($attachment) . '"' . $eol;
+					$message .= 'Content-Type: application/octet-stream; name="' . $attachment_name . '"' . $eol;
 					$message .= 'Content-Transfer-Encoding: base64' . $eol;
-					$message .= 'Content-Disposition: attachment; filename="' . basename($attachment) . '"' . $eol;
-					$message .= 'Content-ID: <' . urlencode(basename($attachment)) . '>' . $eol;
-					$message .= 'X-Attachment-Id: ' . urlencode(basename($attachment)) . $eol . $eol;
+					$message .= 'Content-Disposition: attachment; filename="' . $attachment_name . '"' . $eol;
+					$message .= 'Content-ID: <' . urlencode($attachment_name) . '>' . $eol;
+					$message .= 'X-Attachment-Id: ' . urlencode($attachment_name) . $eol . $eol;
 					$message .= chunk_split(base64_encode($content));
 				}
 			}
@@ -107,12 +112,23 @@ class Mail {
 
 		$message .= '--' . $boundary . '--' . $eol;
 
-		ini_set('sendmail_from', $this->option['from']);
+		ini_set('sendmail_from', $from);
 
 		if (!empty($this->option['parameter'])) {
 			return mail($to, '=?UTF-8?B?' . base64_encode($this->option['subject']) . '?=', $message, $header, $this->option['parameter']);
 		} else {
 			return mail($to, '=?UTF-8?B?' . base64_encode($this->option['subject']) . '?=', $message, $header);
 		}
+	}
+
+	/**
+	 * Sanitize Header
+	 *
+	 * @param string $value
+	 *
+	 * @return string
+	 */
+	private function sanitizeHeader(string $value): string {
+		return str_replace(["\r", "\n", "\0"], '', $value);
 	}
 }

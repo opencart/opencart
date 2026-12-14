@@ -63,10 +63,15 @@ class Smtp {
 		}
 
 		if (is_array($this->option['to'])) {
-			$to = implode(',', $this->option['to']);
+			$recipients = array_map(fn ($addr): string => $this->sanitizeHeader((string)$addr), $this->option['to']);
+			$to = implode(',', $recipients);
 		} else {
-			$to = $this->option['to'];
+			$to = $this->sanitizeHeader((string)$this->option['to']);
+			$recipients = [$to];
 		}
+
+		$from = $this->sanitizeHeader((string)$this->option['from']);
+		$reply_to = !empty($this->option['reply_to']) ? $this->sanitizeHeader((string)$this->option['reply_to']) : '';
 
 		$boundary = '----=_NextPart_' . md5((string)time());
 
@@ -74,16 +79,16 @@ class Smtp {
 		$header .= 'To: <' . $to . '>' . PHP_EOL;
 		$header .= 'Subject: =?UTF-8?B?' . base64_encode($this->option['subject']) . '?=' . PHP_EOL;
 		$header .= 'Date: ' . date('D, d M Y H:i:s O') . PHP_EOL;
-		$header .= 'From: =?UTF-8?B?' . base64_encode($this->option['sender']) . '?= <' . $this->option['from'] . '>' . PHP_EOL;
+		$header .= 'From: =?UTF-8?B?' . base64_encode($this->option['sender']) . '?= <' . $from . '>' . PHP_EOL;
 
-		if (empty($this->option['reply_to'])) {
-			$header .= 'Reply-To: =?UTF-8?B?' . base64_encode($this->option['sender']) . '?= <' . $this->option['from'] . '>' . PHP_EOL;
+		if (!$reply_to) {
+			$header .= 'Reply-To: =?UTF-8?B?' . base64_encode($this->option['sender']) . '?= <' . $from . '>' . PHP_EOL;
 		} else {
-			$header .= 'Reply-To: =?UTF-8?B?' . base64_encode($this->option['reply_to']) . '?= <' . $this->option['reply_to'] . '>' . PHP_EOL;
+			$header .= 'Reply-To: =?UTF-8?B?' . base64_encode($reply_to) . '?= <' . $reply_to . '>' . PHP_EOL;
 		}
 
-		$header .= 'Message-ID: <' . base_convert(str_replace(['.', ' '], '', microtime()), 10, 36) . '.' . base_convert(bin2hex(openssl_random_pseudo_bytes(8)), 16, 36) . substr($this->option['from'], strrpos($this->option['from'], '@')) . '>' . PHP_EOL;
-		$header .= 'Return-Path: ' . $this->option['from'] . PHP_EOL;
+		$header .= 'Message-ID: <' . base_convert(str_replace(['.', ' '], '', microtime()), 10, 36) . '.' . base_convert(bin2hex(openssl_random_pseudo_bytes(8)), 16, 36) . substr($from, strrpos($from, '@')) . '>' . PHP_EOL;
+		$header .= 'Return-Path: ' . $from . PHP_EOL;
 		$header .= 'X-Mailer: PHP/' . PHP_VERSION . PHP_EOL;
 		$header .= 'Content-Type: multipart/mixed; boundary="' . $boundary . '"' . PHP_EOL . PHP_EOL;
 
@@ -131,12 +136,14 @@ class Smtp {
 
 					fclose($handle);
 
+					$attachment_name = str_replace('"', '', $this->sanitizeHeader(basename($attachment)));
+
 					$message .= '--' . $boundary . PHP_EOL;
-					$message .= 'Content-Type: application/octet-stream; name="' . basename($attachment) . '"' . PHP_EOL;
+					$message .= 'Content-Type: application/octet-stream; name="' . $attachment_name . '"' . PHP_EOL;
 					$message .= 'Content-Transfer-Encoding: base64' . PHP_EOL;
-					$message .= 'Content-Disposition: attachment; filename="' . basename($attachment) . '"' . PHP_EOL;
-					$message .= 'Content-ID: <' . urlencode(basename($attachment)) . '>' . PHP_EOL;
-					$message .= 'X-Attachment-Id: ' . urlencode(basename($attachment)) . PHP_EOL . PHP_EOL;
+					$message .= 'Content-Disposition: attachment; filename="' . $attachment_name . '"' . PHP_EOL;
+					$message .= 'Content-ID: <' . urlencode($attachment_name) . '>' . PHP_EOL;
+					$message .= 'X-Attachment-Id: ' . urlencode($attachment_name) . PHP_EOL . PHP_EOL;
 					$message .= chunk_split(base64_encode($content));
 				}
 			}
@@ -215,30 +222,20 @@ class Smtp {
 			$this->handleReply($handle, 235, 'Error: Password not accepted from server!');
 
 			if ($this->option['verp']) {
-				fwrite($handle, 'MAIL FROM: <' . $this->option['from'] . '>XVERP' . "\r\n");
+				fwrite($handle, 'MAIL FROM: <' . $from . '>XVERP' . "\r\n");
 			} else {
-				fwrite($handle, 'MAIL FROM: <' . $this->option['from'] . '>' . "\r\n");
+				fwrite($handle, 'MAIL FROM: <' . $from . '>' . "\r\n");
 			}
 
 			$this->handleReply($handle, 250, 'Error: MAIL FROM not accepted from server!');
 
-			if (!is_array($this->option['to'])) {
-				fwrite($handle, 'RCPT TO: <' . $this->option['to'] . '>' . "\r\n");
+			foreach ($recipients as $recipient) {
+				fwrite($handle, 'RCPT TO: <' . $recipient . '>' . "\r\n");
 
-				$reply = $this->handleReply($handle, false, 'RCPT TO [!array]');
+				$reply = $this->handleReply($handle, false, 'RCPT TO');
 
 				if ((substr($reply, 0, 3) != 250) && (substr($reply, 0, 3) != 251)) {
 					throw new TransportException('Error: RCPT TO not accepted from server!');
-				}
-			} else {
-				foreach ($this->option['to'] as $recipient) {
-					fwrite($handle, 'RCPT TO: <' . $recipient . '>' . "\r\n");
-
-					$reply = $this->handleReply($handle, false, 'RCPT TO [array]');
-
-					if ((substr($reply, 0, 3) != 250) && (substr($reply, 0, 3) != 251)) {
-						throw new TransportException('Error: RCPT TO not accepted from server!');
-					}
 				}
 			}
 
@@ -257,6 +254,10 @@ class Smtp {
 				$results = ($line === '') ? [''] : str_split($line, 998);
 
 				foreach ($results as $result) {
+					if (str_starts_with($result, '.')) {
+						$result = '.' . $result;
+					}
+
 					fwrite($handle, $result . "\r\n");
 				}
 			}
@@ -306,5 +307,16 @@ class Smtp {
 		}
 
 		return $reply;
+	}
+
+	/**
+	 * Sanitize Header
+	 *
+	 * @param string $value
+	 *
+	 * @return string
+	 */
+	private function sanitizeHeader(string $value): string {
+		return str_replace(["\r", "\n", "\0"], '', $value);
 	}
 }

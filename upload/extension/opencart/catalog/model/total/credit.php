@@ -52,15 +52,32 @@ class Credit extends \Opencart\System\Engine\Model {
 
 		$amount = (float)$order_total['value'];
 
-		if ($order_info['customer_id'] && $amount < 0) {
-			// Transaction
-			$this->load->model('account/transaction');
+		if (!$order_info['customer_id'] || $amount >= 0) {
+			return 0;
+		}
 
-			if (round($this->model_account_transaction->getTransactionTotal($order_info['customer_id']), 4) >= round(abs($amount), 4)) {
-				$this->model_account_transaction->addTransaction($order_info['customer_id'], $order_info['order_id'], sprintf($this->language->get('text_order_id'), (int)$order_info['order_id']), $amount);
-			} else {
-				return (int)$this->config->get('config_fraud_status_id');
-			}
+		// Transaction
+		$this->load->model('account/transaction');
+
+		// Hold a lock on the customer's credit from the balance check to the insert, so that concurrent order confirmations can not spend the same credit twice
+		$lock = DB_PREFIX . 'customer_transaction_' . (int)$order_info['customer_id'];
+
+		$query = $this->db->query("SELECT GET_LOCK('" . $this->db->escape($lock) . "', 10) AS `lock`");
+
+		if (empty($query->row['lock'])) {
+			return (int)$this->config->get('config_fraud_status_id');
+		}
+
+		$status = round($this->model_account_transaction->getTransactionTotal($order_info['customer_id']), 4) >= round(abs($amount), 4);
+
+		if ($status) {
+			$this->model_account_transaction->addTransaction($order_info['customer_id'], $order_info['order_id'], sprintf($this->language->get('text_order_id'), (int)$order_info['order_id']), $amount);
+		}
+
+		$this->db->query("DO RELEASE_LOCK('" . $this->db->escape($lock) . "')");
+
+		if (!$status) {
+			return (int)$this->config->get('config_fraud_status_id');
 		}
 
 		return 0;

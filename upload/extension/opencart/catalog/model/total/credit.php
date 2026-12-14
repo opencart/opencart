@@ -45,17 +45,25 @@ class Credit extends \Opencart\System\Engine\Model {
 	 * @param array<string, mixed> $order_info
 	 * @param array<string, mixed> $order_total
 	 *
-	 * @return void
+	 * @return int
 	 */
-	public function confirm(array $order_info, array $order_total): void {
+	public function confirm(array $order_info, array $order_total): int {
 		$this->load->language('extension/opencart/total/credit');
 
-		if ($order_info['customer_id']) {
+		$amount = (float)$order_total['value'];
+
+		if ($order_info['customer_id'] && $amount < 0) {
 			// Transaction
 			$this->load->model('account/transaction');
 
-			$this->model_account_transaction->addTransaction($order_info['customer_id'], $order_info['order_id'], sprintf($this->language->get('text_order_id'), (int)$order_info['order_id']), (float)$order_total['value']);
+			if (round($this->model_account_transaction->getTransactionTotal($order_info['customer_id']), 4) >= round(abs($amount), 4)) {
+				$this->model_account_transaction->addTransaction($order_info['customer_id'], $order_info['order_id'], sprintf($this->language->get('text_order_id'), (int)$order_info['order_id']), $amount);
+			} else {
+				return (int)$this->config->get('config_fraud_status_id');
+			}
 		}
+
+		return 0;
 	}
 
 	/**

@@ -35,7 +35,7 @@ class FreeCheckout extends \Opencart\System\Engine\Controller {
 
 			$order_info = $this->model_checkout_order->getOrder($this->session->data['order_id']);
 
-			if (!$order_info) {
+			if (!$order_info || $order_info['order_status_id']) {
 				$json['redirect'] = $this->url->link('checkout/failure', 'language=' . $this->config->get('config_language'), true);
 
 				unset($this->session->data['order_id']);
@@ -45,6 +45,10 @@ class FreeCheckout extends \Opencart\System\Engine\Controller {
 		}
 
 		if (!isset($this->session->data['payment_method']) || $this->session->data['payment_method']['code'] != 'free_checkout.free_checkout') {
+			$json['error'] = $this->language->get('error_payment_method');
+		}
+
+		if (!$json && ((float)$order_info['total'] > 0.00 || $this->cart->hasSubscription())) {
 			$json['error'] = $this->language->get('error_payment_method');
 		}
 

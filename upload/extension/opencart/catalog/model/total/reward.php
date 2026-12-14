@@ -34,41 +34,45 @@ class Reward extends \Opencart\System\Engine\Model {
 					}
 				}
 
-				foreach ($this->cart->getProducts() as $product) {
-					$discount = 0;
+				$reward = min((int)$this->session->data['reward'], $points_total);
 
-					if ($product['points'] && $points_total) {
-						$discount = $product['total'] * ($this->session->data['reward'] / $points_total);
+				if ($reward > 0) {
+					foreach ($this->cart->getProducts() as $product) {
+						$discount = 0;
 
-						if ($product['tax_class_id']) {
-							$tax_rates = $this->tax->getRates($product['total'] - ($product['total'] - $discount), $product['tax_class_id']);
+						if ($product['points'] && $points_total) {
+							$discount = $product['total'] * ($reward / $points_total);
 
-							foreach ($tax_rates as $tax_rate) {
-								if ($tax_rate['type'] == 'P') {
-									$tax_rate_id = (int)$tax_rate['tax_rate_id'];
+							if ($product['tax_class_id']) {
+								$tax_rates = $this->tax->getRates($product['total'] - ($product['total'] - $discount), $product['tax_class_id']);
 
-									if (!isset($taxes[$tax_rate_id])) {
-										$taxes[$tax_rate_id] = 0.0;
+								foreach ($tax_rates as $tax_rate) {
+									if ($tax_rate['type'] == 'P') {
+										$tax_rate_id = (int)$tax_rate['tax_rate_id'];
+
+										if (!isset($taxes[$tax_rate_id])) {
+											$taxes[$tax_rate_id] = 0.0;
+										}
+
+										$taxes[$tax_rate_id] -= (float)$tax_rate['amount'];
 									}
-
-									$taxes[$tax_rate_id] -= (float)$tax_rate['amount'];
 								}
 							}
 						}
+
+						$discount_total += $discount;
 					}
 
-					$discount_total += $discount;
+					$totals[] = [
+						'extension'  => 'opencart',
+						'code'       => 'reward',
+						'title'      => sprintf($this->language->get('reward_text_reward'), -$reward),
+						'value'      => -$discount_total,
+						'sort_order' => (int)$this->config->get('total_reward_sort_order')
+					];
+
+					$total -= $discount_total;
 				}
-
-				$totals[] = [
-					'extension'  => 'opencart',
-					'code'       => 'reward',
-					'title'      => sprintf($this->language->get('reward_text_reward'), -$this->session->data['reward']),
-					'value'      => -$discount_total,
-					'sort_order' => (int)$this->config->get('total_reward_sort_order')
-				];
-
-				$total -= $discount_total;
 			}
 		}
 	}
@@ -93,13 +97,15 @@ class Reward extends \Opencart\System\Engine\Model {
 			$points = (float)substr($order_total['title'], $start + 1, $end - ($start + 1));
 		}
 
+		$points = (int)$points;
+
 		// Reward
 		$this->load->model('account/reward');
 
-		if ($order_info['customer_id'] && $this->model_account_reward->getRewardTotal($order_info['customer_id']) >= $points) {
-			$this->model_account_reward->addReward($order_info['customer_id'], $order_info['order_id'], sprintf($this->language->get('text_order_id'), (int)$order_info['order_id']), (int)$points);
+		if ($order_info['customer_id'] && $points < 0 && $this->model_account_reward->getRewardTotal($order_info['customer_id']) >= abs($points)) {
+			$this->model_account_reward->addReward($order_info['customer_id'], $order_info['order_id'], sprintf($this->language->get('text_order_id'), (int)$order_info['order_id']), $points);
 		} else {
-			return $this->config->get('config_fraud_status_id');
+			return (int)$this->config->get('config_fraud_status_id');
 		}
 
 		return 0;

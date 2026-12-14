@@ -13,22 +13,28 @@ class Api extends \Opencart\System\Engine\Controller {
 	 */
 	public function index(): ?\Opencart\System\Engine\Action {
 		if (isset($this->request->get['route'])) {
-			$route = strtolower((string)$this->request->get['route']);
+			$route = (string)$this->request->get['route'];
 		} else {
 			$route = '';
 		}
+
+		$pos = strrpos($route, '.');
+		$controller = ($pos !== false) ? substr($route, 0, $pos) : $route;
+		$sanitized = (string)preg_replace('/[^a-zA-Z0-9_\/]/', '', $controller);
+		$class_part = str_replace(['_', '/'], ['', '\\'], ucwords($sanitized, '_/'));
+		$canonical = trim(str_replace('\\', '/', strtolower((string)preg_replace('~([a-z])([A-Z]|[0-9])~', '\1_\2', $class_part))), '/');
 
 		$allowed = [
 			'api/order',
 			'api/subscription'
 		];
 
-		// Block direct access to other methods
-		if (substr($route, 0, 4) == 'api/' && !in_array($route, $allowed)) {
+		// Block direct access to other API controllers, extension API controllers, method suffixes, or non-canonical aliases
+		if ((str_starts_with($canonical, 'api/') || preg_match('#^extension/[^/]+/api/#', $canonical)) && ($route !== $canonical || !in_array($canonical, $allowed, true))) {
 			return new \Opencart\System\Engine\Action('startup/api.permission');
 		}
 
-		if (in_array($route, $allowed)) {
+		if (in_array($canonical, $allowed, true)) {
 			$status = true;
 
 			$required = [

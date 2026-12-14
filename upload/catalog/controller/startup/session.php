@@ -18,7 +18,18 @@ class Session extends \Opencart\System\Engine\Controller {
 		$this->registry->set('session', $session);
 
 		// API
-		if (isset($this->request->get['route']) && substr(strtolower((string)$this->request->get['route']), 0, 4) == 'api/' && isset($this->request->get['api_token'])) {
+		if (isset($this->request->get['route']) && isset($this->request->get['api_token'])) {
+			$route = (string)$this->request->get['route'];
+			$pos = strrpos($route, '.');
+			$controller = ($pos !== false) ? substr($route, 0, $pos) : $route;
+			$sanitized = (string)preg_replace('/[^a-zA-Z0-9_\/]/', '', $controller);
+			$class_part = str_replace(['_', '/'], ['', '\\'], ucwords($sanitized, '_/'));
+			$canonical = trim(str_replace('\\', '/', strtolower((string)preg_replace('~([a-z])([A-Z]|[0-9])~', '\1_\2', $class_part))), '/');
+		} else {
+			$canonical = '';
+		}
+
+		if (str_starts_with($canonical, 'api/') && isset($this->request->get['api_token'])) {
 			$this->load->model('setting/api');
 
 			$this->model_setting_api->cleanSessions();

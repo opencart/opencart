@@ -284,49 +284,62 @@ class Modification extends \Opencart\System\Engine\Controller {
 				foreach ($files as $file) {
 					$operations = $file->getElementsByTagName('operation');
 
-					$files = explode('|', str_replace("\\", '/', $file->getAttribute('path')));
+					$files = explode('|', str_replace('\\', '/', $file->getAttribute('path')));
 
 					foreach ($files as $file) {
+						if (in_array('..', explode('/', $file), true)) {
+							continue;
+						}
+
 						$path = '';
+						$base_dir = '';
+						$prefix_key = '';
 
 						// Get the full path of the files that are going to be used for modification
-						if ((substr($file, 0, 7) == 'catalog')) {
+						if (str_starts_with($file, 'catalog/')) {
 							$path = DIR_CATALOG . substr($file, 8);
-						}
-
-						if ((substr($file, 0, 5) == 'admin')) {
+							$base_dir = DIR_CATALOG;
+							$prefix_key = 'catalog/';
+						} elseif (str_starts_with($file, 'admin/')) {
 							$path = DIR_APPLICATION . substr($file, 6);
-						}
-
-						if ((substr($file, 0, 9) == 'extension')) {
+							$base_dir = DIR_APPLICATION;
+							$prefix_key = 'admin/';
+						} elseif (str_starts_with($file, 'extension/')) {
 							$path = DIR_EXTENSION . substr($file, 10);
-						}
-
-						if ((substr($file, 0, 6) == 'system')) {
+							$base_dir = DIR_EXTENSION;
+							$prefix_key = 'extension/';
+						} elseif (str_starts_with($file, 'system/')) {
 							$path = DIR_SYSTEM . substr($file, 7);
+							$base_dir = DIR_SYSTEM;
+							$prefix_key = 'system/';
 						}
 
 						if ($path) {
+							$real_base = realpath($base_dir);
+
+							if ($real_base === false) {
+								continue;
+							}
+
+							$real_base = rtrim(str_replace('\\', '/', $real_base), '/') . '/';
+
 							$files = oc_glob($path);
 
 							if ($files) {
 								foreach ($files as $file) {
-									if (substr($file, 0, strlen(DIR_APPLICATION)) == DIR_APPLICATION) {
-										$key = 'admin/' . substr($file, strlen(DIR_APPLICATION));
+									$real_file = realpath($file);
+
+									if ($real_file === false) {
+										continue;
 									}
 
-									// Get the key to be used for the modification cache filename.
-									if (substr($file, 0, strlen(DIR_CATALOG)) == DIR_CATALOG) {
-										$key = 'catalog/' . substr($file, strlen(DIR_CATALOG));
+									$real_file = str_replace('\\', '/', $real_file);
+
+									if (!str_starts_with($real_file, $real_base)) {
+										continue;
 									}
 
-									if (substr($file, 0, strlen(DIR_EXTENSION)) == DIR_EXTENSION) {
-										$key = 'extension/' . substr($file, strlen(DIR_EXTENSION));
-									}
-
-									if (substr($file, 0, strlen(DIR_SYSTEM)) == DIR_SYSTEM) {
-										$key = 'system/' . substr($file, strlen(DIR_SYSTEM));
-									}
+									$key = $prefix_key . substr($real_file, strlen($real_base));
 
 									// If file contents is not already in the modification array we need to load it.
 									if (!isset($modification[$key])) {
@@ -528,26 +541,38 @@ class Modification extends \Opencart\System\Engine\Controller {
 			$ocmod->write(implode("\n", $log));
 
 			// Write all modification files
-			foreach ($modification as $key => $value) {
-				// Only create a file if there are changes
-				if ($original[$key] != $value) {
-					$path = '';
+			$ocmod_base = realpath(DIR_EXTENSION . 'ocmod');
 
-					$directories = explode('/', dirname($key));
+			if ($ocmod_base !== false) {
+				$ocmod_base = rtrim(str_replace('\\', '/', $ocmod_base), '/') . '/';
 
-					foreach ($directories as $directory) {
-						$path = $path . '/' . $directory;
+				foreach ($modification as $key => $value) {
+					// Only create a file if there are changes and path stays inside ocmod directory
+					if ($original[$key] != $value && !in_array('..', explode('/', str_replace('\\', '/', $key)), true)) {
+						$path = '';
 
-						if (!is_dir(DIR_EXTENSION . 'ocmod/' . $path)) {
-							@mkdir(DIR_EXTENSION . 'ocmod/' . $path, 0777);
+						$directories = explode('/', dirname($key));
+
+						foreach ($directories as $directory) {
+							$path = $path . '/' . $directory;
+
+							if (!is_dir(DIR_EXTENSION . 'ocmod/' . $path)) {
+								@mkdir(DIR_EXTENSION . 'ocmod/' . $path, 0777);
+							}
+						}
+
+						$target_dir = realpath(dirname(DIR_EXTENSION . 'ocmod/' . $key));
+
+						if ($target_dir !== false && str_starts_with(rtrim(str_replace('\\', '/', $target_dir), '/') . '/', $ocmod_base)) {
+							$handle = fopen(DIR_EXTENSION . 'ocmod/' . $key, 'w');
+
+							if ($handle) {
+								fwrite($handle, $value);
+
+								fclose($handle);
+							}
 						}
 					}
-
-					$handle = fopen(DIR_EXTENSION . 'ocmod/' . $key, 'w');
-
-					fwrite($handle, $value);
-
-					fclose($handle);
 				}
 			}
 

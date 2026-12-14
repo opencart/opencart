@@ -226,6 +226,12 @@ class Cart extends \Opencart\System\Engine\Controller {
 
 		if (isset($this->request->post['option'])) {
 			$option = array_filter((array)$this->request->post['option']);
+
+			foreach ($option as $key => $value) {
+				if (is_array($value)) {
+					$option[$key] = array_values(array_unique(array_map('intval', $value)));
+				}
+			}
 		} else {
 			$option = [];
 		}

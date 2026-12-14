@@ -64,6 +64,27 @@ class Confirm extends \Opencart\System\Engine\Controller {
 		// Validate payment method
 		if (!isset($this->session->data['payment_method'])) {
 			$status = false;
+		} elseif ($status) {
+			$payment_address = [];
+
+			if ($this->config->get('config_checkout_payment_address') && isset($this->session->data['payment_address'])) {
+				$payment_address = $this->session->data['payment_address'];
+			} elseif ($this->config->get('config_checkout_shipping_address') && isset($this->session->data['shipping_address']['address_id'])) {
+				$payment_address = $this->session->data['shipping_address'];
+			}
+
+			$this->load->model('checkout/payment_method');
+
+			$payment_methods = $this->model_checkout_payment_method->getMethods($payment_address);
+
+			$payment = explode('.', (string)($this->session->data['payment_method']['code'] ?? ''));
+
+			if (!isset($payment[0]) || !isset($payment[1]) || !isset($payment_methods[$payment[0]]['option'][$payment[1]])) {
+				unset($this->session->data['payment_method']);
+				unset($this->session->data['payment_methods']);
+
+				$status = false;
+			}
 		}
 
 		// Validate checkout terms

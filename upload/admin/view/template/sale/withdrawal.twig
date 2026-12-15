@@ -1,0 +1,57 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-list"></i> {{ text_list }}</div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <th class="text-end">{{ column_withdrawal_id }}</th>
+                <th class="text-end">{{ column_order_id }}</th>
+                <th>{{ column_product }}</th>
+                <th>{{ column_date_added }}</th>
+                <th>{{ column_customer_notified }}</th>
+                <th>{{ column_store_notified }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if withdrawals %}
+                {% for withdrawal in withdrawals %}
+                  <tr>
+                    <td class="text-end">{{ withdrawal.withdrawal_id }}</td>
+                    <td class="text-end"><a href="{{ withdrawal.order }}">{{ withdrawal.order_id }}</a></td>
+                    <td>{{ withdrawal.lines }}</td>
+                    <td>{{ withdrawal.date_added }}</td>
+                    <td>{{ withdrawal.customer_notified }}</td>
+                    <td>{{ withdrawal.store_notified }}</td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td class="text-center" colspan="6">{{ text_no_results }}</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+        <div class="row">
+          <div class="col-sm-6 text-start">{{ pagination }}</div>
+          <div class="col-sm-6 text-end">{{ results }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

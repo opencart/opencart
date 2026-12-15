@@ -440,6 +440,12 @@ class Store extends \Opencart\System\Engine\Controller {
 			$data['config_checkout_guest'] = '';
 		}
 
+		if (isset($setting_info['config_withdrawal_status'])) {
+			$data['config_withdrawal_status'] = $setting_info['config_withdrawal_status'];
+		} else {
+			$data['config_withdrawal_status'] = '';
+		}
+
 		if (isset($setting_info['config_checkout_id'])) {
 			$data['config_checkout_id'] = $setting_info['config_checkout_id'];
 		} else {

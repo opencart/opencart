@@ -6,6 +6,7 @@ $_['text_service']      = 'Service client';
 $_['text_extra']        = 'Extras';
 $_['text_contact']      = 'Nous contacter';
 $_['text_return']       = 'Retours';
+$_['text_withdrawal']   = 'Rétractation';
 $_['text_sitemap']      = 'Plan du site';
 $_['text_gdpr']         = 'RGPD';
 $_['text_manufacturer'] = 'Marques';

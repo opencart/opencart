@@ -23,7 +23,7 @@ class ModelExtensionPaymentSquareup extends Model {
 		$sql .= " ORDER BY created_at DESC";
 
 		if (isset($data['start']) && isset($data['limit'])) {
-			$sql .= " LIMIT " . $data['start'] . ', ' . $data['limit'];
+			$sql .= " LIMIT " . (int)$data['start'] . ', ' . (int)$data['limit'];
 		}
 
 		$query = $this->db->query($sql);
@@ -42,11 +42,11 @@ class ModelExtensionPaymentSquareup extends Model {
 	}
 
 	public function updatePaymentRefund($squareup_payment_id, $updated_at, $amount) {
-		$this->db->query("UPDATE `" . DB_PREFIX ."squareup_payment` SET `refunded_amount`='" . (int)$amount . "', `refunded_currency`=`currency`, updated_at='$updated_at' WHERE `squareup_payment_id`='" . (int)$squareup_payment_id . "';" );
+		$this->db->query("UPDATE `" . DB_PREFIX ."squareup_payment` SET `refunded_amount`='" . (int)$amount . "', `refunded_currency`=`currency`, updated_at='".$this->db->escape($updated_at)."' WHERE `squareup_payment_id`='" . (int)$squareup_payment_id . "';" );
 	}
 
 	public function updatePaymentStatus($squareup_payment_id, $status, $updated_at) {
-		$this->db->query("UPDATE `" . DB_PREFIX . "squareup_payment` SET status='" . $this->db->escape($status) . "', updated_at='$updated_at' WHERE squareup_payment_id='" . (int)$squareup_payment_id . "'");
+		$this->db->query("UPDATE `" . DB_PREFIX . "squareup_payment` SET status='" . $this->db->escape($status) . "', updated_at='".$this->db->escape($updated_at)."' WHERE squareup_payment_id='" . (int)$squareup_payment_id . "'");
 	}
 
 	public function updatePayment($squareup_payment_id, $payment) {
@@ -153,9 +153,17 @@ class ModelExtensionPaymentSquareup extends Model {
 		$sql .= "`ip` varchar(40) NOT NULL, ";
 		$sql .= "`user_agent` varchar(255) NOT NULL, ";
 		$sql .= "PRIMARY KEY (`squareup_payment_id`), ";
-		$sql .= "KEY `opencart_order_id` (`opencart_order_id`) ";
+		$sql .= "KEY `opencart_order_id` (`opencart_order_id`), ";
+		$sql .= "UNIQUE KEY `payment_id` (`payment_id`) ";
 		$sql .= ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
 		$this->db->query($sql);
+
+		if (empty($index_query->row['total'])) {
+			$this->db->query(
+				"ALTER TABLE `" . DB_PREFIX . "squareup_payment`
+				 ADD UNIQUE KEY `payment_id` (`payment_id`)"
+			);
+		}
 	}
     
 	public function dropTables() {
@@ -174,4 +182,49 @@ class ModelExtensionPaymentSquareup extends Model {
 		}
 		return $order_status_id;
     }
+
+	public function ensurePaymentIdUniqueKey() {
+		$table = DB_PREFIX . 'squareup_payment';
+
+		$sql  = "SELECT COUNT(*) AS total FROM `INFORMATION_SCHEMA`.`TABLES` ";
+		$sql .= "WHERE `TABLE_SCHEMA` = DATABASE() ";
+		$sql .= "AND `TABLE_NAME` = '" . $this->db->escape($table) . "'";
+		$table_exists = $this->db->query($sql);
+
+		if (empty($table_exists->row['total'])) {
+			return false;
+		}
+
+		$sql  = "SELECT COUNT(*) AS total ";
+		$sql .= "FROM `INFORMATION_SCHEMA`.`STATISTICS` ";
+		$sql .= "WHERE `TABLE_SCHEMA` = DATABASE() ";
+		$sql .= "AND `TABLE_NAME` = '" . $this->db->escape($table) . "' ";
+		$sql .= "AND `COLUMN_NAME` = 'payment_id' ";
+		$sql .= "AND `NON_UNIQUE` = 0 ";
+		$sql .= "AND `SEQ_IN_INDEX` = 1 ";
+		$sql .= "AND NOT EXISTS ( ";
+		$sql .= "  SELECT 1 ";
+		$sql .= "  FROM `INFORMATION_SCHEMA`.`STATISTICS` s2 ";
+		$sql .= "  WHERE s2.`TABLE_SCHEMA` = `STATISTICS`.`TABLE_SCHEMA` ";
+		$sql .= "  AND s2.`TABLE_NAME` = `STATISTICS`.`TABLE_NAME` ";
+		$sql .= "  AND s2.`INDEX_NAME` = `STATISTICS`.`INDEX_NAME` ";
+		$sql .= "  AND s2.`SEQ_IN_INDEX` > 1 ";
+		$sql .= ")";
+		$unique_exists = $this->db->query($sql);
+
+		if (!empty($unique_exists->row['total'])) {
+			return false;
+		}
+
+		$sql  = "DELETE p1 FROM `" . $table . "` p1 ";
+		$sql .= "INNER JOIN `" . $table . "` p2 ";
+		$sql .= "ON p1.`payment_id` = p2.`payment_id` ";
+		$sql .= "AND p1.`squareup_payment_id` < p2.`squareup_payment_id`";
+		$this->db->query($sql);
+
+		$sql = "ALTER TABLE `" . $table . "`ADD UNIQUE KEY `payment_id` (`payment_id`)";
+		$this->db->query($sql);
+
+		return true;
+	}
 }

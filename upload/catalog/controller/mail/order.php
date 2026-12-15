@@ -45,14 +45,29 @@ class Order extends \Opencart\System\Engine\Controller {
 		$order_info = $this->model_checkout_order->getOrder($order_id);
 
 		if ($order_info) {
-			// If the order status returns 0, then it becomes greater than 0. Therefore, we send the default html email
-			if (!$order_info['order_status_id'] && $order_status_id) {
-				$this->add($order_info, $order_status_id, $comment, $notify);
+			if (!$this->config->get('config_mail_engine')) {
+				$args[2] = $comment;
+				$args[3] = false;
+
+				return;
 			}
 
-			// If the order status does not return 0, we send the update as a text email
-			if ($order_info['order_status_id'] && $order_status_id && $notify) {
-				$this->history($order_info, $order_status_id, $comment, $notify);
+			try {
+				// If the order status returns 0, then it becomes greater than 0. Therefore, we send the default html email
+				if (!$order_info['order_status_id'] && $order_status_id) {
+					$this->add($order_info, $order_status_id, $comment, $notify);
+				}
+
+				// If the order status does not return 0, we send the update as a text email
+				if ($order_info['order_status_id'] && $order_status_id && $notify) {
+					$this->history($order_info, $order_status_id, $comment, $notify);
+				}
+			} catch (\Opencart\System\Library\Mail\TransportException $e) {
+				// The order can continue, but its history must not claim this notification succeeded.
+				$args[2] = $comment;
+				$args[3] = false;
+
+				$this->log->write('Order #' . (int)$order_id . ' mail: ' . $e->getMessage());
 			}
 		}
 	}
@@ -360,7 +375,10 @@ class Order extends \Opencart\System\Engine\Controller {
 			$mail->setSender($store_name);
 			$mail->setSubject($subject);
 			$mail->setHtml($this->load->view('mail/order_add', $data));
-			$mail->send();
+
+			if (!$mail->send()) {
+				throw new \Opencart\System\Library\Mail\TransportException('Error: Mail was not accepted for delivery!');
+			}
 		}
 	}
 
@@ -469,7 +487,10 @@ class Order extends \Opencart\System\Engine\Controller {
 			$mail->setSender($store_name);
 			$mail->setSubject($subject);
 			$mail->setHtml($this->load->view('mail/order_history', $data));
-			$mail->send();
+
+			if (!$mail->send()) {
+				throw new \Opencart\System\Library\Mail\TransportException('Error: Mail was not accepted for delivery!');
+			}
 		}
 	}
 
@@ -618,7 +639,7 @@ class Order extends \Opencart\System\Engine\Controller {
 				$mail->setSender(html_entity_decode($order_info['store_name'], ENT_QUOTES, 'UTF-8'));
 				$mail->setSubject($subject);
 				$mail->setHtml($this->load->view('mail/order_alert', $data));
-				$mail->send();
+				$this->sendAlert($mail, $order_id);
 
 				// Send to additional alert emails
 				$emails = explode(',', (string)$this->config->get('config_mail_alert_email'));
@@ -626,10 +647,28 @@ class Order extends \Opencart\System\Engine\Controller {
 				foreach ($emails as $email) {
 					if ($email && filter_var($email, FILTER_VALIDATE_EMAIL)) {
 						$mail->setTo(trim($email));
-						$mail->send();
+						$this->sendAlert($mail, $order_id);
 					}
 				}
 			}
+		}
+	}
+
+	/**
+	 * Send Alert
+	 *
+	 * @param \Opencart\System\Library\Mail $mail
+	 * @param int                           $order_id
+	 *
+	 * @return void
+	 */
+	private function sendAlert(\Opencart\System\Library\Mail $mail, int $order_id): void {
+		try {
+			if (!$mail->send()) {
+				throw new \Opencart\System\Library\Mail\TransportException('Error: Mail was not accepted for delivery!');
+			}
+		} catch (\Opencart\System\Library\Mail\TransportException $e) {
+			$this->log->write('Order #' . (int)$order_id . ' mail: ' . $e->getMessage());
 		}
 	}
 }

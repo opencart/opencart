@@ -152,7 +152,11 @@ class Smtp {
 
 		$handle = fsockopen($hostname, $this->option['smtp_port'], $errno, $errstr, $this->option['smtp_timeout']);
 
-		if ($handle) {
+		if (!$handle) {
+			throw new TransportException('Error: Could not connect to SMTP server (' . $errno . ')!');
+		}
+
+		try {
 			if (substr(PHP_OS, 0, 3) != 'WIN') {
 				stream_set_timeout($handle, $this->option['smtp_timeout'], 0);
 			}
@@ -181,7 +185,7 @@ class Smtp {
 			}
 
 			if (substr($reply, 0, 3) != 250) {
-				throw new \Exception('Error: EHLO not accepted from server!');
+				throw new TransportException('Error: EHLO not accepted from server!');
 			}
 
 			if (substr($this->option['smtp_hostname'], 0, 3) == 'tls') {
@@ -190,7 +194,7 @@ class Smtp {
 				$this->handleReply($handle, 220, 'Error: STARTTLS not accepted from server!');
 
 				if (stream_socket_enable_crypto($handle, true, STREAM_CRYPTO_METHOD_TLS_CLIENT) !== true) {
-					throw new \Exception('Error: TLS could not be established!');
+					throw new TransportException('Error: TLS could not be established!');
 				}
 
 				fwrite($handle, 'EHLO ' . getenv('SERVER_NAME') . "\r\n");
@@ -224,7 +228,7 @@ class Smtp {
 				$reply = $this->handleReply($handle, false, 'RCPT TO [!array]');
 
 				if ((substr($reply, 0, 3) != 250) && (substr($reply, 0, 3) != 251)) {
-					throw new \Exception('Error: RCPT TO not accepted from server!');
+					throw new TransportException('Error: RCPT TO not accepted from server!');
 				}
 			} else {
 				foreach ($this->option['to'] as $recipient) {
@@ -233,7 +237,7 @@ class Smtp {
 					$reply = $this->handleReply($handle, false, 'RCPT TO [array]');
 
 					if ((substr($reply, 0, 3) != 250) && (substr($reply, 0, 3) != 251)) {
-						throw new \Exception('Error: RCPT TO not accepted from server!');
+						throw new TransportException('Error: RCPT TO not accepted from server!');
 					}
 				}
 			}
@@ -261,11 +265,9 @@ class Smtp {
 
 			$this->handleReply($handle, 250, 'Error: DATA not accepted from server!');
 
-			fclose($handle);
-
 			return true;
-		} else {
-			throw new \Exception('Error: ' . $errstr . ' (' . $errno . ')');
+		} finally {
+			fclose($handle);
 		}
 	}
 
@@ -299,7 +301,7 @@ class Smtp {
 
 		if ($status_code) {
 			if (substr($reply, 0, 3) != $status_code) {
-				throw new \Exception($error_text);
+				throw new TransportException($error_text);
 			}
 		}
 

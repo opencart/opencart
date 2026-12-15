@@ -21,6 +21,7 @@ $_['text_mail_account']                   = 'Register';
 $_['text_mail_affiliate']                 = 'Affiliate';
 $_['text_mail_order']                     = 'Orders';
 $_['text_mail_review']                    = 'Reviews';
+$_['text_mail_gdpr']                      = 'GDPR';
 $_['text_general']                        = 'General';
 $_['text_site']                           = 'Site Details';
 $_['text_meta']                           = 'Meta Tags';

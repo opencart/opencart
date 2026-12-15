@@ -14,5 +14,6 @@ $_['entry_password'] = 'Mot de passe';
 $_['button_login']   = 'Connexion';
 
 // Erreur
+$_['error_attempts'] = 'Votre compte a dépassé le nombre autorisé de tentatives de connexion. Veuillez réessayer dans 1 heure.';
 $_['error_login']    = 'Aucune correspondance pour le nom d\'utilisateur et/ou le mot de passe.';
 $_['error_token']    = 'Session de jeton invalide. Veuillez vous reconnecter.';

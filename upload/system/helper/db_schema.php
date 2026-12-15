@@ -7732,6 +7732,39 @@ function oc_db_schema() {
 	];
 
 	$tables[] = [
+		'name'  => 'user_login_attempt',
+		'field' => [
+			[
+				'name' => 'username',
+				'type' => 'varchar(20)'
+			],
+			[
+				'name'    => 'total',
+				'type'    => 'int(11)',
+				'default' => '0'
+			],
+			[
+				'name' => 'date_added',
+				'type' => 'datetime'
+			]
+		],
+		'primary' => [
+			'username'
+		],
+		'index' => [
+			[
+				'name' => 'date_added',
+				'key'  => [
+					'date_added'
+				]
+			]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
 		'name'  => 'user_token',
 		'field' => [
 			[

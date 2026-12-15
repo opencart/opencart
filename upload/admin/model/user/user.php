@@ -506,6 +506,71 @@ class User extends \Opencart\System\Engine\Model {
 	}
 
 	/**
+	 * Add Login Attempt
+	 *
+	 * Count a login attempt for a username, attempts older than 1 hour are removed.
+	 *
+	 * @param string $username
+	 *
+	 * @return void
+	 *
+	 * @example
+	 *
+	 * $this->load->model('user/user');
+	 *
+	 * $this->model_user_user->addLoginAttempt($username);
+	 */
+	public function addLoginAttempt(string $username): void {
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "user_login_attempt` WHERE `date_added` < DATE_SUB(NOW(), INTERVAL 1 HOUR)");
+
+		$this->db->query("INSERT INTO `" . DB_PREFIX . "user_login_attempt` SET `username` = '" . $this->db->escape($username) . "', `total` = '1', `date_added` = NOW() ON DUPLICATE KEY UPDATE `total` = `total` + 1");
+	}
+
+	/**
+	 * Delete Login Attempts
+	 *
+	 * Delete the login attempts of a username in the database.
+	 *
+	 * @param string $username
+	 *
+	 * @return void
+	 *
+	 * @example
+	 *
+	 * $this->load->model('user/user');
+	 *
+	 * $this->model_user_user->deleteLoginAttempts($username);
+	 */
+	public function deleteLoginAttempts(string $username): void {
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "user_login_attempt` WHERE `username` = '" . $this->db->escape($username) . "'");
+	}
+
+	/**
+	 * Get Total Login Attempts
+	 *
+	 * Get the total number of login attempts for a username in the database.
+	 *
+	 * @param string $username
+	 *
+	 * @return int total number of login attempts
+	 *
+	 * @example
+	 *
+	 * $this->load->model('user/user');
+	 *
+	 * $attempt_total = $this->model_user_user->getTotalLoginAttempts($username);
+	 */
+	public function getTotalLoginAttempts(string $username): int {
+		$query = $this->db->query("SELECT `total` FROM `" . DB_PREFIX . "user_login_attempt` WHERE `username` = '" . $this->db->escape($username) . "'");
+
+		if ($query->num_rows) {
+			return (int)$query->row['total'];
+		} else {
+			return 0;
+		}
+	}
+
+	/**
 	 * Add Authorize
 	 *
 	 * Create a new user authorize record in the database.

@@ -209,7 +209,10 @@ class Smtp {
 			$to = implode(',', $this->to);
 		}
 
-		$boundary = '----=_NextPart_' . md5((string)time());
+		$boundary_suffix = md5((string)time());
+		$boundary_prefix = '----=_NextPart_';
+		$boundary = $boundary_prefix . $boundary_suffix;
+		$boundary_alt = $boundary_prefix . '_alt_' . $boundary_suffix;
 
 		// Header
 		$header  = 'MIME-Version: 1.0' . PHP_EOL;
@@ -238,8 +241,8 @@ class Smtp {
 
 			$message .= chunk_split(base64_encode($this->text)) . PHP_EOL;
 		} else {
-			$message .= 'Content-Type: multipart/alternative; boundary="' . $boundary . '_alt"' . PHP_EOL . PHP_EOL;
-			$message .= '--' . $boundary . '_alt' . PHP_EOL;
+			$message .= 'Content-Type: multipart/alternative; boundary="' . $boundary_alt . PHP_EOL . PHP_EOL;
+			$message .= '--' . $boundary_alt . PHP_EOL;
 			$message .= 'Content-Type: text/plain; charset="utf-8"' . PHP_EOL;
 			$message .= 'Content-Transfer-Encoding: base64' . PHP_EOL . PHP_EOL;
 
@@ -249,11 +252,11 @@ class Smtp {
 				$message .= chunk_split(base64_encode(strip_tags($this->html))) . PHP_EOL;
 			}
 
-			$message .= '--' . $boundary . '_alt' . PHP_EOL;
+			$message .= '--' . $boundary_alt . PHP_EOL;
 			$message .= 'Content-Type: text/html; charset="utf-8"' . PHP_EOL;
 			$message .= 'Content-Transfer-Encoding: base64' . PHP_EOL . PHP_EOL;
 			$message .= chunk_split(base64_encode($this->html)) . PHP_EOL;
-			$message .= '--' . $boundary . '_alt--' . PHP_EOL;
+			$message .= '--' . $boundary_alt . '--' . PHP_EOL;
 		}
 
 		if (!empty($this->attachments)) {

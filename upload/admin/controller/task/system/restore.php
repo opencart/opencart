@@ -96,21 +96,19 @@ class Restore extends \Opencart\System\Engine\Controller {
 		fseek($handle, $args['position'], SEEK_SET);
 
 		while (!feof($handle) && ($i < 1000)) {
-			$position = ftell($handle);
-
 			$line = fgets($handle, 4096);
 
-			if ($i > 0) {
-				foreach ($disallowed as $table) {
-					if (str_starts_with($line, "TRUNCATE TABLE `" . DB_PREFIX . $table . "`") || str_starts_with($line, "INSERT INTO `" . DB_PREFIX . $table . "`")) {
-						fseek($handle, $position, SEEK_SET);
+			$allowed = true;
 
-						break 2;
-					}
+			foreach ($disallowed as $table) {
+				if (str_starts_with($line, "TRUNCATE TABLE `" . $table . "`") || str_starts_with($line, "INSERT INTO `" . $table . "`")) {
+					$allowed = false;
+
+					break;
 				}
 			}
 
-			if ((substr($line, 0, 14) == 'TRUNCATE TABLE' || substr($line, 0, 11) == 'INSERT INTO') && substr($line, -2) == ";\n") {
+			if ($allowed && (substr($line, 0, 14) == 'TRUNCATE TABLE' || substr($line, 0, 11) == 'INSERT INTO') && substr($line, -2) == ";\n") {
 				$this->db->query(substr($line, 0, strlen($line) - 2));
 			}
 
@@ -132,9 +130,9 @@ class Restore extends \Opencart\System\Engine\Controller {
 				'code'   => 'backup',
 				'action' => 'task/system/restore.read',
 				'args'   => [
-					'filename'   => $args['filename'],
-					'position'   => $position,
-					'maintenance'=> $args['maintenance']
+					'filename'    => $args['filename'],
+					'position'    => $position,
+					'maintenance' => $args['maintenance']
 				]
 			];
 

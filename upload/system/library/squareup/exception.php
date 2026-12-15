@@ -3,91 +3,96 @@
 namespace Squareup;
 
 class Exception extends \Exception {
-    const ERR_CODE_ACCESS_TOKEN_REVOKED = 'ACCESS_TOKEN_REVOKED';
-    const ERR_CODE_ACCESS_TOKEN_EXPIRED = 'ACCESS_TOKEN_EXPIRED';
+	const ERR_CODE_ACCESS_TOKEN_REVOKED = 'ACCESS_TOKEN_REVOKED';
+	const ERR_CODE_ACCESS_TOKEN_EXPIRED = 'ACCESS_TOKEN_EXPIRED';
+	const ERR_CODE_TEMPORARY_ERROR = 'TEMPORARY_ERROR';
 
-    private $config;
-    private $log;
-    private $language;
-    private $errors;
-    private $isCurlError;
+	private $config;
+	private $log;
+	private $language;
+	private $errors;
+	private $isCurlError;
 
-    private $overrideFields = array(
-        'billing_address.country',
-        'shipping_address.country',
-        'email_address',
-        'phone_number'
-    );
+	private $overrideFields = array(
+		'billing_address.country',
+		'shipping_address.country',
+		'email_address',
+		'phone_number'
+	);
 
-    public function __construct($registry, $errors, $is_curl_error = false) {
-        $this->errors = $errors;
-        $this->isCurlError = $is_curl_error;
-        $this->config = $registry->get('config');
-        $this->log = $registry->get('log');
-        $this->language = $registry->get('language');
+	public function __construct($registry, $errors, $is_curl_error = false) {
+		$this->errors = $errors;
+		$this->isCurlError = $is_curl_error;
+		$this->config = $registry->get('config');
+		$this->log = $registry->get('log');
+		$this->language = $registry->get('language');
 
-        $message = $this->concatErrors();
+		$message = $this->concatErrors();
 
-        if ($this->config->get('config_error_log')) {
-            $this->log->write($message);
-        }
+		if ($this->config->get('config_error_log')) {
+			$this->log->write($message);
+		}
 
-        parent::__construct($message);
-    }
+		parent::__construct($message);
+	}
 
-    public function isCurlError() {
-        return $this->isCurlError;
-    }
+	public function isTemporaryError() {
+		return $this->errorCodeExists(self::ERR_CODE_TEMPORARY_ERROR);
+	}
 
-    public function isAccessTokenRevoked() {
-        return $this->errorCodeExists(self::ERR_CODE_ACCESS_TOKEN_REVOKED);
-    }
+	public function isCurlError() {
+		return $this->isCurlError;
+	}
 
-    public function isAccessTokenExpired() {
-        return $this->errorCodeExists(self::ERR_CODE_ACCESS_TOKEN_EXPIRED);
-    }
+	public function isAccessTokenRevoked() {
+		return $this->errorCodeExists(self::ERR_CODE_ACCESS_TOKEN_REVOKED);
+	}
 
-    protected function errorCodeExists($code) {
-        if (is_array($this->errors)) {
-            foreach ($this->errors as $error) {
-                if ($error['code'] == $code) {
-                    return true;
-                }
-            }
-        }
+	public function isAccessTokenExpired() {
+		return $this->errorCodeExists(self::ERR_CODE_ACCESS_TOKEN_EXPIRED);
+	}
 
-        return false;
-    }
+	protected function errorCodeExists($code) {
+		if (is_array($this->errors)) {
+			foreach ($this->errors as $error) {
+				if ($error['code'] == $code) {
+					return true;
+				}
+			}
+		}
 
-    protected function overrideError($field) {
-        return $this->language->get('squareup_override_error_' . $field);
-    }
+		return false;
+	}
 
-    protected function parseError($error) {
-        if (!empty($error['field']) && in_array($error['field'], $this->overrideFields)) {
-            return $this->overrideError($error['field']);
-        }
+	protected function overrideError($field) {
+		return $this->language->get('squareup_override_error_' . $field);
+	}
 
-        $message = $error['detail'];
+	protected function parseError($error) {
+		if (!empty($error['field']) && in_array($error['field'], $this->overrideFields)) {
+			return $this->overrideError($error['field']);
+		}
 
-        if (!empty($error['field'])) {
-            $message .= sprintf($this->language->get('squareup_error_field'), $error['field']);
-        }
+		$message = $error['detail'];
 
-        return $message;
-    }
+		if (!empty($error['field'])) {
+			$message .= sprintf($this->language->get('squareup_error_field'), $error['field']);
+		}
 
-    protected function concatErrors() {
-        $messages = array();
+		return $message;
+	}
 
-        if (is_array($this->errors)) {
-            foreach ($this->errors as $error) {
-                $messages[] = $this->parseError($error);
-            }
-        } else {
-            $messages[] = $this->errors;
-        }
+	protected function concatErrors() {
+		$messages = array();
 
-        return implode(' ', $messages);
-    }
+		if (is_array($this->errors)) {
+			foreach ($this->errors as $error) {
+				$messages[] = $this->parseError($error);
+			}
+		} else {
+			$messages[] = $this->errors;
+		}
+
+		return implode(' ', $messages);
+	}
 }

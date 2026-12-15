@@ -98,24 +98,53 @@ class ModelExtensionPaymentSquareup extends Model {
 		$sql .= "`refunded_currency`='', ";
 		$sql .= "`card_fingerprint`='".$this->db->escape($card_fingerprint)."', ";
 		if ($billing_address) {
-			$sql .= "`first_name`='".$this->db->escape($billing_address['first_name'])."', ";
-			$sql .= "`last_name`='".$this->db->escape($billing_address['last_name'])."', ";
-			$sql .= "`address_line_1`='".$this->db->escape($billing_address['address_line_1'])."', ";
-			$sql .= "`address_line_2`='".$this->db->escape($billing_address['address_line_2'])."', ";
-			$sql .= "`address_line_3`='".$this->db->escape($billing_address['address_line_3'])."', ";
-			$sql .= "`locality`='".$this->db->escape($billing_address['locality'])."', ";
-			$sql .= "`sublocality`='".$this->db->escape($billing_address['sublocality'])."', ";
-			$sql .= "`sublocality_2`='".$this->db->escape($billing_address['sublocality_2'])."', ";
-			$sql .= "`sublocality_3`='".$this->db->escape($billing_address['sublocality_3'])."', ";
-			$sql .= "`administrative_district_level_1`='".$this->db->escape($billing_address['administrative_district_level_1'])."', ";
-			$sql .= "`administrative_district_level_2`='".$this->db->escape($billing_address['administrative_district_level_2'])."', ";
-			$sql .= "`administrative_district_level_3`='".$this->db->escape($billing_address['administrative_district_level_3'])."', ";
-			$sql .= "`postal_code`='".$this->db->escape($billing_address['postal_code'])."', ";
-			$sql .= "`country`='".$this->db->escape($billing_address['country'])."', ";
+			$first_name = isset($billing_address['first_name']) ? $billing_address['first_name'] : '';
+			$last_name = isset($billing_address['last_name']) ? $billing_address['last_name'] : '';
+			$address_line_1 = isset($billing_address['address_line_1']) ? $billing_address['address_line_1'] : '';
+			$address_line_2 = isset($billing_address['address_line_2']) ? $billing_address['address_line_2'] : '';
+			$address_line_3 = isset($billing_address['address_line_3']) ? $billing_address['address_line_3'] : '';
+			$locality = isset($billing_address['locality']) ? $billing_address['locality'] : '';
+			$sublocality = isset($billing_address['sublocality']) ? $billing_address['sublocality'] : '';
+			$sublocality_2 = isset($billing_address['sublocality_2']) ? $billing_address['sublocality_2'] : '';
+			$sublocality_3 = isset($billing_address['sublocality_3']) ? $billing_address['sublocality_3'] : '';
+			$administrative_district_level_1 = isset($billing_address['administrative_district_level_1']) ? $billing_address['administrative_district_level_1'] : '';
+			$administrative_district_level_2 = isset($billing_address['administrative_district_level_2']) ? $billing_address['administrative_district_level_2'] : '';
+			$administrative_district_level_3 = isset($billing_address['administrative_district_level_3']) ? $billing_address['administrative_district_level_3'] : '';
+			$postal_code = isset($billing_address['postal_code']) ? $billing_address['postal_code'] : '';
+			$country = isset($billing_address['country']) ? $billing_address['country'] : '';
+			$sql .= "`first_name`='".$this->db->escape($first_name)."', ";
+			$sql .= "`last_name`='".$this->db->escape($last_name)."', ";
+			$sql .= "`address_line_1`='".$this->db->escape($address_line_1)."', ";
+			$sql .= "`address_line_2`='".$this->db->escape($address_line_2)."', ";
+			$sql .= "`address_line_3`='".$this->db->escape($address_line_3)."', ";
+			$sql .= "`locality`='".$this->db->escape($locality)."', ";
+			$sql .= "`sublocality`='".$this->db->escape($sublocality)."', ";
+			$sql .= "`sublocality_2`='".$this->db->escape($sublocality_2)."', ";
+			$sql .= "`sublocality_3`='".$this->db->escape($sublocality_3)."', ";
+			$sql .= "`administrative_district_level_1`='".$this->db->escape($administrative_district_level_1)."', ";
+			$sql .= "`administrative_district_level_2`='".$this->db->escape($administrative_district_level_2)."', ";
+			$sql .= "`administrative_district_level_3`='".$this->db->escape($administrative_district_level_3)."', ";
+			$sql .= "`postal_code`='".$this->db->escape($postal_code)."', ";
+			$sql .= "`country`='".$this->db->escape($country)."', ";
 		}
 		$sql .= "`ip`='".$this->db->escape($ip)."', ";
-		$sql .= "`user_agent`='".$this->db->escape($user_agent)."';";
-		$this->db->query($sql);
+		$sql .= "`user_agent`='".$this->db->escape($user_agent)."' ";
+		$sql .= "ON DUPLICATE KEY UPDATE ";
+		$sql .= "`updated_at` = VALUES(`updated_at`), ";
+		$sql .= "`status` = VALUES(`status`), ";
+		$sql .= "`customer_id` = IF(VALUES(`customer_id`) <> '', VALUES(`customer_id`), `customer_id`);";		$this->db->query($sql);
+	}
+
+	public function getLatestPaymentByOrderId($order_id) {
+		$query = $this->db->query(
+			"SELECT * FROM `" . DB_PREFIX . "squareup_payment`
+			 WHERE `opencart_order_id` = '" . (int)$order_id . "'
+			   AND `status` IN ('APPROVED', 'COMPLETED')
+			 ORDER BY `squareup_payment_id` DESC
+			 LIMIT 1"
+		);
+
+		return $query->num_rows ? $query->row : null;
 	}
 
 	public function updatePaymentCustomerId($payment_id, $customer_id) {
@@ -342,6 +371,14 @@ class ModelExtensionPaymentSquareup extends Model {
 				continue;
 			}
 
+			$tx_query = $this->db->query(
+				"SELECT
+					SUM(CASE WHEN `type` = '" . (int)self::TRANSACTION_PAYMENT . "' THEN 1 ELSE 0 END) AS cycle_index,
+					SUM(CASE WHEN `type` = '" . (int)self::TRANSACTION_FAILED . "' THEN 1 ELSE 0 END) AS failed_attempts
+				 FROM `" . DB_PREFIX . "order_recurring_transaction`
+				 WHERE `order_recurring_id` = '" . (int)$recurring['order_recurring_id'] . "'"
+			);
+
 			$billing_address = $this->getBillingAddress($order_info);
 			$price = (float)($recurring['trial'] ? $recurring['trial_price'] : $recurring['recurring_price']);
 			$currency = $order_info['currency_code'];
@@ -355,7 +392,9 @@ class ModelExtensionPaymentSquareup extends Model {
 				'recurring_currency' => $currency,
 				'recurring_reference' => $recurring['reference'],
 				'email' => $order_info['email'],
-				'phone' => $order_info['telephone']
+				'phone' => $order_info['telephone'],
+				'cycle_index' => (int)$tx_query->row['cycle_index'],
+				'failed_attempts' => (int)$tx_query->row['failed_attempts']
 			);
 		}
 
@@ -515,26 +554,34 @@ class ModelExtensionPaymentSquareup extends Model {
 			$access_token = $this->config->get('payment_squareup_access_token');
 		}
 
-		// if there is a location and its currency is also available on this OpenCart server
-		// then use that one for the quick_pay page
-		$this->load->library('squareup');
-		try {
-			$location = $this->squareup->retrieveLocation($access_token, $location_id);
-		} catch (\Squareup\Exception $e) {
-			$location = null;
-		}
-		if (isset($location['location']['currency'])) {
-			$this->load->model('localisation/currency');
-			$available_currencies = $this->model_localisation_currency->getCurrencies();
-			foreach ($available_currencies as $available_currency) {
-				if ($available_currency['code'] == $location['location']['currency']) {
-					$amount = $this->currency->convert($order_amount, $currency, $location['location']['currency']);
-					$currency = $location['location']['currency'];
-					break;
+		// Key by mode + location so switching sandbox/live in one process never reuses the wrong currency
+		static $cached_location_currencies = array();
+		$cache_key = $location_id . '|' . ($this->config->get('payment_squareup_enable_sandbox') ? 'sbx' : 'live');
+
+		if (!array_key_exists($cache_key, $cached_location_currencies)) {
+			$cached_location_currencies[$cache_key] = '';
+			$this->load->library('squareup');
+			try {
+				$location = $this->squareup->retrieveLocation($access_token, $location_id);
+				if (isset($location['location']['currency'])) {
+					$cached_location_currencies[$cache_key] = $location['location']['currency'];
 				}
+			} catch (\Squareup\Exception $e) {
+				$cached_location_currencies[$cache_key] = '';
 			}
 		}
 
-		return array($amount,$currency);
+		$location_currency = $cached_location_currencies[$cache_key];
+
+		if ($location_currency && $location_currency !== $currency) {
+			$this->load->model('localisation/currency');
+			$available_currencies = $this->model_localisation_currency->getCurrencies();
+			if (isset($available_currencies[$location_currency])) {
+				$amount = $this->currency->convert($order_amount, $currency, $location_currency);
+				$currency = $location_currency;
+			}
+		}
+
+		return array($amount, $currency);
 	}
 }

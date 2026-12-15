@@ -18,6 +18,7 @@ class Squareup {
 	const ENDPOINT_CUSTOMERS = 'customers';
 	const ENDPOINT_CUSTOMERS_SEARCH = 'customers/search';
 	const ENDPOINT_LOCATIONS = 'locations';
+	const ENDPOINT_MERCHANT = 'merchants/me';
 	const ENDPOINT_ORDERS = 'orders';
 	const ENDPOINT_PAYMENTS = 'payments';
 	const ENDPOINT_PAYMENT_LINKS = 'online-checkout/payment-links';
@@ -57,7 +58,9 @@ class Squareup {
 
 		$curl_options = array(
 			CURLOPT_URL => $url,
-			CURLOPT_RETURNTRANSFER => true
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_CONNECTTIMEOUT => 10,
+			CURLOPT_TIMEOUT => 30
 		);
 
 		if (!empty($request_data['content_type'])) {
@@ -68,7 +71,19 @@ class Squareup {
 
 		// handle method and parameters
 		if (isset($request_data['parameters']) && is_array($request_data['parameters']) && count($request_data['parameters'])) {
-			$params = $this->encodeParameters($request_data['parameters'], $content_type);
+			if (strtoupper($request_data['method']) === 'GET') {
+				$query_params = array();
+				foreach ($request_data['parameters'] as $key => $value) {
+					if (is_bool($value)) {
+						$query_params[$key] = $value ? 'true' : 'false';
+					} else {
+						$query_params[$key] = $value;
+					}
+				}
+				$params = http_build_query($query_params);
+			} else {
+				$params = $this->encodeParameters($request_data['parameters'], $content_type);
+			}
 		} else {
 			$params = null;
 		}
@@ -136,8 +151,8 @@ class Squareup {
 		$this->debug("SQUAREUP DEBUG START...");
 		$this->debug("SQUAREUP METHOD: " . $request_data['method']);
 		$this->debug("SQUAREUP ENDPOINT: " . $curl_options[CURLOPT_URL]);
-		$this->debug("SQUAREUP HEADERS: " . print_r($curl_options[CURLOPT_HTTPHEADER], true));
-		$this->debug("SQUAREUP PARAMS: " . $params);
+		$this->debug("SQUAREUP HEADERS: " . $this->redacted_authorization($curl_options));
+		$this->debug("SQUAREUP PARAMS: " . $this->redacted_secrets($params));
 
 		// Fire off the request
 		$ch = curl_init();
@@ -145,7 +160,7 @@ class Squareup {
 		$result = curl_exec($ch);
 
 		if ($result) {
-			$this->debug("SQUAREUP RESULT: " . $result);
+			$this->debug("SQUAREUP RESULT: " . $this->redacted_secrets($result));
 
 			curl_close($ch);
 
@@ -165,7 +180,42 @@ class Squareup {
 		}
 	}
 
-    public function verifyToken($access_token) {
+	protected function redacted_authorization($curl_options) {
+		$logged_headers = array_map(
+			function ($header) {
+				if (stripos(ltrim($header), 'Authorization:') === 0) {
+					return 'Authorization: [REDACTED]';
+				}
+				return $header;
+			}, 
+			$curl_options[CURLOPT_HTTPHEADER]
+		);
+		return print_r($logged_headers, true);
+	}
+
+	protected function redacted_secrets($text) {
+		if (is_array($text)) {
+			$text = print_r($text, true);
+		}
+
+		if (!is_string($text) || $text === '') {
+			return $text;
+		}
+
+		$text = preg_replace(
+			'/"(access_token|refresh_token|client_secret)"\s*:\s*"[^"]*"/i',
+			'"$1":"[REDACTED]"',
+			$text
+		);
+
+		return preg_replace(
+			'/(^|&)(access_token|refresh_token|client_secret)=[^&]*/i',
+			'$1$2=[REDACTED]',
+			$text
+		);
+	}
+
+	public function verifyToken($access_token) {
 		// We use a quick "live" check by calling a lightweight endpoint like ListLocations. 
 		// If the call succeeds, the token is valid and active.
 		// If the call fails with a NOT_AUTHORIZED error, the token is either invalid, revoked, or expired
@@ -190,7 +240,7 @@ class Squareup {
 		return true;
 	}
 
-    public function authLink($client_id) {
+	public function authLink($client_id) {
 		$state = $this->authState();
 
 		$redirect_uri = str_replace('&amp;', '&', $this->url->link('extension/payment/squareup/oauth_callback', 'user_token=' . $this->session->data['user_token'], true));
@@ -210,7 +260,7 @@ class Squareup {
 		return self::API_URL . '/' . self::ENDPOINT_AUTH . '?' . http_build_query($params);
     }
 
-    public function listLocations($access_token, &$first_location_id) {
+	public function listLocations($access_token, &$first_location_id) {
 		// see https://developer.squareup.com/reference/square/locations-api/list-locations
 		$request_data = array(
 			'method' => 'GET',
@@ -384,7 +434,8 @@ class Squareup {
 			'token' => $access_token,
 			'parameters' => array(
 				'customer_id' => $customer_id,
-				'include_disabled' => false
+				'include_disabled' => false,
+				'sort_order' => 'DESC'
 			)
 		);
 
@@ -396,13 +447,17 @@ class Squareup {
 		// see https://developer.squareup.com/reference/square/cards-api/create-card
 		$idempotency_key = bin2hex(random_bytes(16));
 
+		$card = array(
+			'customer_id' => $customer_id
+		);
+		if (!empty($billing_address) && is_array($billing_address)) {
+			$card['billing_address'] = $billing_address;
+		}
+
 		$parameters = array(
 			'idempotency_key' => $idempotency_key,
 			'source_id'       => $source_id,
-			'card'            => array(
-				'customer_id'     => $customer_id,
-				'billing_address' => ($billing_address) ? $billing_address : array(),
-			)
+			'card'            => $card
 		);
 
 		// Only inject the verification_token parameter if it is present and not empty
@@ -536,11 +591,13 @@ class Squareup {
 		return $result;
 	}
 
-	public function createPayment($access_token, $amount, $currency, $billing_address, $email, $phone, $source_id, $reference_id, $statement_description_identifier, $customer_id='', $verification_token='') {
+	public function createPayment($access_token, $amount, $currency, $billing_address, $email, $phone, $source_id, $reference_id, $statement_description_identifier, $customer_id='', $verification_token='', $idempotency_key = '', $is_recurring = false) {
 		// see https://developer.squareup.com/reference/square/payments-api/create-payment
 		$is_sandbox = $this->config->get('payment_squareup_enable_sandbox') ? true : false;
 		$location_id = ($is_sandbox) ? $this->config->get('payment_squareup_sandbox_location_id') : $this->config->get('payment_squareup_location_id');
-		$idempotency_key = bin2hex(random_bytes(16));
+		if (!$idempotency_key) {
+			$idempotency_key = bin2hex(random_bytes(16));
+		}		
 //		$autocomplete = !$this->cart->hasRecurringProducts() && $this->config->get('payment_squareup_delay_capture');
 		$autocomplete = $this->config->get('payment_squareup_delay_capture') ? false : true;
 
@@ -577,20 +634,92 @@ class Squareup {
 		if ($this->startsWith($source_id,'ccof:')) {
 			// source_id refers to a customer card on file, e.g. for a recurring payment
 			$request_data['parameters']['customer_id'] = $customer_id;
-			$request_data['parameters']['recurring'] = true;
-			$request_data['parameters']['customer_details']['customer_initiated'] = false;
+			if ($is_recurring) {
+				$request_data['parameters']['customer_details']['customer_initiated'] = false;
+			}
 		}
 
 		$result = $this->api($request_data);
 		return $result;
 	}
 
+	public function findPaymentByReferenceId($access_token, $reference_id, $location_id, $begin_time, $total_lowest_denomination, $currency, $max_pages = 3) {
+		// see https://developer.squareup.com/reference/square/payments-api/list-payments
+		$cursor = '';
+
+		for ($page = 0; $page < $max_pages; $page++) {
+			$params = array(
+				'location_id' => $location_id,
+				'begin_time' => $begin_time,
+				'total' => (int)$total_lowest_denomination,
+				'sort_order' => 'DESC',
+				'limit' => 100
+			);
+
+			if ($cursor !== '') {
+				$params['cursor'] = $cursor;
+			}
+
+			$result = $this->api(array(
+				'method' => 'GET',
+				'endpoint' => self::ENDPOINT_PAYMENTS,
+				'auth_type' => 'Bearer',
+				'token' => $access_token,
+				'parameters' => $params
+			));
+
+			if (!empty($result['payments'])) {
+				foreach ($result['payments'] as $payment) {
+					if (
+						isset($payment['reference_id']) &&
+						(string)$payment['reference_id'] === (string)$reference_id &&
+						!empty($payment['status']) &&
+						in_array($payment['status'], array('APPROVED', 'COMPLETED'), true) &&
+						isset($payment['amount_money']['amount'], $payment['amount_money']['currency']) &&
+						(int)$payment['amount_money']['amount'] === (int)$total_lowest_denomination &&
+						$payment['amount_money']['currency'] === $currency
+					) {
+						return $payment;
+					}
+				}
+			}
+
+			if (empty($result['cursor'])) {
+				break;
+			}
+
+			$cursor = $result['cursor'];
+		}
+
+		return null;
+	}
+
+	public function retrieveMerchant($access_token) {
+		// see https://developer.squareup.com/reference/square/merchants-api/retrieve-merchant
+		$request_data = array(
+			'method' => 'GET',
+			'endpoint' => self::ENDPOINT_MERCHANT,
+			'auth_type' => 'Bearer',
+			'token' => $access_token
+		);
+		$api_result = $this->api($request_data);
+		return isset($api_result['merchant']) ? $api_result : null;
+	}
+
+	public function verifyWebhookSignature($raw_body, $signature_header, $signature_key, $notification_url) {
+		if (empty($raw_body) || empty($signature_header) || empty($signature_key) || empty($notification_url)) {
+			return false;
+		}
+
+		$expected_signature = base64_encode(hash_hmac('sha256', $notification_url . $raw_body, $signature_key, true));
+
+		return hash_equals($expected_signature, trim($signature_header));
+	}
+
 	public function lowestDenomination($value, $currency) {
-		$power = $this->currency->getDecimalPlace($currency);
+		$power = (int)$this->currency->getDecimalPlace($currency);
 
-		$value = (float)$value;
-
-		return (int)($value * pow(10, $power));
+		return (int)round((float)$value * pow(10, $power));
 	}
 
 	public function standardDenomination($value, $currency) {

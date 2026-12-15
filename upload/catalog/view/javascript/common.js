@@ -177,7 +177,7 @@ $(document).on('click', 'button[data-oc-toggle=\'upload\']', function() {
         $('#form-upload input[name=\'file\']').trigger('click');
 
         $('#form-upload input[name=\'file\']').on('change', function(e) {
-            if ((this.files[0].size / 1024) > parseInt($(element).attr('data-oc-size-max'), 10)) {
+            if (this.files[0].size > parseInt($(element).attr('data-oc-size-max'), 10)) {
                 alert($(element).attr('data-oc-size-error'));
 
                 $(this).val('');

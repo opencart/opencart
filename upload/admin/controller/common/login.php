@@ -87,8 +87,25 @@ class Login extends \Opencart\System\Engine\Controller {
 			$json['redirect'] = $this->url->link('common/login', '', true);
 		}
 
-		if (!$json && !$this->user->login($post_info['username'], html_entity_decode($post_info['password'], ENT_QUOTES, 'UTF-8'))) {
-			$json['error'] = $this->language->get('error_login');
+		if (!$json) {
+			// User
+			$this->load->model('user/user');
+
+			$user_info = $this->model_user_user->getUserByUsername($post_info['username']);
+
+			// Count under the stored username, because the database also matches other spellings of it
+			$username = $user_info ? $user_info['username'] : oc_substr($post_info['username'], 0, 20);
+
+			// Count before the password is checked, so parallel requests cannot get past the limit
+			$this->model_user_user->addLoginAttempt($username);
+
+			if ($this->model_user_user->getTotalLoginAttempts($username) > ((int)$this->config->get('config_login_attempts') ?: 5)) {
+				$json['error'] = $this->language->get('error_attempts');
+			} elseif (!$this->user->login($post_info['username'], html_entity_decode($post_info['password'], ENT_QUOTES, 'UTF-8'))) {
+				$json['error'] = $this->language->get('error_login');
+			} else {
+				$this->model_user_user->deleteLoginAttempts($username);
+			}
 		}
 
 		if (!$json) {
@@ -114,8 +131,6 @@ class Login extends \Opencart\System\Engine\Controller {
 				'ip'         => oc_get_ip(),
 				'user_agent' => $this->request->server['HTTP_USER_AGENT']
 			];
-
-			$this->load->model('user/user');
 
 			$this->model_user_user->addLogin($this->user->getId(), $login_data);
 

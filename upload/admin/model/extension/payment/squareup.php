@@ -157,13 +157,6 @@ class ModelExtensionPaymentSquareup extends Model {
 		$sql .= "UNIQUE KEY `payment_id` (`payment_id`) ";
 		$sql .= ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
 		$this->db->query($sql);
-
-		if (empty($index_query->row['total'])) {
-			$this->db->query(
-				"ALTER TABLE `" . DB_PREFIX . "squareup_payment`
-				 ADD UNIQUE KEY `payment_id` (`payment_id`)"
-			);
-		}
 	}
     
 	public function dropTables() {

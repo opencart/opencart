@@ -37,10 +37,7 @@ class Backup extends \Opencart\System\Engine\Controller {
 
 		$this->load->model('tool/backup');
 
-		$ignore = [
-			DB_PREFIX . 'user',
-			DB_PREFIX . 'user_group'
-		];
+		$ignore = $this->getIgnoredTables();
 
 		$data['tables'] = [];
 
@@ -158,11 +155,15 @@ class Backup extends \Opencart\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
+		if (!$this->isValidSqlFilename($filename)) {
+			$json['error'] = $this->language->get('error_file_type');
+		}
+
 		$this->load->model('tool/backup');
 
-		$allowed = $this->model_tool_backup->getTables();
+		$allowed = array_diff($this->model_tool_backup->getTables(), $this->getIgnoredTables());
 
-		if (!in_array($table, $allowed)) {
+		if (!in_array($table, $allowed, true)) {
 			$json['error'] = sprintf($this->language->get('error_table'), $table);
 		}
 
@@ -265,6 +266,10 @@ class Backup extends \Opencart\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
+		if (!$this->isValidSqlFilename($filename)) {
+			$json['error'] = $this->language->get('error_file_type');
+		}
+
 		$file = DIR_STORAGE . 'backup/' . $filename;
 
 		if (!is_file($file)) {
@@ -272,6 +277,10 @@ class Backup extends \Opencart\System\Engine\Controller {
 		}
 
 		if (!$json) {
+			$this->load->model('tool/backup');
+
+			$allowed = array_diff($this->model_tool_backup->getTables(), $this->getIgnoredTables());
+
 			// We set $i so we can batch execute the queries rather than do them all at once.
 			$i = 0;
 
@@ -280,18 +289,22 @@ class Backup extends \Opencart\System\Engine\Controller {
 			fseek($handle, $position, SEEK_SET);
 
 			while (!feof($handle) && ($i < 100)) {
-				$position = ftell($handle);
-
 				$line = fgets($handle, 1000000);
 
-				if ($i > 0 && (substr($line, 0, strlen('TRUNCATE TABLE `' . DB_PREFIX . 'user`')) == 'TRUNCATE TABLE `' . DB_PREFIX . 'user`' || substr($line, 0, strlen('TRUNCATE TABLE `' . DB_PREFIX . 'user_group`')) == 'TRUNCATE TABLE `' . DB_PREFIX . 'user_group`')) {
-					fseek($handle, $position, SEEK_SET);
-
+				if ($line === false) {
 					break;
 				}
 
-				if ((substr($line, 0, 14) == 'TRUNCATE TABLE' || substr($line, 0, 11) == 'INSERT INTO') && substr($line, -2) == ";\n") {
-					$this->db->query(substr($line, 0, strlen($line) - 2));
+				$trimmed = rtrim($line, "\r\n");
+
+				if (str_ends_with($trimmed, ';')) {
+					$statement = substr($trimmed, 0, -1);
+
+					if (preg_match('/^TRUNCATE TABLE `([^`]+)`$/', $statement, $match) && in_array($match[1], $allowed, true)) {
+						$this->db->query($statement);
+					} elseif (preg_match('/^INSERT INTO `([^`]+)` \(/', $statement, $match) && in_array($match[1], $allowed, true)) {
+						$this->db->query($statement);
+					}
 				}
 
 				$i++;
@@ -348,7 +361,7 @@ class Backup extends \Opencart\System\Engine\Controller {
 			$filename = basename(html_entity_decode($this->request->files['upload']['name'], ENT_QUOTES, 'UTF-8'));
 
 			if (!oc_validate_length($filename, 3, 128)) {
-				$json['error'] = $this->language->get('error_filename');
+				$json['error'] = $this->language->get('error_file_type');
 			}
 
 			// Allowed file extension types
@@ -386,6 +399,10 @@ class Backup extends \Opencart\System\Engine\Controller {
 		// Check user has permission
 		if (!$this->user->hasPermission('modify', 'tool/backup')) {
 			$this->response->redirect($this->url->link('error/permission', 'user_token=' . $this->session->data['user_token'], true));
+		}
+
+		if (!$this->isValidSqlFilename($filename)) {
+			$this->response->redirect($this->url->link('error/not_found', 'user_token=' . $this->session->data['user_token'], true));
 		}
 
 		$file = DIR_STORAGE . 'backup/' . $filename;
@@ -435,6 +452,10 @@ class Backup extends \Opencart\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
+		if (!$this->isValidSqlFilename($filename)) {
+			$json['error'] = $this->language->get('error_file_type');
+		}
+
 		$file = DIR_STORAGE . 'backup/' . $filename;
 
 		if (!is_file($file)) {
@@ -449,5 +470,32 @@ class Backup extends \Opencart\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Get Ignored Tables
+	 *
+	 * @return array<int, string>
+	 */
+	private function getIgnoredTables(): array {
+		return [
+			DB_PREFIX . 'user',
+			DB_PREFIX . 'user_group',
+			DB_PREFIX . 'user_authorize',
+			DB_PREFIX . 'user_token',
+			DB_PREFIX . 'api',
+			DB_PREFIX . 'api_ip'
+		];
+	}
+
+	/**
+	 * Is Valid SQL Filename
+	 *
+	 * @param string $filename
+	 *
+	 * @return bool
+	 */
+	private function isValidSqlFilename(string $filename): bool {
+		return oc_validate_length($filename, 5, 128) && (strtolower(substr($filename, -4)) == '.sql') && !str_contains($filename, '/') && !str_contains($filename, '\\') && !str_contains($filename, '..');
 	}
 }

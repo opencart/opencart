@@ -921,34 +921,46 @@ class Marketplace extends \Opencart\System\Engine\Controller {
 			}
 
 			if (isset($response_info['download'])) {
-				if (substr($response_info['filename'], -10) == '.ocmod.zip') {
-					$handle = fopen(DIR_STORAGE . 'marketplace/' . $response_info['filename'], 'w');
+				$filename = basename((string)($response_info['filename'] ?? ''));
+				$code = basename($filename, '.ocmod.zip');
+				$download_url = (string)$response_info['download'];
 
-					$download = file_get_contents($response_info['download']);
+				if (substr($filename, -10) == '.ocmod.zip' && preg_match('/^[a-zA-Z0-9_-]+$/', $code)) {
+					if (parse_url($download_url, PHP_URL_SCHEME) !== 'https') {
+						$json['error'] = $this->language->get('error_download');
+					} else {
+						$download = file_get_contents($download_url);
 
-					fwrite($handle, $download);
+						if ($download !== false) {
+							$handle = fopen(DIR_STORAGE . 'marketplace/' . $filename, 'w');
 
-					fclose($handle);
+							fwrite($handle, $download);
 
-					// Extension
-					$extension_data = [
-						'extension_id'          => $extension_id,
-						'extension_download_id' => $extension_download_id,
-						'name'                  => $response_info['name'],
-						'description'           => $response_info['description'] ?? '',
-						'code'                  => basename($response_info['filename'], '.ocmod.zip'),
-						'author'                => $response_info['author'],
-						'version'               => $response_info['version'],
-						'link'                  => OPENCART_SERVER . 'index.php?route=marketplace/extension.info&extension_id=' . $extension_id
-					];
+							fclose($handle);
 
-					$this->load->model('setting/extension');
+							// Extension
+							$extension_data = [
+								'extension_id'          => $extension_id,
+								'extension_download_id' => $extension_download_id,
+								'name'                  => $response_info['name'],
+								'description'           => $response_info['description'] ?? '',
+								'code'                  => $code,
+								'author'                => $response_info['author'],
+								'version'               => $response_info['version'],
+								'link'                  => OPENCART_SERVER . 'index.php?route=marketplace/extension.info&extension_id=' . $extension_id
+							];
 
-					$json['extension_install_id'] = $this->model_setting_extension->addInstall($extension_data);
+							$this->load->model('setting/extension');
 
-					$json['success'] = $this->language->get('text_success');
+							$json['extension_install_id'] = $this->model_setting_extension->addInstall($extension_data);
+
+							$json['success'] = $this->language->get('text_success');
+						} else {
+							$json['error'] = $this->language->get('error_download');
+						}
+					}
 				} else {
-					$json['redirect'] = $response_info['download'];
+					$json['redirect'] = $download_url;
 				}
 			} elseif (isset($response_info['error'])) {
 				$json['error'] = $response_info['error'];

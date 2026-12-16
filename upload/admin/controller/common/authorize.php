@@ -45,7 +45,13 @@ class Authorize extends \Opencart\System\Engine\Controller {
 
 			$this->model_user_user->addAuthorize($this->user->getId(), $authorize_data);
 
-			setcookie('admin_authorize', $token, time() + 60 * 60 * 24 * 90);
+			setcookie('admin_authorize', $token, [
+				'expires'  => time() + 60 * 60 * 24 * 90,
+				'path'     => '/',
+				'secure'   => !empty($this->request->server['HTTPS']),
+				'httponly' => true,
+				'samesite' => 'Strict'
+			]);
 		}
 
 		// Set the code to be emailed

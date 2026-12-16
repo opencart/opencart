@@ -114,7 +114,7 @@ class Log extends \Opencart\System\Engine\Controller {
 
 		$file = DIR_LOGS . $filename;
 
-		if (!is_file($file)) {
+		if (strtolower(substr($filename, -4)) != '.log' || !is_file($file)) {
 			$this->session->data['error'] = sprintf($this->language->get('error_file'), $filename);
 
 			$this->response->redirect($this->url->link('tool/log', 'user_token=' . $this->session->data['user_token'], true));
@@ -158,7 +158,7 @@ class Log extends \Opencart\System\Engine\Controller {
 
 		$file = DIR_LOGS . $filename;
 
-		if (!is_file($file)) {
+		if (strtolower(substr($filename, -4)) != '.log' || !is_file($file)) {
 			$json['error'] = sprintf($this->language->get('error_file'), $filename);
 		}
 

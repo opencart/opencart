@@ -129,7 +129,7 @@ class Login extends \Opencart\System\Engine\Controller {
 
 			$login_data = [
 				'ip'         => oc_get_ip(),
-				'user_agent' => $this->request->server['HTTP_USER_AGENT']
+				'user_agent' => $this->request->server['HTTP_USER_AGENT'] ?? ''
 			];
 
 			$this->model_user_user->addLogin($this->user->getId(), $login_data);

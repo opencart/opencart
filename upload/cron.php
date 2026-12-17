@@ -17,7 +17,10 @@ $autoloader->register('Opencart\Catalog', DIR_APPLICATION);
 $autoloader->register('Opencart\Extension', DIR_EXTENSION);
 $autoloader->register('Opencart\System', DIR_SYSTEM);
 
-// require_once(DIR_SYSTEM . 'vendor.php');
+// Use additional 3rd-party vendor autoloaders
+if (defined('DIR_STORAGE') && is_file(DIR_STORAGE . 'vendor/autoload.php')) {
+	require_once(DIR_STORAGE . 'vendor/autoload.php');
+}
 
 // Registry
 $registry = new \Opencart\System\Engine\Registry();

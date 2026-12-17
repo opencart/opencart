@@ -46,7 +46,7 @@ class Authorize extends \Opencart\System\Engine\Controller {
 			$authorize_data = [
 				'token'      => $token,
 				'ip'         => oc_get_ip(),
-				'user_agent' => $this->request->server['HTTP_USER_AGENT'],
+				'user_agent' => $this->request->server['HTTP_USER_AGENT'] ?? '',
 				'expire'     => $expire
 			];
 

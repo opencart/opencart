@@ -551,6 +551,27 @@ class Customer extends \Opencart\System\Engine\Model {
 	}
 
 	/**
+	 * Get Authorize Attempts
+	 *
+	 * Sum of failed code entries over all unexpired authorize records of a customer.
+	 *
+	 * @param int $customer_id primary key of the customer record
+	 *
+	 * @return int
+	 *
+	 * @example
+	 *
+	 * $this->load->model('account/customer');
+	 *
+	 * $attempts = $this->model_account_customer->getAuthorizeAttempts($customer_id);
+	 */
+	public function getAuthorizeAttempts(int $customer_id): int {
+		$query = $this->db->query("SELECT SUM(`total`) AS `attempts` FROM `" . DB_PREFIX . "customer_authorize` WHERE `customer_id` = '" . (int)$customer_id . "' AND `date_expire` > NOW()");
+
+		return (int)$query->row['attempts'];
+	}
+
+	/**
 	 * Reset Customer Authorizes
 	 *
 	 * @param int $customer_id primary key of the customer record

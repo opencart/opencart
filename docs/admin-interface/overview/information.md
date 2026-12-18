@@ -752,6 +752,6 @@ Organize information pages by customer needs:
 **Continue Learning:**
 
 * [Learn about layout management](https://github.com/wilsonatb/docs-oc-new/blob/main/design/layouts/README.md) - Customize information page layouts
-* [Explore multi-language setup](https://github.com/wilsonatb/docs-oc-new/blob/main/system/localisation/README.md) - Manage multiple language versions
+* [Explore multi-language setup](../system/localization/README.md) - Manage multiple language versions
 * [Understand module configuration](https://github.com/wilsonatb/docs-oc-new/blob/main/extensions/modules/README.md) - Configure footer and menu displays
 {% endhint %}

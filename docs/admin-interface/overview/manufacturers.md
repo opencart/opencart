@@ -587,7 +587,7 @@ Organize manufacturers by product categories:
 {% hint style="info" %}
 **Continue Learning:**
 
-* [Learn about product management](https://github.com/wilsonatb/docs-oc-new/blob/main/admin-interface/products/README.md) - Master product creation and assignment
-* [Explore categories](https://github.com/wilsonatb/docs-oc-new/blob/main/admin-interface/categories/README.md) - Organize products within manufacturer categories
+* [Learn about product management](products/README.md) - Master product creation and assignment
+* [Explore categories](categories.md) - Organize products within manufacturer categories
 * [Understand multi-store setup](https://github.com/wilsonatb/docs-oc-new/blob/main/system/stores/README.md) - Manage manufacturers across multiple stores
 {% endhint %}

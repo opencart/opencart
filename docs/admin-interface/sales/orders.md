@@ -307,4 +307,4 @@ After mastering order management, explore:
 
 * [**Returns Processing**](/broken/pages/zolHwG44CZrAZRfYgUfn) - Handling product returns and refunds
 * [**Subscription Management**](/broken/pages/G5UHirojsEns7SW2aNYG) - Managing recurring orders
-* [**Order Status Configuration**](https://github.com/wilsonatb/docs-oc-new/blob/main/admin-interface/system/localization/admin-interface/sales/order-statuses.md) - Customizing order status workflow
+* [**Order Status Configuration**](../system/localization/order-statuses.md) - Customizing order status workflow

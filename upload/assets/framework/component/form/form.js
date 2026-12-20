@@ -1,6 +1,6 @@
 import { WebComponent } from '../../framework.js';
 
-customElements.define('form-submit', class extends WebComponent {
+customElements.define('form-submit', class extends HTMLFormElement {
 	static formAssociated = true;
 	static observedAttributes = [
 		'submitting',
@@ -22,15 +22,30 @@ customElements.define('form-submit', class extends WebComponent {
 	set disabled(value) {
 		this.toggleAttribute('disabled', value == true);
 	}
-
-	constructor() {
-		super();
 	
-		this.template = this.querySelector('template');
+	constructor() {
+
+		console.log('Form initialized');
+	}
+	
+	async connectedCallback() {
+		console.log('Form connected');
 	}
 
-	async render() {
-		return `<form @ref="element" @submit="onSubmit">${this.template ? this.template.innerHTML : ``}</form>`;
+	async disconnectedCallback() {
+		console.log('Form disconnected');
+	}
+
+	async adoptedCallback() {
+		await this.update();
+	}
+
+	async attributeChangedCallback(name, value_old, value_new) {
+		
+	}
+
+	render() {
+		return 'hi';
 	}
 	
 	onSubmit(e) {
@@ -47,7 +62,7 @@ customElements.define('form-submit', class extends WebComponent {
 		return this.root.querySelector(`[name="${name}"]`);
 	}
 	
-	getData() {		
+	getData() {	 	
 		let form = new FormData();
 
 		for (let input of this.getInputs()) form.append(input.name, input.value);

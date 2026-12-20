@@ -1,5 +1,6 @@
 import { Global } from './global.js';
 import { Binder } from './binder.js';
+import { State } from './state.js';
 import { Stylesheet } from './stylesheet.js';
 
 /**
@@ -18,7 +19,7 @@ import { Stylesheet } from './stylesheet.js';
  *
  */
 export class WebComponent extends HTMLElement {
-	static shadow = true;
+	static shadow = false;
 	static observedAttributes = [];
 	static formAssociated = false;
 	#renders = 0;
@@ -29,7 +30,7 @@ export class WebComponent extends HTMLElement {
 
 		// Attach Shadow or use light DOM based on the static property
 		this.root = this.constructor.shadow ? this.attachShadow({ mode: 'open' }) : this;
-	
+		
 		// Stylesheet
 		this.stylesheet = new Stylesheet(this.root);
 		
@@ -39,6 +40,9 @@ export class WebComponent extends HTMLElement {
 		// Binder
 		this.binder = new Binder(this);
 
+		// State
+		this.state = new State(this.states(), this.stateChangedCallback.bind(this));
+		
 		// Attach Internals
 		if (this.constructor.formAssociated) this.internal = this.attachInternals();
 		
@@ -52,13 +56,14 @@ export class WebComponent extends HTMLElement {
 			});
 		}
 	}
+
+	states() {
+		return {};
+	}
 	
 	/** Override: CSS files to adopt into the shadow root, as names stylesheet.resolve() knows. */
 	stylesheets() {
-		return [
-			//'stylesheet/stylesheet.css',
-			//'fontawesome/css/all.css'
-		];
+		return [];
 	}
 
 	/** Override: return a CSS string scoped to this component's shadow root. */
@@ -95,7 +100,8 @@ export class WebComponent extends HTMLElement {
 		}
 
 		this.binder.destroy();
-		
+		this.state.destroy();
+
 		if (typeof this.handleDisconnect === 'function') {
 			await this.handleDisconnect();
 		}
@@ -115,15 +121,23 @@ export class WebComponent extends HTMLElement {
 		});
 	}
 	
+	async stateChangedCallback(name, value, value_old) {
+		console.log(`State changed for ${name}:`, value, value_old);
+
+		let key = 'handle' + name.split(/[_-]/).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(``);
+		
+		console.log(`Calling handler for ${key}`);
+
+		if (typeof this[key] === 'function') this[key](name, value, value_old);
+	}
+	
 	async update() {
 		if (typeof this.render !== 'function') return;
 		
 		this.binder.destroy();
 
-		const template = await this.render();
-		
-		this.root.innerHTML = `${template}`;
-		
+		this.root.innerHTML = await this.render();
+
 		this.binder.walk(this.root);
 	}
 	

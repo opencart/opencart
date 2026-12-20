@@ -59,7 +59,7 @@ export default class Cart {
 		}
 
         // Update the session
-        session.set('cart', [...this.#items]);
+        session.set('cart', this.#items);
     }
 
 	update(index, quantity) {
@@ -68,7 +68,7 @@ export default class Cart {
             this.#items[index].quantity = Number(quantity);
 
             // Update the session
-            session.set('cart', [...this.#items]);
+            session.set('cart', this.#items);
         }
     }
 
@@ -76,7 +76,7 @@ export default class Cart {
         if (index in this.#items) this.#items.splice(index, 1);
 
         // Update the session
-        session.set('cart', [...this.#items]);
+        session.set('cart', this.#items);
     }
 
     getProducts() {
@@ -92,7 +92,6 @@ export default class Cart {
 			let stock = product_info.get('quantity');
 
 			let option_price = 0;
-			let option_points = 0;
 			let option_weight = 0;
 
 			let option_data = [];
@@ -108,12 +107,13 @@ export default class Cart {
 				if (!option_info) continue;
 
 				if (option_info.type == 'select' || option_info.type == 'radio') {
-					let option_value_info = option_info.option_value.find(option => option.product_option_value_id == value.product_option_value_id);
+					let option_value_info = option_info.option_value.find(option => option.product_option_value_id == value);
+
+					console.log(option_value_info);
 
 					if (!option_value_info) continue;
 
 					option_price += Number(option_value_info.price);
-					option_points += Number(option_value_info.points);
 					option_weight += Number(option_value_info.weight);
 
 					if (option_value_info.subtract && (!option_value_info.quantity || (option_value_info.quantity < item.quantity))) {
@@ -141,7 +141,6 @@ export default class Cart {
 						if (!option_value_info) continue;
 						
 						option_price += Number(option_value_info.price);
-						option_points += Number(option_value_info.points);
 						option_weight += Number(option_value_info.weight);
 
 						if (option_value_info.subtract && (!option_value_info.quantity || (option_value_info.quantity < item.quantity))) {
@@ -157,7 +156,6 @@ export default class Cart {
 							quantity: Number(item.quantity),
 							subtract: option_value_info.subtract,
 							price: Number(option_value_info.price),
-							points: Number(option_value_info.points),
 							weight: Number(option_value_info.weight)
 						});
 					}
@@ -247,7 +245,6 @@ export default class Cart {
 			}
 
 			product_data.push({
-				key: item.key,
 				product_id: product_info.get('product_id'),
 				name: product_info.get('description')[local.get('language')].name,
 				model: product_info.get('model'),

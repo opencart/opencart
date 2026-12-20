@@ -45,7 +45,7 @@
         {% endfor %}
       </table>
 
-      <p class="text-end"><a href="checkout/cart.js" :click="link"><strong><i class="fa-solid fa-cart-shopping"></i> {{ text_cart }}</strong></a>&nbsp;&nbsp;&nbsp;<a href="checkout/checkout.js" :click="dialog"><strong><i class="fa-solid fa-share"></i> {{ text_checkout }}</strong></a></p>
+      <p class="text-end"><a href="checkout/cart.js" :click="dialog"><strong><i class="fa-solid fa-cart-shopping"></i> {{ text_cart }}</strong></a>&nbsp;&nbsp;&nbsp;<a href="checkout/checkout.js" :click="dialog"><strong><i class="fa-solid fa-share"></i> {{ text_checkout }}</strong></a></p>
     </li>
     <li class="text-center p-4" {% if products %}hidden{% endif %}>{{ text_no_results }}</li>
   </ul>

@@ -10,8 +10,6 @@ export default class AccountLogin extends WebComponent {
 	success = '';
 
     async render() {
-        if (customer.isLogged()) return;
-	
 		let data = new Map();
 
 		data.set('success', this.success || customer.isLogged());
@@ -27,6 +25,8 @@ export default class AccountLogin extends WebComponent {
         if (json.token) {
             this.#token = json.token;
 		}
+
+		//this.form.state.addListener('success', this.onSuccess);
     }
 
     async handleSubmit(e) {
@@ -35,23 +35,25 @@ export default class AccountLogin extends WebComponent {
 		if (customer.isLogged()) return;
 
 		await ajax.post('action.php?route=account/login&language=' + local.get('language') + '&login_token=' + this.#token, {
-			data: this.form.getData(),
+			data: new FormData(this.form),
             handleSend: () => {
-                this.form.submitting = true;
+                this.submitter.state.submitting = true;
             },
             handleComplete: () => {
-                this.form.submitting = false;
+                this.button.state.submitting = false;
             },
 			handleSuccess: (json) => {
 				console.log('onSuccess', json);
 				
                 if (json.error) {
-                    this.form.setError(json.error);
+                    this.form.state.error = json.error;
                 }
 
                 // Display success message
                 if (json.success) {
                     this.success = json.success;
+
+					this.update();
 
                     customer.login(json.customer);
 

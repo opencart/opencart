@@ -1,4 +1,5 @@
 import { Global } from './global.js';
+import { profile } from './profile.js';
 
 export class Binder { 
 	#root;
@@ -31,6 +32,8 @@ export class Binder {
 
 				if (key === 'ref') {
 					this.addRef(node, value, is_global);
+				} else if (key === 'profile') {
+					this.addProfile(node, value);
 				} else {
 					this.addListener(node, key, value, options, is_global);
 				}
@@ -56,7 +59,7 @@ export class Binder {
         if (key in HTMLElement.prototype) {
             throw new Error(`WebComponent: ref "${key}" on ${element.tagName} is the name of a native HTMLElement property, so this.${key} would not be the element; use another name`);
         }
-
+ 
         this.#refs.set(key, element);
 
         // Attach the getter property to the web component
@@ -90,6 +93,39 @@ export class Binder {
         this.#listeners.push({ element, event, listener, capture: !!option.capture });
 	}
 	
+	addProfile(element, value) {
+		if (!profile.has(value)) return;
+
+		console.log(`Adding profile for ${value} on element`, element);
+
+		let test = profile.create(value, element, this.#refs);
+
+		console.dir(element);
+		console.dir(test);
+	
+		// Attach the getter property to the web component
+        //if (!(key in this.#root)) {
+        //    Object.defineProperty(element, 'key', {
+        //        get: () => this.#refs.get(key),
+        //        configurable: true,
+        //    });
+		//}
+		
+		// Create a Proxy
+		const proxy = new Proxy(test, {
+			get(target, property) {
+				console.log("Getting: " + property);     // safe forwarding
+				
+				return Reflect.get(target, property);
+			},
+			set(target, property, value) {
+				console.log("Setting: " + property);     // safe forwarding
+				
+				return Reflect.set(target, property, value);
+			}
+		});
+	}
+
 	/** Remove all attached event listeners (call in disconnectedCallback). */
 	destroy() {
 		this.#refs = new Map();

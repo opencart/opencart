@@ -140,7 +140,9 @@ export default class ProductInfo extends WebComponent {
             handleComplete: () => {
                 this.form.submitting = false;
             },
-            handleSuccess: async (json) => {
+			handleSuccess: async (json) => {
+				console.log(json);
+
                 // Display error messages
                 if (json.error) {
                     this.form.setError(json.error);
@@ -155,14 +157,24 @@ export default class ProductInfo extends WebComponent {
 
                     let inputs = [...form].filter(input => input[0].indexOf('option') !== -1);
 
+					console.log(inputs);
+
                     for (let [key, value] of inputs) {
                         let option_id = Number(key.match(/\[([^\]]*)\]/)[1]);
 
+						console.log(option_id);
+						
                         if (key.substr(-2) !== '[]') {
                             option[option_id] = value;
-                        } else if (option_id in option) {
+						} else if (option[option_id] == undefined) {
+							console.log(option_id, value);
+
+
                             option[option_id] = [value];
-                        } else {
+						} else {
+							console.log(option[option_id]);
+
+
                             option[option_id] = [...option[option_id], value];
                         }
                     }

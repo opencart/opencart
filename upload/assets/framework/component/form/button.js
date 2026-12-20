@@ -1,7 +1,7 @@
 import { WebComponent } from '../../framework.js';
 
-customElements.define('button-submit', class extends WebComponent {
-	static formAssociated = true;
+class ButtonSubmit extends HTMLElement {
+	//static formAssociated = true;
     static observedAttributes = [
         'submitting',
         'disabled'
@@ -12,7 +12,15 @@ customElements.define('button-submit', class extends WebComponent {
 	}
 	
 	set submitting(value) {
-		this.toggleAttribute('submitting', value == true);
+		if (value !== null) {
+			this.element.style.width = this.offsetWidth + 'px';
+			this.element.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+			this.element.toggleAttribute('disabled', true);
+		} else {
+			this.element.style.width = '';
+			this.element.innerHTML = this.html;
+			this.element.toggleAttribute('disabled', false);
+		}
 	}
 
 	get disabled() {
@@ -33,43 +41,45 @@ customElements.define('button-submit', class extends WebComponent {
 
 	constructor() { 
 		super();
+	
+		this.html = this.innerHTML;
 
-        this.html = this.innerHTML;
+		console.log('Button initialized');
+
+		this.addEventListener('click', this.handleClick.bind(this));
 	}
 
-	style() {
-		return `
-			:host {
-				display: inline-block;
-			}
-			
-			button[disabled] {
-				cursor: not-allowed;
-			}
-		`;
+	connectedCallback() {
+		console.log('Button connected');
+ 
+		this.addEventListener('click', this.handleClick.bind(this));
 	}
 
-	async render() {
-        return `<button type="submit" @ref="element" @click="handleClick" class="btn btn-primary"${this.disabled ? ' disabled' : ''}>${this.html}</button>`;
-    }
+	async disconnectedCallback() {
+		console.log('Button disconnected');
+	}
+
+	//async render() {
+        //return `${this.html}`;
+    //}
 
 	handleClick(e) {
-		this.emit('custom-click');
+		console.log('Button clicked');
+
+		//this.emit('custom-click');
 	}
 
 	handleSubmitting(name, value) {
-		if (value !== null) {
-			this.element.style.width = this.offsetWidth + 'px';
-			this.element.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
-			this.element.toggleAttribute('disabled', true);
-		} else {
-			this.element.style.width = '';
-			this.element.innerHTML = this.html;
-			this.element.toggleAttribute('disabled', false);
-		}
+
 	}
 
 	handleDisabled(name, value) {
 		this.element.toggleAttribute('disabled', value !== null);
 	}
-}); 
+}
+
+customElements.define('button-submit', ButtonSubmit); 
+
+
+
+

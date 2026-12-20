@@ -3,6 +3,7 @@ export { WebComponent } from './engine/webcomponent.js';
 export { Binder } from './engine/binder.js';
 export { Global } from './engine/global.js';
 export { Stylesheet } from './engine/stylesheet.js';
+export { profile } from './engine/profile.js';
 
 // Library
 export { loader } from './library/loader.js';

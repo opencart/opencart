@@ -4,7 +4,7 @@
       <div class="col-sm-3">
         <h5>{{ text_information }}</h5>
         <ul class="list-unstyled">
-          <li><a href="cms/topic.js" :click="link">{{ text_blog }}</a></li>
+          <li><nav-link href="cms/topic.js" :click="link">{{ text_blog }}</nav-link></li>
           {% for information in informations %}
           <li><a href="information/information.js?information_id={{ information.information_id }}" :click="link">{{ information.title }}</a></li>
           {% endfor %}

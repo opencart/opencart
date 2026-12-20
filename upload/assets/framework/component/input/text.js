@@ -23,29 +23,6 @@ export class InputText extends WebComponent {
 		'hidden'
 	];
 
-    styles() {
-        return `
-            :host {
-                display: block;
-            }
-            :host(:state(invalid)) .form-control {
-                border-color: var(--bs-form-invalid-border-color, #dc3545);
-            }
-            :host(:state(invalid)) .form-control:focus {
-                box-shadow: 0 0 0 .25rem rgb(220 53 69 / .25);
-            }
-            .invalid-feedback {
-                display: none;
-                margin-top: .25rem;
-                font-size: .875em;
-                color: var(--bs-form-invalid-color, #dc3545);
-            }
-            .invalid-feedback:not(:empty) {
-                display: block;
-            }
-        `;
-    }
-	
 	get label() {
 		return this.hasAttribute('label') ? this.getAttribute('label') : '';
 	}
@@ -114,7 +91,7 @@ export class InputText extends WebComponent {
 		this.value = e.target.value;
     }
 	
-	handleFocus(e) { 
+	handleFocus(e) {
 		this.input.focus();
 	}
 	
@@ -170,4 +147,4 @@ export class InputText extends WebComponent {
 	}
 }
 
-customElements.define('input-text', InputText);
+customElements.define('input-text', InputText, { extends: 'div' });

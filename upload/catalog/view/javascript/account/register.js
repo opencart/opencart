@@ -13,8 +13,6 @@ export default class AccountRegister extends WebComponent {
 	success = '';
 
 	async render() {
-		if (customer.isLogged()) return;
-
 		let data = new Map();
 		
 		data.set('success', this.success || customer.isLogged());

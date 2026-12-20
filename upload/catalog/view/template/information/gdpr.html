@@ -1,6 +1,6 @@
 <h1>{{ heading_title }}</h1>
 <p>{{ text_gdpr | format: config_name, 'gdpr', title }}</p>
-<form @ref="form" @custom-submit="handleSubmit">
+<form @ref="form" @bind="form" @submit="handleSubmit">
   <div @ref="alert"></div>
   <fieldset>
     <legend id="account">{{ text_verification }}</legend>
@@ -35,6 +35,6 @@
     </div>
   </fieldset>
   <div class="text-end">
-    <button type="submit" @ref="submitter" @custom-click="submit">{{ button_continue }}</button>
+    <button type="submit" @ref="submitter" @bind="button" class="btn btn-primary">{{ button_continue }}</button>
   </div>
 </form>

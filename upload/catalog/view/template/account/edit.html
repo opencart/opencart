@@ -6,31 +6,35 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
-        <form @ref="form" @profile="form" @submit="handleSubmit">
+        <form @ref="form" @bind="form" @submit="handleSubmit">
           <div @ref="alert"></div>
           <fieldset>
             <legend>{{ text_your_details }}</legend>
             <div class="mb-3">
-              <form-label for="input-firstname">{{ entry_firstname }}</form-label>
-              <input-text id="input-firstname" label="{{ entry_firstname }}" name="firstname" value="{{ firstname }}" required></input-text>
+              <label for="input-firstname">{{ entry_firstname }}</label>
+              <input type="text" name="firstname" value="{{ firstname }}" id="input-firstname" placeholder="{{ entry_firstname }}" required />
+              <div id="error-firstname" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
-              <form-label for="input-lastname">{{ entry_lastname }}</form-label>
-              <input-text id="input-lastname" label="{{ entry_lastname }}" name="lastname" value="{{ lastname }}" required></input-text>
+              <label for="input-lastname">{{ entry_lastname }}</label>
+              <input type="text" name="lastname" value="{{ lastname }}" id="input-lastname" placeholder="{{ entry_lastname }}" required />
+              <div id="error-lastname" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
-              <form-label for="input-email">{{ entry_email }}</form-label>
-              <input-email id="input-email" label="{{ entry_email }}" name="email" value="{{ email }}" required></input-email>
+              <label for="input-email">{{ entry_email }}</label>
+              <input type="email" name="email" value="{{ email }}" id="input-email" placeholder="{{ entry_email }}" required />
+              <div id="error-email" class="invalid-feedback"></div>
             </div>
             {% if not config_telephone_status %}
             <div class="mb-3">
-              <form-label for="input-telephone">{{ entry_telephone }}</form-label>
-              <input-tel id="input-telephone" label="{{ entry_telephone }}" name="telephone" value="{{ telephone }}" {% if config_telephone_required %} required{% endif %}></input-tel>
+              <label for="input-telephone">{{ entry_telephone }}</label>
+              <input type="tel" name="telephone" value="{{ telephone }}" id="input-telephone" placeholder="{{ entry_telephone }}" {% if config_telephone_required %} required{% endif %} />
+              <div id="error-telephone" class="invalid-feedback"></div>
             </div>
             {% endif %}
           </fieldset>
           <div class="text-end">
-            <button type="submit" @ref="submitter" @custom-click="submit">{{ button_continue }}</button>
+            <button type="submit" @ref="submitter" @bind="button" class="btn btn-primary">{{ button_continue }}</button>
           </div>
         </form>
       </div>

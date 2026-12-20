@@ -1,6 +1,6 @@
 import { WebComponent } from '../../framework.js';
 
-customElements.define('form-submit', class extends HTMLFormElement {
+customElements.define('form-submit', class extends WebComponent {
 	static formAssociated = true;
 	static observedAttributes = [
 		'submitting',
@@ -24,7 +24,6 @@ customElements.define('form-submit', class extends HTMLFormElement {
 	}
 	
 	constructor() {
-
 		console.log('Form initialized');
 	}
 	

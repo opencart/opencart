@@ -130,10 +130,8 @@ export default class ProductInfo extends WebComponent {
     async addToCart(e){
         e.preventDefault();
 
-		let form = this.form.getData();
-
 		await ajax.post('action.php?route=checkout/cart.add', {
-			data: form,
+			data: new FormData(this.form),
             handleSend: () => {
                 this.form.submitting = true;
             },

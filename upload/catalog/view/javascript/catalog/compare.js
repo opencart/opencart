@@ -20,7 +20,7 @@ export default class CatalogCompare extends WebComponent {
         e.preventDefault();
 
         await ajax.post('action.php?route=checkout/cart.add', {
-            data: this.form.getData(),
+            data: new FormData(this.form),
             beforeSend: () => {
                 this.form.toggleAttribute('submitting', true);
             },

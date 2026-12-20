@@ -15,7 +15,7 @@ export default class AccountPayment extends WebComponent {
         e.preventDefault();
 
 		await ajax.post('action.php?route=account/returns.save&language=' + local.get('language') + '&token=' + this.#token, {
-			data: this.form.getData(),
+			data: new FormData(this.form),
             handleSend: () => {
                 this.form.submitting = true;
             },

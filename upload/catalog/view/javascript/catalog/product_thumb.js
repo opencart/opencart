@@ -47,7 +47,7 @@ customElements.define('product-thumb', class extends WebComponent {
         e.preventDefault();
 
         await ajax.post('action.php?route=checkout/cart.add', {
-            data: this.form.getData(),
+            data: new FormData(this.form),
             handleSend: () => {
                 this.form.toggleAttribute('submitting', true);
             },

@@ -110,8 +110,8 @@
         <td class="text-end">{{ product.total | currency: currency_code, currency_value }}</td>
         <td class="text-end text-nowrap" style="width: 1px;">
           <div class="d-grid">
-            <button-submit form="form-product-{{ product_row }}" class="btn btn-primary mb-1">{{ button_reorder }}</button>
-              <a href="account/return.js?product_id={{ product.product_id }}" :click="link" class="btn btn-danger">{{ button_return }}</a>
+            <button type="submit" form="form-product-{{ product_row }}" class="btn btn-primary mb-1">{{ button_reorder }}</button>
+            <a href="account/return.js?product_id={{ product.product_id }}" :click="link" class="btn btn-danger">{{ button_return }}</a>
           </div>
         </td>
       </tr>

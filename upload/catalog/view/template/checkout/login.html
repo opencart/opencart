@@ -1,23 +1,23 @@
 <div class="row">
   <div class="col">
     <div class="border rounded p-3 d-flex flex-column h-100">
-      <form-submit @ref="form" @custom-submit="handleSubmit">
-        <template>
-          <div @ref="alert"></div>
-          <h2>{{ text_returning_customer }}</h2>
-          <p><strong>{{ text_i_am_returning_customer }}</strong></p>
-          <div class="mb-3">
-            <input-email label="{{ entry_email }}" name="email" value=""></input-email>
-          </div>
-          <div class="mb-3">
-            <input-password label="{{ entry_password }}" name="password" value="" class="mb-1"></input-password>
-            <a href="account/forgotten.js" :click="dialog">{{ text_forgotten }}</a>
-          </div>
-          <div class="text-end">
-            <button-submit @ref="submitter" @custom-click="submit">{{ button_login }}</button-submit>
-          </div>
-        </template>
-      </form-submit>
+      <form @ref="form" @custom-submit="handleSubmit">
+        <div @ref="alert"></div>
+        <h2>{{ text_returning_customer }}</h2>
+        <p><strong>{{ text_i_am_returning_customer }}</strong></p>
+        <div class="mb-3">
+          <label for="input-email">{{ entry_email }}</label>
+          <input type="email" name="email" value="" id="input-email" placeholder="{{ entry_email }}" required />
+        </div>
+        <div class="mb-3">
+          <label for="input-password">{{ entry_password }}</label>
+          <input type="password" name="password" value="" id="input-password" placeholder="{{ entry_password }}" class="mb-1" required />
+          <a href="account/forgotten.js" :click="dialog">{{ text_forgotten }}</a>
+        </div>
+        <div class="text-end">
+          <button type="submit" @ref="submitter" @custom-click="submit">{{ button_login }}</button>
+        </div>
+      </form>
     </div>
   </div>
   <div class="col mb-3">

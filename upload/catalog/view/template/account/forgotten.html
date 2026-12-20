@@ -1,17 +1,17 @@
 <h1>{{ heading_title }}</h1>
 <p>{{ text_email }}</p>
-<form-submit @ref="form" @custom-submit="handleSubmit">
-  <template>
-    <div @ref="alert"></div>
-    <fieldset>
-      <legend>{{ text_your_email }}</legend>
-      <div class="mb-3">
-        <form-label for="input-email">{{ entry_email }}</form-label>
-        <input-email id="input-email" label="{{ entry_email }}" name="email" value="" required></input-email>
-      </div>
-    </fieldset>
-    <div class="text-end">
-      <button-submit @ref="submitter" @custom-click="submit">{{ button_continue }}</button-submit>
+<form @ref="form" @custom-submit="handleSubmit">
+  <div @ref="alert"></div>
+  <fieldset>
+    <legend>{{ text_your_email }}</legend>
+    <div class="mb-3">
+      <label for="input-email">{{ entry_email }}</label>
+      <input type="email" name="email" value="" id="input-email" placeholder="{{ entry_email }}" required>
+      <div id="error-email" class="invalid-feedback"></div>
     </div>
-  </template>
-</form-submit>
+    </div>
+  </fieldset>
+  <div class="text-end">
+    <button type="submit" @ref="submitter" @bind="button" class="btn btn-primary">{{ button_continue }}</button>
+  </div>
+</form>

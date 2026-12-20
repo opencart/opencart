@@ -1,90 +1,104 @@
 <h1>{{ heading_title }}</h1>
 <p>{{ text_description }}</p>
-<form-submit @ref="form" @custom-submit="handleSubmit">
-  <template>
-    <div {% if not success %}hidden{% endif %}><i class="bi bi-check-circle"></i> {{ text_success }}</div>
-    <div {% if not success %}hidden{% endif %}>
-      <fieldset>
-        <legend>{{ text_order }}</legend>
-        <div class="mb-3">
-          <input-text label="{{ entry_order_id }}" name="order_id" value="{{ order_id }}" required></input-text>
-        </div>
-        <div class="mb-3">
-          <input-date label="{{ entry_date_ordered }}" name="date_ordered" value="{{ date_ordered }}"></input-date>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>{{ text_customer }}</legend>
-        <div class="mb-3">
-          <input-text label="{{ entry_firstname }}" name="firstname" value="{{ firstname }}" required></input-text>
-        </div>
-        <div class="mb-3">
-          <input-text label="{{ entry_lastname }}" name="lastname" value="{{ lastname }}" required></input-text>
-        </div>
-        <div class="mb-3">
-          <input-email label="{{ entry_email }}" name="email" value="{{ email }}" required></input-email>
-        </div>
-        {% if config_telephone_status %}
-        <div class="mb-3">
-          <input-tel label="{{ entry_telephone }}" name="telephone" value="{{ telephone }}" {% if config_telephone_required %} required{% endif %}></input-tel>
-        </div>
-        {% endif %}
-      </fieldset>
-      <fieldset>
-        <legend>{{ text_product }}</legend>
-        <div class="mb-3">
-          <input-autocomplete label="{{ entry_product }}" name="product" value="" required></input-autocomplete>
-          <input type="hidden" name="product_id" value="{{ product_id }}" />
-        </div>
-        <div class="mb-3">
-          <input-text id="input-model" label="{{ entry_model }}" name="model" value="" required></input-text>
-        </div>
-        <div class="mb-3">
-          <input-number id="input-quantity" label="{{ entry_quantity }}" name="quantity" value="1" required></input-number>
-        </div>
-        <div class="row mb-3">
-          <label class="col-sm-2 col-form-label required">{{ entry_reason }}</label>
-          <div class="col-sm-10">
-            <div id="input-reason">
-              {% for return_reason in return_reasons %}
-              <div class="form-check">
-                <input type="radio" name="return_reason_id" value="{{ return_reason.return_reason_id }}" id="input-return-reason-{{ return_reason.return_reason_id }}" class="form-check-input" />
-                <label for="input-return-reason-{{ return_reason.return_reason_id }}" class="form-check-label">{{ return_reason.name }}</label>
-              </div>
-              {% endfor %}
-            </div>
-            <div id="error-reason" class="invalid-feedback"></div>
-          </div>
-        </div>
-        <div class="row mb-3">
-          <label class="col-sm-2 col-form-label required">{{ entry_opened }}</label>
-          <div class="col-sm-10">
-            <div class="form-check form-check-inline">
-              <input type="radio" name="opened" value="1" id="input-opened-yes" class="form-check-input" checked />
-              <label for="input-opened-yes" class="form-check-label">{{ text_yes }}</label>
-            </div>
-            <div class="form-check form-check-inline">
-              <input type="radio" name="opened" value="0" id="input-opened-no" class="form-check-input" />
-              <label for="input-opened-no" class="form-check-label">{{ text_no }}</label>
-            </div>
-          </div>
-        </div>
-        <div class="row mb-3">
-          <label for="input-comment" class="col-sm-2 col-form-label">{{ entry_fault_detail }}</label>
-          <div class="col-sm-10">
-            <textarea name="comment" rows="5" placeholder="{{ entry_fault_detail }}" id="input-comment" class="form-control"></textarea>
-          </div>
-        </div>
-
-        {{ captcha }}
-      </fieldset>
-      <div class="text-end">
-        {% if text_agree %}
-        <label for="input-agree" class="form-check-label">{{ text_agree }}</label>
-        <input-switch name="agree" value="1"></input-switch>
-        {% endif %}
-        <button-submit @ref="submitter" @custom-click="submit">{{ button_submit }}</button-submit>
+<form @ref="form" @custom-submit="handleSubmit">
+  <div {% if not success %}hidden{% endif %}><i class="bi bi-check-circle"></i> {{ text_success }}</div>
+  <div {% if not success %}hidden{% endif %}>
+    <fieldset>
+      <legend>{{ text_order }}</legend>
+      <div class="mb-3">
+        <label for="input-order-id">{{ entry_order_id }}</label>
+        <input type="number" id="input-order-id" name="order_id" value="{{ order_id }}" placeholder="{{ entry_order_id }}" required>
+        <div id="error-order-id" class="invalid-feedback"></div>
       </div>
+      <div class="mb-3">
+        <label for="input-date-ordered">{{ entry_date_ordered }}</label>
+        <input type="date" id="input-date-ordered" name="date_ordered" value="{{ date_ordered }}" placeholder="{{ entry_date_ordered }}">
+        <div id="error-date-ordered" class="invalid-feedback"></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>{{ text_customer }}</legend>
+      <div class="mb-3">
+        <label for="input-firstname">{{ entry_firstname }}</label>
+        <input type="text" name="firstname" value="{{ firstname }}" id="input-firstname" placeholder="{{ entry_firstname }}" required>
+        <div id="error-firstname" class="invalid-feedback"></div>
+      </div>
+      <div class="mb-3">
+        <label for="input-lastname">{{ entry_lastname }}</label>
+        <input type="text" name="lastname" value="{{ lastname }}" id="input-lastname" placeholder="{{ entry_lastname }}" required>
+        <div id="error-lastname" class="invalid-feedback"></div>
+      </div>
+      <div class="mb-3">
+        <label for="input-email">{{ entry_email }}</label>
+        <input type="email" name="email" value="{{ email }}" id="input-email" placeholder="{{ entry_email }}" required>
+        <div id="error-email" class="invalid-feedback"></div>
+      </div>
+      {% if config_telephone_status %}
+      <div class="mb-3">
+        <label for="input-telephone">{{ entry_telephone }}</label>
+        <input type="tel" name="telephone" value="{{ telephone }}" id="input-telephone" placeholder="{{ entry_telephone }}" {% if config_telephone_required %} required{% endif %}>
+        <div id="error-telephone" class="invalid-feedback"></div>
+      </div>
+      {% endif %}
+    </fieldset>
+    <fieldset>
+      <legend>{{ text_product }}</legend>
+      <div class="mb-3">
+        <input-autocomplete label="{{ entry_product }}" name="product" value="" required></input-autocomplete>
+        <input type="hidden" name="product_id" value="{{ product_id }}" />
+      </div>
+      <div class="mb-3">
+        <label for="input-model">{{ entry_model }}</label>
+        <input type="text" id="input-model" name="model" value="" placeholder="{{ entry_model }}" required>
+        <div id="error-model" class="invalid-feedback"></div>
+      </div>
+      <div class="mb-3">
+        <label for="input-quantity">{{ entry_quantity }}</label>
+        <input type="number" id="input-quantity" name="quantity" value="1" placeholder="{{ entry_quantity }}" required>
+        <div id="error-quantity" class="invalid-feedback"></div>
+      </div>
+      <div class="row mb-3">
+        <label class="col-sm-2 col-form-label required">{{ entry_reason }}</label>
+        <div class="col-sm-10">
+          <div id="input-reason">
+            {% for return_reason in return_reasons %}
+            <div class="form-check">
+              <input type="radio" name="return_reason_id" value="{{ return_reason.return_reason_id }}" id="input-return-reason-{{ return_reason.return_reason_id }}" class="form-check-input" />
+              <label for="input-return-reason-{{ return_reason.return_reason_id }}" class="form-check-label">{{ return_reason.name }}</label>
+            </div>
+            {% endfor %}
+          </div>
+          <div id="error-reason" class="invalid-feedback"></div>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <label class="col-sm-2 col-form-label required">{{ entry_opened }}</label>
+        <div class="col-sm-10">
+          <div class="form-check form-check-inline">
+            <input type="radio" name="opened" value="1" id="input-opened-yes" class="form-check-input" checked />
+            <label for="input-opened-yes" class="form-check-label">{{ text_yes }}</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input type="radio" name="opened" value="0" id="input-opened-no" class="form-check-input" />
+            <label for="input-opened-no" class="form-check-label">{{ text_no }}</label>
+          </div>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <label for="input-comment" class="col-sm-2 col-form-label">{{ entry_fault_detail }}</label>
+        <div class="col-sm-10">
+          <textarea name="comment" rows="5" placeholder="{{ entry_fault_detail }}" id="input-comment" class="form-control"></textarea>
+        </div>
+      </div>
+
+      {{ captcha }}
+    </fieldset>
+    <div class="text-end">
+      {% if text_agree %}
+      <label for="input-agree" class="form-check-label">{{ text_agree }}</label>
+      <input-switch name="agree" value="1"></input-switch>
+      {% endif %}
+      <button type="submit" @ref="submitter" @custom-click="submit">{{ button_submit }}</button>
     </div>
-  </template>
-</form-submit>
+  </div>
+</form>

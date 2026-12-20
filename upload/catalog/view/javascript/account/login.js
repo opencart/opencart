@@ -39,10 +39,10 @@ export default class AccountLogin extends WebComponent {
 		await ajax.post('action.php?route=account/login&language=' + local.get('language') + '&login_token=' + this.#token, {
 			data: new FormData(this.form),
             handleSend: () => {
-                this.submitter.state.submitting = true;
+                this.submitter.state.set('submitting', true);
             },
             handleComplete: () => {
-                this.button.state.submitting = false;
+                this.button.state.set('submitting', false);
             },
 			handleSuccess: (json) => {
 				console.log('onSuccess', json);

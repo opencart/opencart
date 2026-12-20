@@ -1,51 +1,54 @@
 <h1>{{ heading_title }}</h1>
-<form-submit @ref="form" @custom-submit="handleSubmit">
-  <template>
-    <div {% if not success %}hidden{% endif %}><i class="fa fa-check-circle"></i> {{ text_success }}</div>
-    <div {% if success %}hidden{% endif %}>
-      <div @ref="alert"></div>
-      <p>{{ text_account_already | safe }}</p>
-      <fieldset>
-        <legend>{{ text_your_details }}</legend>
-        <div class="row row-cols-1 row-cols-md-2">
-          <div class="mb-3 col">
-            <form-label for="input-firstname">{{ entry_firstname }}</form-label>
-            <input-text name="firstname" value="" id="input-firstname" required></input-text>
-          </div>
-          <div class="mb-3 col">
-            <form-label for="input-lastname">{{ entry_lastname }}</form-label>
-            <input-text name="lastname" value="" id="input-lastname" required></input-text>
-          </div>
-          <div class="mb-3 col">
-            <form-label for="input-email">{{ entry_email }}</form-label>
-            <input-email id="input-email" label="{{ entry_email }}" name="email" value="test123@test123.com" required></input-email>
-          </div>
-          <div class="mb-3 col" {% if not config_telephone_status %}hidden{% endif %}>
-            <form-label for="input-telephone">{{ entry_telephone }}</form-label>
-            <input-tel id="input-telephone" label="{{ entry_telephone }}" name="telephone" value="0123456789" {% if config_telephone_required %}required{% endif %}></input-tel>
-          </div>
+<form @ref="form" @custom-submit="handleSubmit">
+  <div {% if not success %}hidden{% endif %}><i class="fa fa-check-circle"></i> {{ text_success }}</div>
+  <div {% if success %}hidden{% endif %}>
+    <div @ref="alert"></div>
+    <p>{{ text_account_already | safe }}</p>
+    <fieldset>
+      <legend>{{ text_your_details }}</legend>
+      <div class="row row-cols-1 row-cols-md-2">
+        <div class="mb-3 col">
+          <label for="input-firstname">{{ entry_firstname }}</label>
+          <input type="text" name="firstname" value="" id="input-firstname" required />
+          <div id="error-firstname" class="invalid-feedback"></div>
         </div>
-      </fieldset>
-      <fieldset>
-        <legend>{{ text_your_password }}</legend>
-        <div class="mb-3">
-          <form-label for="input-password">{{ entry_password }}</form-label>
-          <input-password id="input-password" label="{{ entry_password }}" name="password" value="abcABC123!@#" required></input-password>
+        <div class="mb-3 col">
+          <label for="input-lastname">{{ entry_lastname }}</label>
+          <input type="text" name="lastname" value="" id="input-lastname" required />
+          <div id="error-lastname" class="invalid-feedback"></div>
         </div>
-      </fieldset>
-      <fieldset>
-        <legend>{{ text_newsletter }}</legend>
-        <div class="mb-3">
-          <form-label for="input-newsletter">{{ entry_newsletter }}</form-label>
-          <input-switch id="input-newsletter" label="{{ entry_newsletter }}" name="newsletter" value="1"></input-switch>
+        <div class="mb-3 col">
+          <label for="input-email">{{ entry_email }}</label>
+          <input type="email" id="input-email" name="email" value="test123@test123.com" required />
+          <div id="error-email" class="invalid-feedback"></div>
         </div>
-      </fieldset>
-      <account-captcha type="{{ config_captcha }}" {% if not config_captcha %}hidden{% endif %}></account-captcha>
-      <div class="text-end">
-        <form-label for="input-agree">{{ text_agree }}</form-label>
-        <input-switch id="input-agree" label="{{ text_agree }}" name="agree" value="1" {% if not config_account_id %}hidden{% endif %}></input-switch>
-        <button-submit @ref="submitter" @custom-click="submit">{{ button_continue }}</button-submit>
+        <div class="mb-3 col" {% if not config_telephone_status %}hidden{% endif %}>
+          <label for="input-telephone">{{ entry_telephone }}</label>
+          <input type="tel" id="input-telephone" name="telephone" value="0123456789" {% if config_telephone_required %}required{% endif %} />
+          <div id="error-telephone" class="invalid-feedback"></div>
+        </div>
       </div>
+    </fieldset>
+    <fieldset>
+      <legend>{{ text_your_password }}</legend>
+      <div class="mb-3">
+        <label for="input-password">{{ entry_password }}</label>
+        <input type="password" id="input-password" label="{{ entry_password }}" name="password" value="abcABC123!@#" required />
+        <div id="error-password" class="invalid-feedback"></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>{{ text_newsletter }}</legend>
+      <div class="mb-3">
+        <label for="input-newsletter">{{ entry_newsletter }}</label>
+        <input-switch id="input-newsletter" label="{{ entry_newsletter }}" name="newsletter" value="1"></input-switch>
+      </div>
+    </fieldset>
+    <account-captcha type="{{ config_captcha }}" {% if not config_captcha %}hidden{% endif %}></account-captcha>
+    <div class="text-end">
+      <label for="input-agree">{{ text_agree }}</label>
+      <input-switch id="input-agree" label="{{ text_agree }}" name="agree" value="1" {% if not config_account_id %}hidden{% endif %}></input-switch>
+      <button type="submit" @ref="submitter" @custom="button">{{ button_continue }}</button>
     </div>
-  </template>
-</form-submit>
+  </div>
+</form>

@@ -30,7 +30,7 @@ export default class CheckoutLogin extends WebComponent {
 		//if (customer.isLogged()) return;
 
 		await ajax.post('action.php?route=account/login&language=' + local.get('language') + '&login_token=' + this.#token, {
-			data: this.form.getData(),
+			data: new FormData(this.form),
 			handleSend: () => {
                 this.form.submitting = true;
             },

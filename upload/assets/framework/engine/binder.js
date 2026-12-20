@@ -100,18 +100,6 @@ export class Binder {
 
 		let instance = profile.create(value, element);
 
-		// Attach the instance to the element under the profile key
-		Object.defineProperty(element, value, {
-			get: () => instance,
-			configurable: true
-		});
-
-		// Attach the instance state to the element
-		Object.defineProperty(element, 'state', {
-			get: () => instance.state,
-			configurable: true
-		});
-
 		let proxy = new Proxy(instance, {
             get: (target, key, receive) => {				
 				if (key in target) return Reflect.get(target, key, receive);

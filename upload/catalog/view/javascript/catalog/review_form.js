@@ -24,14 +24,14 @@ customElements.define('review-form', class extends WebComponent {
             this.#token = json.token;
 		}
 		
-		this.form.addEventListener('form-submit', this.handleSubmit.bind(this));
+		this.form.addEventListener('form', this.handleSubmit.bind(this));
     }
 
     async handleSubmit(e) {
         e.preventDefault();
 
         await ajax.post('action.php?route=catalog/review.write&language=' + local.get('language') + '&review_token=' + this.#token + '&product_id=' + this.getAttribute('product_id'), {
-            data: this.form.getData(),
+            data: new FormData(this.form),
             handleSend: () => {
                 this.form.toggleAttribute('submitting', true);
             },

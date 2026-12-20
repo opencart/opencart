@@ -42,7 +42,7 @@ export default class InformationContact extends WebComponent {
         e.preventDefault();
 
 		await ajax.post('action.php?route=information/contact.send&language=' + local.get('language') + '&contact_token=' + this.#token, {
-			data: this.form.getData(),
+			data: new FormData(this.form),
 			handleSend: () => {
                 this.form.submitting = true;
             },

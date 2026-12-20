@@ -21,45 +21,61 @@
   </div>
   <br />
   <div {% if !addresses %}hidden{% endif %}>
-    <form-submit @ref="form" @custom-submit="handleSubmit">
-      <template>
-        <div class="row row-cols-1 row-cols-md-2">
-          <div class="mb-3">
-            <input-text label="{{ entry_firstname }}" name="firstname" value="" required></input-text>
-          </div>
-          <div class="mb-3">
-            <input-text label="{{ entry_lastname }}" name="lastname" value="" required></input-text>
-          </div>
-          <div class="mb-3">
-            <input-text label="{{ entry_company }}" name="company" value=""></input-text>
-          </div>
-          <div class="mb-3">
-            <input-text label="{{ entry_address_1 }}" name="address_1" value="" required></input-text>
-          </div>
-          <div class="mb-3">
-            <input-text label="{{ entry_address_2 }}" name="address_2" value=""></input-text>
-          </div>
-          <div class="mb-3">
-            <input-text label="{{ entry_city }}" name="city" value="" required></input-text>
-          </div>
-          <div class="mb-3">
-            <input-text label="{{ entry_postcode }}" name="postcode" value="{{ postcode }}" required></input-text>
-          </div>
-          <div class="mb-3">
-            <input-country label="{{ entry_country }}" name="country_id" value="{{ country_id }}" postcode="1" target="input-postcode" required>
-              <option value="0">{{ text_select }}</option>
-            </input-country>
-          </div>
-          <div class="mb-3">
-            <input-zone label="{{ entry_zone }}" name="zone_id" value="{{ zone_id }}" required>
-              <option value="0">{{ text_select }}</option>
-            </input-zone>
-          </div>
+    <form @ref="form" @submit="handleSubmit">
+      <div class="row row-cols-1 row-cols-md-2">
+        <div class="mb-3">
+          <label for="input-firstname" class="form-label">{{ entry_firstname }}</label>
+          <input type="text" name="firstname" value="" placeholder="" id="input-firstname" required></input-text>
+          <div id="error-firstname" class="invalid-feedback"></div>
         </div>
-        <div class="text-end mb-3">
-          <button-submit @ref="submitter" @custom-click="submit">{{ button_continue }}</button-submit>
+        <div class="mb-3">
+          <label for="input-lastname" class="form-label">{{ entry_lastname }}</label>
+          <input type="text" name="lastname" value="" placeholder="" id="input-lastname" required></input-text>
+          <div id="error-lastname" class="invalid-feedback"></div>
         </div>
-      </template>
-    </form-submit>
+        <div class="mb-3">
+          <label for="input-company" class="form-label">{{ entry_company }}</label>
+          <input type="text" name="company" value="" placeholder="" id="input-company"></input-text>
+          <div id="error-company" class="invalid-feedback"></div>
+        </div>
+        <div class="mb-3">
+          <label for="input-address-1" class="form-label">{{ entry_address_1 }}</label>
+          <input type="text" name="address_1" value="" placeholder="" id="input-address-1" required></input-text>
+          <div id="error-address-1" class="invalid-feedback"></div>
+        </div>
+        <div class="mb-3">
+          <label for="input-address-2" class="form-label">{{ entry_address_2 }}</label>
+          <input type="text" name="address_2" value="" placeholder="" id="input-address-2"></input-text>
+          <div id="error-address-2" class="invalid-feedback"></div>
+        </div>
+        <div class="mb-3">
+          <label for="input-city" class="form-label">{{ entry_city }}</label>
+          <input type="text" name="city" value="" placeholder="" id="input-city" required></input-text>
+          <div id="error-city" class="invalid-feedback"></div>
+        </div>
+        <div class="mb-3">
+          <label for="input-postcode" class="form-label">{{ entry_postcode }}</label>
+          <input type="text" name="postcode" value="{{ postcode }}" placeholder="" id="input-postcode" required></input-text>
+          <div id="error-postcode" class="invalid-feedback"></div>
+        </div>
+        <div class="mb-3">
+          <label for="input-country" class="form-label">{{ entry_country }}</label>
+          <input-country name="country_id" value="{{ country_id }}" postcode="1" target="input-postcode" id="input-country" required>
+            <option value="0">{{ text_select }}</option>
+          </input-country>
+          <div id="error-country" class="invalid-feedback"></div>
+        </div>
+        <div class="mb-3">
+          <label for="input-zone" class="form-label">{{ entry_zone }}</label>
+          <input-zone name="zone_id" value="{{ zone_id }}" id="input-zone" required>
+            <option value="0">{{ text_select }}</option>
+          </input-zone>
+          <div id="error-zone" class="invalid-feedback"></div>
+        </div>
+      </div>
+      <div class="text-end mb-3">
+        <button type="submit" @ref="submitter" @bind="button" class="btn btn-primary">{{ button_continue }}</button>
+      </div>
+    </form>
   </div>
 </fieldset>

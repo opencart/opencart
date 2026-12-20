@@ -78,8 +78,4 @@ class ButtonSubmit extends HTMLElement {
 	}
 }
 
-customElements.define('button-submit', ButtonSubmit); 
-
-
-
-
+customElements.define('button-submit', ButtonSubmit);

@@ -73,7 +73,7 @@ export default class ShippingAddress extends WebComponent {
         e.preventDefault();
 
 		await ajax.post('action.php?route=checkout/shipping_address&language=' + local.get('language') + '&customer_token=' + customer.getToken(), {
-			data: this.form.getData(),
+			data: new FormData(this.form),
             handleSend: () => {
                 this.form.set('submitting', true);
             },

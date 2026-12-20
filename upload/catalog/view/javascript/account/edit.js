@@ -27,7 +27,7 @@ export default class AccountEdit extends WebComponent {
         if (!customer.isLogged()) return;
 
 		await ajax.post('action.php?route=account/edit&language=' + local.get('language') + '&customer_token=' + customer.getToken(), {
-			data: this.form.getData(),
+			data: new FormData(this.form),
 			handleSend: () => {
                 this.form.submitting = true;
             },

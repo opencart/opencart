@@ -67,22 +67,28 @@
 </div>
 {% endif %}
 
-<form-submit @ref="form" @custom-submit="handleSubmit">
+<form @ref="form" @submit="handleSubmit">
   <div @ref="alert"></div>
   <fieldset>
     <legend>{{ text_contact }}</legend>
     <div class="mb-3">
-      <input-text label="{{ entry_name }}" name="name" value="{{ name }}" required></input-text>
+      <label for="input-name" class="form-label">{{ entry_name }}</label>
+      <input type="text" name="name" value="{{ name }}" id="input-name" placeholder="{{ entry_name }}" class="form-control" required>
+      <div id="error-name" class="invalid-feedback"></div>
     </div>
     <div class="mb-3">
-      <input-email label="{{ entry_email }}" name="email" value="{{ email }}" required></input-email>
+      <label for="input-email" class="form-label">{{ entry_email }}</label>
+      <input type="email" name="email" value="{{ email }}" id="input-email" placeholder="{{ entry_email }}" class="form-control" required>
+      <div id="error-email" class="invalid-feedback"></div>
     </div>
     <div class="mb-3">
-      <input-textarea label="{{ entry_enquiry }}" name="enquiry" rows="10" required></input-textarea>
+      <label for="input-enquiry" class="form-label">{{ entry_enquiry }}</label>
+      <textarea name="enquiry" id="input-enquiry" rows="10" placeholder="{{ entry_enquiry }}" class="form-control" required></textarea>
+      <div id="error-enquiry" class="invalid-feedback"></div>
     </div>
     {{ captcha }}
   </fieldset>
   <div class="text-end">
-    <button-submit @ref="submitter" @custom-click="submit">{{ button_submit }}</button-submit>
+    <button type="submit" @ref="submitter" @bind="button">{{ button_submit }}</button>
   </div>
-</form-submit>
+</form>

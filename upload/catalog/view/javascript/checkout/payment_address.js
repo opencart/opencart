@@ -69,7 +69,7 @@ export default class PaymentAddress extends WebComponent {
 
 		ajax.post({
 			url: 'action.php?route=checkout/payment_address&language=' + local.get('language') + '&customer_token=' + customer.getToken(),
-			data: this.form.getData(),
+			data: new FormData(this.form),
             handleSend: () => {
                 this.form.toggleAttribute('submitting', true);
             },

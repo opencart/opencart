@@ -18,7 +18,7 @@ export default class AccountWishlist extends WebComponent {
     }
 
 	onConnect() {
-		this.form.addEventListener('form-submit', this.add.bind(this));
+		this.form.addEventListener('form', this.add.bind(this));
 	}
 
     add(e) {
@@ -31,7 +31,7 @@ export default class AccountWishlist extends WebComponent {
         e.preventDefault();
 
 		await ajax.post('action.php?route=account/wishlist.list&language=' + local.get('language') + '&customer_token=' + customer.getToken(), {
-			data: this.form.getData(),
+			data: new FormData(this.form),
             handleSend: () => {
                 this.form.toggleAttribute('submitting', true);
             },

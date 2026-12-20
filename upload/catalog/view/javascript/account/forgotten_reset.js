@@ -27,7 +27,7 @@ export default class ForgottenReset extends WebComponent {
 		//if (customer.isLogged()) return;
 		
 		await ajax.post('action.php?route=account/forgotten.reset&language=' + local.get('language') + '&reset_token=' + this.#token, {
-			data: this.form.getData(),
+			data: new FormData(this.form),
             handleSend: () => {
                 this.form.submitting = true;
             },

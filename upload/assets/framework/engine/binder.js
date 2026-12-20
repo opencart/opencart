@@ -32,7 +32,7 @@ export class Binder {
 
 				if (key === 'ref') {
 					this.addRef(node, value, is_global);
-				} else if (key === 'profile') {
+				} else if (key === 'bind') {
 					this.addProfile(node, value);
 				} else {
 					this.addListener(node, key, value, options, is_global);

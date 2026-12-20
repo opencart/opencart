@@ -21,7 +21,7 @@
   </div>
   <br />
   <div {% if !addresses %}hidden{% endif %}>
-    <form @ref="form" @submit="handleSubmit">
+    <form @ref="form" @bind="form" @submit="handleSubmit">
       <div class="row row-cols-1 row-cols-md-2">
         <div class="mb-3">
           <label for="input-firstname" class="form-label">{{ entry_firstname }}</label>

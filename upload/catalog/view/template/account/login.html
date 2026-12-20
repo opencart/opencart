@@ -11,23 +11,23 @@
   </div>
   <div class="col mb-3">
     <div class="border rounded p-3 d-flex flex-column h-100">
-      <form @ref="form" @profile="form" @submit="handleSubmit">
+      <form @ref="form" @bind="form" @submit="handleSubmit">
         <div @ref="alert"></div>
         <h2>{{ text_returning_customer }}</h2>
         <p><strong>{{ text_i_am_returning_customer }}</strong></p>
         <div class="mb-3">
           <label for="input-email">{{ entry_email }}</label>
-          <input name="email" value="test123@test123.com" placeholder="{{ entry_email }}" id="input-email" class="form-control" />
+          <input type="email" name="email" value="test123@test123.com" placeholder="{{ entry_email }}" id="input-email" class="form-control" />
           <div id="error-email" class="invalid-feedback"></div>
         </div>
         <div class="mb-3">
           <label for="input-password">{{ entry_password }}</label>
-          <input name="password" value="abcABC123!@#" placeholder="{{ entry_password }}" id="input-password" class="form-control" />
+          <input type="password" name="password" value="abcABC123!@#" placeholder="{{ entry_password }}" id="input-password" class="form-control" />
           <div id="error-password" class="invalid-feedback"></div>
           <a href="account/forgotten.js" @profile="dialog">{{ text_forgotten }}</a>
         </div>
         <div class="text-end">
-          <button type="submit" @ref="submitter" @profile="button" class="btn btn-primary">{{ button_login }}</button>
+          <button type="submit" @ref="submitter" @bind="button" class="btn btn-primary">{{ button_login }}</button>
         </div>
       </form>
     </div>

@@ -1,14 +1,14 @@
 <h1>{{ heading_title }}</h1>
-<form @ref="form" @submit="handleSubmit">
+<form @ref="form" @form="button" @submit="handleSubmit">
   <fieldset>
     <legend>{{ text_password }}</legend>
     <div class="mb-3">
       <label for="input-password">{{ entry_password }}</label>
-      <input type="password" name="password" value="" id="input-password" placeholder="{{ entry_password }}" />
+      <input type="password" name="password" value="" placeholder="{{ entry_password }}" id="input-password" />
     </div>
     <div class="mb-3">
       <label for="input-confirm">{{ entry_confirm }}</label>
-      <input type="password" name="confirm" value="" id="input-confirm" placeholder="{{ entry_confirm }}" />
+      <input type="password" name="confirm" value="" placeholder="{{ entry_confirm }}" id="input-confirm" />
     </div>
   </fieldset>
   <div class="text-end">

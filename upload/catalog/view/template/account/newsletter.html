@@ -1,5 +1,5 @@
 <h1>{{ heading_title }}</h1>
-<form @ref="form" @custom-submit="handleSubmit">
+<form @ref="form" @bind="form" @submit="handleSubmit">
   <div @ref="alert"></div>
   <fieldset>
     <div class="row mb-3 mb-0">
@@ -8,6 +8,6 @@
     </div>
   </fieldset>
   <div class="text-end">
-    <button type="submit" @ref="submitter" @custom-submit="submit" class="btn btn-primary">{{ button_continue }}</button>
+    <button type="submit" @ref="submitter" @bind="button" class="btn btn-primary">{{ button_continue }}</button>
   </div>
 </form>

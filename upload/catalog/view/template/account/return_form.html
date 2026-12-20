@@ -2,7 +2,7 @@
 <p>{{ text_description }}</p>
 <form @ref="form" @custom-submit="handleSubmit">
   <div {% if not success %}hidden{% endif %}><i class="bi bi-check-circle"></i> {{ text_success }}</div>
-  <div {% if not success %}hidden{% endif %}>
+  <div {% if success %}hidden{% endif %}>
     <fieldset>
       <legend>{{ text_order }}</legend>
       <div class="mb-3">
@@ -20,23 +20,23 @@
       <legend>{{ text_customer }}</legend>
       <div class="mb-3">
         <label for="input-firstname">{{ entry_firstname }}</label>
-        <input type="text" name="firstname" value="{{ firstname }}" id="input-firstname" placeholder="{{ entry_firstname }}" required>
+        <input type="text" name="firstname" value="{{ firstname }}" placeholder="{{ entry_firstname }}" id="input-firstname" required>
         <div id="error-firstname" class="invalid-feedback"></div>
       </div>
       <div class="mb-3">
         <label for="input-lastname">{{ entry_lastname }}</label>
-        <input type="text" name="lastname" value="{{ lastname }}" id="input-lastname" placeholder="{{ entry_lastname }}" required>
+        <input type="text" name="lastname" value="{{ lastname }}" placeholder="{{ entry_lastname }}" id="input-lastname" required>
         <div id="error-lastname" class="invalid-feedback"></div>
       </div>
       <div class="mb-3">
         <label for="input-email">{{ entry_email }}</label>
-        <input type="email" name="email" value="{{ email }}" id="input-email" placeholder="{{ entry_email }}" required>
+        <input type="email" name="email" value="{{ email }}" placeholder="{{ entry_email }}" id="input-email" required>
         <div id="error-email" class="invalid-feedback"></div>
       </div>
       {% if config_telephone_status %}
       <div class="mb-3">
         <label for="input-telephone">{{ entry_telephone }}</label>
-        <input type="tel" name="telephone" value="{{ telephone }}" id="input-telephone" placeholder="{{ entry_telephone }}" {% if config_telephone_required %} required{% endif %}>
+        <input type="tel" name="telephone" value="{{ telephone }}" placeholder="{{ entry_telephone }}" id="input-telephone" {% if config_telephone_required %} required{% endif %}>
         <div id="error-telephone" class="invalid-feedback"></div>
       </div>
       {% endif %}
@@ -49,12 +49,12 @@
       </div>
       <div class="mb-3">
         <label for="input-model">{{ entry_model }}</label>
-        <input type="text" id="input-model" name="model" value="" placeholder="{{ entry_model }}" required>
+        <input type="text" name="model" value="" placeholder="{{ entry_model }}" id="input-model" required>
         <div id="error-model" class="invalid-feedback"></div>
       </div>
       <div class="mb-3">
         <label for="input-quantity">{{ entry_quantity }}</label>
-        <input type="number" id="input-quantity" name="quantity" value="1" placeholder="{{ entry_quantity }}" required>
+        <input type="number" name="quantity" value="1" placeholder="{{ entry_quantity }}" id="input-quantity" required>
         <div id="error-quantity" class="invalid-feedback"></div>
       </div>
       <div class="row mb-3">

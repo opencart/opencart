@@ -149,7 +149,7 @@
                                     <select name="payment_squareup_geo_zone_id" id="input-geo-zone" class="form-control">
                                         <option value="0">{{ text_all_zones }}</option>
                                         {% for geo_zone in geo_zones %}
-                                            <option value="{{ geo_zone.geo_zone_id }}" {% if geo_zone.geo_zone_id == payment_squareup_geo_zone_id %} selected {% endif %}>{{ geo_zone.name }}</option>
+                                        <option value="{{ geo_zone.geo_zone_id }}" {% if geo_zone.geo_zone_id == payment_squareup_geo_zone_id %} selected {% endif %}>{{ geo_zone.name }}</option>
                                         {% endfor %}
                                     </select>
                                   </div>
@@ -311,6 +311,69 @@
                                             {% endfor %}
                                         </select>
                                         {{ squareup_status_comment_failed }}
+                                    </div>
+                                </div>
+                            </fieldset>
+                            <fieldset>
+                                <legend>{{ text_digital_wallets }}</legend>
+                                <div class="form-group">
+                                    <label class="col-sm-2 control-label" for="input-enable-google-pay">{{ entry_enable_google_pay }}</label>
+                                    <div class="col-sm-10">
+                                        <select name="payment_squareup_enable_google_pay" id="input-enable-google-pay" class="form-control">
+                                            {% if payment_squareup_enable_google_pay %}
+                                            <option value="1" selected="selected">{{ text_enabled }}</option>
+                                            <option value="0">{{ text_disabled }}</option>
+                                            {% else %}
+                                            <option value="1">{{ text_enabled }}</option>
+                                            <option value="0" selected="selected">{{ text_disabled }}</option>
+                                            {% endif %}
+                                        </select>
+                                        {{ help_enable_google_pay }}
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="col-sm-2 control-label" for="input-enable-apple-pay">{{ entry_enable_apple_pay }}</label>
+                                    <div class="col-sm-10">
+                                      <select name="payment_squareup_enable_apple_pay" id="input-enable-apple-pay" class="form-control">
+                                        {% if payment_squareup_enable_apple_pay %}
+                                        <option value="1" selected="selected">{{ text_enabled }}</option>
+                                        <option value="0">{{ text_disabled }}</option>
+                                        {% else %}
+                                        <option value="1">{{ text_enabled }}</option>
+                                        <option value="0" selected="selected">{{ text_disabled }}</option>
+                                        {% endif %}
+                                      </select>
+                                      {{ help_enable_apple_pay }}
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="col-sm-2 control-label" for="input-enable-afterpay">{{ entry_enable_afterpay }}</label>
+                                    <div class="col-sm-10">
+                                      <select name="payment_squareup_enable_afterpay" id="input-enable-afterpay" class="form-control">
+                                        {% if payment_squareup_enable_afterpay %}
+                                        <option value="1" selected="selected">{{ text_enabled }}</option>
+                                        <option value="0">{{ text_disabled }}</option>
+                                        {% else %}
+                                        <option value="1">{{ text_enabled }}</option>
+                                        <option value="0" selected="selected">{{ text_disabled }}</option>
+                                        {% endif %}
+                                      </select>
+                                      {{ help_enable_afterpay }}
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="col-sm-2 control-label" for="input-enable-cash-app-pay">{{ entry_enable_cash_app_pay }}</label>
+                                    <div class="col-sm-10">
+                                      <select name="payment_squareup_enable_cash_app_pay" id="input-enable-cash-app-pay" class="form-control">
+                                        {% if payment_squareup_enable_cash_app_pay %}
+                                        <option value="1" selected="selected">{{ text_enabled }}</option>
+                                        <option value="0">{{ text_disabled }}</option>
+                                        {% else %}
+                                        <option value="1">{{ text_enabled }}</option>
+                                        <option value="0" selected="selected">{{ text_disabled }}</option>
+                                        {% endif %}
+                                      </select>
+                                      {{ help_enable_cash_app_pay }}
                                     </div>
                                 </div>
                             </fieldset>

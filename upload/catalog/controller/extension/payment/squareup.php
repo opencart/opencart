@@ -59,6 +59,28 @@ class ControllerExtensionPaymentSquareup extends Controller {
 		$data['is_sandbox'] = $this->config->get('payment_squareup_enable_sandbox');
 		$data['currency'] = $currency;
 		$data['amount'] = $this->currency->format($amount, $currency, 1, false);
+		$data['store_name'] = html_entity_decode($this->config->get('config_name'), ENT_QUOTES, 'UTF-8');
+		$data['enable_google_pay'] = (bool)$this->config->get('payment_squareup_enable_google_pay');
+		$data['enable_apple_pay'] = (bool)$this->config->get('payment_squareup_enable_apple_pay');
+		$data['enable_afterpay'] = (bool)$this->config->get('payment_squareup_enable_afterpay');
+		$data['enable_cash_app_pay'] = (bool)$this->config->get('payment_squareup_enable_cash_app_pay');
+
+		// for Cash App Pay only
+		$data['order_id'] = isset($this->session->data['order_id']) ? (string)$this->session->data['order_id'] : '';
+
+		// for Clearpay / Afterpay only
+		$data['shipping_method_title'] = 'Standard Shipping';
+		$data['shipping_amount'] = number_format(0, (int)$this->currency->getDecimalPlace($currency), '.', '');
+		if (!empty($this->session->data['shipping_method'])) {
+			$shipping_method = $this->session->data['shipping_method'];
+			if (!empty($shipping_method['title'])) {
+				$data['shipping_method_title'] = $shipping_method['title'];
+			}
+			$shipping_cost = isset($shipping_method['cost']) ? (float)$shipping_method['cost'] : 0.0;
+			$tax_class_id = isset($shipping_method['tax_class_id']) ? (int)$shipping_method['tax_class_id'] : 0;
+			$shipping_with_tax = $this->tax->calculate($shipping_cost, $tax_class_id, $this->config->get('config_tax'));
+			$data['shipping_amount'] = $this->currency->format($shipping_with_tax, $currency, '', false);
+		}
 
 		if ($this->cart->hasRecurringProducts()) {
 			if ($amount > 0) {
@@ -74,10 +96,22 @@ class ControllerExtensionPaymentSquareup extends Controller {
 		$this->session->data['squareup_currency'] = $data['currency'];
 		$this->session->data['squareup_intent'] = $data['intent'];
 
+		// add the content security policy to the response header
 		$csp = $this->config->get('payment_squareup_content_security');
 		$csp = str_replace("\r", "", str_replace("\n", "", $csp));
-
 		$this->response->addHeader("Content-Security-Policy: " . $csp);
+
+		// the stylesheet will be loaded dynamically using below style_href
+		if ($this->config->get('config_theme') == 'default') {
+			$theme = $this->config->get('theme_default_directory');
+		} else {
+			$theme = $this->config->get('config_theme');
+		}
+		if (file_exists(DIR_TEMPLATE . $theme . '/stylesheet/squareup.css')) {
+			$data['style_href'] = 'catalog/view/theme/' . $theme . '/stylesheet/squareup.css';
+		} else {
+			$data['style_href'] = 'catalog/view/theme/default/stylesheet/squareup.css';
+		}
 
 		return $this->load->view('extension/payment/squareup_iframe', $data);
 	}

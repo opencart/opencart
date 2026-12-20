@@ -1,21 +1,91 @@
-/* CSS to style the input fields hosted by Square */
-.sq-input {
-    border: 1px solid #ccc;
-    padding: 10px;
-    margin-bottom: 10px;
-    width: 300px;
-    border-radius: 4px;
+/* Two-column checkout layout: stacked wallets on left, card form on right */
+.squareup-checkout-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+  width: 100%;
+  box-sizing: border-box;
 }
-.sq-input--focus {
-    border-color: #006aff;
+
+/* Left Column: Vertically Stacked Digital Wallets */
+.squareup-wallet-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 240px;
+  flex: 0 0 240px;
+  box-sizing: border-box;
 }
-.sq-input--error {
-    border-color: #ff0000;
+
+/* Hide wallet column automatically if all wallet divs are empty/hidden */
+.squareup-wallet-column:empty {
+  display: none;
 }
+
+.squareup-wallet-btn {
+  display: block;
+  width: 240px;
+  height: auto;
+}
+
+/* Ensure Square's inner Shadow DOM hosts fill the 240px width cleanly */
+#afterpay-button > div,
+#cash-app-pay-button > div {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Google Pay button dimensions & corner radius */
+#google-pay-button button,
+#google-pay-button .gpay-card-info-container {
+  width: 240px !important;
+  height: 45px !important;
+  min-height: 45px !important;
+  border-radius: 8px !important;
+}
+
+/* Apple Pay Web Component dimensions */
+apple-pay-button {
+  --apple-pay-button-width: 240px;
+  --apple-pay-button-height: 45px;
+  --apple-pay-button-border-radius: 8px;
+  --apple-pay-button-padding: 0px 0px;
+  --apple-pay-button-box-sizing: border-box;
+}
+
+/* Right Column: Card Input & Submit Button */
+.squareup-card-column {
+  flex: 1 1 320px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
 #card-container {
-    border: 1px solid #ccc;
-    padding: 10px;
-    border-radius: 4px;
-    height: 50px; /* Square manages the iframe size */
-    width: 300px;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto !important;
+  min-height: 48px;
+  overflow: visible;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+#card-container > div {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  box-sizing: border-box;
+}
+
+#card-button {
+  display: inline-block;
+  margin-top: 8px;
 }

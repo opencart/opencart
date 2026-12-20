@@ -106,14 +106,16 @@ export class State {
                 throw new TypeError('State: set(object) takes only the object');
             }
 
-            //this.#batch(() => {
-           //     Object.entries(key).forEach(([k, v]) => this.set(k, v));
-            //});
+            this.#batch(() => {
+                Object.entries(key).forEach(([k, v]) => this.set(k, v));
+            });
 
             return;
-        }
+		}
+		
+		console.log(`Setting state for key: ${key}, value:`, value);
 
-        // Check to see if the value is different. 
+        // Check to see if the value is different.
         if (this.#data.has(key) && Object.is(this.#data.get(key), value)) return;
 
         this.#data.set(key, value);

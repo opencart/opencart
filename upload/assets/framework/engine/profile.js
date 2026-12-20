@@ -4,35 +4,24 @@ import { State } from './state.js';
 class Profile { 
 	data = new Map();
 
-	create(key, element, refs) {
+	create(key, element) {
 		if (!this.data.has(key)) return null;
 		
-		const test = new (this.data.get(key))(element);
-
-		Object.assign(element, {
-			form: test,
-			state: test.state,
-			get: () => {
-
-			}
+		const instance = new (this.data.get(key))(element);
+		
+		// Attach the instance to the element under the profile key
+		Object.defineProperty(element, key, {
+			get: () => instance,
+			configurable: true
 		});
 
-
-		// Create a Proxy
-		const proxy = new Proxy(element, {
-			get(target, property) {
-				console.log("Getting: " + property);     // safe forwarding
-				
-				return Reflect.get(target, property);
-			},
-			set(target, property, value) {
-				console.log("Setting: " + property);     // safe forwarding
-				
-				return Reflect.set(target, property, value);
-			}
+		// Attach the instance state to the element
+		Object.defineProperty(element, 'state', {
+			get: () => instance.state,
+			configurable: true
 		});
-
-		return element;
+		
+		return instance;
 	}
 
 	set(key, value) {
@@ -54,33 +43,26 @@ class Profile {
 	}
 }
 
-
-
-class ProxyElement {
-	#refs = new Map();
-	#states = {};
+class BaseElement {	
+	states() {
+		return {};
+	}
 	
-	constructor(element, refs) {
+	constructor(element) {
 		console.log('Initializing ProxyElement for', element);
 
 		this.element = element;
-		this.#refs = refs;
-		this.state = new State(this.#states, this.stateChangedCallback);
- 
-		return new Proxy(this, {
-            get: (target, key, receive) => {				
-				if (key in target) return Reflect.get(target, key, receive);
-			
-                return this.#refs.get(key);
-			},
-			has: (target, key) => {
-				return key in target || this.#refs.has(key);
-			}
-		});
+
+		this.state = new State(this.states(), this.stateChangedCallback);
 		
-		Object.assign(this.element, {
-			form: this,
-			state: this.state
+		Object.defineProperty(this.element, 'form', {
+			get: () => this,
+			configurable: true
+		});
+
+		Object.defineProperty(this.element, 'state', {
+			get: () => this.state,
+			configurable: true
 		});
 	}
 
@@ -100,7 +82,7 @@ class ProxyElement {
 }
 
 class Form {
-	static states() {
+	states() {
 		return {
 			success: '',
 			error: []
@@ -140,8 +122,8 @@ class Form {
 	}
 }
 
-class Button extends ProxyElement {
-	static states() {
+class Button extends BaseElement {
+	states() {
 		return {
 			submitting: false,
 			disabled: false
@@ -164,12 +146,11 @@ class Button extends ProxyElement {
 		this.element.toggleAttribute('hidden', value == true);
 	}
 
-	constructor(element, refs) {
-		super(element, refs);
-		
+	constructor(element) {
+		super(element);
+
 		console.log('Button class initialized');
 
-		this.element = element;
 		this.html = this.element.innerHTML;
 	}
 
@@ -186,13 +167,10 @@ class Button extends ProxyElement {
 	}
 }
 
-class Link extends ProxyElement {
-	element;
-
+class Link extends BaseElement {
 	constructor(element) {
 		super(element);
 		
-		this.element = element;
 		this.element.addEventListener('click', e => this.onClick(e));
 	}
 
@@ -207,11 +185,10 @@ class Link extends ProxyElement {
 	}
 }
 
-class Dialog extends ProxyElement {
+class Dialog extends BaseElement {
 	constructor(element) {
 		super(element);
 
-		this.element = element;
 		this.element.addEventListener('click', e => this.onClick(e));
 	}
 

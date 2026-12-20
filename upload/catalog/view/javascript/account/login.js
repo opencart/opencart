@@ -28,12 +28,14 @@ export default class AccountLogin extends WebComponent {
 
 		console.log('Form:', this.form.value);
 
-		//this.form.state.addListener('success', this.onSuccess);
+		this.submitter.state.set('submitting', true);
     }
 
     async handleSubmit(e) {
-        e.preventDefault();
-
+		e.preventDefault();
+		
+		console.log('Submitting form');
+		
 		if (customer.isLogged()) return;
 
 		await ajax.post('action.php?route=account/login&language=' + local.get('language') + '&login_token=' + this.#token, {

@@ -99,12 +99,12 @@ class ControllerExtensionPaymentSquareup extends Controller {
 		$data['error_cron_acknowledge']             = $this->getValidationError('cron_acknowledge');
 
 		$default_content_security_policy  = "default-src 'self';\n";
-		$default_content_security_policy .= "script-src 'self' https://js.squareup.com https://js.squareupsandbox.com https://web.squarecdn.com https://sandbox.web.squarecdn.com 'unsafe-inline' 'unsafe-eval';\n";
-		$default_content_security_policy .= "style-src 'self' https://js.squareup.com https://js.squareupsandbox.com https://web.squarecdn.com https://sandbox.web.squarecdn.com https://fonts.googleapis.com 'unsafe-inline';\n";
-		$default_content_security_policy .= "font-src 'self' https://fonts.gstatic.com https://square-fonts-production-f.squarecdn.com https://d1g145x70srn7h.cloudfront.net https://cash-f.squarecdn.com;\n";
-		$default_content_security_policy .= "img-src 'self' data: https://js.squareup.com https://js.squareupsandbox.com https://web.squarecdn.com https://sandbox.web.squarecdn.com;\n";
-		$default_content_security_policy .= "frame-src 'self' https://js.squareup.com https://js.squareupsandbox.com https://web.squarecdn.com https://sandbox.web.squarecdn.com https://connect.squareup.com https://connect.squareupsandbox.com https://api.squareupsandbox.com https://api.squareup.com;\n";
-		$default_content_security_policy .= "connect-src 'self' https://connect.squareup.com https://connect.squareupsandbox.com https://pci-connect.squareup.com https://pci-connect.squareupsandbox.com https://*.squareup.com;\n";
+		$default_content_security_policy .= "script-src 'self' https://js.squareup.com https://js.squareupsandbox.com https://web.squarecdn.com https://sandbox.web.squarecdn.com https://*.squarecdn.com https://google.com https://google.com https://www.gstatic.com https://cdn-apple.com https://afterpay.com https://*.afterpay.com https://clearpay.co.uk https://*.clearpay.co.uk https://cash.app https://*.cash.app 'unsafe-inline' 'unsafe-eval';\n";
+		$default_content_security_policy .= "style-src 'self' https://js.squareup.com https://js.squareupsandbox.com https://web.squarecdn.com https://sandbox.web.squarecdn.com https://*.squarecdn.com https://fonts.googleapis.com https://afterpay.com https://*.afterpay.com https://clearpay.co.uk https://*.clearpay.co.uk https://cash.app https://*.cash.app 'unsafe-inline';\n";
+		$default_content_security_policy .= "font-src 'self' https://fonts.gstatic.com https://square-fonts-production-f.squarecdn.com https://d1g145x70srn7h.cloudfront.net https://cash-f.squarecdn.com https://*.squarecdn.com;\n";
+		$default_content_security_policy .= "img-src 'self' data: https://js.squareup.com https://js.squareupsandbox.com https://web.squarecdn.com https://sandbox.web.squarecdn.com https://*.squarecdn.com https://www.gstatic.com https://google.com https://cdn-apple.com https://afterpay.com https://*.afterpay.com https://clearpay.co.uk https://*.clearpay.co.uk https://cash.app https://*.cash.app;\n";
+		$default_content_security_policy .= "frame-src 'self' https://js.squareup.com https://js.squareupsandbox.com https://web.squarecdn.com https://sandbox.web.squarecdn.com https://*.squarecdn.com https://connect.squareup.com https://connect.squareupsandbox.com https://api.squareupsandbox.com https://api.squareup.com https://google.com https://google.com https://apple.com https://*.apple.com https://afterpay.com https://*.afterpay.com https://clearpay.co.uk https://*.clearpay.co.uk https://cash.app https://*.cash.app;\n";
+		$default_content_security_policy .= "connect-src 'self' https://connect.squareup.com https://connect.squareupsandbox.com https://pci-connect.squareup.com https://pci-connect.squareupsandbox.com https://*.squareup.com https://*.squareupsandbox.com https://*.squarecdn.com https://google.com https://google.com https://www.gstatic.com https://apple.com https://*.apple.com https://afterpay.com https://*.afterpay.com https://clearpay.co.uk https://*.clearpay.co.uk https://cash.app https://*.cash.app;\n";
 		$default_content_security_policy .= "base-uri 'self';\n";
 		$default_content_security_policy .= "form-action 'self' https://api.squareupsandbox.com https://api.squareup.com;";
 
@@ -133,6 +133,10 @@ class ControllerExtensionPaymentSquareup extends Controller {
 		$data['payment_squareup_sandbox_locations']         = $this->getSettingValue('payment_squareup_sandbox_locations', $previous_config->get('payment_squareup_sandbox_locations'));
 		$data['payment_squareup_sandbox_location_id']       = $this->getSettingValue('payment_squareup_sandbox_location_id');
 		$data['payment_squareup_quick_pay']                 = $this->getSettingValue('payment_squareup_quick_pay', '1');
+		$data['payment_squareup_enable_google_pay']         = $this->getSettingValue('payment_squareup_enable_google_pay', '0');
+		$data['payment_squareup_enable_apple_pay']          = $this->getSettingValue('payment_squareup_enable_apple_pay', '0');
+		$data['payment_squareup_enable_afterpay']           = $this->getSettingValue('payment_squareup_enable_afterpay', '0');
+		$data['payment_squareup_enable_cash_app_pay']       = $this->getSettingValue('payment_squareup_enable_cash_app_pay', '0');
 		$data['payment_squareup_delay_capture']             = $this->getSettingValue('payment_squareup_delay_capture', '0');
 		$data['payment_squareup_content_security']          = $this->getSettingValue('payment_squareup_content_security', $default_content_security_policy);
 		$data['payment_squareup_recurring_status']          = $this->getSettingValue('payment_squareup_recurring_status');
@@ -1234,6 +1238,79 @@ class ControllerExtensionPaymentSquareup extends Controller {
 		$this->response->setOutput(json_encode($json));
 	}
 
+	protected function registerApplePayDomain() {
+		if (empty($this->request->post['payment_squareup_enable_apple_pay']) || !empty($this->request->post['payment_squareup_enable_sandbox'])) {
+			return true;
+		}
+
+		$access_token = $this->config->get('payment_squareup_access_token');
+		if (empty($access_token)) {
+			$this->error['warning'] = $this->language->get('error_apple_pay_token');
+			return false;
+		}
+
+		// 1. Download and write Apple's domain association file once in the shared webroot
+		$well_known_dir = dirname(DIR_APPLICATION) . '/.well-known';
+		$association_file = $well_known_dir . '/apple-developer-merchantid-domain-association';
+
+		if (!is_dir($well_known_dir) && !@mkdir($well_known_dir, 0755, true)) {
+			$this->error['warning'] = $this->language->get('error_apple_pay_directory');
+			return false;
+		}
+
+		$file_content = @file_get_contents('https://squareup.com');
+		if ($file_content === false || @file_put_contents($association_file, $file_content) === false) {
+			$this->error['warning'] = $this->language->get('error_apple_pay_file');
+			return false;
+		}
+
+		// 2. Collect all unique HTTPS domains across Default Store + Additional Stores
+		$domains = array();
+
+		$default_host = parse_url(HTTPS_CATALOG, PHP_URL_HOST);
+		if (!empty($default_host)) {
+			$domains[] = strtolower($default_host);
+		}
+
+		$this->load->model('setting/store');
+		$stores = $this->model_setting_store->getStores();
+
+		foreach ($stores as $store) {
+			$store_url = !empty($store['ssl']) ? $store['ssl'] : $store['url'];
+			$store_host = parse_url($store_url, PHP_URL_HOST);
+
+			if (!empty($store_host)) {
+				$domains[] = strtolower($store_host);
+			}
+		}
+
+		// Deduplicate (in case multiple stores share a domain via subdirectories)
+		$domains = array_unique($domains);
+
+		// 3. Register each domain with Square
+		$this->load->library('squareup');
+		$errors = array();
+
+		foreach ($domains as $domain) {
+			try {
+				$result = $this->squareup->registerApplePayDomain($domain);
+
+				if (empty($result['status']) || !in_array($result['status'], array('VERIFIED', 'PENDING'))) {
+					$errors[] = sprintf($this->language->get('error_apple_pay_api'), $domain, 'Unexpected status returned by Square.');
+				}
+			} catch (\Squareup\Exception $e) {
+				$errors[] = sprintf($this->language->get('error_apple_pay_api'), $domain, $e->getMessage());
+			}
+		}
+
+		if (!empty($errors)) {
+			$this->error['warning'] = implode('<br>', $errors);
+			return false;
+		}
+
+		return true;
+	}
+
 	protected function validate() {
 		if (!$this->user->hasPermission('modify', 'extension/payment/squareup')) {
 			$this->error['warning'] = $this->language->get('error_permission');
@@ -1326,9 +1403,11 @@ class ControllerExtensionPaymentSquareup extends Controller {
 			$this->error['warning'] = $this->language->get('error_form');
 		}
 
+		$this->registerApplePayDomain();
+
 		return !$this->error;
 	}
-    
+
 	protected function paymentStatusToOrderStatus($payment_status) {
 		switch ($payment_status) {
 			case 'APPROVED':

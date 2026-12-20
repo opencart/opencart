@@ -12,6 +12,7 @@ class Squareup {
 	const API_SANDBOX_URL = 'https://connect.squareupsandbox.com';
 	const API_VERSION = 'v2';
 	const ENDPOINT_AUTH = 'oauth2/authorize';
+	const ENDPOINT_APPLE_PAY_DOMAINS = 'apple-pay/domains';
 	const ENDPOINT_CANCEL_PAYMENT = 'payments/%s/cancel';
 	const ENDPOINT_CAPTURE_PAYMENT = 'payments/%s/complete';
 	const ENDPOINT_CARDS = 'cards';
@@ -388,10 +389,10 @@ class Squareup {
 					'ask_for_shipping_address' => false,
 					'enable_coupon' => false,
 					'accepted_payment_methods' => array(
-						'apple_pay' => false,
-						'google_pay' => false,
-						'cash_app_pay' => false,
-						'afterpay_clearpay' => false
+						'apple_pay' => (bool)$this->config->get('payment_squareup_enable_apple_pay'),
+						'google_pay' => (bool)$this->config->get('payment_squareup_enable_google_pay'),
+						'cash_app_pay' => (bool)$this->config->get('payment_squareup_enable_cash_app_pay'),
+						'afterpay_clearpay' => (bool)$this->config->get('payment_squareup_enable_afterpay')
 					)
 				),
 				'pre_populated_data' => array(
@@ -704,6 +705,22 @@ class Squareup {
 		);
 		$api_result = $this->api($request_data);
 		return isset($api_result['merchant']) ? $api_result : null;
+	}
+
+	public function registerApplePayDomain($domain_name) {
+		// see https://developer.squareup.com/reference/square/apple-pay-api/register-domain
+		$request_data = array(
+			'method' => 'POST',
+			'endpoint' => self::ENDPOINT_APPLE_PAY_DOMAINS,
+			'auth_type' => 'Bearer',
+			'token' => $this->config->get('payment_squareup_access_token'),
+			'parameters' => array(
+				'domain_name' => $domain_name
+			)
+		);
+
+		$result = $this->api($request_data);
+		return $result;
 	}
 
 	public function verifyWebhookSignature($raw_body, $signature_header, $signature_key, $notification_url) {

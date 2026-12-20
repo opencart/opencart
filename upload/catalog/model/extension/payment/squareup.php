@@ -74,11 +74,15 @@ class ModelExtensionPaymentSquareup extends Model {
 		$card_fingerprint = '';
 		if (!empty($payment['payment']['card_details']['card']['fingerprint'])) {
 			$card_fingerprint = $payment['payment']['card_details']['card']['fingerprint'];
+		} elseif (!empty($payment['payment']['wallet_details']['card_details']['card']['fingerprint'])) {
+			$card_fingerprint = $payment['payment']['wallet_details']['card_details']['card']['fingerprint'];
 		}
+
 		$billing_address = array();
 		if (!empty($payment['payment']['billing_address'])) {
 			$billing_address = $payment['payment']['billing_address'];
 		}
+
 		$sql  = "INSERT INTO `" . DB_PREFIX . "squareup_payment` SET ";
 		$sql .= "`opencart_order_id`='".(int)$order_id."', ";
 		$sql .= "`payment_id`='".$this->db->escape($payment['payment']['id'])."', ";

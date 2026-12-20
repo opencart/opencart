@@ -98,32 +98,34 @@ export class Binder {
 
 		console.log(`Adding profile for ${value} on element`, element);
 
-		let test = profile.create(value, element, this.#refs);
+		let instance = profile.create(value, element);
 
-		console.dir(element);
-		console.dir(test);
-	
-		// Attach the getter property to the web component
-        //if (!(key in this.#root)) {
-        //    Object.defineProperty(element, 'key', {
-        //        get: () => this.#refs.get(key),
-        //        configurable: true,
-        //    });
-		//}
-		
-		// Create a Proxy
-		const proxy = new Proxy(test, {
-			get(target, property) {
-				console.log("Getting: " + property);     // safe forwarding
-				
-				return Reflect.get(target, property);
+		// Attach the instance to the element under the profile key
+		Object.defineProperty(element, value, {
+			get: () => instance,
+			configurable: true
+		});
+
+		// Attach the instance state to the element
+		Object.defineProperty(element, 'state', {
+			get: () => instance.state,
+			configurable: true
+		});
+
+		let proxy = new Proxy(instance, {
+            get: (target, key, receive) => {				
+				if (key in target) return Reflect.get(target, key, receive);
+			
+                return this.#refs.get(key);
 			},
-			set(target, property, value) {
-				console.log("Setting: " + property);     // safe forwarding
-				
-				return Reflect.set(target, property, value);
+			has: (target, key) => {
+				return key in target || this.#refs.has(key);
 			}
 		});
+		
+		console.dir(element);
+		console.dir(instance);
+		console.dir(proxy);
 	}
 
 	/** Remove all attached event listeners (call in disconnectedCallback). */

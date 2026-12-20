@@ -12,23 +12,23 @@
             <legend>{{ text_your_details }}</legend>
             <div class="mb-3">
               <label for="input-firstname">{{ entry_firstname }}</label>
-              <input type="text" name="firstname" value="{{ firstname }}" id="input-firstname" placeholder="{{ entry_firstname }}" required />
+              <input type="text" name="firstname" value="{{ firstname }}" placeholder="{{ entry_firstname }}" id="input-firstname" required />
               <div id="error-firstname" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
               <label for="input-lastname">{{ entry_lastname }}</label>
-              <input type="text" name="lastname" value="{{ lastname }}" id="input-lastname" placeholder="{{ entry_lastname }}" required />
+              <input type="text" name="lastname" value="{{ lastname }}" placeholder="{{ entry_lastname }}" id="input-lastname" required />
               <div id="error-lastname" class="invalid-feedback"></div>
             </div>
             <div class="mb-3">
               <label for="input-email">{{ entry_email }}</label>
-              <input type="email" name="email" value="{{ email }}" id="input-email" placeholder="{{ entry_email }}" required />
+              <input type="email" name="email" value="{{ email }}" placeholder="{{ entry_email }}" id="input-email" required />
               <div id="error-email" class="invalid-feedback"></div>
             </div>
             {% if not config_telephone_status %}
             <div class="mb-3">
               <label for="input-telephone">{{ entry_telephone }}</label>
-              <input type="tel" name="telephone" value="{{ telephone }}" id="input-telephone" placeholder="{{ entry_telephone }}" {% if config_telephone_required %} required{% endif %} />
+              <input type="tel" name="telephone" value="{{ telephone }}" placeholder="{{ entry_telephone }}" id="input-telephone" {% if config_telephone_required %}required{% endif %} />
               <div id="error-telephone" class="invalid-feedback"></div>
             </div>
             {% endif %}

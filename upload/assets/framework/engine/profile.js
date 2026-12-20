@@ -53,13 +53,13 @@ class BaseElement {
 
 		this.element = element;
 
-		this.state = new State(this.states(), this.stateChangedCallback);
-		
 		Object.defineProperty(this.element, 'form', {
 			get: () => this,
 			configurable: true
 		});
 
+		this.state = new State(this.states(), this.stateChangedCallback);
+		
 		Object.defineProperty(this.element, 'state', {
 			get: () => this.state,
 			configurable: true
@@ -81,7 +81,7 @@ class BaseElement {
 	}
 }
 
-class Form {
+class Form extends BaseElement {
 	states() {
 		return {
 			success: '',
@@ -89,7 +89,7 @@ class Form {
 		};
 	}
 	
-	HandleSuccess(success) {
+	handleSuccess(success) {
 		if (this.element.querySelector('ui-alert')) this.alert.innerHTML = `<ui-alert type="success">${success}</ui-alert>`;
 		
 		let inputs = this.element.elements;
@@ -99,7 +99,7 @@ class Form {
 		}
 	}
 
-	HandleError(error) {
+	handleError(error) {
 		if (this.alert) this.alert.innerHTML = ``;
 
 		if (typeof error === 'string') {
@@ -154,7 +154,7 @@ class Button extends BaseElement {
 		this.html = this.element.innerHTML;
 	}
 
-	HandleSubmitting(value) {
+	handleSubmitting(value) {
 		if (value == true) {
 			this.element.style.width = this.element.offsetWidth + 'px';
 			this.element.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
@@ -189,11 +189,15 @@ class Dialog extends BaseElement {
 	constructor(element) {
 		super(element);
 
+		console.log('Dialog class initialized');
+
 		this.element.addEventListener('click', e => this.onClick(e));
 	}
 
 	onClick(e) {
-		e.preventDefault();		
+		e.preventDefault();
+
+		console.log('Dialog clicked');
 
 		let href = this.element.getAttribute('href');
 		

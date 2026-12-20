@@ -51,9 +51,7 @@ export class WebComponent extends HTMLElement {
 		for (let name of attributes) {
 			let key = 'handle' + name.split(/[_-]/).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(``);
 
-			if (typeof this[key] === 'function') this.addListener(name, (e) => {
-				this[key](e.detail.name, e.detail.value_new, e.detail.value_old);
-			});
+			if (typeof this[key] === 'function') this.addListener(name, (e) => this[key](e.detail.name, e.detail.value_new, e.detail.value_old));
 		}
 	}
 
@@ -122,12 +120,8 @@ export class WebComponent extends HTMLElement {
 	}
 	
 	async stateChangedCallback(name, value, value_old) {
-		console.log(`State changed for ${name}:`, value, value_old);
-
 		let key = 'handle' + name.split(/[_-]/).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(``);
 		
-		console.log(`Calling handler for ${key}`);
-
 		if (typeof this[key] === 'function') this[key](name, value, value_old);
 	}
 	

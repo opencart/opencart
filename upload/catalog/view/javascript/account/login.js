@@ -26,6 +26,8 @@ export default class AccountLogin extends WebComponent {
             this.#token = json.token;
 		}
 
+		console.log('Form:', this.form.value);
+
 		//this.form.state.addListener('success', this.onSuccess);
     }
 

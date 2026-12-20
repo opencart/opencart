@@ -13,8 +13,8 @@
       <div class="col-sm-3">
         <h5>{{ text_service }}</h5>
         <ul class="list-unstyled">
-          <li><a href="information/contact.js" :click="dialog">{{ text_contact }}</a></li>
-          <li><a href="account/return_form.js" :click="dialog">{{ text_return }}</a></li>
+          <li><a href="information/contact.js" @bind="dialog">{{ text_contact }}</a></li>
+          <li><a href="account/return_form.js" @bind="dialog">{{ text_return }}</a></li>
           <li><a href="information/gdpr.js" :click="dialog" {% if config_gdpr_id %}hidden{% endif %}>{{ text_gdpr }}</a></li>
           <li><a href="information/sitemap.js" :click="link">{{ text_sitemap }}</a></li>
         </ul>

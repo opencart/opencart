@@ -67,7 +67,7 @@
 </div>
 {% endif %}
 
-<form @ref="form" @submit="handleSubmit">
+<form @ref="form" @bind="form" @submit="handleSubmit">
   <div @ref="alert"></div>
   <fieldset>
     <legend>{{ text_contact }}</legend>
@@ -89,6 +89,6 @@
     {{ captcha }}
   </fieldset>
   <div class="text-end">
-    <button type="submit" @ref="submitter" @bind="button">{{ button_submit }}</button>
+    <button type="submit" @ref="submitter" @bind="button" class="btn btn-primary">{{ button_submit }}</button>
   </div>
 </form>

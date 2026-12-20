@@ -5,7 +5,7 @@
       <p><strong>{{ text_register }}</strong></p>
       <p>{{ text_register_account }}</p>
       <div class="text-end">
-        <a href="account/register.js" :click="dialog" class="btn btn-primary">{{ button_continue }}</a>
+        <a href="account/register.js" @bind="dialog" class="btn btn-primary">{{ button_continue }}</a>
       </div>
     </div>
   </div>
@@ -24,7 +24,7 @@
           <label for="input-password">{{ entry_password }}</label>
           <input type="password" name="password" value="abcABC123!@#" placeholder="{{ entry_password }}" id="input-password" class="form-control" />
           <div id="error-password" class="invalid-feedback"></div>
-          <a href="account/forgotten.js" @profile="dialog">{{ text_forgotten }}</a>
+          <a href="account/forgotten.js" @bind="dialog">{{ text_forgotten }}</a>
         </div>
         <div class="text-end">
           <button type="submit" @ref="submitter" @bind="button" class="btn btn-primary">{{ button_login }}</button>

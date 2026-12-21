@@ -33,7 +33,7 @@ export class Binder {
 				if (key === 'ref') {
 					this.addRef(node, value, is_global);
 				} else if (key === 'bind') {
-					this.addProfile(node, value);
+					this.addBind(node, value);
 				} else {
 					this.addListener(node, key, value, options, is_global);
 				}
@@ -93,7 +93,7 @@ export class Binder {
         this.#listeners.push({ element, event, listener, capture: !!option.capture });
 	}
 	
-	addProfile(element, value) {
+	addBind(element, value) {
 		if (!profile.has(value)) return;
 
 		console.log(`Adding profile for ${value} on element`, element);
@@ -110,10 +110,6 @@ export class Binder {
 				return key in target || this.#refs.has(key);
 			}
 		});
-		
-		console.dir(element);
-		console.dir(instance);
-		console.dir(proxy);
 	}
 
 	/** Remove all attached event listeners (call in disconnectedCallback). */

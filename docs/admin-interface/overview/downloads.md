@@ -361,6 +361,6 @@ Let's walk through a complete example of setting up an e-book download for a dig
 {% hint style="info" %}
 **Continue Learning:**
 
-* [Learn about product management](https://github.com/wilsonatb/docs-oc-new/blob/main/admin-interface/products/README.md) - Master product creation and download associations
-* [Explore order processing](https://github.com/wilsonatb/docs-oc-new/blob/main/sales/orders/README.md) - Understand order status and download availability
+* [Learn about product management](products/README.md) - Master product creation and download associations
+* [Explore order processing](../sales/orders.md) - Understand order status and download availability
 {% endhint %}

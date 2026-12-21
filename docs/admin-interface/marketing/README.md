@@ -99,7 +99,7 @@ Track campaign performance, clicks, and conversions with custom tracking codes.
 * Seasonal campaign tracking
 * Marketing attribution modeling
 
-[Explore Marketing Tracking Documentation →](https://github.com/wilsonatb/docs-oc-new/blob/main/admin-interface/marketing/marketing.md)
+[Explore Marketing Tracking Documentation →](README.md)
 
 ## Getting Started
 

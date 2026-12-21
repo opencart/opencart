@@ -88,12 +88,19 @@ class Header extends \Opencart\System\Engine\Controller {
 
 			$data['stores'][] = [
 				'store_id' => 0,
-				'name'     => $this->config->get('config_name')
+				'name'     => $this->config->get('config_name'),
+				'href'     => HTTP_CATALOG
 			];
 
 			$this->load->model('setting/store');
 
-			$data['stores'] = array_merge($data['stores'], $this->model_setting_store->getStores());
+			$results = $this->model_setting_store->getStores();
+
+			foreach ($results as $result) {
+				$result['href'] = $result['url'];
+
+				$data['stores'][] = $result;
+			}
 
 			$data['logout'] = $this->url->link('common/logout', 'user_token=' . $this->session->data['user_token']);
 		}

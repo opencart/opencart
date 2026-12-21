@@ -69,9 +69,7 @@ class Currency {
 			$value = $this->currencies[$currency]['value'];
 		}
 
-		$number = round($number, $decimal_place);
-
-		$amount = $value ? (float)$number * $value : (float)$number;
+		$amount = round($value ? $number * $value : $number, $decimal_place);
 
 		if (!$format) {
 			return $amount;

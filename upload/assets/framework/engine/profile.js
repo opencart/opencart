@@ -15,12 +15,6 @@ class Profile {
 			configurable: true
 		});
 
-		// Attach the instance state to the element
-		Object.defineProperty(element, 'state', {
-			get: () => instance.state,
-			configurable: true
-		});
-		
 		return instance;
 	}
 
@@ -52,12 +46,6 @@ class BaseElement {
 		console.log('Initializing ProxyElement for', element);
 
 		this.element = element;
-
-		Object.defineProperty(this.element, 'form', {
-			get: () => this,
-			configurable: true
-		});
-
 		this.state = new State(this.states(), this.stateChangedCallback);
 		
 		Object.defineProperty(this.element, 'state', {
@@ -67,12 +55,8 @@ class BaseElement {
 	}
 
 	stateChangedCallback(name, value, value_old) {
-		console.log(`State changed for ${name}:`, value, value_old);
-
 		let key = 'handle' + name.split(/[_-]/).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(``);
 		
-		console.log(`Calling handler for ${key}`);
-
 		if (typeof this[key] === 'function') this[key](name, value, value_old);
 	}
 
@@ -81,7 +65,7 @@ class BaseElement {
 	}
 }
 
-class Form extends BaseElement {
+class Form {
 	states() {
 		return {
 			success: '',
@@ -89,6 +73,24 @@ class Form extends BaseElement {
 		};
 	}
 	
+	constructor(element) {
+		console.log('Initializing ProxyElement for', element);
+
+		this.element = element;
+		this.state = new State(this.states(), this.stateChangedCallback);
+		
+		Object.defineProperty(this.element, 'state', {
+			get: () => this.state,
+			configurable: true
+		});
+	}
+	
+	stateChangedCallback(name, value, value_old) {
+		let key = 'handle' + name.split(/[_-]/).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(``);
+		
+		if (typeof this[key] === 'function') this[key](name, value, value_old);
+	}
+
 	handleSuccess(success) {
 		if (this.element.querySelector('ui-alert')) this.alert.innerHTML = `<ui-alert type="success">${success}</ui-alert>`;
 		
@@ -122,7 +124,7 @@ class Form extends BaseElement {
 	}
 }
 
-class Button extends BaseElement {
+class Button {
 	states() {
 		return {
 			submitting: false,
@@ -147,11 +149,20 @@ class Button extends BaseElement {
 	}
 
 	constructor(element) {
-		super(element);
-
-		console.log('Button class initialized');
-
+		this.element = element;
 		this.html = this.element.innerHTML;
+		this.state = new State(this.states(), this.stateChangedCallback);
+		
+		Object.defineProperty(this.element, 'state', {
+			get: () => this.state,
+			configurable: true
+		});
+	}
+	
+	stateChangedCallback(name, value, value_old) {
+		let key = 'handle' + name.split(/[_-]/).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(``);
+		
+		if (typeof this[key] === 'function') this[key](name, value, value_old);
 	}
 
 	handleSubmitting(value) {
@@ -167,30 +178,36 @@ class Button extends BaseElement {
 	}
 }
 
-class Link extends BaseElement {
+class Link {
 	constructor(element) {
-		super(element);
-		
+		console.log('Link class initialized');
+
+		this.element = element;
 		this.element.addEventListener('click', e => this.onClick(e));
 	}
 
 	onClick(e) {
 		e.preventDefault();		
 
+		console.log('Link clicked');
+		
 		let href = this.element.getAttribute('href');
 		
 		if (href == null) return;
 		
 		Global.get('content').setAttribute('src', href);
 	}
+
+	destroy() {
+		if (typeof this.element !== 'undefined') this.element.removeEventListener('click', e => this.onClick(e));
+	}
 }
 
-class Dialog extends BaseElement {
+class Dialog {
 	constructor(element) {
-		super(element);
-
 		console.log('Dialog class initialized');
 
+		this.element = element;
 		this.element.addEventListener('click', e => this.onClick(e));
 	}
 
@@ -204,6 +221,10 @@ class Dialog extends BaseElement {
 		if (href == null) return;
 		
 		Global.get('dialog').setAttribute('src', href);
+	}
+
+	destroy() {
+		if (typeof this.element !== 'undefined') this.element.removeEventListener('click', e => this.onClick(e));
 	}
 }
 

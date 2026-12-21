@@ -34,8 +34,6 @@ export default class AccountLogin extends WebComponent {
     async handleSubmit(e) {
 		e.preventDefault();
 		
-		console.log('Submitting form');
-		
 		if (customer.isLogged()) return;
 
 		await ajax.post('action.php?route=account/login&language=' + local.get('language') + '&login_token=' + this.#token, {
@@ -44,7 +42,7 @@ export default class AccountLogin extends WebComponent {
                 this.submitter.state.set('submitting', true);
             },
             handleComplete: () => {
-                this.button.state.set('submitting', false);
+                this.submitter.state.set('submitting', false);
             },
 			handleSuccess: (json) => {
 				console.log('onSuccess', json);
@@ -57,8 +55,6 @@ export default class AccountLogin extends WebComponent {
                 if (json.success) {
                     this.success = json.success;
 
-					this.update();
-
                     customer.login(json.customer);
 
 					if (json.products) {
@@ -66,7 +62,9 @@ export default class AccountLogin extends WebComponent {
 							cart.add(value.product_id, value.quantity, value.option, value.subscription_plan_id);
 						}
 					}
-					
+
+					this.update();
+
 					this.global.get('header').update();
 					this.global.get('content').update();
 					this.global.get('footer').update();

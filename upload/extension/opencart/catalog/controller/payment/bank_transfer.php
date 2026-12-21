@@ -41,10 +41,14 @@ class BankTransfer extends \Opencart\System\Engine\Controller {
 
 			$order_info = $this->model_checkout_order->getOrder($this->session->data['order_id']);
 
-			if (!$order_info || $order_info['order_status_id']) {
+			if (!$order_info) {
 				$json['redirect'] = $this->url->link('checkout/failure', 'language=' . $this->config->get('config_language'), true);
 
 				unset($this->session->data['order_id']);
+			} elseif ($order_info['order_status_id']) {
+				// The order has already been confirmed, e.g. the confirm button was pressed twice.
+				// Do not process it again, but the order exists, so send the customer to the success page.
+				$json['redirect'] = $this->url->link('checkout/success', 'language=' . $this->config->get('config_language'), true);
 			}
 		} else {
 			$json['error'] = $this->language->get('error_order');

@@ -83,6 +83,9 @@ $registry->set('load', $loader);
 $request = new \Opencart\System\Library\Request();
 $registry->set('request', $request);
 
+// Fix for possible invalid characters in the route
+if (isset($request->get['route'])) $request->get['route'] = (string)preg_replace('/[^a-z0-9_\/]/', '', $request->get['route']);
+
 // Response
 $response = new \Opencart\System\Library\Response();
 $registry->set('response', $response);
@@ -186,7 +189,9 @@ foreach ($config->get('action_pre_action') as $pre_action) {
 
 // Route
 if (isset($request->get['route'])) {
-	$route = (string)$request->get['route'];
+	$request->get['route'] = (string)preg_replace('/[^a-z0-9_\/]/', '', $request->get['route']);
+
+	$route = $request->get['route'];
 } else {
 	$route = (string)$config->get('action_default');
 }

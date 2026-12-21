@@ -102,7 +102,7 @@ class Login extends \Opencart\System\Engine\Controller {
 
 			$login_data = [
 				'ip'         => oc_get_ip(),
-				'user_agent' => $this->request->server['HTTP_USER_AGENT']
+				'user_agent' => $this->request->server['HTTP_USER_AGENT'] ?? ''
 			];
 
 			// User

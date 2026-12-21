@@ -828,6 +828,23 @@ class Order extends \Opencart\System\Engine\Model {
 				}
 			}
 
+			// Lock the order row for the rest of the status transition. Two concurrent
+			// payment callbacks would otherwise both read the previous status and both
+			// subtract stock and redeem coupon, voucher and reward point totals.
+			$this->db->query("START TRANSACTION");
+
+			$order_query = $this->db->query("SELECT `order_status_id` FROM `" . DB_PREFIX . "order` WHERE `order_id` = '" . (int)$order_id . "' FOR UPDATE");
+
+			if (!$order_query->num_rows) {
+				$this->db->query("ROLLBACK");
+
+				return $order_history_id;
+			}
+
+			// The status may have changed while the fraud check above was running, so
+			// use the status read under the lock for the transition checks below.
+			$order_info['order_status_id'] = (int)$order_query->row['order_status_id'];
+
 			// Products
 			$order_products = $this->model_checkout_order->getProducts($order_id);
 
@@ -990,6 +1007,8 @@ class Order extends \Opencart\System\Engine\Model {
 			$this->db->query("INSERT INTO `" . DB_PREFIX . "order_history` SET `order_id` = '" . (int)$order_id . "', `order_status_id` = '" . (int)$order_status_id . "', `notify` = '" . (int)$notify . "', `comment` = '" . $this->db->escape($comment) . "', `date_added` = NOW()");
 
 			$order_history_id = $this->db->getLastId();
+
+			$this->db->query("COMMIT");
 
 			$this->cache->delete('product');
 		}

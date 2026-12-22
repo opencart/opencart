@@ -748,7 +748,7 @@ class User extends \Opencart\System\Engine\Controller {
 			$this->model_user_user->deleteAuthorizes($authorize_info['user_id'], $user_authorize_id);
 
 			// If the token is still present, then we enforce the user to log out automatically.
-			if ($authorize_info['token'] == $token) {
+			if (hash_equals($authorize_info['token'], oc_token_hash($token))) {
 				$this->session->data['success'] = $this->language->get('text_success');
 
 				$json['redirect'] = $this->url->link('common/login', '', true);

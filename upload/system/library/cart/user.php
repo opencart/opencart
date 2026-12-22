@@ -55,7 +55,12 @@ class User {
 		if (isset($this->session->data['user_id'])) {
 			$user_query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "user` WHERE `user_id` = '" . (int)$this->session->data['user_id'] . "' AND `status` = '1'");
 
-			if ($user_query->num_rows) {
+			$hash = $user_query->num_rows ? hash('sha256', $user_query->row['password']) : '';
+
+			// A changed password ends the session. A session without a hash was started before this check and gets one.
+			if ($hash && hash_equals($this->session->data['user_hash'] ?? $hash, $hash)) {
+				$this->session->data['user_hash'] = $hash;
+
 				$this->user_id = $user_query->row['user_id'];
 				$this->username = $user_query->row['username'];
 				$this->firstname = $user_query->row['firstname'];
@@ -76,6 +81,9 @@ class User {
 				}
 			} else {
 				$this->logout();
+
+				// The same data that common/logout removes, the header of the login page must not show a logged in user
+				unset($this->session->data['user_token']);
 			}
 		}
 	}
@@ -107,10 +115,13 @@ class User {
 			}
 
 			if ($rehash) {
-				$this->db->query("UPDATE `" . DB_PREFIX . "user` SET `password` = '" . $this->db->escape(password_hash($password, PASSWORD_DEFAULT)) . "' WHERE `user_id` = '" . (int)$user_query->row['user_id'] . "'");
+				$user_query->row['password'] = password_hash($password, PASSWORD_DEFAULT);
+
+				$this->db->query("UPDATE `" . DB_PREFIX . "user` SET `password` = '" . $this->db->escape($user_query->row['password']) . "' WHERE `user_id` = '" . (int)$user_query->row['user_id'] . "'");
 			}
 
 			$this->session->data['user_id'] = $user_query->row['user_id'];
+			$this->session->data['user_hash'] = hash('sha256', $user_query->row['password']);
 
 			$this->user_id = $user_query->row['user_id'];
 			$this->username = $user_query->row['username'];
@@ -146,6 +157,7 @@ class User {
 	 */
 	public function logout(): void {
 		unset($this->session->data['user_id']);
+		unset($this->session->data['user_hash']);
 
 		$this->user_id = 0;
 		$this->username = '';

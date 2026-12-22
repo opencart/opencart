@@ -601,6 +601,11 @@ class User extends \Opencart\System\Engine\Controller {
 				$json['user_id'] = $this->model_user_user->addUser($post_info);
 			} else {
 				$this->model_user_user->editUser($post_info['user_id'], $post_info);
+
+				// Keep this session, all others end with the old password
+				if ($post_info['password'] && $post_info['user_id'] == $this->user->getId()) {
+					$this->user->login($post_info['username'], html_entity_decode($post_info['password'], ENT_QUOTES, 'UTF-8'));
+				}
 			}
 
 			$json['success'] = $this->language->get('text_success');

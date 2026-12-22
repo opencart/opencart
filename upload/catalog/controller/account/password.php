@@ -114,6 +114,9 @@ class Password extends \Opencart\System\Engine\Controller {
 
 			$this->model_account_customer->editPassword($this->customer->getEmail(), $post_info['password']);
 
+			// Keep this session, all others end with the old password
+			$this->customer->login($this->customer->getEmail(), $password);
+
 			$json['success'] = $this->language->get('text_success');
 		}
 

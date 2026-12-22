@@ -10,6 +10,22 @@ function oc_token(int $length = 32): string {
 	return substr(bin2hex(random_bytes($length)), 0, $length);
 }
 
+/**
+ * Token Hash
+ *
+ * Get the value to store in the database for a token that is sent to the visitor in a link or a cookie.
+ *
+ * Anyone who has such a token can use it, so the database must only have its hash. A plain SHA-256 is enough because
+ * oc_token() is random, do not use this function for passwords or other values that can be guessed.
+ *
+ * @param string $token
+ *
+ * @return string
+ */
+function oc_token_hash(string $token): string {
+	return hash('sha256', $token);
+}
+
 /** @return string */
 function oc_get_ip(): string {
 	$headers = [

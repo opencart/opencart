@@ -139,6 +139,24 @@ class Upgrade8 extends \Opencart\System\Engine\Controller {
 				$this->db->query("ALTER TABLE `" . DB_PREFIX . "address` ADD COLUMN `default` tinyint(1) NOT NULL AFTER `custom_field`");
 			}
 
+			// Authorize - Only the hash of a token is stored, so hash the tokens of the devices that are already trusted
+			foreach (['customer_authorize', 'user_authorize'] as $table) {
+				$query = $this->db->query("SELECT * FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = '" . DB_DATABASE . "' AND TABLE_NAME = '" . DB_PREFIX . $table . "' AND COLUMN_NAME = 'token'");
+
+				if ($query->num_rows) {
+					$this->db->query("UPDATE `" . DB_PREFIX . $table . "` SET `token` = SHA2(`token`, 256) WHERE CHAR_LENGTH(`token`) = '32'");
+				}
+			}
+
+			// Token - Remove the links that were sent before, their code is not hashed and they are only valid for 10 minutes
+			foreach (['customer_token', 'user_token'] as $table) {
+				$query = $this->db->query("SELECT * FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = '" . DB_DATABASE . "' AND TABLE_NAME = '" . DB_PREFIX . $table . "' AND COLUMN_NAME = 'code'");
+
+				if ($query->num_rows) {
+					$this->db->query("DELETE FROM `" . DB_PREFIX . $table . "`");
+				}
+			}
+
 			// Drop Fields
 			$remove = [];
 

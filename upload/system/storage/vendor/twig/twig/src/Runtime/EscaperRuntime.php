@@ -17,6 +17,21 @@ use Twig\Markup;
 
 final class EscaperRuntime implements RuntimeExtensionInterface
 {
+    /**
+     * Strategies a value is also safe for when it is safe for the declared one.
+     *
+     * Mirrors the compile-time rules of Twig\NodeVisitor\SafeAnalysisNodeVisitor.
+     *
+     * @internal
+     */
+    public const IMPLIED_STRATEGIES = [
+        'html_attr' => ['html_attr_relaxed', 'html'],
+        'html_attr_relaxed' => ['html'],
+    ];
+
+    private const HTML_ATTR_RELAXED_SAFE_CHARS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,.-_:@[]';
+    private const HTML_SPECIAL_CHARS = ['&' => '&amp;', '"' => '&quot;', '\'' => '&#039;', '<' => '&lt;', '>' => '&gt;'];
+
     /** @var array<string, callable(string, string): string> */
     private $escapers = [];
 
@@ -36,10 +51,8 @@ final class EscaperRuntime implements RuntimeExtensionInterface
      *
      * @param string                                            $strategy The strategy name that should be used as a strategy in the escape call
      * @param callable(string $string, string $charset): string $callable A valid PHP callable
-     *
-     * @return void
      */
-    public function setEscaper($strategy, callable $callable)
+    public function setEscaper($strategy, callable $callable): void
     {
         $this->escapers[$strategy] = $callable;
     }
@@ -56,10 +69,8 @@ final class EscaperRuntime implements RuntimeExtensionInterface
 
     /**
      * @param array<class-string<\Stringable>, string[]> $safeClasses
-     *
-     * @return void
      */
-    public function setSafeClasses(array $safeClasses = [])
+    public function setSafeClasses(array $safeClasses = []): void
     {
         $this->safeClasses = [];
         $this->safeLookup = [];
@@ -71,10 +82,8 @@ final class EscaperRuntime implements RuntimeExtensionInterface
     /**
      * @param class-string<\Stringable> $class
      * @param string[]                  $strategies
-     *
-     * @return void
      */
-    public function addSafeClass(string $class, array $strategies)
+    public function addSafeClass(string $class, array $strategies): void
     {
         $class = ltrim($class, '\\');
         if (!isset($this->safeClasses[$class])) {
@@ -82,8 +91,20 @@ final class EscaperRuntime implements RuntimeExtensionInterface
         }
         $this->safeClasses[$class] = array_merge($this->safeClasses[$class], $strategies);
 
+        $this->addSafeLookup($class, $strategies);
+    }
+
+    /**
+     * @param string[] $strategies
+     */
+    private function addSafeLookup(string $class, array $strategies): void
+    {
         foreach ($strategies as $strategy) {
             $this->safeLookup[$strategy][$class] = true;
+
+            foreach (self::IMPLIED_STRATEGIES[$strategy] ?? [] as $implied) {
+                $this->safeLookup[$implied][$class] = true;
+            }
         }
     }
 
@@ -100,7 +121,7 @@ final class EscaperRuntime implements RuntimeExtensionInterface
     public function escape($string, string $strategy = 'html', ?string $charset = null, bool $autoescape = false)
     {
         if ($autoescape && $string instanceof Markup) {
-            return $string;
+            return $string->isSafeFor($strategy) ? $string : $this->escape((string) $string, $strategy, $charset);
         }
 
         if (!\is_string($string)) {
@@ -112,9 +133,7 @@ final class EscaperRuntime implements RuntimeExtensionInterface
                         foreach (class_parents($string) + class_implements($string) as $class) {
                             if (isset($this->safeClasses[$class])) {
                                 $this->safeClasses[$c] = array_unique(array_merge($this->safeClasses[$c], $this->safeClasses[$class]));
-                                foreach ($this->safeClasses[$class] as $s) {
-                                    $this->safeLookup[$s][$c] = true;
-                                }
+                                $this->addSafeLookup($c, $this->safeClasses[$class]);
                             }
                         }
                     }
@@ -141,6 +160,11 @@ final class EscaperRuntime implements RuntimeExtensionInterface
                 // see https://www.php.net/htmlspecialchars
 
                 if ('UTF-8' === $charset) {
+                    // Up to PHP 8.6, htmlspecialchars() decodes every character (see https://github.com/php/php-src/pull/23957): on long valid UTF-8 strings, replacing these characters with strtr() is faster
+                    if (\PHP_VERSION_ID < 80700 && \strlen($string) > 32 && preg_match('//u', $string)) {
+                        return strtr($string, self::HTML_SPECIAL_CHARS);
+                    }
+
                     return htmlspecialchars($string, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8');
                 }
 
@@ -255,8 +279,13 @@ final class EscaperRuntime implements RuntimeExtensionInterface
 
                 return $string;
 
-            case 'html_attr':
             case 'html_attr_relaxed':
+                // Attribute names, which this strategy is meant for, rarely need escaping: skip the regular expressions then
+                if ('UTF-8' === $charset && \strlen($string) === strspn($string, self::HTML_ATTR_RELAXED_SAFE_CHARS)) {
+                    return $string;
+                }
+                // no break
+            case 'html_attr':
                 if ('UTF-8' !== $charset) {
                     $string = $this->convertEncoding($string, 'UTF-8', $charset);
                 }

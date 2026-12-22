@@ -7,17 +7,42 @@ namespace Opencart\System\Library\Template;
  * function. Template code that does not come from a file, such as an edit in the theme editor, can also only use the tags,
  * filters and functions listed here. They format the data that the controller passes to the template.
  *
+ * The class \Twig\Sandbox\SecurityPolicy is not used here, because its parameters are not the same in all versions of Twig 3.
+ *
  * @package Opencart\System\Library\Template
  */
 class Policy implements \Twig\Sandbox\SecurityPolicyInterface {
 	/**
-	 * @var \Twig\Sandbox\SecurityPolicy
-	 */
-	private \Twig\Sandbox\SecurityPolicy $policy;
-	/**
 	 * @var bool
 	 */
 	private bool $edited;
+	/**
+	 * Not embed, because the sandbox of older Twig versions does not check the template name in it
+	 *
+	 * @var array<string>
+	 */
+	private array $tags = [
+		'apply', 'autoescape', 'block', 'do', 'extends', 'for', 'from', 'guard', 'if', 'import', 'include', 'macro',
+		'set', 'types', 'use', 'with'
+	];
+	/**
+	 * @var array<string>
+	 */
+	private array $filters = [
+		'abs', 'batch', 'capitalize', 'column', 'convert_encoding', 'date', 'date_modify', 'default', 'e', 'escape',
+		'filter', 'find', 'first', 'format', 'invoke', 'join', 'json_encode', 'keys', 'last', 'length', 'lower',
+		'map', 'merge', 'nl2br', 'number_format', 'raw', 'reduce', 'replace', 'reverse', 'round', 'shuffle',
+		'slice', 'sort', 'spaceless', 'split', 'striptags', 'title', 'trim', 'upper', 'url_encode'
+	];
+	/**
+	 * Not constant, because it can read the database password, and not enum and enum_cases
+	 *
+	 * @var array<string>
+	 */
+	private array $functions = [
+		'attribute', 'block', 'cycle', 'date', 'dump', 'include', 'include_only', 'max', 'min', 'parent', 'random',
+		'range', 'source'
+	];
 
 	/**
 	 * Constructor
@@ -26,27 +51,6 @@ class Policy implements \Twig\Sandbox\SecurityPolicyInterface {
 	 */
 	public function __construct(bool $edited) {
 		$this->edited = $edited;
-
-		// Not embed, because the sandbox of older Twig versions does not check the template name in it
-		$tags = [
-			'apply', 'autoescape', 'block', 'do', 'extends', 'for', 'from', 'guard', 'if', 'import', 'include', 'macro',
-			'set', 'types', 'use', 'with'
-		];
-
-		$filters = [
-			'abs', 'batch', 'capitalize', 'column', 'convert_encoding', 'date', 'date_modify', 'default', 'e', 'escape',
-			'filter', 'find', 'first', 'format', 'invoke', 'join', 'json_encode', 'keys', 'last', 'length', 'lower',
-			'map', 'merge', 'nl2br', 'number_format', 'raw', 'reduce', 'replace', 'reverse', 'round', 'shuffle',
-			'slice', 'sort', 'spaceless', 'split', 'striptags', 'title', 'trim', 'upper', 'url_encode'
-		];
-
-		// Not constant, because it can read the database password, and not enum and enum_cases
-		$functions = [
-			'attribute', 'block', 'cycle', 'date', 'dump', 'include', 'include_only', 'max', 'min', 'parent', 'random',
-			'range', 'source'
-		];
-
-		$this->policy = new \Twig\Sandbox\SecurityPolicy($tags, $filters, [\Closure::class => ['__invoke']], [], $functions);
 	}
 
 	/**
@@ -64,11 +68,27 @@ class Policy implements \Twig\Sandbox\SecurityPolicyInterface {
 			return;
 		}
 
-		$this->policy->checkSecurity($tags, $filters, $functions, []);
+		foreach ($tags as $tag) {
+			if (!in_array($tag, $this->tags, true)) {
+				throw new \Twig\Sandbox\SecurityNotAllowedTagError('Tag "' . $tag . '" is not allowed.', $tag);
+			}
+		}
 
-		// Twig only passes the tests that are not safe, such as constant: it can check a guess of the database password
+		foreach ($filters as $filter) {
+			if (!in_array($filter, $this->filters, true)) {
+				throw new \Twig\Sandbox\SecurityNotAllowedFilterError('Filter "' . $filter . '" is not allowed.', $filter);
+			}
+		}
+
+		foreach ($functions as $function) {
+			if (!in_array($function, $this->functions, true)) {
+				throw new \Twig\Sandbox\SecurityNotAllowedFunctionError('Function "' . $function . '" is not allowed.', $function);
+			}
+		}
+
+		// Since version 3.28, Twig passes the tests that are not safe, such as constant: it can check a guess of the database password
 		if ($tests) {
-			throw new \Twig\Sandbox\SecurityNotAllowedTestError('Test "' . implode('", "', $tests) . '" is not allowed.', (string)reset($tests));
+			throw new \Twig\Sandbox\SecurityError('Test "' . implode('", "', $tests) . '" is not allowed.');
 		}
 	}
 
@@ -84,8 +104,8 @@ class Policy implements \Twig\Sandbox\SecurityPolicyInterface {
 	 * @return void
 	 */
 	public function checkMethodAllowed($obj, $method): void {
-		if ($obj instanceof \Closure) {
-			$this->policy->checkMethodAllowed($obj, $method);
+		if ($obj instanceof \Closure && strtolower($method) != '__invoke') {
+			throw new \Twig\Sandbox\SecurityNotAllowedMethodError('Calling "' . $method . '" method on a "Closure" object is not allowed.', \Closure::class, $method);
 		}
 	}
 

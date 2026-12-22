@@ -68,7 +68,12 @@ class Customer {
 		if (isset($this->session->data['customer_id'])) {
 			$customer_query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "customer` WHERE `customer_id` = '" . (int)$this->session->data['customer_id'] . "' AND `status` = '1'");
 
-			if ($customer_query->num_rows) {
+			$hash = $customer_query->num_rows ? hash('sha256', $customer_query->row['password']) : '';
+
+			// A changed password ends the session. A session without a hash was started before this check and gets one.
+			if ($hash && hash_equals($this->session->data['customer_hash'] ?? $hash, $hash)) {
+				$this->session->data['customer_hash'] = $hash;
+
 				$this->customer_id = $customer_query->row['customer_id'];
 				$this->firstname = $customer_query->row['firstname'];
 				$this->lastname = $customer_query->row['lastname'];
@@ -82,6 +87,20 @@ class Customer {
 				$this->db->query("UPDATE `" . DB_PREFIX . "customer` SET `language_id` = '" . (int)$this->config->get('config_language_id') . "', `ip` = '" . $this->db->escape(oc_get_ip()) . "' WHERE `customer_id` = '" . (int)$this->customer_id . "'");
 			} else {
 				$this->logout();
+
+				// The same data that account/logout removes, a checkout must not continue with it
+				unset($this->session->data['order_id']);
+				unset($this->session->data['customer']);
+				unset($this->session->data['customer_token']);
+				unset($this->session->data['shipping_address']);
+				unset($this->session->data['shipping_method']);
+				unset($this->session->data['shipping_methods']);
+				unset($this->session->data['payment_address']);
+				unset($this->session->data['payment_method']);
+				unset($this->session->data['payment_methods']);
+				unset($this->session->data['comment']);
+				unset($this->session->data['coupon']);
+				unset($this->session->data['reward']);
 			}
 		}
 	}
@@ -115,11 +134,14 @@ class Customer {
 				}
 
 				if ($rehash) {
-					$this->db->query("UPDATE `" . DB_PREFIX . "customer` SET `password` = '" . $this->db->escape(password_hash($password, PASSWORD_DEFAULT)) . "' WHERE `customer_id` = '" . (int)$customer_query->row['customer_id'] . "'");
+					$customer_query->row['password'] = password_hash($password, PASSWORD_DEFAULT);
+
+					$this->db->query("UPDATE `" . DB_PREFIX . "customer` SET `password` = '" . $this->db->escape($customer_query->row['password']) . "' WHERE `customer_id` = '" . (int)$customer_query->row['customer_id'] . "'");
 				}
 			}
 
 			$this->session->data['customer_id'] = $customer_query->row['customer_id'];
+			$this->session->data['customer_hash'] = hash('sha256', $customer_query->row['password']);
 
 			$this->customer_id = $customer_query->row['customer_id'];
 			$this->firstname = $customer_query->row['firstname'];
@@ -150,6 +172,7 @@ class Customer {
 	 */
 	public function logout(): void {
 		unset($this->session->data['customer_id']);
+		unset($this->session->data['customer_hash']);
 
 		$this->customer_id = 0;
 		$this->firstname = '';

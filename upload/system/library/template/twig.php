@@ -116,6 +116,10 @@ class Twig {
 				$twig->addExtension(new \Twig\Extension\DebugExtension());
 			}
 
+			// Without the sandbox, filters such as map() can call any PHP function by its name. The class \Twig\Sandbox\Sandbox is
+			// not used here, because during an upgrade a store with its own storage directory still has a Twig without that class.
+			$twig->addExtension(new \Twig\Extension\SandboxExtension(new Policy((bool)$code), true));
+
 			return $twig->render($file, $data);
 		} catch (\Twig\Error\SyntaxError $e) {
 			throw new \Exception('Error: Could not load template ' . $filename . '!');

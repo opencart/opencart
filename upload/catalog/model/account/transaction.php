@@ -165,7 +165,8 @@ class Transaction extends \Opencart\System\Engine\Model {
 	 *
 	 * Get the total number of total customer transactions by order records in the database.
 	 *
-	 * @param int $order_id primary key of the order record
+	 * @param int $order_id    primary key of the order record
+	 * @param int $customer_id optional, only count transactions of this customer
 	 *
 	 * @return int total number of transaction records that have order ID
 	 *
@@ -175,8 +176,14 @@ class Transaction extends \Opencart\System\Engine\Model {
 	 *
 	 * $transaction_total = $this->model_account_transaction->getTotalTransactionsByOrderId($order_id);
 	 */
-	public function getTotalTransactionsByOrderId(int $order_id): int {
-		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "customer_transaction` WHERE `order_id` = '" . (int)$order_id . "'");
+	public function getTotalTransactionsByOrderId(int $order_id, int $customer_id = 0): int {
+		$sql = "SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "customer_transaction` WHERE `order_id` = '" . (int)$order_id . "'";
+
+		if ($customer_id) {
+			$sql .= " AND `customer_id` = '" . (int)$customer_id . "'";
+		}
+
+		$query = $this->db->query($sql);
 
 		return (int)$query->row['total'];
 	}

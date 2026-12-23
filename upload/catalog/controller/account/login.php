@@ -126,26 +126,29 @@ class Login extends \Opencart\System\Engine\Controller {
 		}
 
 		if (!$json) {
-			// Check how many login attempts have been made.
+			// Customer
 			$this->load->model('account/customer');
 
-			$login_info = $this->model_account_customer->getLoginAttempts($post_info['email']);
-
-			if ($login_info && ($login_info['total'] >= $this->config->get('config_login_attempts')) && strtotime('-1 hour') < strtotime($login_info['date_modified'])) {
-				$json['error']['warning'] = $this->language->get('error_attempts');
-			}
-		}
-
-		if (!$json) {
-			// Check if customer has been approved.
 			$customer_info = $this->model_account_customer->getCustomerByEmail($post_info['email']);
 
+			// Count under the stored email, because the database also matches other spellings of it
+			$email = oc_strtolower($customer_info ? $customer_info['email'] : $post_info['email']);
+
+			// Check if customer has been approved.
 			if ($customer_info && !$customer_info['status']) {
 				$json['error']['warning'] = $this->language->get('error_approved');
-			} elseif (!$this->customer->login($post_info['email'], html_entity_decode($post_info['password'], ENT_QUOTES, 'UTF-8'))) {
+			} elseif (!$customer_info && oc_strlen($email) > 96) {
+				// Too long for any customer, and the database would cut it to the email of another one
 				$json['error']['warning'] = $this->language->get('error_login');
+			} else {
+				// Count before the password is checked, as the admin login does
+				$this->model_account_customer->addLoginAttempt($email);
 
-				$this->model_account_customer->addLoginAttempt($post_info['email']);
+				if ($this->model_account_customer->getTotalLoginAttempts($email) > ((int)$this->config->get('config_login_attempts') ?: 5)) {
+					$json['error']['warning'] = $this->language->get('error_attempts');
+				} elseif (!$this->customer->login($post_info['email'], html_entity_decode($post_info['password'], ENT_QUOTES, 'UTF-8'))) {
+					$json['error']['warning'] = $this->language->get('error_login');
+				}
 			}
 		}
 
@@ -205,7 +208,7 @@ class Login extends \Opencart\System\Engine\Controller {
 			// Create customer token
 			$this->session->data['customer_token'] = oc_token(26);
 
-			$this->model_account_customer->deleteLoginAttempts($post_info['email']);
+			$this->model_account_customer->deleteLoginAttempts($email);
 
 			if (isset($post_info['redirect'])) {
 				$redirect = urldecode(html_entity_decode($post_info['redirect'], ENT_QUOTES, 'UTF-8'));

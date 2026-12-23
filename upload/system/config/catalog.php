@@ -21,6 +21,7 @@ $_['session_engine']     = 'db'; // db or file
 // Actions
 $_['action_pre_action']  = [
 	'startup/setting',
+	'startup/csp',
 	'startup/seo_url',
 	'startup/session',
 	'startup/language',

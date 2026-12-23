@@ -1444,6 +1444,17 @@
               <fieldset>
                 <legend>{{ text_security }}</legend>
                 <div class="row mb-3">
+                  <label for="input-csp" class="col-sm-2 col-form-label">{{ entry_csp }}</label>
+                  <div class="col-sm-10">
+                    <select name="config_csp" id="input-csp" class="form-select">
+                      <option value="">{{ text_disabled }}</option>
+                      <option value="report"{% if config_csp == 'report' %} selected{% endif %}>{{ text_csp_report }}</option>
+                      <option value="enforce"{% if config_csp == 'enforce' %} selected{% endif %}>{{ text_csp_enforce }}</option>
+                    </select>
+                    <div class="form-text">{{ help_csp }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
                   <label class="col-sm-2 col-form-label">{{ entry_user_2fa }}</label>
                   <div class="col-sm-10">
                     <div class="form-check form-switch form-switch-lg">

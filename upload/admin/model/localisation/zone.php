@@ -175,7 +175,7 @@ class Zone extends \Opencart\System\Engine\Model {
 			'z.code'
 		];
 
-		if (isset($data['sort']) && in_array($data['sort'], $sort_data)) {
+		if (isset($data['sort']) && in_array($data['sort'], $sort_data, true)) {
 			$sql .= " ORDER BY " . $data['sort'];
 		} else {
 			$sql .= " ORDER BY `zd`.`name`";

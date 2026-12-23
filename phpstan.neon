@@ -1,3 +1,5 @@
+includes:
+    - tools/phpstan/safe-sql.neon
 services:
     -
         class: \Tools\PHPStan\RegistryPropertyReflectionExtension
@@ -22,3 +24,9 @@ parameters:
         - '#^Parameter \#2 \$value of method Opencart\\Admin\\Model\\Design\\SeoUrl::\S+\(\) expects string, int given\.$#'
         - '#^Parameter \#\d+ \$\S+ of function \S+ expects .*(int|float|string).*, .*(int|float|string).* given\.$#'
         - '#^Variable \$\S+ might not be defined\.$#'
+        -
+            # The installer creates the tables, so it has to put their names in the SQL
+            identifier: opencart.unsafeSql
+            paths:
+                - ./upload/install/*
+                - ./upload/system/helper/db_schema.php

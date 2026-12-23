@@ -221,7 +221,7 @@ class Country extends \Opencart\System\Engine\Model {
 			'iso_code_3'
 		];
 
-		if (isset($data['sort']) && in_array($data['sort'], $sort_data)) {
+		if (isset($data['sort']) && in_array($data['sort'], $sort_data, true)) {
 			$sql .= " ORDER BY " . $data['sort'];
 		} else {
 			$sql .= " ORDER BY `cd`.`name`";

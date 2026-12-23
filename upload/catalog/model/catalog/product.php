@@ -9,7 +9,7 @@ namespace Opencart\Catalog\Model\Catalog;
  */
 class Product extends \Opencart\System\Engine\Model {
 	/**
-	 * @var array<string, string>
+	 * @var array<string, literal-string>
 	 */
 	protected array $statement = [];
 
@@ -221,7 +221,7 @@ class Product extends \Opencart\System\Engine\Model {
 			'p.date_added'
 		];
 
-		if (isset($data['sort']) && in_array($data['sort'], $sort_data)) {
+		if (isset($data['sort']) && in_array($data['sort'], $sort_data, true)) {
 			if ($data['sort'] == 'pd.name' || $data['sort'] == 'p.model') {
 				$sql .= " ORDER BY LCASE(" . $data['sort'] . ")";
 			} elseif ($data['sort'] == 'p.price') {
@@ -802,7 +802,7 @@ class Product extends \Opencart\System\Engine\Model {
 			'ps.product_discount_id'
 		];
 
-		if (isset($data['sort']) && in_array($data['sort'], $sort_data)) {
+		if (isset($data['sort']) && in_array($data['sort'], $sort_data, true)) {
 			if ($data['sort'] == 'pd.name' || $data['sort'] == 'p.model') {
 				$sql .= " ORDER BY LCASE(" . $data['sort'] . ")";
 			} elseif ($data['sort'] == 'p.price') {

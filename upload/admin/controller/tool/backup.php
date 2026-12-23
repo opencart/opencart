@@ -301,9 +301,9 @@ class Backup extends \Opencart\System\Engine\Controller {
 					$statement = substr($trimmed, 0, -1);
 
 					if (preg_match('/^TRUNCATE TABLE `([^`]+)`$/', $statement, $match) && in_array($match[1], $allowed, true)) {
-						$this->db->query($statement);
+						$this->db->query($statement); // @phpstan-ignore opencart.unsafeSql (a line of the backup file)
 					} elseif (preg_match('/^INSERT INTO `([^`]+)` \(/', $statement, $match) && in_array($match[1], $allowed, true)) {
-						$this->db->query($statement);
+						$this->db->query($statement); // @phpstan-ignore opencart.unsafeSql (a line of the backup file)
 					}
 				}
 

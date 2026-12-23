@@ -192,6 +192,7 @@ $_['entry_session_expire']                = 'Session Lifetime';
 $_['entry_session_samesite']              = 'Session Samesite Cookie';
 $_['entry_compression']                   = 'Output Compression Level';
 $_['entry_csp']                           = 'Content Security Policy';
+$_['entry_csp_admin']                     = 'Admin Content Security Policy';
 $_['entry_user_2fa']                      = 'Two-factor Security';
 $_['entry_error_display']                 = 'Display Errors';
 $_['entry_error_log']                     = 'Log Errors';
@@ -272,6 +273,7 @@ $_['help_mail_alert_email']               = 'Any additional emails you want to r
 $_['help_session_expire']                 = 'Set the PHP Session lifetime in seconds (e.g. 3600 = 1 hour)';
 $_['help_session_samesite']               = 'Set the PHP Session samesite cookie';
 $_['help_csp']                            = 'Protects customers from injected scripts (XSS). Their browser only runs the scripts in the templates of the store, the analytics code and the HTML Content modules. Themes and extensions with inline event handlers, for example onclick attributes, need an update first. Use Report Only to list them in the console of your browser.';
+$_['help_csp_admin']                      = 'Protects the admin in the same way. Pages with the text editor are not covered, because CKEditor needs inline event handlers.';
 $_['help_user_2fa']                       = 'Two-factor security for admin users.';
 $_['help_shared']                         = 'Try to share the session cookie between stores so the cart can be passed between different domains.';
 $_['help_seo_url']                        = 'To use SEO URLs, apache module mod-rewrite must be installed and you need to rename the htaccess.txt to .htaccess.';

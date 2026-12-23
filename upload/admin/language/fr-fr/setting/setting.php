@@ -191,6 +191,7 @@ $_['entry_session_expire']                = 'Durée de Vie de Session';
 $_['entry_session_samesite']              = 'Cookie Samesite de Session';
 $_['entry_compression']                   = 'Niveau de Compression de Sortie';
 $_['entry_csp']                           = 'Politique de sécurité du contenu (CSP)';
+$_['entry_csp_admin']                     = 'Politique de sécurité du contenu de l\'administration';
 $_['entry_user_2fa']                      = 'L\'authentification à Deux Facteurs';
 $_['entry_error_display']                 = 'Afficher les Erreurs';
 $_['entry_error_log']                     = 'Journaliser les Erreurs';
@@ -271,6 +272,7 @@ $_['help_mail_alert_email']               = 'Ajoutez des adresses e-mails suppl�
 $_['help_session_expire']                 = 'Définir la durée de vie de la session PHP en secondes (par exemple: 3600 = 1 heure).';
 $_['help_session_samesite']               = 'Définir le cookie Samesite pour la session PHP.';
 $_['help_csp']                            = 'Protège les clients contre les scripts injectés (XSS). Leur navigateur n\'exécute que les scripts des modèles de la boutique, le code d\'analyse et les modules de contenu HTML. Les thèmes et extensions avec des gestionnaires d\'événements dans le HTML, par exemple des attributs onclick, doivent d\'abord être mis à jour. Utilisez Signalement uniquement pour les afficher dans la console de votre navigateur.';
+$_['help_csp_admin']                      = 'Protège l\'administration de la même manière. Les pages avec l\'éditeur de texte ne sont pas couvertes, car CKEditor a besoin de gestionnaires d\'événements dans le HTML.';
 $_['help_user_2fa']                       = 'Authentification à Deux Facteurs pour les utilisateurs administrateurs.';
 $_['help_shared']                         = 'Essayez de partager le cookie de session entre les magasins pour que le panier puisse être transmis entre différents domaines.';
 $_['help_seo_url']                        = 'Pour utiliser les URLs SEO, le module apache mod-rewrite doit être installé et vous devez renommer le fichier htaccess.txt en .htaccess.';

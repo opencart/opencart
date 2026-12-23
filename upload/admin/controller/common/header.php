@@ -34,6 +34,14 @@ class Header extends \Opencart\System\Engine\Controller {
 		$data['styles'] = $this->document->getStyles();
 		$data['scripts'] = $this->document->getScripts();
 
+		foreach ($data['scripts'] as $script) {
+			if (str_contains($script['href'], '/ckeditor/')) {
+				$this->load->controller('startup/csp.editor');
+
+				break;
+			}
+		}
+
 		// Fav icon
 		if (is_file(DIR_IMAGE . $this->config->get('config_icon'))) {
 			$data['icon'] = HTTP_CATALOG . 'image/' . $this->config->get('config_icon');

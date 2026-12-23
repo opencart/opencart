@@ -1299,7 +1299,7 @@ class Customer extends \Opencart\System\Engine\Model {
 	 * $login_info = $this->model_customer_customer->getTotalLoginAttempts($email);
 	 */
 	public function getTotalLoginAttempts(string $email): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "customer_login` WHERE `email` = '" . $this->db->escape(oc_strtolower($email)) . "'");
+		$query = $this->db->query("SELECT `email`, SUM(`total`) AS `total` FROM `" . DB_PREFIX . "customer_login` WHERE `email` = '" . $this->db->escape(oc_strtolower($email)) . "' AND `date_added` > DATE_SUB(NOW(), INTERVAL 1 HOUR) GROUP BY `email`");
 
 		return $query->row;
 	}

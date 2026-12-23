@@ -20,7 +20,7 @@ class Cheque extends \Opencart\System\Engine\Model {
 
 		if ($this->cart->hasSubscription()) {
 			$status = false;
-		} elseif (!$this->config->get('config_checkout_payment_address')) {
+		} elseif (empty($address['country_id'])) {
 			$status = true;
 		} elseif (!$this->config->get('payment_cheque_geo_zone_id')) {
 			$status = true;

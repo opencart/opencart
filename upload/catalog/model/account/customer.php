@@ -360,6 +360,8 @@ class Customer extends \Opencart\System\Engine\Model {
 	/**
 	 * Add Login Attempt
 	 *
+	 * Count a login attempt for an email address, its attempts older than 1 hour are removed.
+	 *
 	 * @param string $email
 	 *
 	 * @return void
@@ -371,12 +373,12 @@ class Customer extends \Opencart\System\Engine\Model {
 	 * $this->model_account_customer->addLoginAttempt($email);
 	 */
 	public function addLoginAttempt(string $email): void {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "customer_login` WHERE LCASE(`email`) = '" . $this->db->escape(oc_strtolower((string)$email)) . "' AND `ip` = '" . $this->db->escape(oc_get_ip()) . "'");
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "customer_login` WHERE `email` = '" . $this->db->escape(oc_strtolower($email)) . "' AND `date_added` <= DATE_SUB(NOW(), INTERVAL 1 HOUR)");
 
-		if (!$query->num_rows) {
-			$this->db->query("INSERT INTO `" . DB_PREFIX . "customer_login` SET `email` = '" . $this->db->escape(oc_strtolower((string)$email)) . "', `ip` = '" . $this->db->escape(oc_get_ip()) . "', `total` = '1', `date_added` = '" . $this->db->escape(date('Y-m-d H:i:s')) . "', `date_modified` = '" . $this->db->escape(date('Y-m-d H:i:s')) . "'");
-		} else {
-			$this->db->query("UPDATE `" . DB_PREFIX . "customer_login` SET `total` = (`total` + 1), `date_modified` = '" . $this->db->escape(date('Y-m-d H:i:s')) . "' WHERE `customer_login_id` = '" . (int)$query->row['customer_login_id'] . "'");
+		$this->db->query("UPDATE `" . DB_PREFIX . "customer_login` SET `ip` = '" . $this->db->escape(oc_get_ip()) . "', `total` = `total` + 1, `date_modified` = NOW() WHERE `email` = '" . $this->db->escape(oc_strtolower($email)) . "' LIMIT 1");
+
+		if (!$this->db->countAffected()) {
+			$this->db->query("INSERT INTO `" . DB_PREFIX . "customer_login` SET `email` = '" . $this->db->escape(oc_strtolower($email)) . "', `ip` = '" . $this->db->escape(oc_get_ip()) . "', `total` = '1', `date_added` = NOW(), `date_modified` = NOW()");
 		}
 	}
 
@@ -414,6 +416,27 @@ class Customer extends \Opencart\System\Engine\Model {
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "customer_login` WHERE LCASE(`email`) = '" . $this->db->escape(oc_strtolower($email)) . "'");
 
 		return $query->row;
+	}
+
+	/**
+	 * Get Total Login Attempts
+	 *
+	 * Get the total number of login attempts for an email address, from all IP addresses.
+	 *
+	 * @param string $email
+	 *
+	 * @return int total number of login attempts
+	 *
+	 * @example
+	 *
+	 * $this->load->model('account/customer');
+	 *
+	 * $attempt_total = $this->model_account_customer->getTotalLoginAttempts($email);
+	 */
+	public function getTotalLoginAttempts(string $email): int {
+		$query = $this->db->query("SELECT SUM(`total`) AS `total` FROM `" . DB_PREFIX . "customer_login` WHERE `email` = '" . $this->db->escape(oc_strtolower($email)) . "'");
+
+		return (int)$query->row['total'];
 	}
 
 	/**

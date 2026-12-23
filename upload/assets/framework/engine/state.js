@@ -29,59 +29,40 @@
  * synchronous writes in the same tick collapse into a single update.
  */
 export class State {
-    #data;
-    #listeners = new Set();
-    #onchange;
-    #changed = new Set();
-    #scheduled = false;
-    #depth = 0;
+    data;
+    listeners = new Set();
+    onchange;
+    changed = new Set();
+    scheduled = false;
+    depth = 0;
 
     constructor(states, onchange) {
-        this.#data = new Map(Object.entries(states));
-        this.#onchange = onchange;
+        this.data = new Map(Object.entries(states));
+        this.onchange = onchange;
 
  		return new Proxy(this, {
-            get: (target, key) => {
-				if (key in target) return Reflect.get(target, key, target);
-                
-                return this.#data.get(key);
+            get: (target, key, receiver) => {
+				if (key in target) return Reflect.get(target, key, receiver);
+								
+                return target.data.get(key);
             },
-            set: (target, key, value) => {
-                if (typeof key === 'symbol' || key in target) {
-                    throw new TypeError(`State: "${String(key)}" is the name of a method, so it cannot be set as a property; use state.set('${String(key)}', value)`);
-                }
+            set: (target, key, value, receiver) => {
+				if (key in target) {
+					target[key] = value;
 
-                target.set(key, value);
+					return true;
+				}
+				
+                target.data.set(key, value);
 
                 return true;
             },
-            deleteProperty: (target, key) => {
-                if (typeof key === 'symbol' || key in target) return false;
-
-                target.delete(key);
-
-                return true;
-            },
-            has: (target, key) => key in target || this.#data.has(key),
-            ownKeys: (target) => [...this.#data.keys()].filter((key) => typeof key === 'string'),
-            getOwnPropertyDescriptor: (target, key) => {
-                if (typeof key !== 'string' || key in target || !this.#data.has(key)) return undefined;
-
-				return {
-					value: this.#data.get(key),
-					writable: true,
-					enumerable: true,
-					configurable: true
-				};
-            },
-
-            // Defining a property by hand would bypass the state.
-            defineProperty: () => false
+            has: (target, key) => key in target || target.data.has(key)
         });
     }
 
     get(key) {
-        return this.#data.get(key);
+        return this.data.get(key);
     }
 
     /**
@@ -91,92 +72,78 @@ export class State {
      */
     set(key, value) {
         if (typeof key === 'object') {
-            if (value !== undefined) {
-                throw new TypeError('State: set(object) takes only the object');
-            }
-
-            this.#batch(() => Object.entries(key).forEach(([k, v]) => this.set(k, v)));
+            this.batch(() => Object.entries(key).forEach(([k, v]) => this.set(k, v)));
 
             return;
         }
 
         // Check to see if the value is different. 
-        if (this.#data.has(key) && Object.is(this.#data.get(key), value)) return;
+        if (!this.data.has(key)) return;
 
-        this.#data.set(key, value);
+        this.data.set(key, value);
 
         // Mark as changed
-        this.#mark(key);
+        this.mark(key);
     }
 
     all() {
-        return Object.fromEntries(this.#data);
+        return Object.fromEntries(this.data);
     }
 
-    delete(key) {
-        if (!this.#data.has(key)) return false;
+    mark(key) {
+        this.changed.add(key);
 
-        this.#data.delete(key);
+        if (this.depth > 0) return;
 
-        this.#mark(key);
-
-        return true;
+        this.schedule();
     }
 
-    #mark(key) {
-        this.#changed.add(key);
+    schedule() {
+        if (this.scheduled) return;
 
-        if (this.#depth > 0) return;
-
-        this.#schedule();
-    }
-
-    #schedule() {
-        if (this.#scheduled) return;
-
-        this.#scheduled = true;
+        this.scheduled = true;
 
         queueMicrotask(() => {
-            this.#scheduled = false;
+            this.scheduled = false;
 
-            if (!this.#changed.size) return;
+            if (!this.changed.size) return;
 
-            const keys = [...this.#changed];
+            const keys = [...this.changed];
 
-            this.#changed.clear();
+            this.changed.clear();
 
             const snapshot = this.all();
 
-            this.#listeners.forEach(listener => listener(keys, snapshot));
+            this.listeners.forEach(listener => listener.bind(this)(keys, snapshot));
 
-            if (this.#onchange) this.#onchange(keys, snapshot);
+            if (this.onchange) this.onchange(keys, snapshot);
         });
     }
 
     /** Group multiple writes into a single notification. */
-    #batch(handle) {
-        this.#depth++;
+    batch(handle) {
+        this.depth++;
 
         try {
             handle(this);
         } finally {
-            this.#depth--;
+            this.depth--;
 
-            if (this.#depth === 0 && this.#changed.size) {
-                this.#schedule();
+            if (this.depth === 0 && this.changed.size) {
+                this.schedule();
             }
         }
     }
 
     /** Subscribe to state changes. Returns an unsubscribe function. */
     subscribe(handle) {
-        this.#listeners.add(handle);
+        this.listeners.add(handle);
 
-        return () => this.#listeners.delete(handle);
+        return () => this.listeners.delete(handle);
     }
 
     destroy() {
-        this.#listeners.clear();
-        this.#changed.clear();
+        this.listeners.clear();
+        this.changed.clear();
     }
 }

@@ -1,5 +1,5 @@
+import { WebComponent } from '../../framework.js';
 import { loader, local } from '../../framework.js';
-import { InputSelect } from './select.js';
 
 /**
  * input-zone
@@ -12,7 +12,7 @@ import { InputSelect } from './select.js';
  *
  * optional required disabled
  */
-customElements.define('input-zone', class extends InputSelect {
+customElements.define('input-zone', class extends WebComponent {
 	static observedAttributes = [
 		'value',
 		'country_id',
@@ -21,6 +21,54 @@ customElements.define('input-zone', class extends InputSelect {
 		'readonly',
 		'hidden'
 	];
+	
+	get label() {
+		return this.hasAttribute('label') ? this.getAttribute('label') : '';
+	}
+
+	get name() {
+		return this.getAttribute('name');
+	}
+
+	get value() {
+		return this.getAttribute('value');
+	}
+	
+	set value(value) { 
+		this.setAttribute('value', value);
+	}
+
+	get required() {
+		return this.hasAttribute('required');
+	}
+
+	set required(value) { 
+		this.toggleAttribute('required', value == true);
+	}
+
+	get disabled() {
+		return this.hasAttribute('disabled');
+	}
+
+	set disabled(value) { 
+		this.toggleAttribute('disabled', value == true);
+	}
+
+	get readonly() {
+		return this.hasAttribute('readonly');
+	}
+
+	set readonly(value) { 
+		this.toggleAttribute('readonly', value == true);
+	}
+	
+	get hidden() {
+		return this.hasAttribute('hidden');
+	}
+
+	set hidden(value) { 
+		this.toggleAttribute('hidden', value == true);
+	}
 	
 	get country_id() {
 		return this.getAttribute('country_id');

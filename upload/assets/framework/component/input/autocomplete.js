@@ -1,6 +1,63 @@
-import { InputText } from './text.js';
+import { WebComponent } from '../../framework.js';
 
-class InputAutocomplete extends InputText {
+class InputAutocomplete extends WebComponent {
+    static formAssociated = true;
+    static observedAttributes = [
+        'value',
+        'required',
+        'disabled',
+		'readonly',
+		'hidden'
+	];
+
+	get label() {
+		return this.hasAttribute('label') ? this.getAttribute('label') : '';
+	}
+	
+	get name() {
+		return this.getAttribute('name');
+	}
+	
+	get value() {
+		return this.getAttribute('value');
+	}
+	
+	set value(value) { 
+		this.setAttribute('value', value);
+	}
+
+	get required() {
+		return this.hasAttribute('required');
+	}
+
+	set required(value) { 
+		this.toggleAttribute('required', value == true);
+	}
+
+	get disabled() {
+		return this.hasAttribute('disabled');
+	}
+
+	set disabled(value) { 
+		this.toggleAttribute('disabled', value == true);
+	}
+
+	get readonly() {
+		return this.hasAttribute('readonly');
+	}
+
+	set readonly(value) { 
+		this.toggleAttribute('readonly', value == true);
+	}
+
+	get hidden() {
+		return this.hasAttribute('hidden');
+	}
+
+	set hidden(value) { 
+		this.toggleAttribute('hidden', value == true);
+	}
+
 	async render() {
 		return `
 			<label @ref="label" for="input-text">${this.label}</label>
@@ -62,21 +119,9 @@ class InputAutocomplete extends InputText {
             this.dropdown.prepend(li);
             this.dropdown.classList.add('show');
 
-
-
-
-
-			
             this.timer = setTimeout(function(object) {
                 object.source($(object).val(), $.proxy(object.response, object));
 			}, 150, this);
-			
-
-
-
-
-
-
 
         }
     }

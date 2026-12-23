@@ -26,9 +26,11 @@ export default class AccountLogin extends WebComponent {
             this.#token = json.token;
 		}
 
-		console.log('Form:', this.form.value);
+		console.dir(this.submitter);
+		
+		//this.submitter.state.submitting = true;
 
-		this.submitter.state.set('submitting', true);
+		//this.submitter.state.set('submitting', true);
     }
 
     async handleSubmit(e) {

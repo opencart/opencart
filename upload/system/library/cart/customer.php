@@ -88,8 +88,7 @@ class Customer {
 			} else {
 				$this->logout();
 
-				// The same data that account/logout removes, a checkout must not continue with it
-				unset($this->session->data['order_id']);
+				// The same data that account/logout removes, a checkout must not continue with it. Only the order ID stays, a payment that is under way needs it
 				unset($this->session->data['customer']);
 				unset($this->session->data['customer_token']);
 				unset($this->session->data['shipping_address']);

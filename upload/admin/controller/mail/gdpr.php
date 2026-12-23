@@ -303,7 +303,15 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		if ($this->config->get('config_gdpr_remove_immediate')) {
 			$data['text_gdpr'] = sprintf($this->language->get('mail_text_gdpr_immediate'), $this->config->get('config_gdpr_limit'));
 			$data['text_q'] = $this->language->get('mail_text_q_immediate');
-			$data['text_a'] = sprintf($this->language->get('mail_text_a_immediate'), $this->config->get('config_gdpr_limit'));
+
+			$fiscal_years = max(0, (int)$this->config->get('config_gdpr_fiscal_limit'));
+
+			if ($fiscal_years) {
+				$data['text_a'] = sprintf($this->language->get('mail_text_a_fiscal'), $this->config->get('config_gdpr_limit'), $fiscal_years);
+			} else {
+				$data['text_a'] = sprintf($this->language->get('mail_text_a_immediate'), $this->config->get('config_gdpr_limit'));
+			}
+
 			$data['text_delete'] = $this->language->get('mail_text_delete_immediate');
 		} else {
 			$data['text_gdpr'] = sprintf($this->language->get('mail_text_gdpr'), $this->config->get('config_gdpr_limit'));

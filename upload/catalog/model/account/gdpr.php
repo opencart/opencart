@@ -143,6 +143,20 @@ class Gdpr extends \Opencart\System\Engine\Model {
 	}
 
 	/**
+	 * Get Completed Removals
+	 *
+	 * Finished removal requests. The cron visits them again so an invoice whose
+	 * own fiscal year has since ended can still be anonymised.
+	 *
+	 * @return array<int, array<string, mixed>> gdpr records
+	 */
+	public function getCompletedRemovals(): array {
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `action` = 'remove' AND `status` = '3' ORDER BY `date_added` ASC");
+
+		return $query->rows;
+	}
+
+	/**
 	 * Get Total Retained Records
 	 *
 	 * Counts the orders and returns of a data subject that are still inside the
@@ -158,12 +172,13 @@ class Gdpr extends \Opencart\System\Engine\Model {
 	 *
 	 * $total = $this->model_account_gdpr->getTotalRetainedRecords($email, $customer_id);
 	 */
-	public function getTotalRetainedRecords(string $email, int $customer_id = 0): int {
-		$match = $this->getSubjectMatch($email, $customer_id);
+	public function getTotalRetainedRecords(string $email, int $customer_id = 0, ?int $store_id = null): int {
+		$order_match = $this->getOrderMatch($email, $customer_id, $store_id);
+		$return_match = $this->getReturnMatch($email, $customer_id, $store_id);
 		$cutoff = $this->getRetentionCutoff();
 
-		$order_query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "order` WHERE " . $match . " AND `order_status_id` > '0' AND `date_added` >= '" . $this->db->escape($cutoff) . "'");
-		$return_query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "return` WHERE " . $match . " AND `date_added` >= '" . $this->db->escape($cutoff) . "'");
+		$order_query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "order` WHERE " . $order_match . " AND `order_status_id` > '0' AND `date_added` >= '" . $this->db->escape($cutoff) . "'");
+		$return_query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "return` WHERE " . $return_match . " AND `date_added` >= '" . $this->db->escape($cutoff) . "'");
 
 		return (int)$order_query->row['total'] + (int)$return_query->row['total'];
 	}
@@ -184,7 +199,7 @@ class Gdpr extends \Opencart\System\Engine\Model {
 	 *
 	 * $this->model_account_gdpr->eraseCustomerData($email, $customer_id);
 	 */
-	public function eraseCustomerData(string $email, int $customer_id = 0): void {
+	public function eraseCustomerData(string $email, int $customer_id = 0, ?int $store_id = null): void {
 		if ($customer_id) {
 			$this->db->query("DELETE FROM `" . DB_PREFIX . "cart` WHERE `customer_id` = '" . (int)$customer_id . "'");
 			$this->db->query("DELETE FROM `" . DB_PREFIX . "customer_online` WHERE `customer_id` = '" . (int)$customer_id . "'");
@@ -210,38 +225,70 @@ class Gdpr extends \Opencart\System\Engine\Model {
 		// Failed login attempts are stored by e-mail
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "customer_login` WHERE LCASE(`email`) = '" . $this->db->escape(oc_strtolower($email)) . "'");
 
-		$this->anonymiseRecords($email, $customer_id);
+		$this->anonymiseRecords($email, $customer_id, $store_id);
 	}
 
 	/**
 	 * Anonymise Records
 	 *
-	 * Orders and returns outside the GDPR limit (and missing orders) are
-	 * anonymised. Orders and returns inside the limit are kept for fraud checks,
-	 * chargebacks, refunds and tax, cut down to what is needed for that.
+	 * Two clocks. config_gdpr_limit is the fraud window, counted from today, and
+	 * it decides when loose personal data may go. config_gdpr_fiscal_limit is a
+	 * number of years after the calendar year of the order. The buyer's name and
+	 * address stay until 31 December of that year, because the invoice is
+	 * reprinted from those columns. A name is cleared only when both clocks are
+	 * finished. customer_id is cleared as soon as the record is touched, so a
+	 * later registration with the same e-mail does not inherit the invoice.
+	 * While the fiscal hold is open, custom fields stay too: a VAT number is
+	 * part of the invoice. store_id limits the wipe to the store of the request.
+	 * A fiscal limit of 0 keeps the single GDPR-limit clock.
 	 *
-	 * @param string $email       e-mail address of the GDPR request
-	 * @param int    $customer_id customer ID of the deleted account, 0 if none
+	 * @param string   $email       e-mail address of the GDPR request
+	 * @param int      $customer_id customer ID of the deleted account, 0 if none
+	 * @param int|null $store_id    store of the request, or null for every store
 	 *
 	 * @return void
 	 *
 	 * @example
 	 *
-	 * $this->model_account_gdpr->anonymiseRecords($email, $customer_id);
+	 * $this->model_account_gdpr->anonymiseRecords($email, $customer_id, $store_id);
 	 */
-	public function anonymiseRecords(string $email, int $customer_id = 0): void {
-		$match = $this->getSubjectMatch($email, $customer_id);
+	public function anonymiseRecords(string $email, int $customer_id = 0, ?int $store_id = null): void {
+		$order_match = $this->getOrderMatch($email, $customer_id, $store_id);
+		$return_match = $this->getReturnMatch($email, $customer_id, $store_id);
 		$cutoff = $this->db->escape($this->getRetentionCutoff());
+		$years = max(0, (int)$this->config->get('config_gdpr_fiscal_limit'));
 
-		// Anonymise orders that are no longer needed
-		$this->db->query("UPDATE `" . DB_PREFIX . "order` SET `customer_id` = '0', `firstname` = '', `lastname` = '', `email` = '', `telephone` = '', `custom_field` = '', `payment_address_id` = '0', `payment_firstname` = '', `payment_lastname` = '', `payment_company` = '', `payment_address_1` = '', `payment_address_2` = '', `payment_city` = '', `payment_postcode` = '', `payment_custom_field` = '', `shipping_address_id` = '0', `shipping_firstname` = '', `shipping_lastname` = '', `shipping_company` = '', `shipping_address_1` = '', `shipping_address_2` = '', `shipping_city` = '', `shipping_postcode` = '', `shipping_custom_field` = '', `comment` = '', `ip` = '', `forwarded_ip` = '', `user_agent` = '', `accept_language` = '' WHERE " . $match . " AND (`order_status_id` = '0' OR `date_added` < '" . $cutoff . "')");
+		$order_clear = "`customer_id` = '0', `firstname` = '', `lastname` = '', `email` = '', `telephone` = '', `custom_field` = '', `payment_address_id` = '0', `payment_firstname` = '', `payment_lastname` = '', `payment_company` = '', `payment_address_1` = '', `payment_address_2` = '', `payment_city` = '', `payment_postcode` = '', `payment_custom_field` = '', `shipping_address_id` = '0', `shipping_firstname` = '', `shipping_lastname` = '', `shipping_company` = '', `shipping_address_1` = '', `shipping_address_2` = '', `shipping_city` = '', `shipping_postcode` = '', `shipping_custom_field` = '', `comment` = '', `ip` = '', `forwarded_ip` = '', `user_agent` = '', `accept_language` = ''";
+		$return_clear = "`customer_id` = '0', `firstname` = '', `lastname` = '', `email` = '', `telephone` = '', `comment` = ''";
 
-		// Anonymise returns that are no longer needed
-		$this->db->query("UPDATE `" . DB_PREFIX . "return` SET `customer_id` = '0', `firstname` = '', `lastname` = '', `email` = '', `telephone` = '', `comment` = '' WHERE " . $match . " AND `date_added` < '" . $cutoff . "'");
+		// A missing order is not an invoice.
+		$this->db->query("UPDATE `" . DB_PREFIX . "order` SET " . $order_clear . " WHERE " . $order_match . " AND `order_status_id` = '0'");
 
-		// Minimise the orders and returns that are kept until the GDPR limit
-		$this->db->query("UPDATE `" . DB_PREFIX . "order` SET `customer_id` = '0', `telephone` = '', `custom_field` = '', `payment_address_id` = '0', `payment_custom_field` = '', `shipping_address_id` = '0', `shipping_custom_field` = '', `accept_language` = '' WHERE " . $match);
-		$this->db->query("UPDATE `" . DB_PREFIX . "return` SET `customer_id` = '0', `telephone` = '' WHERE " . $match);
+		if ($years < 1) {
+			$this->db->query("UPDATE `" . DB_PREFIX . "order` SET " . $order_clear . " WHERE " . $order_match . " AND `order_status_id` > '0' AND `date_added` < '" . $cutoff . "'");
+			$this->db->query("UPDATE `" . DB_PREFIX . "return` SET " . $return_clear . " WHERE " . $return_match . " AND `date_added` < '" . $cutoff . "'");
+
+			// Minimise what is still inside the fraud window. Custom fields go here
+			// because no fiscal hold was configured.
+			$this->db->query("UPDATE `" . DB_PREFIX . "order` SET `customer_id` = '0', `telephone` = '', `custom_field` = '', `payment_address_id` = '0', `payment_custom_field` = '', `shipping_address_id` = '0', `shipping_custom_field` = '', `accept_language` = '' WHERE " . $order_match . " AND `order_status_id` > '0'");
+			$this->db->query("UPDATE `" . DB_PREFIX . "return` SET `customer_id` = '0', `telephone` = '' WHERE " . $return_match);
+
+			return;
+		}
+
+		// 31 December of the order's calendar year, plus the configured years.
+		// An order placed in 2026 with 7 years is held through 31 December 2033.
+		$held = "STR_TO_DATE(CONCAT(YEAR(`date_added`) + " . $years . ", '-12-31'), '%Y-%m-%d') >= CURDATE()";
+
+		// Name and address go only when the fraud window and the fiscal year are both over.
+		$this->db->query("UPDATE `" . DB_PREFIX . "order` SET " . $order_clear . " WHERE " . $order_match . " AND `order_status_id` > '0' AND `date_added` < '" . $cutoff . "' AND NOT (" . $held . ")");
+		$this->db->query("UPDATE `" . DB_PREFIX . "return` SET " . $return_clear . " WHERE " . $return_match . " AND `date_added` < '" . $cutoff . "' AND NOT (" . $held . ")");
+
+		// Still needed for the invoice, or still inside the fraud window.
+		// Drop the login link and the fields that are not printed on the invoice.
+		// Leave custom fields: they can hold the VAT number.
+		$this->db->query("UPDATE `" . DB_PREFIX . "order` SET `customer_id` = '0', `telephone` = '', `payment_address_id` = '0', `shipping_address_id` = '0', `ip` = '', `forwarded_ip` = '', `user_agent` = '', `accept_language` = '' WHERE " . $order_match . " AND `order_status_id` > '0' AND (`date_added` >= '" . $cutoff . "' OR (" . $held . "))");
+		$this->db->query("UPDATE `" . DB_PREFIX . "return` SET `customer_id` = '0', `telephone` = '' WHERE " . $return_match . " AND (`date_added` >= '" . $cutoff . "' OR (" . $held . "))");
 	}
 
 	/**
@@ -260,6 +307,46 @@ class Gdpr extends \Opencart\System\Engine\Model {
 		}
 
 		return $sql . ")";
+	}
+
+	/**
+	 * Get Order Match
+	 *
+	 * @param string   $email
+	 * @param int      $customer_id
+	 * @param int|null $store_id
+	 *
+	 * @return string
+	 */
+	private function getOrderMatch(string $email, int $customer_id, ?int $store_id): string {
+		$sql = $this->getSubjectMatch($email, $customer_id);
+
+		if ($store_id !== null) {
+			$sql .= " AND `store_id` = '" . (int)$store_id . "'";
+		}
+
+		return $sql;
+	}
+
+	/**
+	 * Get Return Match
+	 *
+	 * Returns have no store of their own. A store limit follows the order.
+	 *
+	 * @param string   $email
+	 * @param int      $customer_id
+	 * @param int|null $store_id
+	 *
+	 * @return string
+	 */
+	private function getReturnMatch(string $email, int $customer_id, ?int $store_id): string {
+		$sql = $this->getSubjectMatch($email, $customer_id);
+
+		if ($store_id !== null) {
+			$sql .= " AND `order_id` IN (SELECT `order_id` FROM `" . DB_PREFIX . "order` WHERE `store_id` = '" . (int)$store_id . "')";
+		}
+
+		return $sql;
 	}
 
 	/**

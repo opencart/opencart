@@ -297,8 +297,9 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		$customer_info = $this->model_customer_customer->getCustomerByEmail($gdpr_info['email']);
 
 		$customer_id = $customer_info ? (int)$customer_info['customer_id'] : 0;
+		$store_id = (int)$gdpr_info['store_id'];
 
-		$retained = $this->model_customer_gdpr->getTotalRetainedRecords($gdpr_info['email'], $customer_id);
+		$retained = $this->model_customer_gdpr->getTotalRetainedRecords($gdpr_info['email'], $customer_id, $store_id);
 
 		// Status first so the customer e-mail can still greet the customer by name
 		$this->model_customer_gdpr->editStatus($gdpr_info['gdpr_id'], $retained ? 2 : 3);
@@ -307,7 +308,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			$this->model_customer_customer->deleteCustomer($customer_id);
 		}
 
-		$this->model_customer_gdpr->eraseCustomerData($gdpr_info['email'], $customer_id);
+		$this->model_customer_gdpr->eraseCustomerData($gdpr_info['email'], $customer_id, $store_id);
 	}
 
 	/**

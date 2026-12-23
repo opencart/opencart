@@ -22,7 +22,7 @@ class COD extends \Opencart\System\Engine\Model {
 			$status = false;
 		} elseif (!$this->cart->hasShipping()) {
 			$status = false;
-		} elseif (!$this->config->get('config_checkout_payment_address')) {
+		} elseif (empty($address['country_id'])) {
 			$status = true;
 		} elseif (!$this->config->get('payment_cod_geo_zone_id')) {
 			$status = true;

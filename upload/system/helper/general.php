@@ -15,6 +15,14 @@ function token($length = 32) {
 }
 
 /**
+ * The value to store for a token that is sent in a link. Someone who can read the database can not make the link from it.
+ * It has 40 characters, because the code columns are not longer. An empty token stays empty.
+ */
+function token_hash($token) {
+	return $token ? substr(hash('sha256', $token), 0, 40) : '';
+}
+
+/**
  * Backwards support for timing safe hash string comparisons
  * 
  * http://php.net/manual/en/function.hash-equals.php

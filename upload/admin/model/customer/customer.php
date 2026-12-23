@@ -51,7 +51,7 @@ class ModelCustomerCustomer extends Model {
 	}
 
 	public function editToken($customer_id, $token) {
-		$this->db->query("UPDATE " . DB_PREFIX . "customer SET token = '" . $this->db->escape($token) . "' WHERE customer_id = '" . (int)$customer_id . "'");
+		$this->db->query("UPDATE " . DB_PREFIX . "customer SET token = '" . $this->db->escape(token_hash($token)) . "' WHERE customer_id = '" . (int)$customer_id . "'");
 	}
 
 	public function deleteCustomer($customer_id) {

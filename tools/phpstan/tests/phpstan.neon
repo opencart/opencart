@@ -1,0 +1,10 @@
+includes:
+    - ../safe-sql.neon
+parameters:
+    level: 6
+    paths:
+        - ./
+    scanDirectories:
+        - ../../../upload/system/library/
+    ignoreErrors:
+        - '#^Constant [A-Z_]+ not found\.$#'

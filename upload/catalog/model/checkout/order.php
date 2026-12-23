@@ -897,7 +897,7 @@ class Order extends \Opencart\System\Engine\Model {
 					// Add commission if sale is linked to affiliate referral.
 					$this->load->model('account/transaction');
 
-					if (!$this->model_account_transaction->getTotalTransactionsByOrderId($order_id)) {
+					if (!$this->model_account_transaction->getTotalTransactionsByOrderId($order_id, (int)$order_info['affiliate_id'])) {
 						$this->model_account_transaction->addTransaction($order_info['affiliate_id'], $order_id, $this->language->get('text_order_id') . ' #' . $order_id, (float)$order_info['commission']);
 					}
 				}

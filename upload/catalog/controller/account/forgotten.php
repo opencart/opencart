@@ -171,7 +171,7 @@ class Forgotten extends \Opencart\System\Engine\Controller {
 		$json = [];
 
 		if (isset($this->request->get['email'])) {
-			$email = urldecode((string)$this->request->get['email']);
+			$email = (string)$this->request->get['email'];
 		} else {
 			$email = '';
 		}
@@ -259,6 +259,9 @@ class Forgotten extends \Opencart\System\Engine\Controller {
 
 			// Reset token
 			$this->model_account_customer->deleteTokenByCode($code);
+
+			// Login attempts
+			$this->model_account_customer->deleteLoginAttempts($customer_info['email']);
 
 			$json['redirect'] = $this->url->link('account/login', 'language=' . $this->config->get('config_language'), true);
 		}

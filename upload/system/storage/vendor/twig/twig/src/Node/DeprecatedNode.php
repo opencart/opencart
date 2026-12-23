@@ -14,7 +14,6 @@ namespace Twig\Node;
 use Twig\Attribute\YieldReady;
 use Twig\Compiler;
 use Twig\Node\Expression\AbstractExpression;
-use Twig\Node\Expression\ConstantExpression;
 
 /**
  * Represents a deprecated node.
@@ -22,7 +21,7 @@ use Twig\Node\Expression\ConstantExpression;
  * @author Yonel Ceruto <yonelceruto@gmail.com>
  */
 #[YieldReady]
-class DeprecatedNode extends Node
+class DeprecatedNode extends Node implements CoercesChildrenToStringInterface
 {
     public function __construct(AbstractExpression $expr, int $lineno)
     {
@@ -32,17 +31,6 @@ class DeprecatedNode extends Node
     public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this);
-
-        $expr = $this->getNode('expr');
-
-        if (!$expr instanceof ConstantExpression) {
-            $varName = $compiler->getVarName();
-            $compiler
-                ->write(\sprintf('$%s = ', $varName))
-                ->subcompile($expr)
-                ->raw(";\n")
-            ;
-        }
 
         $compiler->write('trigger_deprecation(');
         if ($this->hasNode('package')) {
@@ -56,18 +44,28 @@ class DeprecatedNode extends Node
         } else {
             $compiler->raw("''");
         }
-        $compiler->raw(', ');
+        $compiler
+            ->raw(', sprintf(')
+            ->string(\sprintf('%%s in "%%s" at line %d.', $this->getTemplateLine()))
+            ->raw(', ')
+            ->subcompile($this->getNode('expr'))
+            ->raw(', ')
+            ->string($this->getTemplateName())
+            ->raw("));\n")
+        ;
+    }
 
-        if ($expr instanceof ConstantExpression) {
-            $compiler->subcompile($expr);
-        } else {
-            $compiler->write(\sprintf('$%s', $varName));
+    public function getStringCoercedChildNames(): array
+    {
+        // the message is formatted by `sprintf()`, and `package` / `version` are typed `string` on trigger_deprecation()
+        $names = ['expr'];
+        if ($this->hasNode('package')) {
+            $names[] = 'package';
+        }
+        if ($this->hasNode('version')) {
+            $names[] = 'version';
         }
 
-        $compiler
-            ->raw('.')
-            ->string(\sprintf(' in "%s" at line %d.', $this->getTemplateName(), $this->getTemplateLine()))
-            ->raw(");\n")
-        ;
+        return $names;
     }
 }

@@ -24,7 +24,7 @@ use Twig\TwigTest;
  *
  * @author Jérôme Tamarelle <jerome@tamarelle.net>
  */
-final class AttributeExtension extends AbstractExtension
+class AttributeExtension extends AbstractExtension
 {
     private array $filters;
     private array $functions;
@@ -33,21 +33,50 @@ final class AttributeExtension extends AbstractExtension
     /**
      * Use a runtime class using PHP attributes to define filters, functions, and tests.
      *
-     * @param class-string $class
+     * Subclasses do not need to call this constructor: they read the attributes from their own class.
+     *
+     * @param class-string|null $class The class to read the attributes from, or null when the extension is extended
      */
-    public function __construct(private string $class)
+    public function __construct(private ?string $class = null)
     {
+        if (self::class === static::class && (null === $class || self::class === $class)) {
+            throw new \InvalidArgumentException(\sprintf('"%s" requires the name of a class with attributes.', self::class));
+        }
+
+        if (self::class !== static::class && null !== $class && static::class !== $class) {
+            throw new \InvalidArgumentException(\sprintf('Do not call the parent constructor when extending "%s", the attributes are read from the extension class itself.', self::class));
+        }
     }
 
     /**
      * @return class-string
      */
-    public function getClass(): string
+    final public function getClass(): string
     {
-        return $this->class;
+        return $this->class ?? static::class;
     }
 
-    public function getFilters(): array
+    final public function getTokenParsers(): array
+    {
+        return [];
+    }
+
+    final public function getNodeVisitors(): array
+    {
+        return [];
+    }
+
+    final public function getOperators(): array
+    {
+        return [[], []];
+    }
+
+    final public function getExpressionParsers(): array
+    {
+        return [];
+    }
+
+    final public function getFilters(): array
     {
         if (!isset($this->filters)) {
             $this->initFromAttributes();
@@ -56,7 +85,7 @@ final class AttributeExtension extends AbstractExtension
         return $this->filters;
     }
 
-    public function getFunctions(): array
+    final public function getFunctions(): array
     {
         if (!isset($this->functions)) {
             $this->initFromAttributes();
@@ -65,7 +94,7 @@ final class AttributeExtension extends AbstractExtension
         return $this->functions;
     }
 
-    public function getTests(): array
+    final public function getTests(): array
     {
         if (!isset($this->tests)) {
             $this->initFromAttributes();
@@ -74,7 +103,7 @@ final class AttributeExtension extends AbstractExtension
         return $this->tests;
     }
 
-    public function getLastModified(): int
+    final public function getLastModified(): int
     {
         return max(
             filemtime(__FILE__),
@@ -82,10 +111,17 @@ final class AttributeExtension extends AbstractExtension
         );
     }
 
+    /** @internal Implementing {@see GlobalsInterface} is not supported */
+    final protected function getGlobals(): array
+    {
+        return [];
+    }
+
     private function initFromAttributes(): void
     {
         $filters = $functions = $tests = [];
         $reflectionClass = new \ReflectionClass($this->getClass());
+
         foreach ($reflectionClass->getMethods() as $method) {
             foreach ($method->getAttributes(AsTwigFilter::class) as $reflectionAttribute) {
                 /** @var AsTwigFilter $attribute */
@@ -95,11 +131,13 @@ final class AttributeExtension extends AbstractExtension
                     'needs_context' => $attribute->needsContext ?? false,
                     'needs_environment' => $attribute->needsEnvironment ?? $this->needsEnvironment($method),
                     'needs_charset' => $attribute->needsCharset ?? false,
+                    'needs_is_sandboxed' => $attribute->needsIsSandboxed ?? false,
                     'is_variadic' => $method->isVariadic(),
                     'is_safe' => $attribute->isSafe,
                     'is_safe_callback' => $attribute->isSafeCallback,
                     'pre_escape' => $attribute->preEscape,
                     'preserves_safety' => $attribute->preservesSafety,
+                    'always_allowed_in_sandbox' => $attribute->alwaysAllowedInSandbox ?? false,
                     'deprecation_info' => $attribute->deprecationInfo,
                 ]);
 
@@ -118,9 +156,11 @@ final class AttributeExtension extends AbstractExtension
                     'needs_context' => $attribute->needsContext ?? false,
                     'needs_environment' => $attribute->needsEnvironment ?? $this->needsEnvironment($method),
                     'needs_charset' => $attribute->needsCharset ?? false,
+                    'needs_is_sandboxed' => $attribute->needsIsSandboxed ?? false,
                     'is_variadic' => $method->isVariadic(),
                     'is_safe' => $attribute->isSafe,
                     'is_safe_callback' => $attribute->isSafeCallback,
+                    'always_allowed_in_sandbox' => $attribute->alwaysAllowedInSandbox ?? false,
                     'deprecation_info' => $attribute->deprecationInfo,
                 ]);
 
@@ -139,7 +179,9 @@ final class AttributeExtension extends AbstractExtension
                     'needs_context' => $attribute->needsContext ?? false,
                     'needs_environment' => $attribute->needsEnvironment ?? $this->needsEnvironment($method),
                     'needs_charset' => $attribute->needsCharset ?? false,
+                    'needs_is_sandboxed' => $attribute->needsIsSandboxed ?? false,
                     'is_variadic' => $method->isVariadic(),
+                    'always_allowed_in_sandbox' => $attribute->alwaysAllowedInSandbox ?? false,
                     'deprecation_info' => $attribute->deprecationInfo,
                 ]);
 

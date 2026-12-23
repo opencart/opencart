@@ -30,6 +30,10 @@ class TextNode extends Node implements NodeOutputInterface
 
     public function compile(Compiler $compiler): void
     {
+        if ($this->hasAttribute('is_output_suppressed') && $this->getAttribute('is_output_suppressed')) {
+            return;
+        }
+
         $compiler->addDebugInfo($this);
 
         $compiler
@@ -37,5 +41,21 @@ class TextNode extends Node implements NodeOutputInterface
             ->string($this->getAttribute('data'))
             ->raw(";\n")
         ;
+    }
+
+    public function isBlank(): bool
+    {
+        if (ctype_space($this->getAttribute('data'))) {
+            return true;
+        }
+
+        if (str_contains((string) $this, \chr(0xEF).\chr(0xBB).\chr(0xBF))) {
+            $t = substr($this->getAttribute('data'), 3);
+            if ('' === $t || ctype_space($t)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

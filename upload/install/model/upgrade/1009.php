@@ -110,7 +110,7 @@ class ModelUpgrade1009 extends Model {
 			foreach ($lines as $line_id => $line) {
 				if (strpos($line, 'DB_PREFIX') !== false) {
 					$output .= $line . "\n\n";
-					$output .= 'define(\'OPENCART_SERVER\', \'http://www.opencart.com/\');' . "\n";
+					$output .= 'define(\'OPENCART_SERVER\', \'https://www.opencart.com/\');' . "\n";
 				} else {
 					$output .= $line;
 				}
@@ -159,6 +159,10 @@ class ModelUpgrade1009 extends Model {
 	
 				if (strpos($lines[$i], 'DIR_UPLOAD') !== false) {
 					$lines[$i] = 'define(\'DIR_UPLOAD\', DIR_STORAGE . \'upload/\');' . "\n";
+				}
+
+				if (strpos($lines[$i], 'OPENCART_SERVER') !== false) {
+					$lines[$i] = str_replace('\'http://www.opencart.com/\'', '\'https://www.opencart.com/\'', $lines[$i]);
 				}
 			}
 			

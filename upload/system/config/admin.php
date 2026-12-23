@@ -35,6 +35,7 @@ $_['response_header']   = [
 // Actions
 $_['action_pre_action'] = [
 	'startup/setting',
+	'startup/csp',
 	'startup/session',
 	'startup/language',
 	'startup/application',

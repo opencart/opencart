@@ -103,7 +103,7 @@
                         </div>
                       </div></td>
                     <td class="text-end"><input type="text" name="option_value[{{ option_value_row }}][sort_order]" value="{{ option_value.sort_order }}" placeholder="{{ entry_sort_order }}" class="form-control"/></td>
-                    <td class="text-end"><button type="button" onclick="$('#option-value-row-{{ option_value_row|escape('js') }}').remove();" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
+                    <td class="text-end"><button type="button" data-oc-toggle="remove" data-oc-target="#option-value-row-{{ option_value_row }}" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
                   </tr>
                   {% set option_value_row = option_value_row + 1 %}
                 {% endfor %}
@@ -111,7 +111,7 @@
               <tfoot>
                 <tr>
                   <td colspan="3"></td>
-                  <td class="text-end"><button type="button" onclick="addOptionValue();" data-bs-toggle="tooltip" title="{{ button_option_value_add }}" class="btn btn-primary"><i class="fa-solid fa-plus-circle"></i></button></td>
+                  <td class="text-end"><button type="button" id="button-option-value" data-bs-toggle="tooltip" title="{{ button_option_value_add }}" class="btn btn-primary"><i class="fa-solid fa-plus-circle"></i></button></td>
                 </tr>
               </tfoot>
             </table>
@@ -142,6 +142,8 @@ $('#input-type').trigger('change');
 
 var option_value_row = {{ option_value_row|escape('js') }};
 
+$('#button-option-value').on('click', addOptionValue);
+
 function addOptionValue() {
     html = '<tr id="option-value-row-' + option_value_row + '">';
     html += '  <td><input type="hidden" name="option_value[' + option_value_row + '][option_value_id]" value="" />';
@@ -162,7 +164,7 @@ function addOptionValue() {
     html += '    </div>';
     html += '  </div></td>';
     html += '  <td class="text-end"><input type="text" name="option_value[' + option_value_row + '][sort_order]" value="" placeholder="{{ entry_sort_order|escape('js') }}" class="form-control"/></td>';
-    html += '  <td class="text-end"><button type="button" onclick="$(\'#option-value-row-' + option_value_row + '\').remove();" data-bs-toggle="tooltip" title="{{ button_remove|escape('js') }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>';
+    html += '  <td class="text-end"><button type="button" data-oc-toggle="remove" data-oc-target="#option-value-row-' + option_value_row + '" data-bs-toggle="tooltip" title="{{ button_remove|escape('js') }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>';
     html += '</tr>';
 
     $('#option-value tbody').append(html);

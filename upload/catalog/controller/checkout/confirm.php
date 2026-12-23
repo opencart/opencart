@@ -228,7 +228,7 @@ class Confirm extends \Opencart\System\Engine\Controller {
 
 					$affiliate_info = $this->model_account_affiliate->getAffiliateByTracking($this->session->data['tracking']);
 
-					if ($affiliate_info) {
+					if ($affiliate_info && $affiliate_info['status']) {
 						$order_data['affiliate_id'] = $affiliate_info['customer_id'];
 						$order_data['commission'] = ($subtotal / 100) * $affiliate_info['commission'];
 						$order_data['tracking'] = $this->session->data['tracking'];

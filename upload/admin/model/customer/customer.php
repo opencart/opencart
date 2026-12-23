@@ -934,7 +934,8 @@ class Customer extends \Opencart\System\Engine\Model {
 	 *
 	 * Delete customer transactions by order records in the database.
 	 *
-	 * @param int $order_id primary key of the order record
+	 * @param int $order_id    primary key of the order record
+	 * @param int $customer_id optional, only delete transactions of this customer
 	 *
 	 * @return void
 	 *
@@ -944,8 +945,14 @@ class Customer extends \Opencart\System\Engine\Model {
 	 *
 	 * $this->model_customer_customer->deleteTransactionByOrderId($order_id);
 	 */
-	public function deleteTransactionsByOrderId(int $order_id): void {
-		$this->db->query("DELETE FROM `" . DB_PREFIX . "customer_transaction` WHERE `order_id` = '" . (int)$order_id . "'");
+	public function deleteTransactionsByOrderId(int $order_id, int $customer_id = 0): void {
+		$sql = "DELETE FROM `" . DB_PREFIX . "customer_transaction` WHERE `order_id` = '" . (int)$order_id . "'";
+
+		if ($customer_id) {
+			$sql .= " AND `customer_id` = '" . (int)$customer_id . "'";
+		}
+
+		$this->db->query($sql);
 	}
 
 	/**
@@ -1024,7 +1031,8 @@ class Customer extends \Opencart\System\Engine\Model {
 	 *
 	 * Get the total number of customer transactions by order records in the database.
 	 *
-	 * @param int $order_id primary key of the order record
+	 * @param int $order_id    primary key of the order record
+	 * @param int $customer_id optional, only count transactions of this customer
 	 *
 	 * @return int total number of transaction records that have order ID
 	 *
@@ -1034,8 +1042,14 @@ class Customer extends \Opencart\System\Engine\Model {
 	 *
 	 * $transaction_total = $this->model_customer_customer->getTotalTransactionsByOrderId($order_id);
 	 */
-	public function getTotalTransactionsByOrderId(int $order_id): int {
-		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "customer_transaction` WHERE `order_id` = '" . (int)$order_id . "'");
+	public function getTotalTransactionsByOrderId(int $order_id, int $customer_id = 0): int {
+		$sql = "SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "customer_transaction` WHERE `order_id` = '" . (int)$order_id . "'";
+
+		if ($customer_id) {
+			$sql .= " AND `customer_id` = '" . (int)$customer_id . "'";
+		}
+
+		$query = $this->db->query($sql);
 
 		return (int)$query->row['total'];
 	}

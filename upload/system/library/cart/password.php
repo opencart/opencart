@@ -71,6 +71,26 @@ class Password {
 		return $query;
 	}
 
+	/**
+	 * Empties the result of a query if the password is not the one the session was started with.
+	 */
+	public function session($query, $session, $key) {
+		if ($query->num_rows) {
+			$hash = hash('sha256', $query->row['password']);
+
+			// A session without a hash was started before this check and gets one
+			if (hash_equals($session->data[$key] ?? $hash, $hash)) {
+				$session->data[$key] = $hash;
+			} else {
+				$query->rows = array();
+				$query->row = array();
+				$query->num_rows = 0;
+			}
+		}
+
+		return $query;
+	}
+
 	private function verify($password, $row) {
 		if (password_get_info($row['password'])['algo']) {
 			$text = html_entity_decode($password, ENT_QUOTES, 'UTF-8');

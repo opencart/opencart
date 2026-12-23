@@ -54,6 +54,13 @@ class ControllerUserUser extends Controller {
 		if (($this->request->server['REQUEST_METHOD'] == 'POST') && $this->validateForm()) {
 			$this->model_user_user->editUser($this->request->get['user_id'], $this->request->post);
 
+			// Keep this session, all others end with the old password
+			if ($this->request->post['password'] && $this->request->get['user_id'] == $this->user->getId()) {
+				$user_info = $this->model_user_user->getUser($this->user->getId());
+
+				$this->session->data['user_hash'] = hash('sha256', $user_info['password']);
+			}
+
 			$this->session->data['success'] = $this->language->get('text_success');
 
 			$url = '';

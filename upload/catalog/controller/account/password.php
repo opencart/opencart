@@ -18,6 +18,11 @@ class ControllerAccountPassword extends Controller {
 
 			$this->model_account_customer->editPassword($this->customer->getEmail(), $this->request->post['password']);
 
+			// Keep this session, all others end with the old password
+			$customer_info = $this->model_account_customer->getCustomer($this->customer->getId());
+
+			$this->session->data['customer_hash'] = hash('sha256', $customer_info['password']);
+
 			$this->session->data['success'] = $this->language->get('text_success');
 
 			$this->response->redirect($this->url->link('account/account', '', true));

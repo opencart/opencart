@@ -17,6 +17,9 @@ class User {
 		if (isset($this->session->data['user_id'])) {
 			$user_query = $this->db->query("SELECT * FROM " . DB_PREFIX . "user WHERE user_id = '" . (int)$this->session->data['user_id'] . "' AND status = '1'");
 
+			// The session ends when the password was changed
+			$user_query = (new Password($this->db))->session($user_query, $this->session, 'user_hash');
+
 			if ($user_query->num_rows) {
 				$this->user_id = $user_query->row['user_id'];
 				$this->username = $user_query->row['username'];
@@ -35,6 +38,9 @@ class User {
 				}
 			} else {
 				$this->logout();
+
+				// The same as in common/logout
+				unset($this->session->data['user_token']);
 			}
 		}
 	}
@@ -46,6 +52,7 @@ class User {
 
 		if ($user_query->num_rows) {
 			$this->session->data['user_id'] = $user_query->row['user_id'];
+			$this->session->data['user_hash'] = hash('sha256', $user_query->row['password']);
 
 			$this->user_id = $user_query->row['user_id'];
 			$this->username = $user_query->row['username'];
@@ -69,6 +76,7 @@ class User {
 
 	public function logout() {
 		unset($this->session->data['user_id']);
+		unset($this->session->data['user_hash']);
 
 		$this->user_id = '';
 		$this->username = '';

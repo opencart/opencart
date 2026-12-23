@@ -17,6 +17,13 @@ class ControllerCommonProfile extends Controller {
 
 			$this->model_user_user->editUser($this->user->getId(), $user_data);
 
+			// Keep this session, all others end with the old password
+			if ($user_data['password']) {
+				$user_info = $this->model_user_user->getUser($this->user->getId());
+
+				$this->session->data['user_hash'] = hash('sha256', $user_info['password']);
+			}
+
 			$this->session->data['success'] = $this->language->get('text_success');
 
 			$this->response->redirect($this->url->link('common/profile', 'user_token=' . $this->session->data['user_token'], true));

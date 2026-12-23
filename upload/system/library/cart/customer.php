@@ -24,6 +24,9 @@ class Customer {
 		if (isset($this->session->data['customer_id'])) {
 			$customer_query = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer WHERE customer_id = '" . (int)$this->session->data['customer_id'] . "' AND status = '1'");
 
+			// The session ends when the password was changed
+			$customer_query = (new Password($this->db))->session($customer_query, $this->session, 'customer_hash');
+
 			if ($customer_query->num_rows) {
 				$this->customer_id = $customer_query->row['customer_id'];
 				$this->firstname = $customer_query->row['firstname'];
@@ -43,6 +46,19 @@ class Customer {
 				}
 			} else {
 				$this->logout();
+
+				// As in account/logout, a checkout must not go on with this data. The order ID stays, a payment that is under way still needs it
+				unset($this->session->data['shipping_address']);
+				unset($this->session->data['shipping_method']);
+				unset($this->session->data['shipping_methods']);
+				unset($this->session->data['payment_address']);
+				unset($this->session->data['payment_method']);
+				unset($this->session->data['payment_methods']);
+				unset($this->session->data['comment']);
+				unset($this->session->data['coupon']);
+				unset($this->session->data['reward']);
+				unset($this->session->data['voucher']);
+				unset($this->session->data['vouchers']);
 			}
 		}
 	}
@@ -59,6 +75,7 @@ class Customer {
 
 		if ($customer_query->num_rows) {
 			$this->session->data['customer_id'] = $customer_query->row['customer_id'];
+			$this->session->data['customer_hash'] = hash('sha256', $customer_query->row['password']);
 
 			$this->customer_id = $customer_query->row['customer_id'];
 			$this->firstname = $customer_query->row['firstname'];
@@ -79,6 +96,7 @@ class Customer {
 
 	public function logout() {
 		unset($this->session->data['customer_id']);
+		unset($this->session->data['customer_hash']);
 
 		$this->customer_id = '';
 		$this->firstname = '';

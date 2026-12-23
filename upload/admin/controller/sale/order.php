@@ -1008,7 +1008,7 @@ class Order extends \Opencart\System\Engine\Controller {
 		}
 
 		if (!empty($order_info)) {
-			$data['commission_total'] = $this->model_customer_customer->getTotalTransactionsByOrderId($order_id);
+			$data['commission_total'] = $this->model_customer_customer->getTotalTransactionsByOrderId($order_id, (int)$order_info['affiliate_id']);
 		} else {
 			$data['commission_total'] = '';
 		}
@@ -2004,7 +2004,7 @@ class Order extends \Opencart\System\Engine\Controller {
 			}
 
 			// Total Transactions
-			$affiliate_total = $this->model_customer_customer->getTotalTransactionsByOrderId($order_id);
+			$affiliate_total = $this->model_customer_customer->getTotalTransactionsByOrderId($order_id, (int)$order_info['affiliate_id']);
 
 			if ($affiliate_total) {
 				$json['error'] = $this->language->get('error_commission_add');
@@ -2056,7 +2056,7 @@ class Order extends \Opencart\System\Engine\Controller {
 			// Customer
 			$this->load->model('customer/customer');
 
-			$this->model_customer_customer->deleteTransactionsByOrderId($order_id);
+			$this->model_customer_customer->deleteTransactionsByOrderId($order_id, (int)$order_info['affiliate_id']);
 
 			$json['success'] = $this->language->get('text_commission_remove');
 		}

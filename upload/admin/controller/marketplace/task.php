@@ -237,12 +237,17 @@ class Task extends \Opencart\System\Engine\Controller {
 
 			try {
 				$output = $this->load->controller($task['action'], $task['args']);
-			} catch (\Exception $e) {
+			} catch (\Throwable $e) {
 				$output = $e;
 			}
 
-			if ($output instanceof \Exception) {
+			if ($output instanceof \Throwable) {
 				$output = ['error' => $output->getMessage() . ' in ' . $output->getFile() . ' on line ' . $output->getLine()];
+			}
+
+			// A task that keeps the status processing blocks the queue
+			if (!isset($output['error']) && !isset($output['success'])) {
+				$output = ['error' => 'Error: Task ' . $task['action'] . ' did not return a result!'];
 			}
 
 			// If task does not exist

@@ -96,23 +96,26 @@ class Activity extends \Opencart\System\Engine\Controller {
 
 		$results = $this->model_extension_opencart_report_activity->getActivities();
 
+		$find = [
+			'customer_id=',
+			'order_id=',
+			'return_id='
+		];
+
+		$replace = [
+			$this->url->link('customer/customer.form', 'user_token=' . $this->session->data['user_token'] . '&customer_id='),
+			$this->url->link('sale/order.info', 'user_token=' . $this->session->data['user_token'] . '&order_id='),
+			$this->url->link('sale/returns.form', 'user_token=' . $this->session->data['user_token'] . '&return_id=')
+		];
+
+		// The links are part of the language strings, so that the template only has to escape the data in them
+		foreach ($this->language->all('text_activity') as $key => $value) {
+			$this->language->set('text_activity_' . $key, str_replace($find, str_replace('%', '%%', $replace), $value));
+		}
+
 		foreach ($results as $result) {
-			$comment = vsprintf($this->language->get('text_activity_' . $result['key']), json_decode($result['data'], true));
-
-			$find = [
-				'customer_id=',
-				'order_id=',
-				'return_id='
-			];
-
-			$replace = [
-				$this->url->link('customer/customer.form', 'user_token=' . $this->session->data['user_token'] . '&customer_id='),
-				$this->url->link('sale/order.info', 'user_token=' . $this->session->data['user_token'] . '&order_id='),
-				$this->url->link('sale/returns.form', 'user_token=' . $this->session->data['user_token'] . '&return_id=')
-			];
-
 			$data['activities'][] = [
-				'comment'    => str_replace($find, $replace, $comment),
+				'comment'    => vsprintf($this->language->get('text_activity_' . $result['key']), json_decode($result['data'], true)),
 				'date_added' => date($this->language->get('datetime_format'), strtotime($result['date_added']))
 			];
 		}

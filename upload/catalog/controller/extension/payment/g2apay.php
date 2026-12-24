@@ -121,30 +121,7 @@ class ControllerExtensionPaymentG2APay extends Controller {
 	}
 
 	public function success() {
-		$order_id = $this->session->data['order_id'];
-
-		if (isset($this->request->post['transaction_id'])) {
-			$g2apay_transaction_id = $this->request->post['transaction_id'];
-		} elseif (isset($this->request->get['transaction_id'])) {
-			$g2apay_transaction_id = $this->request->get['transaction_id'];
-		} else {
-			$g2apay_transaction_id = '';
-		}
-
-		$this->load->model('checkout/order');
-
-		$order_info = $this->model_checkout_order->getOrder($order_id);
-
-		if ($order_info) {
-			$this->load->model('extension/payment/g2apay');
-
-			$g2apay_order_info = $this->model_extension_payment_g2apay->getG2aOrder($order_id);
-
-			$this->model_extension_payment_g2apay->updateOrder($g2apay_order_info['g2apay_order_id'], $g2apay_transaction_id, 'payment', $order_info);
-
-			$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_g2apay_order_status_id'));
-		}
-
+		// The order gets its status and its transaction from the signed message to ipn()
 		$this->response->redirect($this->url->link('checkout/success'));
 	}
 
@@ -152,13 +129,19 @@ class ControllerExtensionPaymentG2APay extends Controller {
 		$this->load->model('extension/payment/g2apay');
 		$this->model_extension_payment_g2apay->logger('ipn');
 
-		if (isset($this->request->get['token']) && hash_equals($this->config->get('payment_g2apay_secret_token'), $this->request->get['token'])) {
+		if ($this->config->get('payment_g2apay_secret_token') && $this->config->get('payment_g2apay_secret') && isset($this->request->get['token']) && hash_equals($this->config->get('payment_g2apay_secret_token'), (string)$this->request->get['token'])) {
 			$this->model_extension_payment_g2apay->logger('token success');
 
-			if (isset($this->request->post['userOrderId'])) {
-				$g2apay_order = $this->model_extension_payment_g2apay->getG2aOrder($this->request->post['userOrderId']);
+			if (isset($this->request->post['userOrderId']) && isset($this->request->post['transactionId']) && isset($this->request->post['amount']) && isset($this->request->post['currency'])) {
+				$this->load->model('checkout/order');
 
-				$string = $g2apay_order['g2apay_transaction_id'] . $g2apay_order['order_id'] . round($g2apay_order['total'], 2) . html_entity_decode($this->config->get('payment_g2apay_secret'));
+				$order_info = $this->model_checkout_order->getOrder($this->request->post['userOrderId']);
+
+				if (!$order_info || $order_info['payment_code'] != 'g2apay') {
+					return;
+				}
+
+				$string = $this->request->post['transactionId'] . $this->request->post['userOrderId'] . $this->request->post['amount'] . html_entity_decode($this->config->get('payment_g2apay_secret'));
 				$hash = hash('sha256', $string);
 				if (!hash_equals((string)$hash, (string)$this->request->post['hash'])) {
 					$this->model_extension_payment_g2apay->logger('Hashes do not match, possible tampering!');
@@ -167,6 +150,18 @@ class ControllerExtensionPaymentG2APay extends Controller {
 
 				switch ($this->request->post['status']) {
 					case 'complete':
+						// The form has the total with a comma for the thousands, and it is not converted to the currency of the order
+						if ((float)str_replace(',', '', $this->request->post['amount']) != round($order_info['total'], 2) || $this->request->post['currency'] != $order_info['currency_code']) {
+							$this->model_extension_payment_g2apay->logger('Amount or currency are not those of the order!');
+							return;
+						}
+
+						$g2apay_order = $this->model_extension_payment_g2apay->getG2aOrder($order_info['order_id']);
+
+						if ($g2apay_order && $g2apay_order['g2apay_transaction_id'] != $this->request->post['transactionId']) {
+							$this->model_extension_payment_g2apay->updateOrder($g2apay_order['g2apay_order_id'], $this->request->post['transactionId'], 'payment', $order_info);
+						}
+
 						$order_status_id = $this->config->get('payment_g2apay_complete_status_id');
 						break;
 					case 'rejected':
@@ -181,10 +176,11 @@ class ControllerExtensionPaymentG2APay extends Controller {
 					case 'refunded':
 						$order_status_id = $this->config->get('payment_g2apay_refunded_status_id');
 						break;
+					default:
+						return;
 				}
 
-				$this->load->model('checkout/order');
-				$this->model_checkout_order->addOrderHistory($this->request->post['userOrderId'], $order_status_id);
+				$this->model_checkout_order->addOrderHistory($order_info['order_id'], $order_status_id);
 			}
 		}
 	}

@@ -82,7 +82,19 @@ class ControllerExtensionPaymentTwoCheckout extends Controller {
 	public function callback() {
 		$this->load->model('checkout/order');
 
-		$order_info = $this->model_checkout_order->getOrder($this->request->post['cart_order_id']);
+		if (isset($this->request->post['cart_order_id'])) {
+			$order_id = $this->request->post['cart_order_id'];
+		} else {
+			$order_id = 0;
+		}
+
+		$order_info = $this->model_checkout_order->getOrder($order_id);
+
+		if (!$order_info || $order_info['payment_code'] != 'twocheckout' || !$this->config->get('payment_twocheckout_secret')) {
+			echo 'The response from 2checkout.com can\'t be parsed. Contact site administrator, please!';
+
+			return;
+		}
 
 		if (!$this->config->get('payment_twocheckout_test')) {
 			$order_number = $this->request->post['order_number'];
@@ -90,11 +102,15 @@ class ControllerExtensionPaymentTwoCheckout extends Controller {
 			$order_number = '1';
 		}
 
-		if (strtoupper(md5($this->config->get('payment_twocheckout_secret') . $this->config->get('payment_twocheckout_account') . $order_number . $this->request->post['total'])) == $this->request->post['key']) {
-			if ($this->currency->format($order_info['total'], $order_info['currency_code'], $order_info['currency_value'], false) == $this->request->post['total']) {
-				$this->model_checkout_order->addOrderHistory($this->request->post['cart_order_id'], $this->config->get('payment_twocheckout_order_status_id'));
-			} else {
-				$this->model_checkout_order->addOrderHistory($this->request->post['cart_order_id'], $this->config->get('config_order_status_id'));// Ugh. Some one've faked the sum. What should we do? Probably drop a mail to the shop owner?
+		if (hash_equals(strtoupper(md5(html_entity_decode($this->config->get('payment_twocheckout_secret'), ENT_QUOTES, 'UTF-8') . $this->config->get('payment_twocheckout_account') . $order_number . $this->request->post['total'])), (string)$this->request->post['key'])) {
+			if (!$this->config->get('payment_twocheckout_test') && !preg_match('/^[0-9]{10,}$/D', (string)$order_number)) {
+				if (!$order_info['order_status_id']) {
+					$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('config_order_status_id'), 'The payment could not be verified, because its order number is not the one of a real sale. Check the payment in your 2Checkout account.');
+				}
+			} elseif ($this->currency->format($order_info['total'], $order_info['currency_code'], $order_info['currency_value'], false) == (float)$this->request->post['total'] && (empty($this->request->post['currency_code']) || $this->request->post['currency_code'] == $order_info['currency_code'])) {
+				$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_twocheckout_order_status_id'));
+			} elseif (!$order_info['order_status_id']) {
+				$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('config_order_status_id'), 'The amount or the currency of the payment is not the one of the order. Check the payment in your 2Checkout account.');
 			}
 
 			// We can't use $this->response->redirect() here, because of 2CO behavior. It fetches this page

@@ -81,18 +81,27 @@ class ControllerExtensionPaymentPaypoint extends Controller {
 
 		$order_info = $this->model_checkout_order->getOrder($order_id);
 
-		// Validate the request is from PayPoint
-		if ($this->config->get('payment_paypoint_password')) {
-			if (!empty($this->request->get['hash'])) {
-				$status = ($this->request->get['hash'] == md5(str_replace('hash=' . $this->request->get['hash'], '', htmlspecialchars_decode($this->request->server['REQUEST_URI'], ENT_COMPAT)) . $this->config->get('payment_paypoint_password')));
-			} else {
-				$status = false;
-			}
+		$uri = htmlspecialchars_decode($this->request->server['REQUEST_URI'], ENT_COMPAT);
+
+		// Validate the request is from PayPoint. The hash is made from the address without the hash, which is in the address once.
+		if ($this->config->get('payment_paypoint_password') && !empty($this->request->get['hash']) && substr_count($uri, 'hash=' . $this->request->get['hash']) == 1) {
+			$status = hash_equals(md5(str_replace('hash=' . $this->request->get['hash'], '', $uri) . $this->config->get('payment_paypoint_password')), (string)$this->request->get['hash']);
 		} else {
-			$status = true;
+			$status = false;
 		}
 
-		if ($order_info) {
+		if ($order_info && $order_info['payment_code'] == 'paypoint' && $this->config->get('payment_paypoint_merchant')) {
+			// PayPoint sends the currency only if it is not GBP
+			$currency = isset($this->request->get['currency']) ? $this->request->get['currency'] : 'GBP';
+
+			if (!isset($this->request->get['amount']) || (float)$this->request->get['amount'] != $this->currency->format($order_info['total'], $order_info['currency_code'], $order_info['currency_value'], false) || $currency != $order_info['currency_code']) {
+				$status = false;
+			}
+
+			if ($this->config->get('payment_paypoint_test') == 'live' && isset($this->request->get['test_status']) && in_array($this->request->get['test_status'], array('true', 'false'))) {
+				$status = false;
+			}
+
 			$this->load->language('extension/payment/paypoint');
 
 			$data['title'] = sprintf($this->language->get('heading_title'), $this->config->get('config_name'));
@@ -111,7 +120,7 @@ class ControllerExtensionPaymentPaypoint extends Controller {
 			$data['text_success_wait'] = sprintf($this->language->get('text_success_wait'), $this->url->link('checkout/success'));
 			$data['text_failure_wait'] = sprintf($this->language->get('text_failure_wait'), $this->url->link('checkout/cart'));
 
-			if (isset($this->request->get['code']) && $this->request->get['code'] == 'A' && $status) {
+			if (isset($this->request->get['code']) && $this->request->get['code'] == 'A' && ($status || !$this->config->get('payment_paypoint_password'))) {
 				$message = '';
 
 				if (isset($this->request->get['code'])) {
@@ -136,7 +145,11 @@ class ControllerExtensionPaymentPaypoint extends Controller {
 
 				$this->load->model('checkout/order');
 
-				$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_paypoint_order_status_id'), $message, false);
+				if ($status) {
+					$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_paypoint_order_status_id'), $message, false);
+				} elseif (!$order_info['order_status_id']) {
+					$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('config_order_status_id'), 'The payment could not be verified, because no digest key is set for PayPoint. Check the payment in your PayPoint account.');
+				}
 
 				$data['continue'] = $this->url->link('checkout/success');
 
@@ -149,6 +162,10 @@ class ControllerExtensionPaymentPaypoint extends Controller {
 
 				$this->response->setOutput($this->load->view('extension/payment/paypoint_success', $data));
 			} else {
+				if (isset($this->request->get['code']) && $this->request->get['code'] == 'A') {
+					$this->log->write('PayPoint: the signature, the amount, the currency or the test state of a payment does not match order ' . $order_info['order_id'] . '. Verify Manually. Current order state: ' . $order_info['order_status_id']);
+				}
+
 				$data['continue'] = $this->url->link('checkout/cart');
 
 				$data['column_left'] = $this->load->controller('common/column_left');

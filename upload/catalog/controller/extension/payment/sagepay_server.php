@@ -337,9 +337,37 @@ class ControllerExtensionPaymentSagepayServer extends Controller {
 			$str_bank_auth_code = '';
 		}
 
+		if (isset($this->request->post['FraudResponse'])) {
+			$str_fraud_response = $this->request->post['FraudResponse'];
+		} else {
+			$str_fraud_response = '';
+		}
+
+		if (isset($this->request->post['ACSTransID'])) {
+			$str_acs_trans_id = $this->request->post['ACSTransID'];
+		} else {
+			$str_acs_trans_id = '';
+		}
+
+		if (isset($this->request->post['DSTransID'])) {
+			$str_ds_trans_id = $this->request->post['DSTransID'];
+		} else {
+			$str_ds_trans_id = '';
+		}
+
+		if (isset($this->request->post['SchemeTraceID'])) {
+			$str_scheme_trace_id = $this->request->post['SchemeTraceID'];
+		} else {
+			$str_scheme_trace_id = '';
+		}
+
 		$order_info = $this->model_checkout_order->getOrder($order_id);
 
-		$transaction_info = $this->model_extension_payment_sagepay_server->getOrder($order_id);
+		if ($order_info && $order_info['payment_code'] == 'sagepay_server' && $this->config->get('payment_sagepay_server_vendor')) {
+			$transaction_info = $this->model_extension_payment_sagepay_server->getOrder($order_id);
+		} else {
+			$transaction_info = false;
+		}
 
 		$this->model_extension_payment_sagepay_server->logger('$order_id', $order_id);
 		$this->model_extension_payment_sagepay_server->logger('$order_info', $order_info);
@@ -367,16 +395,15 @@ class ControllerExtensionPaymentSagepayServer extends Controller {
 		 * * component that is included to create our own signature to compare with **
 		 * * the contents of the VPSSignature field in the POST.  Check the Sage Pay Server protocol **
 		 * * if you need clarification on this process * */
-		$str_message = $str_vps_tx_id . $vendor_tx_code . $str_status . $str_tx_auth_no . $this->config->get('payment_sagepay_server_vendor') . urldecode($str_avs_cv2) . $str_security_key
+		$str_message = $str_vps_tx_id . $vendor_tx_code . $str_status . $str_tx_auth_no . strtolower($this->config->get('payment_sagepay_server_vendor')) . urldecode((string)$str_avs_cv2) . $str_security_key
 				. $str_address_result . $str_postcode_result . $str_cv2_result . $str_gift_aid . $str_3d_secure_status . $str_cavv
-				. $str_address_status . $str_payer_status . $str_card_type . $str_last_4_digits . $str_decline_code . $str_expiry_date . $str_bank_auth_code;
+				. $str_address_status . $str_payer_status . $str_card_type . $str_last_4_digits . $str_decline_code . $str_expiry_date . $str_fraud_response . $str_bank_auth_code
+				. $str_acs_trans_id . $str_ds_trans_id . $str_scheme_trace_id;
 
 		$str_my_signature = strtoupper(md5($str_message));
 
 		/** We can now compare our MD5 Hash signature with that from Sage Pay Server * */
-		if (!hash_equals((string)$str_my_signature, (string)$str_vps_signature)) {
-			$this->model_extension_payment_sagepay_server->deleteOrder($order_id);
-
+		if (!$str_security_key || !hash_equals((string)$str_my_signature, (string)$str_vps_signature)) {
 			echo "Status=INVALID" . $end_ln;
 			echo "StatusDetail= Cannot match the MD5 Hash. Order might be tampered with." . $end_ln;
 			echo "RedirectURL=" . $error_page . $end_ln;
@@ -496,7 +523,7 @@ class ControllerExtensionPaymentSagepayServer extends Controller {
 	}
 
 	public function cron() {
-		if (isset($this->request->get['token']) && hash_equals($this->config->get('payment_sagepay_server_cron_job_token'), $this->request->get['token'])) {
+		if ($this->config->get('payment_sagepay_server_cron_job_token') && isset($this->request->get['token']) && hash_equals($this->config->get('payment_sagepay_server_cron_job_token'), (string)$this->request->get['token'])) {
 			$this->load->model('extension/payment/sagepay_server');
 
 			$orders = $this->model_extension_payment_sagepay_server->cronPayment();

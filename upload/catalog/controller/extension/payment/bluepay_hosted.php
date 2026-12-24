@@ -70,16 +70,25 @@ class ControllerExtensionPaymentBluePayHosted extends Controller {
 		if (isset($this->session->data['order_id']) && $this->config->get('payment_bluepay_hosted_status')) {
 			$order_info = $this->model_checkout_order->getOrder($this->session->data['order_id']);
 
+			if (!$order_info || $order_info['payment_code'] != 'bluepay_hosted') {
+				$this->response->redirect($this->url->link('checkout/checkout', '', true));
+			}
+
 			if ($response_data['Result'] == 'APPROVED') {
-				$bluepay_hosted_order_id = $this->model_extension_payment_bluepay_hosted->addOrder($order_info, $response_data);
+				// BluePay does not sign this answer, so the owner of the store has to check the payment
+				if (!$order_info['order_status_id'] && !empty($response_data['RRNO'])) {
+					$bluepay_hosted_order_id = $this->model_extension_payment_bluepay_hosted->addOrder($order_info, $response_data);
 
-				if ($this->config->get('payment_bluepay_hosted_transaction') == 'SALE') {
-					$this->model_extension_payment_bluepay_hosted->addTransaction($bluepay_hosted_order_id, 'payment', $order_info);
-				} else {
-					$this->model_extension_payment_bluepay_hosted->addTransaction($bluepay_hosted_order_id, 'auth', $order_info);
+					if ($this->config->get('payment_bluepay_hosted_transaction') == 'SALE') {
+						$this->model_extension_payment_bluepay_hosted->addTransaction($bluepay_hosted_order_id, 'payment', $order_info);
+					} else {
+						$this->model_extension_payment_bluepay_hosted->addTransaction($bluepay_hosted_order_id, 'auth', $order_info);
+					}
+
+					$this->model_checkout_order->addOrderHistory($this->session->data['order_id'], $this->config->get('config_order_status_id'), 'The payment could not be verified. Check order number, amount and result of transaction ' . $response_data['RRNO'] . ' in your BluePay account.');
+				} elseif (!$order_info['order_status_id']) {
+					$this->log->write('BluePay Hosted Form: an approved payment for order ' . $order_info['order_id'] . ' has no transaction number. Check the payment in your BluePay account.');
 				}
-
-				$this->model_checkout_order->addOrderHistory($this->session->data['order_id'], $this->config->get('payment_bluepay_hosted_order_status_id'));
 
 				$this->response->redirect($this->url->link('checkout/success', '', true));
 			} else {

@@ -94,7 +94,7 @@ class ControllerExtensionPaymentFirstdata extends Controller {
 			$this->model_extension_payment_firstdata->logger(print_r($this->request->post, 1));
 		}
 
-		if (isset($this->request->post['txntype']) && isset($this->request->post['notification_hash']) && isset($this->request->post['oid'])) {
+		if ($this->config->get('payment_firstdata_secret') && isset($this->request->post['txntype']) && isset($this->request->post['notification_hash']) && isset($this->request->post['oid'])) {
 			$local_hash = $this->model_extension_payment_firstdata->responseHash($this->request->post['chargetotal'], $this->request->post['currency'], $this->request->post['txndatetime'], $this->request->post['approval_code']);
 
 			if (hash_equals((string)$local_hash, (string)$this->request->post['notification_hash'])) {
@@ -103,6 +103,28 @@ class ControllerExtensionPaymentFirstdata extends Controller {
 				$order_id = str_replace("CON-","",$order_id_parts[0]);
 
 				$order_info = $this->model_checkout_order->getOrder($order_id);
+
+				if (!$order_info || $order_info['payment_code'] != 'firstdata') {
+					return;
+				}
+
+				$totals = array($this->currency->format($order_info['total'], $order_info['currency_code'], $order_info['currency_value'], false));
+
+				// The administration captures or voids the amount that was authorized. The order can have another total since then.
+				if ($this->request->post['txntype'] == 'postauth' || $this->request->post['txntype'] == 'void') {
+					$fd_order = $this->model_extension_payment_firstdata->getOrder($order_id);
+
+					if ($fd_order) {
+						$totals[] = (float)$fd_order['total'];
+					}
+				}
+
+				// A message about another amount or another currency does not belong to this order
+				if (!in_array((float)str_replace(',', '.', $this->request->post['chargetotal']), $totals) || (int)$this->request->post['currency'] !== $this->model_extension_payment_firstdata->mapCurrency($order_info['currency_code'])) {
+					$this->model_extension_payment_firstdata->logger('Amount or currency are not those of order ' . $order_info['order_id']);
+
+					return;
+				}
 
 				if ($this->request->post['txntype'] == 'preauth' || $this->request->post['txntype'] == 'sale') {
 					if (isset($this->request->post['approval_code'])) {
@@ -211,7 +233,8 @@ class ControllerExtensionPaymentFirstdata extends Controller {
 				}
 
 				if ($this->request->post['txntype'] == 'postauth') {
-					if ($this->request->post['status'] == 'APPROVED') {
+					// The approval code must report an approved capture, too
+					if ($this->request->post['status'] == 'APPROVED' && substr((string)$this->request->post['approval_code'], 0, 1) == 'Y') {
 						$fd_order = $this->model_extension_payment_firstdata->getOrder($order_id);
 
 						$this->model_extension_payment_firstdata->updateCaptureStatus($order_id, 1);
@@ -222,7 +245,7 @@ class ControllerExtensionPaymentFirstdata extends Controller {
 					}
 				}
 			} else {
-				$this->model_extension_payment_firstdata->logger('Hash does not match! Received: ' . $this->request->post['notification_hash'] . ', calculated: ' . $local_hash);
+				$this->model_extension_payment_firstdata->logger('Hash does not match! Received: ' . $this->request->post['notification_hash']);
 			}
 		} else {
 			$this->model_extension_payment_firstdata->logger('Data is missing from request . ');

@@ -55,7 +55,7 @@ class ControllerExtensionPaymentLaybuy extends Controller {
 				$data['MONTHS']       = (int)$this->request->post['MONTHS'];
 				$data['MIND']         = ((int)$this->config->get('payment_laybuy_min_deposit')) ? (int)$this->config->get('payment_laybuy_min_deposit') : 20;
 				$data['MAXD']         = ((int)$this->config->get('payment_laybuy_max_deposit')) ? (int)$this->config->get('payment_laybuy_max_deposit') : 50;
-				$data['CUSTOM']       = $order_info['order_id'] . ':' . md5($this->config->get('payment_laybuy_token'));
+				$data['CUSTOM']       = $order_info['order_id'] . ':' . substr(hash_hmac('sha256', $order_info['order_id'], $this->config->get('payment_laybuy_token')), 0, 32);
 				$data['EMAIL']        = $order_info['email'];
 
 				$data_string = '';
@@ -127,18 +127,16 @@ class ControllerExtensionPaymentLaybuy extends Controller {
 
 			$order_id = $custom[0];
 
-			$token = $custom[1];
+			$token = isset($custom[1]) ? $custom[1] : '';
 
 			$this->model_extension_payment_laybuy->log('Received Token: ' . $token);
 
-			$this->model_extension_payment_laybuy->log('Actual Token: ' . md5($this->config->get('payment_laybuy_token')));
-
-			if (hash_equals(md5($this->config->get('payment_laybuy_token')), $token)) {
+			if ($this->config->get('payment_laybuy_token') && hash_equals(substr(hash_hmac('sha256', $order_id, $this->config->get('payment_laybuy_token')), 0, 32), $token)) {
 				$this->model_extension_payment_laybuy->log('Order ID: ' . $order_id);
 
 				$order_info = $this->model_checkout_order->getOrder($order_id);
 
-				if ($order_info) {
+				if ($order_info && $order_info['payment_code'] == 'laybuy' && (float)$this->request->post['AMOUNT'] == round(floatval($order_info['total']), 2, PHP_ROUND_HALF_DOWN) && $this->request->post['CURRENCY'] == $order_info['currency_code']) {
 					$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_laybuy_order_status_id_pending'));
 
 					$transaction_report = $this->model_extension_payment_laybuy->prepareTransactionReport($this->request->post);
@@ -196,25 +194,21 @@ class ControllerExtensionPaymentLaybuy extends Controller {
 
 				$order_id = $custom[0];
 
-				$token = $custom[1];
+				$token = isset($custom[1]) ? $custom[1] : '';
 
 				$this->model_extension_payment_laybuy->log('Received Token: ' . $token);
 
-				$this->model_extension_payment_laybuy->log('Actual Token: ' . md5($this->config->get('payment_laybuy_token')));
-
-				if (hash_equals(md5($this->config->get('payment_laybuy_token')), $token)) {
+				if ($this->config->get('payment_laybuy_token') && hash_equals(substr(hash_hmac('sha256', $order_id, $this->config->get('payment_laybuy_token')), 0, 32), $token)) {
 					$this->model_extension_payment_laybuy->log('Order ID: ' . $order_id);
 
 					$order_info = $this->model_checkout_order->getOrder($order_id);
 
-					if ($order_info) {
+					$revised_transaction = $this->model_extension_payment_laybuy->getRevisedTransaction(isset($this->request->post['MERCHANTS_REF_NO']) ? $this->request->post['MERCHANTS_REF_NO'] : 0);
+
+					if ($order_info && $order_info['payment_code'] == 'laybuy' && $revised_transaction && $revised_transaction['order_id'] == $order_info['order_id']) {
 						$response = $this->request->post;
 
 						$this->model_extension_payment_laybuy->log('Response: ' . print_r($response, true));
-
-						$revised_transaction_id = $response['MERCHANTS_REF_NO'];
-
-						$revised_transaction = $this->model_extension_payment_laybuy->getRevisedTransaction($revised_transaction_id);
 
 						$this->model_extension_payment_laybuy->log('Revised transaction: ' . print_r($revised_transaction, true));
 
@@ -349,7 +343,7 @@ class ControllerExtensionPaymentLaybuy extends Controller {
 
 		$this->model_extension_payment_laybuy->log('Running cron');
 
-		if (isset($this->request->get['token']) && hash_equals($this->config->get('payment_laybuy_token'), $this->request->get['token'])) {
+		if ($this->config->get('payment_laybuy_token') && isset($this->request->get['token']) && hash_equals($this->config->get('payment_laybuy_token'), (string)$this->request->get['token'])) {
 			$paypal_profile_id_array = $this->model_extension_payment_laybuy->getPayPalProfileIds();
 
 			if ($paypal_profile_id_array) {

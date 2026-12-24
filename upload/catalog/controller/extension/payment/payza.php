@@ -26,10 +26,20 @@ class ControllerExtensionPaymentPayza extends Controller {
 	}
 
 	public function callback() {
-		if (isset($this->request->post['ap_securitycode']) && ($this->request->post['ap_securitycode'] == $this->config->get('payment_payza_security'))) {
+		if ($this->config->get('payment_payza_security') && isset($this->request->post['ap_securitycode']) && hash_equals($this->config->get('payment_payza_security'), (string)$this->request->post['ap_securitycode'])) {
 			$this->load->model('checkout/order');
 
-			$this->model_checkout_order->addOrderHistory($this->request->post['ap_itemcode'], $this->config->get('payment_payza_order_status_id'));
+			$order_info = $this->model_checkout_order->getOrder($this->request->post['ap_itemcode']);
+
+			if (!$order_info || $order_info['payment_code'] != 'payza') {
+				return;
+			}
+
+			$test = isset($this->request->post['ap_test']) && $this->request->post['ap_test'] == '1';
+
+			if ($this->request->post['ap_status'] == 'Success' && !$test && (float)$this->request->post['ap_totalamount'] == $this->currency->format($order_info['total'], $order_info['currency_code'], $order_info['currency_value'], false) && $this->request->post['ap_currency'] == $order_info['currency_code']) {
+				$this->model_checkout_order->addOrderHistory($order_info['order_id'], $this->config->get('payment_payza_order_status_id'));
+			}
 		}
 	}
 }

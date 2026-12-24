@@ -985,7 +985,7 @@ class ControllerExtensionPaymentLaybuy extends Controller {
 				$data['init']      = $initial;
 				$data['mnth']      = $months;
 				$data['convrate']  = '1';
-				$data['id']        = $revised_transaction['laybuy_revise_request_id'] . '-' . $revised_transaction['order_id'] . ':' . md5($this->config->get('payment_laybuy_token'));
+				$data['id']        = $revised_transaction['laybuy_revise_request_id'] . '-' . $revised_transaction['order_id'] . ':' . substr(hash_hmac('sha256', $revised_transaction['order_id'], $this->config->get('payment_laybuy_token')), 0, 32);
 				$data['RETURNURL'] = HTTPS_CATALOG . 'index.php?route=extension/payment/laybuy/reviseCallback';
 				$data['CANCELURL'] = HTTPS_CATALOG . 'index.php?route=extension/payment/laybuy/reviseCancel';
 

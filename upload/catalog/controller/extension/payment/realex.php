@@ -100,18 +100,29 @@ class ControllerExtensionPaymentRealex extends Controller {
 		$tmp = $hash . '.' . $this->config->get('payment_realex_secret');
 		$hash = sha1($tmp);
 
+		$this->load->model('checkout/order');
+
+		$order_id_parts = explode('T', (string)$this->request->post['ORDER_ID']);
+		$order_id = (int)$order_id_parts[0];
+
+		$order_info = $this->model_checkout_order->getOrder($order_id);
+
+		$verified = $this->config->get('payment_realex_merchant_id') && $this->config->get('payment_realex_secret') && hash_equals((string)$hash, (string)$this->request->post['SHA1HASH']);
+
+		if (!$order_info || $order_info['payment_code'] != 'realex') {
+			$verified = false;
+		}
+
+		// The amount is not always in the message. It is in the smallest unit, as in the form.
+		if ($verified && isset($this->request->post['AMOUNT']) && (int)$this->request->post['AMOUNT'] != round($this->currency->format($order_info['total'], $order_info['currency_code'], $order_info['currency_value'], false) * 100)) {
+			$verified = false;
+		}
+
 		//Check to see if hashes match or not
-		if (!hash_equals((string)$hash, (string)$this->request->post['SHA1HASH'])) {
+		if (!$verified) {
 			$data['text_response'] = $this->language->get('text_hash_failed');
 			$data['text_link'] = sprintf($this->language->get('text_link'), $this->url->link('checkout/checkout', '', true));
 		} else {
-			$this->load->model('checkout/order');
-
-			$order_id_parts = explode('T', $this->request->post['ORDER_ID']);
-			$order_id = (int)$order_id_parts[0];
-
-			$order_info = $this->model_checkout_order->getOrder($order_id);
-
 			$auto_settle = (int)$this->config->get('payment_realex_auto_settle');
 			$tss = (int)$this->config->get('payment_realex_tss_check');
 

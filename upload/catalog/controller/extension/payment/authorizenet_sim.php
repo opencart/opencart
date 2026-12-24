@@ -48,12 +48,52 @@ class ControllerExtensionPaymentAuthorizeNetSim extends Controller {
 	}
 
 	public function callback() {
-		if (isset($this->request->post['x_SHA2_Hash']) && ($this->request->post['x_SHA2_Hash'] == $this->generateResponseHash($this->request->post, $this->config->get('payment_authorizenet_sim_hash')))) {
-			$this->load->model('checkout/order');
+		$this->load->model('checkout/order');
 
-			$order_info = $this->model_checkout_order->getOrder($this->request->post['x_invoice_num']);
+		if (isset($this->request->post['x_invoice_num'])) {
+			$order_id = $this->request->post['x_invoice_num'];
+		} else {
+			$order_id = 0;
+		}
 
-			if ($order_info && $this->request->post['x_response_code'] == '1') {
+		$order_info = $this->model_checkout_order->getOrder($order_id);
+
+		if (!$order_info || $order_info['payment_code'] != 'authorizenet_sim' || !$this->config->get('payment_authorizenet_sim_merchant')) {
+			$this->response->redirect($this->url->link('checkout/failure'));
+		}
+
+		$approved = isset($this->request->post['x_response_code']) && $this->request->post['x_response_code'] == '1';
+
+		// Authorize.Net gives the signature key as a hexadecimal text
+		$signature_key = (string)$this->config->get('payment_authorizenet_sim_hash');
+
+		if (!preg_match('/^([0-9a-f]{2})+$/iD', $signature_key)) {
+			$signature_key = '';
+		}
+
+		if (!$signature_key && $approved) {
+			if (!$order_info['order_status_id']) {
+				$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('config_order_status_id'), 'The payment could not be verified, because no valid signature key is set for Authorize.Net. Check the payment in your Authorize.Net account.');
+			}
+
+			$this->response->redirect($this->url->link('checkout/success'));
+		}
+
+		$values = $this->getSignedValues($this->request->post);
+
+		if ($signature_key && isset($this->request->post['x_SHA2_Hash']) && hash_equals((string)$this->generateHash('^' . implode('^', $values) . '^', $signature_key), (string)$this->request->post['x_SHA2_Hash'])) {
+			// The signed values are only separated with this character, so it must not be in one of them
+			if ($approved && strpos(implode('', $values), '^') !== false) {
+				if (!$order_info['order_status_id']) {
+					$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('config_order_status_id'), 'The payment could not be verified, because a value of the message contains the character that separates the values. Check the payment in your Authorize.Net account.');
+				}
+
+				$this->response->redirect($this->url->link('checkout/success'));
+			}
+
+			$test = isset($this->request->post['x_test_request']) && in_array(strtolower((string)$this->request->post['x_test_request']), array('true', 't', 'yes', 'y', '1'));
+
+			if ($approved && isset($this->request->post['x_amount']) && (float)$this->request->post['x_amount'] == $this->currency->format($order_info['total'], $order_info['currency_code'], $order_info['currency_value'], false) && (!$test || $this->config->get('payment_authorizenet_sim_test'))) {
 				$message = '';
 
 				if (isset($this->request->post['x_response_reason_text'])) {
@@ -72,7 +112,7 @@ class ControllerExtensionPaymentAuthorizeNetSim extends Controller {
 					$message .= 'Receipt: ' . $this->request->post['exact_ctr'];
 				}
 
-				$this->model_checkout_order->addOrderHistory($this->request->post['x_invoice_num'], $this->config->get('payment_authorizenet_sim_order_status_id'), $message, true);
+				$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_authorizenet_sim_order_status_id'), $message, true);
 
 				$this->response->redirect($this->url->link('checkout/success'));
 			} else {
@@ -93,7 +133,7 @@ class ControllerExtensionPaymentAuthorizeNetSim extends Controller {
 		}
 	}
 
-	private function generateResponseHash($post_fields, $signature_key) {
+	private function getSignedValues($post_fields) {
 		/**
 		 * The following array must not be reordered or elements removed, the hash requires ALL, even if empty/not set
 		 */
@@ -130,12 +170,13 @@ class ControllerExtensionPaymentAuthorizeNetSim extends Controller {
 			'x_invoice_num',
 		];
 
-		$to_hash = '^';
+		$values = array();
 
+		// The hash is made from the text as the customer has typed it, not from the text for a page
 		foreach ($verify_hash_fields as $hash_field) {
-			$to_hash .= (isset($post_fields[$hash_field]) ? $post_fields[$hash_field] : '') . '^';
+			$values[] = isset($post_fields[$hash_field]) ? html_entity_decode((string)$post_fields[$hash_field], ENT_QUOTES, 'UTF-8') : '';
 		}
 
-		return $this->generateHash($to_hash, $signature_key);
+		return $values;
 	}
 }

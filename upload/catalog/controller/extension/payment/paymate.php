@@ -51,12 +51,12 @@ class ControllerExtensionPaymentPaymate extends Controller {
 
 		$order_info = $this->model_checkout_order->getOrder($order_id);
 
-		if ($order_info) {
+		if ($order_info && $order_info['payment_code'] == 'paymate' && $this->config->get('payment_paymate_password')) {
 			$error = '';
 
-			if (!isset($this->request->post['responseCode']) || !isset($this->request->get['hash'])) {
+			if (!isset($this->request->post['responseCode']) || !isset($this->request->post['paymentAmount']) || !isset($this->request->post['currency']) || !isset($this->request->get['hash'])) {
 				$error = $this->language->get('text_unable');
-			} elseif ($this->request->get['hash'] != md5($order_info['order_id'] . $this->currency->format($this->request->post['paymentAmount'], $this->request->post['currency'], 1.0000000, false) . $this->request->post['currency'] . $this->config->get('payment_paymate_password'))) {
+			} elseif ($this->request->post['currency'] != $order_info['currency_code'] || !hash_equals(md5($order_info['order_id'] . $this->currency->format($this->request->post['paymentAmount'], $order_info['currency_code'], 1.0000000, false) . $order_info['currency_code'] . $this->config->get('payment_paymate_password')), (string)$this->request->get['hash'])) {
 				$error = $this->language->get('text_unable');
 			} elseif ($this->request->post['responseCode'] != 'PA' && $this->request->post['responseCode'] != 'PP') {
 				$error = $this->language->get('text_declined');
@@ -101,7 +101,10 @@ class ControllerExtensionPaymentPaymate extends Controller {
 
 			$this->response->setOutput($this->load->view('common/success', $data));
 		} else {
-			$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_paymate_order_status_id'));
+			// Paymate does not sign its answer, so the owner of the store has to check the payment
+			if (!$order_info['order_status_id']) {
+				$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('config_order_status_id'), 'The payment could not be verified, because Paymate does not sign its answer. Check the payment in your Paymate account.');
+			}
 
 			$this->response->redirect($this->url->link('checkout/success'));
 		}

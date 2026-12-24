@@ -217,7 +217,7 @@ class ControllerExtensionPaymentFirstdata extends Controller {
 				$data['firstdata_order'] = $firstdata_order;
 				$data['merchant_id'] = $this->config->get('payment_firstdata_merchant_id');
 				$data['currency'] = $this->model_extension_payment_firstdata->mapCurrency($firstdata_order['currency_code']);
-				$data['amount'] = number_format($firstdata_order['total'], 2);
+				$data['amount'] = number_format($firstdata_order['total'], 2, '.', '');
 
 				$data['request_timestamp'] = date("Y:m:d-H:i:s");
 

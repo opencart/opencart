@@ -80,8 +80,11 @@ class ControllerExtensionPaymentNochex extends Controller {
 			$this->response->redirect($this->url->link('checkout/cart'));
 		}
 
-		if (isset($this->request->post['order_id'])) {
-			$order_id = $this->request->post['order_id'];
+		// The same values are sent back to Nochex and compared with the order, so they are used as they came
+		$message = $_POST;
+
+		if (isset($message['order_id'])) {
+			$order_id = (int)$message['order_id'];
 		} else {
 			$order_id = 0;
 		}
@@ -90,23 +93,17 @@ class ControllerExtensionPaymentNochex extends Controller {
 
 		$order_info = $this->model_checkout_order->getOrder($order_id);
 
-		if (!$order_info) {
+		if (!$order_info || $order_info['payment_code'] != 'nochex' || !$this->config->get('payment_nochex_email')) {
 			$this->session->data['error'] = $this->language->get('error_no_order');
 
 			$this->response->redirect($this->url->link('checkout/cart'));
 		}
 
-		// Fraud Verification Step.
-		$request = '';
-
-		foreach ($this->request->post as $key => $value) {
-			$request .= '&' . $key . '=' . urlencode(stripslashes($value));
-		}
-
+		// Fraud Verification Step. Nochex compares the message with the one that it has sent.
 		$curl = curl_init('https://www.nochex.com/nochex.dll/apc/apc');
 
 		curl_setopt($curl, CURLOPT_POST, true);
-		curl_setopt($curl, CURLOPT_POSTFIELDS, trim($request, '&'));
+		curl_setopt($curl, CURLOPT_POSTFIELDS, http_build_query($message, '', '&'));
 		curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
 		curl_setopt($curl, CURLOPT_HEADER, false);
 		curl_setopt($curl, CURLOPT_TIMEOUT, 30);
@@ -120,9 +117,39 @@ class ControllerExtensionPaymentNochex extends Controller {
 			curl_close($curl);
 		}
 
-		if (strcmp($response, 'AUTHORISED') == 0) {
-			$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_nochex_order_status_id'));
+		// AUTHORISED confirms the message. The account, the amount and the test state are compared here. The APC sends the account
+		// in to_email and the amount of the buyer in amount, the Callback sends them in merchant_id and gross_amount.
+		if (isset($message['to_email']) && !isset($message['merchant_id'])) {
+			$account = strtolower((string)$message['to_email']);
+			$amount = isset($message['amount']) ? $message['amount'] : 0;
+			$test = isset($message['status']) && strtolower((string)$message['status']) == 'test';
+		} elseif (isset($message['merchant_id']) && !isset($message['to_email'])) {
+			$account = strtolower((string)$message['merchant_id']);
+			$amount = isset($message['gross_amount']) ? $message['gross_amount'] : (isset($message['amount']) ? $message['amount'] : 0);
+			$test = isset($message['transaction_status']) && $message['transaction_status'] == '100';
 		} else {
+			$account = '';
+			$amount = 0;
+			$test = false;
+		}
+
+		$total = $this->currency->format($order_info['total'], 'GBP', $order_info['currency_code'] == 'GBP' ? $order_info['currency_value'] : false, false);
+
+		if ($this->config->get('payment_nochex_test')) {
+			// The form for test payments has a fixed account
+			$verified = $account && (float)$amount == $total;
+		} else {
+			$accounts = array(
+				strtolower(html_entity_decode($this->config->get('payment_nochex_email'), ENT_QUOTES, 'UTF-8')),
+				strtolower(html_entity_decode($this->config->get('payment_nochex_merchant'), ENT_QUOTES, 'UTF-8'))
+			);
+
+			$verified = !$test && $account && in_array($account, $accounts, true) && (float)$amount == $total;
+		}
+
+		if (strcmp($response, 'AUTHORISED') == 0 && $verified) {
+			$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_nochex_order_status_id'));
+		} elseif (!$order_info['order_status_id']) {
 			$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('config_order_status_id'), 'Auto-Verification step failed. Manually check the transaction.');
 		}
 

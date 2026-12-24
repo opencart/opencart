@@ -152,10 +152,10 @@ class ControllerExtensionPaymentGlobalpay extends Controller {
 			$data['payment_globalpay_tss_check'] = $this->config->get('payment_globalpay_tss_check');
 		}
 
-		if (isset($this->request->post['globalpay_order_status_success_settled_id'])) {
-			$data['globalpay_order_status_success_settled_id'] = $this->request->post['globalpay_order_status_success_settled_id'];
+		if (isset($this->request->post['payment_globalpay_order_status_success_settled_id'])) {
+			$data['payment_globalpay_order_status_success_settled_id'] = $this->request->post['payment_globalpay_order_status_success_settled_id'];
 		} else {
-			$data['globalpay_order_status_success_settled_id'] = $this->config->get('globalpay_order_status_success_settled_id');
+			$data['payment_globalpay_order_status_success_settled_id'] = $this->config->get('payment_globalpay_order_status_success_settled_id') ?: $this->config->get('globalpay_order_status_success_settled_id') ?: $this->config->get('config_order_status_id');
 		}
 
 		if (isset($this->request->post['payment_globalpay_order_status_success_unsettled_id'])) {

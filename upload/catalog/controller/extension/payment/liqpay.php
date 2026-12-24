@@ -33,18 +33,32 @@ class ControllerExtensionPaymentLiqPay extends Controller {
 	}
 
 	public function callback() {
+		if (!$this->config->get('payment_liqpay_signature') || !isset($this->request->post['operation_xml']) || !isset($this->request->post['signature'])) {
+			return;
+		}
+
 		$xml = base64_decode($this->request->post['operation_xml']);
 		$signature = base64_encode(sha1($this->config->get('payment_liqpay_signature') . $xml . $this->config->get('payment_liqpay_signature'), true));
 
-		$posleft = strpos($xml, 'order_id');
-		$posright = strpos($xml, '/order_id');
-
-		$order_id = substr($xml, $posleft + 9, $posright - $posleft - 10);
-
 		if (hash_equals((string)$signature, (string)$this->request->post['signature'])) {
+			$response = simplexml_load_string($xml);
+
+			// Only a message about a completed payment to this merchant counts
+			if (!$response || (string)$response->status != 'success' || !(string)$response->transaction_id || (string)$response->merchant_id != $this->config->get('payment_liqpay_merchant')) {
+				return;
+			}
+
 			$this->load->model('checkout/order');
 
-			$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('config_order_status_id'));
+			$order_info = $this->model_checkout_order->getOrder((string)$response->order_id);
+
+			if (!$order_info || $order_info['payment_code'] != 'liqpay') {
+				return;
+			}
+
+			if ((float)$response->amount == $this->currency->format($order_info['total'], $order_info['currency_code'], $order_info['currency_value'], false) && (string)$response->currency == $order_info['currency_code']) {
+				$this->model_checkout_order->addOrderHistory($order_info['order_id'], $this->config->get('config_order_status_id'));
+			}
 		}
 	}
 }

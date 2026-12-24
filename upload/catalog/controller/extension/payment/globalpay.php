@@ -94,18 +94,29 @@ class ControllerExtensionPaymentGlobalpay extends Controller {
 		$tmp = $hash . '.' . $this->config->get('payment_globalpay_secret');
 		$hash = sha1($tmp);
 
+		$this->load->model('checkout/order');
+
+		$order_id_parts = explode('T', (string)$this->request->post['ORDER_ID']);
+		$order_id = (int)$order_id_parts[0];
+
+		$order_info = $this->model_checkout_order->getOrder($order_id);
+
+		$verified = $this->config->get('payment_globalpay_merchant_id') && $this->config->get('payment_globalpay_secret') && hash_equals((string)$hash, (string)$this->request->post['SHA1HASH']);
+
+		if (!$order_info || $order_info['payment_code'] != 'globalpay') {
+			$verified = false;
+		}
+
+		// The amount is not always in the message. It is in the smallest unit, as in the form.
+		if ($verified && isset($this->request->post['AMOUNT']) && (int)$this->request->post['AMOUNT'] != round($this->currency->format($order_info['total'], $order_info['currency_code'], $order_info['currency_value'], false) * 100)) {
+			$verified = false;
+		}
+
 		//Check to see if hashes match or not
-		if (!hash_equals((string)$hash, (string)$this->request->post['SHA1HASH'])) {
+		if (!$verified) {
 			$data['text_response'] = $this->language->get('text_hash_failed');
 			$data['text_link'] = sprintf($this->language->get('text_link'), $this->url->link('checkout/checkout', '', true));
 		} else {
-			$this->load->model('checkout/order');
-
-			$order_id_parts = explode('T', $this->request->post['ORDER_ID']);
-			$order_id = (int)$order_id_parts[0];
-
-			$order_info = $this->model_checkout_order->getOrder($order_id);
-
 			$auto_settle = (int)$this->config->get('payment_globalpay_auto_settle');
 			$tss = (int)$this->config->get('payment_globalpay_tss_check');
 
@@ -204,8 +215,11 @@ class ControllerExtensionPaymentGlobalpay extends Controller {
 				$globalpay_order_id = $this->model_extension_payment_globalpay->addOrder($order_info, $this->request->post['PASREF'], $this->request->post['AUTHCODE'], $this->request->post['ACCOUNT'], $this->request->post['ORDER_ID']);
 
 				if ($auto_settle == 1) {
+					// Until the settings page is saved again: the name of OpenCart 2.x, or the default of the store
+					$order_status_id = $this->config->get('payment_globalpay_order_status_success_settled_id') ?: $this->config->get('globalpay_order_status_success_settled_id') ?: $this->config->get('config_order_status_id');
+
 					$this->model_extension_payment_globalpay->addTransaction($globalpay_order_id, 'payment', $order_info);
-					$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('globalpay_order_status_success_settled_id'), $message, false);
+					$this->model_checkout_order->addOrderHistory($order_id, $order_status_id, $message, false);
 				} else {
 					$this->model_extension_payment_globalpay->addTransaction($globalpay_order_id, 'auth', 0.00);
 					$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_globalpay_order_status_success_unsettled_id'), $message, false);

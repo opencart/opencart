@@ -197,9 +197,9 @@ class Dialog {
 
 let profile = new Profile();
 
+profile.set('form', Form);
 profile.set('button', Button);
 profile.set('link', Link);
 profile.set('dialog', Dialog);
-profile.set('form', Form);
 
 export { profile };

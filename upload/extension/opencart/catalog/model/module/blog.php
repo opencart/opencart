@@ -27,7 +27,7 @@ class Blog extends \Opencart\System\Engine\Model {
 			'a.date_added'
 		];
 
-		if (isset($data['sort']) && in_array($data['sort'], $sort_data)) {
+		if (isset($data['sort']) && in_array($data['sort'], $sort_data, true)) {
 			if ($data['sort'] == 'ad.name') {
 				$sql .= " ORDER BY LCASE(" . $data['sort'] . ")";
 			} else {

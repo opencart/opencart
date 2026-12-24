@@ -325,13 +325,13 @@ class Gdpr extends \Opencart\System\Engine\Model {
 	 */
 	public function anonymiseRecords(string $email, int $customer_id = 0): void {
 		$match = $this->getSubjectMatch($email, $customer_id);
-		$cutoff = $this->db->escape($this->getRetentionCutoff());
+		$cutoff = $this->getRetentionCutoff();
 
 		// Anonymise orders that are no longer needed
-		$this->db->query("UPDATE `" . DB_PREFIX . "order` SET `customer_id` = '0', `firstname` = '', `lastname` = '', `email` = '', `telephone` = '', `custom_field` = '', `payment_address_id` = '0', `payment_firstname` = '', `payment_lastname` = '', `payment_company` = '', `payment_address_1` = '', `payment_address_2` = '', `payment_city` = '', `payment_postcode` = '', `payment_custom_field` = '', `shipping_address_id` = '0', `shipping_firstname` = '', `shipping_lastname` = '', `shipping_company` = '', `shipping_address_1` = '', `shipping_address_2` = '', `shipping_city` = '', `shipping_postcode` = '', `shipping_custom_field` = '', `comment` = '', `ip` = '', `forwarded_ip` = '', `user_agent` = '', `accept_language` = '' WHERE " . $match . " AND (`order_status_id` = '0' OR `date_added` < '" . $cutoff . "')");
+		$this->db->query("UPDATE `" . DB_PREFIX . "order` SET `customer_id` = '0', `firstname` = '', `lastname` = '', `email` = '', `telephone` = '', `custom_field` = '', `payment_address_id` = '0', `payment_firstname` = '', `payment_lastname` = '', `payment_company` = '', `payment_address_1` = '', `payment_address_2` = '', `payment_city` = '', `payment_postcode` = '', `payment_custom_field` = '', `shipping_address_id` = '0', `shipping_firstname` = '', `shipping_lastname` = '', `shipping_company` = '', `shipping_address_1` = '', `shipping_address_2` = '', `shipping_city` = '', `shipping_postcode` = '', `shipping_custom_field` = '', `comment` = '', `ip` = '', `forwarded_ip` = '', `user_agent` = '', `accept_language` = '' WHERE " . $match . " AND (`order_status_id` = '0' OR `date_added` < '" . $this->db->escape($cutoff) . "')");
 
 		// Anonymise returns that are no longer needed
-		$this->db->query("UPDATE `" . DB_PREFIX . "return` SET `customer_id` = '0', `firstname` = '', `lastname` = '', `email` = '', `telephone` = '', `comment` = '' WHERE " . $match . " AND `date_added` < '" . $cutoff . "'");
+		$this->db->query("UPDATE `" . DB_PREFIX . "return` SET `customer_id` = '0', `firstname` = '', `lastname` = '', `email` = '', `telephone` = '', `comment` = '' WHERE " . $match . " AND `date_added` < '" . $this->db->escape($cutoff) . "'");
 
 		// Minimise the orders and returns that are kept until the GDPR limit
 		$this->db->query("UPDATE `" . DB_PREFIX . "order` SET `customer_id` = '0', `telephone` = '', `custom_field` = '', `payment_address_id` = '0', `payment_custom_field` = '', `shipping_address_id` = '0', `shipping_custom_field` = '', `accept_language` = '' WHERE " . $match);
@@ -344,7 +344,7 @@ class Gdpr extends \Opencart\System\Engine\Model {
 	 * @param string $email
 	 * @param int    $customer_id
 	 *
-	 * @return string SQL condition matching the records of the data subject
+	 * @return literal-string SQL condition matching the records of the data subject
 	 */
 	private function getSubjectMatch(string $email, int $customer_id): string {
 		$sql = "(LCASE(`email`) = '" . $this->db->escape(oc_strtolower($email)) . "'";

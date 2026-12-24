@@ -25,7 +25,10 @@ class Header extends \Opencart\System\Engine\Controller {
 
 			foreach ($analytics as $analytic) {
 				if ($this->config->get('analytics_' . $analytic['code'] . '_status')) {
-					$data['analytics'][] = $this->load->controller('extension/' . $analytic['extension'] . '/analytics/' . $analytic['code'], $this->config->get('analytics_' . $analytic['code'] . '_status'));
+					$output = $this->load->controller('extension/' . $analytic['extension'] . '/analytics/' . $analytic['code'], $this->config->get('analytics_' . $analytic['code'] . '_status'));
+
+					// Analytics extensions output the code which was entered in the admin
+					$data['analytics'][] = is_string($output) ? $this->csp->allow($output) : $output;
 				}
 			}
 		}

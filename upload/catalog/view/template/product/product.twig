@@ -50,7 +50,7 @@
                     <span class="fa-stack"><i class="fa-solid fa-star fa-stack-1x"></i><i class="fa-regular fa-star fa-stack-1x"></i></span>
                   {% endif %}
                 {% endfor %}
-                <a href="#" onclick="$('a[href=\'#tab-review\']').tab('show'); return false;">{{ text_reviews }}</a> / <a href="#" onclick="$('a[href=\'#tab-review\']').tab('show'); return false;">{{ text_write }}</a></p>
+                <a href="#">{{ text_reviews }}</a> / <a href="#">{{ text_write }}</a></p>
             </div>
           {% endif %}
           {% if price %}
@@ -288,6 +288,12 @@
   </div>
 </div>
 <script type="text/javascript"><!--
+$('.rating a').on('click', function(e) {
+    e.preventDefault();
+
+    $('a[href=\'#tab-review\']').tab('show');
+});
+
 $('#input-subscription').on('change', function(e) {
     var element = this;
 

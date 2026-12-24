@@ -20,6 +20,7 @@ class RegistryPropertyReflectionExtension implements PropertiesClassReflectionEx
 		'load'       => \Opencart\System\Engine\Loader::class,
 		'autoloader' => \Opencart\System\Engine\Autoloader::class,
 		'cache'      => \Opencart\System\Library\Cache::class,
+		'csp'        => \Opencart\System\Library\CSP::class,
 		'cart'       => \Opencart\System\Library\Cart\Cart::class,
 		'currency'   => \Opencart\System\Library\Cart\Currency::class,
 		'customer'   => \Opencart\System\Library\Cart\Customer::class,

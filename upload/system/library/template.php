@@ -59,6 +59,45 @@ class Template {
 	}
 
 	/**
+	 * Add Html
+	 *
+	 * @param string $html code that the templates print without escaping it
+	 *
+	 * @return void
+	 */
+	public function addHtml(string $html): void {
+		if (method_exists($this->adaptor, 'addHtml')) {
+			$this->adaptor->addHtml($html);
+		}
+	}
+
+	/**
+	 * Set Language
+	 *
+	 * @param array<string, mixed> $language strings of the language files, they can have HTML code
+	 *
+	 * @return void
+	 */
+	public function setLanguage(array $language): void {
+		if (method_exists($this->adaptor, 'setLanguage')) {
+			$this->adaptor->setLanguage($language);
+		}
+	}
+
+	/**
+	 * Set Args
+	 *
+	 * @param array<string, mixed> $args data for the next template that has no HTML code, other data can have it
+	 *
+	 * @return void
+	 */
+	public function setArgs(array $args): void {
+		if (method_exists($this->adaptor, 'setArgs')) {
+			$this->adaptor->setArgs($args);
+		}
+	}
+
+	/**
 	 * Render
 	 *
 	 * @param string               $filename

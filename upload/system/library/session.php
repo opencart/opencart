@@ -18,6 +18,10 @@ class Session {
 	 */
 	protected object $adaptor;
 	/**
+	 * @var bool
+	 */
+	protected bool $admin;
+	/**
 	 * @var string
 	 */
 	protected string $session_id;
@@ -33,6 +37,8 @@ class Session {
 	 * @param \Opencart\System\Engine\Registry $registry
 	 */
 	public function __construct(string $adaptor, \Opencart\System\Engine\Registry $registry) {
+		$this->admin = $registry->get('config')->get('application') == 'Admin';
+
 		$class = 'Opencart\System\Library\Session\\' . $adaptor;
 
 		if (class_exists($class)) {
@@ -61,12 +67,62 @@ class Session {
 	 * Anyone who has a session ID can use the session, so the ID must only be in the cookie of the visitor. The session
 	 * ID is random, so a plain SHA-256 is enough. It is cut to 32 characters, the size of the columns in the database.
 	 *
+	 * The admin has another hash for the same ID, so a session of the storefront cannot be opened in the admin.
+	 *
 	 * @param string $session_id default is the current session ID
 	 *
 	 * @return string
 	 */
 	public function getHash(string $session_id = ''): string {
-		return substr(oc_token_hash($session_id ?: $this->session_id), 0, 32);
+		$hash = substr(oc_token_hash($session_id ?: $this->session_id), 0, 32);
+
+		return $this->admin ? $this->getAdminHash($hash) : $hash;
+	}
+
+	/**
+	 * Get Admin Hash
+	 *
+	 * @param string $preview
+	 *
+	 * @return string
+	 */
+	protected function getAdminHash(string $preview): string {
+		// A session ID cannot have a colon, so this is never the hash of a session of the storefront
+		return substr(oc_token_hash('admin:' . $preview), 0, 32);
+	}
+
+	/**
+	 * Get Preview
+	 *
+	 * Get the token that the admin gives to the storefront, see setPreview(). It is a hash of the session ID, so it does
+	 * not open the admin.
+	 *
+	 * @return string
+	 */
+	public function getPreview(): string {
+		return substr(oc_token_hash($this->session_id), 0, 32);
+	}
+
+	/**
+	 * Set Preview
+	 *
+	 * Add the user who is logged in to the admin to a session of the storefront, for example to show the store in
+	 * maintenance mode. The storefront gets nothing else from the session of the admin and cannot change it.
+	 *
+	 * Call it on every page, so the user is also removed when the session of the admin has ended.
+	 *
+	 * @param string $preview token from getPreview()
+	 *
+	 * @return void
+	 */
+	public function setPreview(string $preview): void {
+		unset($this->data['user_id'], $this->data['user_hash']);
+
+		if ($preview) {
+			$data = $this->adaptor->read($this->getAdminHash($preview));
+
+			$this->data += array_intersect_key($data, ['user_id' => true, 'user_hash' => true]);
+		}
 	}
 
 	/**

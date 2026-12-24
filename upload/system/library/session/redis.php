@@ -72,6 +72,27 @@ class Redis {
 	}
 
 	/**
+	 * Update
+	 *
+	 * Changes a session and extends its time, but only if it still exists.
+	 *
+	 * @param string            $session_id
+	 * @param array<mixed>|null $data       null does not change the data
+	 *
+	 * @return bool
+	 */
+	public function update(string $session_id, ?array $data): bool {
+		$expire = (int)$this->config->get('session_expire');
+
+		if ($data === null) {
+			return (bool)$this->redis->expire($this->prefix . $session_id, $expire);
+		}
+
+		// With xx, Redis does not create the key
+		return (bool)$this->redis->set($this->prefix . $session_id, $data ? json_encode($data) : '', ['xx', 'ex' => $expire]);
+	}
+
+	/**
 	 * Destroy
 	 *
 	 * @param string $session_id

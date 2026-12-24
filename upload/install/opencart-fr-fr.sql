@@ -5182,7 +5182,7 @@ VALUES (1557, 101, 'HRM', 1),
        (2574, 168, 'CAT', 1),
        (2575, 168, 'CAV', 1),
        (2576, 168, 'CEB', 1),
-       (2577, 168, 'CMP', 1),
+       (2577, 168, 'COM', 1),
        (2578, 168, 'DNO', 1),
        (2579, 168, 'DSU', 1),
        (2580, 168, 'DOR', 1),
@@ -5199,7 +5199,7 @@ VALUES (1557, 101, 'HRM', 1),
        (2591, 168, 'LSU', 1),
        (2592, 168, 'UNI', 1),
        (2593, 168, 'LEY', 1),
-       (2594, 168, 'MAG', 1),
+       (2594, 168, 'MGN', 1),
        (2595, 168, 'MRN', 1),
        (2596, 168, 'MSB', 1),
        (2597, 168, 'MIC', 1),
@@ -6798,6 +6798,12 @@ VALUES (4466, 126, 'MK001', 1),
        (4471, 126, 'MK006', 1),
        (4472, 126, 'MK007', 1),
        (4473, 126, 'MK008', 1);
+
+INSERT INTO `oc_zone` (`zone_id`, `country_id`, `code`, `status`)
+VALUES (4478, 168, '00', 1),
+       (4479, 168, 'DIN', 1),
+       (4480, 168, 'DVO', 1),
+       (4481, 168, 'MGS', 1);
 
 -----------------------------------------------------------
 
@@ -9262,7 +9268,7 @@ VALUES (1557, 1, 'Hormozgan'),
        (2574, 1, 'Catanduanes'),
        (2575, 1, 'Cavite'),
        (2576, 1, 'Cebu'),
-       (2577, 1, 'Compostela'),
+       (2577, 1, 'Davao de Oro'),
        (2578, 1, 'Davao del Norte'),
        (2579, 1, 'Davao del Sur'),
        (2580, 1, 'Davao Oriental'),
@@ -9279,7 +9285,7 @@ VALUES (1557, 1, 'Hormozgan'),
        (2591, 1, 'Lanao del Sur'),
        (2592, 1, 'La Union'),
        (2593, 1, 'Leyte'),
-       (2594, 1, 'Maguindanao'),
+       (2594, 1, 'Maguindanao del Norte'),
        (2595, 1, 'Marinduque'),
        (2596, 1, 'Masbate'),
        (2597, 1, 'Mindoro Occidental'),
@@ -10878,6 +10884,12 @@ VALUES (4466, 1, 'Vardarski'),
        (4471, 1, 'Pološki'),
        (4472, 1, 'Severoistočen'),
        (4473, 1, 'Skopski');
+
+INSERT INTO `oc_zone_description` (`zone_id`, `language_id`, `name`)
+VALUES (4478, 1, 'Metro Manila'),
+       (4479, 1, 'Dinagat Islands'),
+       (4480, 1, 'Davao Occidental'),
+       (4481, 1, 'Maguindanao del Sur');
 
 -----------------------------------------------------------
 

@@ -144,7 +144,7 @@ class ControllerExtensionPaymentG2APay extends Controller {
 		} elseif ($this->config->get('payment_g2apay_secret_token')) {
 			$data['payment_g2apay_secret_token'] = $this->config->get('payment_g2apay_secret_token');
 		} else {
-			$data['payment_g2apay_secret_token'] = sha1(uniqid(mt_rand(), 1));
+			$data['payment_g2apay_secret_token'] = token(40);
 		}
 
 		$data['g2apay_ipn_url'] = HTTPS_CATALOG . 'index.php?route=extension/payment/g2apay/ipn&token=' . $data['payment_g2apay_secret_token'];

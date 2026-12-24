@@ -141,8 +141,10 @@ $('#button-generate').on('click', function() {
 
 	string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
+	values = window.crypto.getRandomValues(new Uint32Array(256));
+
 	for (i = 0; i < 256; i++) {
-		rand += string[Math.floor(Math.random() * (string.length - 1))];
+		rand += string[values[i] % string.length];
 	}
 
 	$('#input-key').val(rand);

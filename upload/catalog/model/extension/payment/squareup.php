@@ -288,7 +288,7 @@ class ModelExtensionPaymentSquareup extends Model {
 			return false;
 		}
 
-		if (isset($this->request->get['cron_token']) && $this->request->get['cron_token'] == $this->config->get('payment_squareup_cron_token')) {
+		if (!empty($this->request->get['cron_token']) && hash_equals((string)$this->config->get('payment_squareup_cron_token'), (string)$this->request->get['cron_token'])) {
 			return true;
 		}
 

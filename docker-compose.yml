@@ -7,7 +7,7 @@ services:
       context: .
       dockerfile: docker/apache/Dockerfile
     ports:
-      - "${HTTP_EXPOSE_PORT:-80}:${HTTP_PORT:-80}"
+      - "${EXPOSE_ADDRESS:-127.0.0.1}:${HTTP_EXPOSE_PORT:-80}:${HTTP_PORT:-80}"
     volumes:
       - .:/var/www
     depends_on:
@@ -35,7 +35,7 @@ services:
 #      dockerfile: docker/nginx/Dockerfile
 #      target: ${OPENCART_ENV:-development}
 #    ports:
-#      - "${HTTP_EXPOSE_PORT:-80}:80"
+#      - "${EXPOSE_ADDRESS:-127.0.0.1}:${HTTP_EXPOSE_PORT:-80}:80"
 #    volumes:
 #      - .:/var/www
 #    depends_on:
@@ -72,7 +72,7 @@ services:
         - PHP_UNAME=${PHP_UNAME:-www-data}
         - PHP_UID=${PHP_UID:-33}
     ports:
-      - "${PHP_FPM_EXPOSE_PORT:-9000}:${PHP_FPM_PORT:-9000}"
+      - "${EXPOSE_ADDRESS:-127.0.0.1}:${PHP_FPM_EXPOSE_PORT:-9000}:${PHP_FPM_PORT:-9000}"
     environment:
       - TZ=${TZ:-UTC}
       - OPENCART_USERNAME=${OPENCART_USERNAME:-admin}
@@ -116,7 +116,7 @@ services:
     container_name: opencart-mysql
     image: mariadb
     ports:
-      - "${DB_EXPOSE_PORT:-3306}:${DB_PORT:-3306}"
+      - "${EXPOSE_ADDRESS:-127.0.0.1}:${DB_EXPOSE_PORT:-3306}:${DB_PORT:-3306}"
     environment:
       - MARIADB_ROOT_PASSWORD=${DB_ROOT_PASSWORD:-opencart}
       - MARIADB_DATABASE=${DB_DATABASE:-opencart}
@@ -150,7 +150,7 @@ services:
     image: postgres:latest
     profiles: [postgres]
     ports:
-      - "${DB_EXPOSE_PORT:-5432}:${DB_PORT:-5432}"
+      - "${EXPOSE_ADDRESS:-127.0.0.1}:${DB_EXPOSE_PORT:-5432}:${DB_PORT:-5432}"
     environment:
       - POSTGRES_USER=${DB_USERNAME:-postgres}
       - POSTGRES_PASSWORD=${DB_PASSWORD:-opencart}
@@ -177,7 +177,7 @@ services:
     image: redis:latest
     profiles: [redis]
     ports:
-      - "${CACHE_EXPOSE_PORT:-6379}:${CACHE_PORT:-6379}"
+      - "${EXPOSE_ADDRESS:-127.0.0.1}:${CACHE_EXPOSE_PORT:-6379}:${CACHE_PORT:-6379}"
     volumes:
       - redis-data:/data
     deploy:
@@ -200,7 +200,7 @@ services:
     image: memcached:latest
     profiles: [memcached]
     ports:
-      - "${CACHE_EXPOSE_PORT:-11211}:${CACHE_PORT:-11211}"
+      - "${EXPOSE_ADDRESS:-127.0.0.1}:${CACHE_EXPOSE_PORT:-11211}:${CACHE_PORT:-11211}"
     deploy:
       resources:
         limits:
@@ -221,7 +221,7 @@ services:
     image: adminer:latest
     profiles: [adminer]
     ports:
-      - "${ADMINER_EXPOSE_PORT:-8080}:${ADMINER_PORT:-8080}"
+      - "${EXPOSE_ADDRESS:-127.0.0.1}:${ADMINER_EXPOSE_PORT:-8080}:${ADMINER_PORT:-8080}"
     environment:
       - ADMINER_DEFAULT_SERVER=mysql
     depends_on:

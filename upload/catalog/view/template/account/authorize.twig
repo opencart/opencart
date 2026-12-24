@@ -37,7 +37,7 @@ $('#button-send').on('click', function(e) {
     e.preventDefault();
 
     $.ajax({
-        url: 'index.php?route=account/authorize.send&language={{ language }}',
+        url: 'index.php?route=account/authorize.send&language={{ language|escape('js') }}',
         dataType: 'json',
         beforeSend: function() {
             $('#button-send').button('loading');

@@ -71,7 +71,7 @@
 </div>
 <script type="text/javascript"><!--
 $('#button-search').bind('click', function() {
-    url = 'index.php?route=cms/blog&language={{ language }}';
+    url = 'index.php?route=cms/blog&language={{ language|escape('js') }}';
 
     var search = $('#input-search').val();
 

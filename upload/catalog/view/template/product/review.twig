@@ -50,7 +50,7 @@ $('#form-review').on('submit', function(e) {
     var element = this;
 
     $.ajax({
-        url: 'index.php?route=product/review.write&language={{ language }}&review_token={{ review_token }}&product_id={{ product_id }}',
+        url: 'index.php?route=product/review.write&language={{ language|escape('js') }}&review_token={{ review_token|escape('js') }}&product_id={{ product_id|escape('js') }}',
         type: 'post',
         data: $('#form-review').serialize(),
         dataType: 'json',

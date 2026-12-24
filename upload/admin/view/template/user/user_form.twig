@@ -151,7 +151,7 @@ $('#authorize').on('click', 'a', function(e) {
 
     var element = this;
 
-    if (confirm('{{ text_confirm }}')) {
+    if (confirm('{{ text_confirm|escape('js') }}')) {
         $.ajax({
             url: $(element).attr('href'),
             dataType: 'json',
@@ -175,7 +175,7 @@ $('#authorize').on('click', 'a', function(e) {
                 if (json['success']) {
                     $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
 
-                    $('#authorize').load('index.php?route=user/user.authorize&user_token={{ user_token }}&user_id={{ user_id }}');
+                    $('#authorize').load('index.php?route=user/user.authorize&user_token={{ user_token|escape('js') }}&user_id={{ user_id|escape('js') }}');
                 }
             },
             error: function(xhr, ajaxOptions, thrownError) {

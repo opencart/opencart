@@ -41,6 +41,12 @@ jobs:
           php tools/php-cs-fixer.phar fix --dry-run --diff --ansi || true
           php tools/php-cs-fixer.phar fix --dry-run --format=checkstyle | cs2pr
 
+      - name: Test the template check
+        run: php tools/twig/check.php --test
+
+      - name: Check that values in scripts are escaped
+        run: php tools/twig/check.php
+
       - name: Test the PHPStan rules
         run: php tools/phpstan.phar analyze -c tools/phpstan/tests/phpstan.neon --no-progress
 

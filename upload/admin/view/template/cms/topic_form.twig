@@ -178,7 +178,7 @@
 </div>
 <script type="text/javascript"><!--
 $('textarea[data-oc-toggle=\'ckeditor\']').ckeditor({
-    language: '{{ ckeditor }}'
+    language: '{{ ckeditor|escape('js') }}'
 });
 //--></script>
 {{ footer }}

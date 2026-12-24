@@ -53,7 +53,7 @@
 $('.tab-content .btn-danger').on('click', function() {
     var element = this;
 
-    if (confirm('{{ text_confirm }}')) {
+    if (confirm('{{ text_confirm|escape('js') }}')) {
         $.ajax({
             url: $(element).attr('value'),
             dataType: 'json',

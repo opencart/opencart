@@ -139,7 +139,7 @@ window.addEventListener('load', function () {
 	$('#tab-paypal').on('click', '.button-capture-payment', function() {
 		$.ajax({
 			type: 'post',
-			url: '{{ capture_payment_url }}',
+			url: '{{ capture_payment_url|escape('js') }}',
 			data: {'order_id': $('#tab-paypal #input_order_id').val(), 'capture_amount': $('#tab-paypal #input_capture_amount').val(), 'final_capture': $('#tab-paypal #input_final_capture:checked').val(), 'comment': $('#tab-paypal #input_transaction_comment').val(), 'notify': $('#tab-paypal #input_transaction_notify:checked').val()},
 			dataType: 'json',
 			beforeSend: function() {
@@ -174,7 +174,7 @@ window.addEventListener('load', function () {
 	$('#tab-paypal').on('click', '.button-reauthorize-payment', function() {
 		$.ajax({
 			type: 'post',
-			url: '{{ reauthorize_payment_url }}',
+			url: '{{ reauthorize_payment_url|escape('js') }}',
 			data: {'order_id': $('#tab-paypal #input_order_id').val(), 'reauthorize_amount': $('#tab-paypal #input_reauthorize_amount').val(), 'comment': $('#tab-paypal #input_transaction_comment').val(), 'notify': $('#tab-paypal #input_transaction_notify:checked').val()},
 			dataType: 'json',
 			beforeSend: function() {
@@ -209,7 +209,7 @@ window.addEventListener('load', function () {
 	$('#tab-paypal').on('click', '.button-void-payment', function() {
 		$.ajax({
 			type: 'post',
-			url: '{{ void_payment_url }}',
+			url: '{{ void_payment_url|escape('js') }}',
 			data: {'order_id': $('#tab-paypal #input_order_id').val(), 'comment': $('#tab-paypal #input_transaction_comment').val(), 'notify': $('#tab-paypal #input_transaction_notify:checked').val()},
 			dataType: 'json',
 			beforeSend: function() {
@@ -244,7 +244,7 @@ window.addEventListener('load', function () {
 	$('#tab-paypal').on('click', '.button-refund-payment', function() {
 		$.ajax({
 			type: 'post',
-			url: '{{ refund_payment_url }}',
+			url: '{{ refund_payment_url|escape('js') }}',
 			data: {'order_id': $('#tab-paypal #input_order_id').val(), 'refund_amount': $('#tab-paypal #input_refund_amount').val(), 'comment': $('#tab-paypal #input_transaction_comment').val(), 'notify': $('#tab-paypal #input_transaction_notify:checked').val()},
 			dataType: 'json',
 			beforeSend: function() {
@@ -279,7 +279,7 @@ window.addEventListener('load', function () {
 	$('#tab-paypal').on('click', '.button-create-tracker', function() {
 		$.ajax({
 			type: 'post',
-			url: '{{ create_tracker_url }}',
+			url: '{{ create_tracker_url|escape('js') }}',
 			data: {'order_id': $('#tab-paypal #input_order_id').val(), 'country_code': $('#tab-paypal #input_country_code').val(), 'tracking_number': $('#tab-paypal #input_tracking_number').val(), 'carrier_name': $('#tab-paypal #input_carrier_name').val(), 'comment': $('#tab-paypal #input_tracker_comment').val(), 'notify': $('#tab-paypal #input_tracker_notify:checked').val()},
 			dataType: 'json',
 			beforeSend: function() {
@@ -314,7 +314,7 @@ window.addEventListener('load', function () {
 	$('#tab-paypal').on('click', '.button-cancel-tracker', function() {
 		$.ajax({
 			type: 'post',
-			url: '{{ cancel_tracker_url }}',
+			url: '{{ cancel_tracker_url|escape('js') }}',
 			data: {'order_id': $('#tab-paypal #input_order_id').val(), 'tracking_number': $('#tab-paypal #input_tracking_number').val()},
 			dataType: 'json',
 			beforeSend: function() {
@@ -350,7 +350,7 @@ window.addEventListener('load', function () {
 		'source': function(request, response) {
 			$.ajax({
 				type: 'post',
-				url: '{{ autocomplete_carrier_url }}',
+				url: '{{ autocomplete_carrier_url|escape('js') }}',
 				data: {'filter_country_code': $('#tab-paypal #input_country_code').val(), 'filter_carrier_name': encodeURIComponent(request)},
 				dataType: 'json',
 				success: function(json) {
@@ -370,12 +370,12 @@ window.addEventListener('load', function () {
 });
 
 function updateTabPayPal() {
-	$('#tab-paypal').load('{{ info_payment_url }}', function() {
+	$('#tab-paypal').load('{{ info_payment_url|escape('js') }}', function() {
 		$('#tab-paypal #input_carrier_name').autocomplete({
 			'source': function(request, response) {
 				$.ajax({
 					type: 'post',
-					url: '{{ autocomplete_carrier_url }}',
+					url: '{{ autocomplete_carrier_url|escape('js') }}',
 					data: {'filter_country_code': $('#tab-paypal #input_country_code').val(), 'filter_carrier_name': encodeURIComponent(request)},
 					dataType: 'json',
 					success: function(json) {
@@ -394,7 +394,7 @@ function updateTabPayPal() {
 		});
 	});
 	
-	$('#history').load('{{ info_order_history_url }}');
+	$('#history').load('{{ info_order_history_url|escape('js') }}');
 }
 
 </script>

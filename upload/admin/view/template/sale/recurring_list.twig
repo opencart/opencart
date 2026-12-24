@@ -127,7 +127,7 @@
   </div>
   <script type="text/javascript"><!--
 $('#button-filter').on('click', function() {
-	url = 'index.php?route=sale/recurring&user_token={{ user_token }}';
+	url = 'index.php?route=sale/recurring&user_token={{ user_token|escape('js') }}';
 
 	var filter_order_recurring_id = $('input[name=\'filter_order_recurring_id\']').val();
 
@@ -175,7 +175,7 @@ $('#form input').keydown(function(e) {
 });
 
 $('.date').datetimepicker({ 
-	language: '{{ datepicker }}',
+	language: '{{ datepicker|escape('js') }}',
 	pickTime: false 
 });
 //--></script> 
@@ -183,7 +183,7 @@ $('.date').datetimepicker({
 $('input[name=\'filter_customer\']').autocomplete({
 	'source': function(request, response) {
 		$.ajax({
-			url: 'index.php?route=customer/customer/autocomplete&user_token={{ user_token }}&filter_name=' +  encodeURIComponent(request),
+			url: 'index.php?route=customer/customer/autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' +  encodeURIComponent(request),
 			dataType: 'json',
 			success: function(json) {
 				response($.map(json, function(item) {

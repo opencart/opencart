@@ -73,13 +73,13 @@ function start(url) {
 
 				if (json['success']) {
 					$('#progress-text').html('<span class="text-success">' + json['success'] + '</span>');
-					$('#progress-bar').css('width', ((step / {{ total }}) * 100) + '%');
+					$('#progress-bar').css('width', ((step / {{ total|escape('js') }}) * 100) + '%');
 				}
 
 				if (json['next']) {
 					start(json['next']);
 				} else if (!json['error']) {
-					$('#button-continue').replaceWith('<a href="{{ store }}" class="btn btn-primary">{{ button_continue }}</a>');
+					$('#button-continue').replaceWith('<a href="{{ store|escape('js') }}" class="btn btn-primary">{{ button_continue|escape('js') }}</a>');
 					$('.fa-spinner').remove();
 				}
 

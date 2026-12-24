@@ -11,10 +11,10 @@
   </div>
 </div>
 <script type="text/javascript"><!--
-$('#slideshow{{ module }}').swiper({
+$('#slideshow{{ module|escape('js') }}').swiper({
 	mode: 'horizontal',
 	slidesPerView: 1,
-	pagination: '.slideshow{{ module }}',
+	pagination: '.slideshow{{ module|escape('js') }}',
 	paginationClickable: true,
 	nextButton: '.slideshow .swiper-button-next',
     prevButton: '.slideshow .swiper-button-prev',

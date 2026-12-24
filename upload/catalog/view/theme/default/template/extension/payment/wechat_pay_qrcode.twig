@@ -27,7 +27,7 @@
     {{ column_right }}</div>
 </div>
 <script>
-  var url = "{{ code_url }}";
+  var url = "{{ code_url|escape('js') }}";
   var qrcode = new QRCode('qrcode', {
     text: url,
     width: 256,
@@ -39,12 +39,12 @@
   function chekOrderStatus() {
     var loop=true;
     $.ajax({
-      url: 'index.php?route=extension/payment/wechat_pay/isOrderPaid&order_id={{ order_id }}',
+      url: 'index.php?route=extension/payment/wechat_pay/isOrderPaid&order_id={{ order_id|escape('js') }}',
       dataType: 'json',
       success: function(json) {
         if (json['result']) {
           loop = false;
-          location.href = "{{ action_success }}";
+          location.href = "{{ action_success|escape('js') }}";
         }
         if (loop) {
           setTimeout("chekOrderStatus()", 1000);

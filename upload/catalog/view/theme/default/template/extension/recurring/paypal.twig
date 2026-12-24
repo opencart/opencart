@@ -11,8 +11,8 @@
 $('#paypal_recurring').on('click', '.button-enable-recurring', function() {
 	$.ajax({
 		type: 'post',
-		url: '{{ enable_url }}',
-		data: {'order_recurring_id' : '{{ order_recurring_id }}'},
+		url: '{{ enable_url|escape('js') }}',
+		data: {'order_recurring_id' : '{{ order_recurring_id|escape('js') }}'},
 		dataType: 'json',
 		beforeSend: function() {
 			$('#paypal_recurring .btn').prop('disabled', true);
@@ -34,7 +34,7 @@ $('#paypal_recurring').on('click', '.button-enable-recurring', function() {
 				
 				$('html, body').animate({scrollTop: 0}, 'slow');
 				
-				$('#paypal_recurring').load('{{ info_url }} #paypal_recurring >');
+				$('#paypal_recurring').load('{{ info_url|escape('js') }} #paypal_recurring >');
 			}
 		},
 		error: function(xhr, ajaxOptions, thrownError) {
@@ -46,8 +46,8 @@ $('#paypal_recurring').on('click', '.button-enable-recurring', function() {
 $('#paypal_recurring').on('click', '.button-disable-recurring', function() {
 	$.ajax({
 		type: 'post',
-		url: '{{ disable_url }}',
-		data: {'order_recurring_id' : '{{ order_recurring_id }}'},
+		url: '{{ disable_url|escape('js') }}',
+		data: {'order_recurring_id' : '{{ order_recurring_id|escape('js') }}'},
 		dataType: 'json',
 		beforeSend: function() {
 			$('#paypal_recurring .btn').prop('disabled', true);
@@ -69,7 +69,7 @@ $('#paypal_recurring').on('click', '.button-disable-recurring', function() {
 				
 				$('html, body').animate({scrollTop: 0}, 'slow');
 				
-				$('#paypal_recurring').load('{{ info_url }} #paypal_recurring >');
+				$('#paypal_recurring').load('{{ info_url|escape('js') }} #paypal_recurring >');
 			}
 		},
 		error: function(xhr, ajaxOptions, thrownError) {

@@ -228,8 +228,8 @@
                                     <div class="col-sm-10">
                                         <textarea class="form-control" name="payment_squareup_content_security" id="input_payment_squareup_content_security" rows="8" style="white-space:pre;overflow-x:auto;">{{ payment_squareup_content_security }}</textarea>
                                         <p>{{ text_content_security_advice }}</p>
-                                        <button type="button" data-toggle="tooltip" title="{{ button_default_csp }}" class="btn btn-primary" onclick="confirm('{{ text_confirm }}') ? $('#input_payment_squareup_content_security').val('{{ payment_square_default_csp|e('js') }}') : false;">{{ text_reset }}</button>
-                                        <button type="button" data-toggle="tooltip" title="{{ button_clear }}" class="btn btn-primary" onclick="confirm('{{ text_confirm }}') ? $('#input_payment_squareup_content_security').val('') : false;">{{ text_clear }}</button>
+                                        <button type="button" data-toggle="tooltip" title="{{ button_default_csp }}" class="btn btn-primary" onclick="confirm('{{ text_confirm|escape('js') }}') ? $('#input_payment_squareup_content_security').val('{{ payment_square_default_csp|e('js') }}') : false;">{{ text_reset }}</button>
+                                        <button type="button" data-toggle="tooltip" title="{{ button_clear }}" class="btn btn-primary" onclick="confirm('{{ text_confirm|escape('js') }}') ? $('#input_payment_squareup_content_security').val('') : false;">{{ text_clear }}</button>
                                     </div>
                                 </div>
                             </fieldset>
@@ -557,7 +557,7 @@ $(document).ready(function() {
 
     var setCronUrl = function() {
         $('#input_payment_squareup_cron_url').val(
-            "{{ payment_squareup_cron_url }}".replace('{CRON_TOKEN}', $('#input_payment_squareup_cron_token').val())
+            "{{ payment_squareup_cron_url|escape('js') }}".replace('{CRON_TOKEN}', $('#input_payment_squareup_cron_token').val())
         );
     }
 
@@ -566,22 +566,22 @@ $(document).ready(function() {
     }
 
     var onConnectClick = function(event) {
-        if ($('#input_payment_squareup_client_id').val() != '{{ payment_squareup_client_id }}' || $('#input_payment_squareup_client_secret').val() != '{{ payment_squareup_client_secret }}') {
+        if ($('#input_payment_squareup_client_id').val() != '{{ payment_squareup_client_id|escape('js') }}' || $('#input_payment_squareup_client_secret').val() != '{{ payment_squareup_client_secret|escape('js') }}') {
             event.preventDefault();
             event.stopPropagation();
 
-            $('form').attr('action','{{ action_save_auth }}').submit();
+            $('form').attr('action','{{ action_save_auth|escape('js') }}').submit();
         }
     }
 
     var listPayments = function(page) {
         $.ajax({
-          url : '{{ url_list_payments }}'.replace('{PAGE}', page ? page : paymentListPage),
+          url : '{{ url_list_payments|escape('js') }}'.replace('{PAGE}', page ? page : paymentListPage),
           dataType : 'json',
           beforeSend : function() {
             $('#refresh_payments').button('loading');
             $('#payments_pagination').empty();
-            $('#payments').html('<tr><td colspan="9" class="text-center"><i class="fa fa-circle-o-notch fa-spin"></i>&nbsp;{{ text_loading }}</td></tr>');
+            $('#payments').html('<tr><td colspan="9" class="text-center"><i class="fa fa-circle-o-notch fa-spin"></i>&nbsp;{{ text_loading|escape('js') }}</td></tr>');
           },
           success : function(data) {
             var html = '';
@@ -603,22 +603,22 @@ $(document).ready(function() {
 
                 switch (row.type) {
                     case "AUTHORIZED" : {
-                        html += '<a class="btn btn-success" data-url-payment-capture="' + row.url_capture + '" data-confirm-capture="' + row.confirm_capture + '">{{ text_capture }}</a> ';
-                        html += '<a class="btn btn-warning" data-url-payment-void="' + row.url_void + '" data-confirm-void="' + row.confirm_void + '">{{ text_void }}</a> ';
+                        html += '<a class="btn btn-success" data-url-payment-capture="' + row.url_capture + '" data-confirm-capture="' + row.confirm_capture + '">{{ text_capture|escape('js') }}</a> ';
+                        html += '<a class="btn btn-warning" data-url-payment-void="' + row.url_void + '" data-confirm-void="' + row.confirm_void + '">{{ text_void|escape('js') }}</a> ';
                     } break;
 
                     case "CAPTURED" : {
-                        html += '<a class="btn btn-danger" data-url-payment-refund="' + row.url_refund + '" data-confirm-refund="' + row.confirm_refund + '" data-insert-amount="' + row.insert_amount + '">{{ text_refund }}</a> ';
+                        html += '<a class="btn btn-danger" data-url-payment-refund="' + row.url_refund + '" data-confirm-refund="' + row.confirm_refund + '" data-insert-amount="' + row.insert_amount + '">{{ text_refund|escape('js') }}</a> ';
                     } break;
                 }
 
-                html += ' <a class="btn btn-info" href="' + row.url_info + '">{{ text_view }}</a>';
+                html += ' <a class="btn btn-info" href="' + row.url_info + '">{{ text_view|escape('js') }}</a>';
                 html += '</td>';
                 html += '</tr>';
               }
             } else {
               html += '<tr>';
-              html += '<td class="text-center" colspan="9">{{ text_no_payments }}</td>';
+              html += '<td class="text-center" colspan="9">{{ text_no_payments|escape('js') }}</td>';
               html += '</tr>';
             }
 
@@ -656,7 +656,7 @@ $(document).ready(function() {
 
     var addOrderHistory = function(data, success_callback) {
         $.ajax({
-            url: '{{ catalog }}index.php?route=api/order/history&api_token={{ api_token }}&order_id=' + data.order_id,
+            url: '{{ catalog|escape('js') }}index.php?route=api/order/history&api_token={{ api_token|escape('js') }}&order_id=' + data.order_id,
             type: 'post',
             dataType: 'json',
             data: data,
@@ -783,7 +783,7 @@ $(document).ready(function() {
 
     var paymentListPage = 1;
 
-    $('.nav-tabs a[href="#{{ tab }}"]').tab('show');
+    $('.nav-tabs a[href="#{{ tab|escape('js') }}"]').tab('show');
 
     $('#dropdown_payment_squareup_quick_pay')
         .change(function() {

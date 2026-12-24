@@ -33,15 +33,15 @@ function setupPayPalSmartButton() {
 	try {		
 		// Render the PayPal button into #paypal_smart_button_container
 		paypal_sdk.Buttons({
-			env: '{{ environment }}',
-			locale: '{{ locale }}',
+			env: '{{ environment|escape('js') }}',
+			locale: '{{ locale|escape('js') }}',
 			style: {
 				layout: 'horizontal',
-				size: '{{ button_size }}',
-				color: '{{ button_color }}',
-				shape: '{{ button_shape }}',
-				label: '{{ button_label }}',
-				tagline: '{{ button_tagline }}'
+				size: '{{ button_size|escape('js') }}',
+				color: '{{ button_color|escape('js') }}',
+				shape: '{{ button_shape|escape('js') }}',
+				label: '{{ button_label|escape('js') }}',
+				tagline: '{{ button_tagline|escape('js') }}'
 			},
 			// Set up the transaction
 			createOrder: function(data, actions) {
@@ -109,22 +109,22 @@ function paypalReady() {
 }
 
 window.addEventListener('load', function () {
-	if ($('{{ insert_tag }}').length) {
+	if ($('{{ insert_tag|escape('js') }}').length) {
 		var html = '<div id="paypal_form"><div id="paypal_smart_button" class="buttons clearfix"><div id="paypal_smart_button_container"></div></div>';
 		
 		{% if message_status %}
-		html += '<div id="paypal_message"><div id="paypal_message_container"><div data-pp-message data-pp-placement="{{ message_placement }}" data-pp-amount="{{ message_amount }}" data-pp-style-layout="{{ message_layout }}" {% if (message_layout == 'text') %}data-pp-style-text-color="{{ message_text_color }}" data-pp-style-text-size="{{ message_text_size }}"{% else %}data-pp-style-color="{{ message_flex_color }}" data-pp-style-ratio="{{ message_flex_ratio }}"{% endif %}></div></div></div>';
+		html += '<div id="paypal_message"><div id="paypal_message_container"><div data-pp-message data-pp-placement="{{ message_placement|escape('js') }}" data-pp-amount="{{ message_amount|escape('js') }}" data-pp-style-layout="{{ message_layout|escape('js') }}" {% if (message_layout == 'text') %}data-pp-style-text-color="{{ message_text_color|escape('js') }}" data-pp-style-text-size="{{ message_text_size|escape('js') }}"{% else %}data-pp-style-color="{{ message_flex_color|escape('js') }}" data-pp-style-ratio="{{ message_flex_ratio|escape('js') }}"{% endif %}></div></div></div>';
 		{% endif %}
 		
 		html += '</div>';
 		
-		$('{{ insert_tag }}').{{ insert_type }}(html);
+		$('{{ insert_tag|escape('js') }}').{{ insert_type|escape('js') }}(html);
 		
 		if (typeof paypal_sdk === 'undefined') {
 			var script = document.createElement('script');
 			script.type = 'text/javascript';
-			script.src = 'https://www.paypal.com/sdk/js?components=buttons,messages&client-id={{ client_id }}&merchant-id={{ merchant_id }}&currency={{ currency_code }}&intent={{ transaction_method }}&commit=false';
-			script.setAttribute('data-partner-attribution-id', '{{ partner_id }}');
+			script.src = 'https://www.paypal.com/sdk/js?components=buttons,messages&client-id={{ client_id|escape('js') }}&merchant-id={{ merchant_id|escape('js') }}&currency={{ currency_code|escape('js') }}&intent={{ transaction_method|escape('js') }}&commit=false';
+			script.setAttribute('data-partner-attribution-id', '{{ partner_id|escape('js') }}');
 			script.setAttribute('data-namespace', 'paypal_sdk');
 			script.async = false;
 			script.onload = paypalReady();

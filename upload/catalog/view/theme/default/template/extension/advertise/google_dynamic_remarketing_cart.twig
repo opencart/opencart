@@ -1,11 +1,11 @@
 <script type="text/javascript">
     gtag('event', 'page_view', {
-        'send_to': '{{ send_to }}',
+        'send_to': '{{ send_to|escape('js') }}',
         'name': 'cart',
-        'ecomm_prodid': {{ ecomm_prodid }},
+        'ecomm_prodid': {{ ecomm_prodid|raw }},
         'ecomm_pagetype': 'cart',
-        'ecomm_totalvalue': {{ ecomm_totalvalue }},
-        'value': {{ ecomm_totalvalue }},
-        'items': {{ items }}
+        'ecomm_totalvalue': {{ ecomm_totalvalue|escape('js') }},
+        'value': {{ ecomm_totalvalue|escape('js') }},
+        'items': {{ items|raw }}
     });
 </script>

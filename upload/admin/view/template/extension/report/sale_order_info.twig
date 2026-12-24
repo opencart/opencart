@@ -130,12 +130,12 @@ $('#button-filter').on('click', function() {
 		url += '&filter_order_status_id=' + encodeURIComponent(filter_order_status_id);
 	}	
 
-	location = 'index.php?route=report/report&code=sale_order&user_token={{ user_token }}' + url;
+	location = 'index.php?route=report/report&code=sale_order&user_token={{ user_token|escape('js') }}' + url;
 });
 //--></script> 
 <script type="text/javascript"><!--
 $('.date').datetimepicker({
-	language: '{{ datepicker }}',
+	language: '{{ datepicker|escape('js') }}',
 	pickTime: false
 });
 //--></script>

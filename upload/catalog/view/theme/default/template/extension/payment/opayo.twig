@@ -116,7 +116,7 @@ function updateOpayo() {
 	});
 
 	$('#opayo-form #opayo-button-delete-card').on('click', function () {
-		if (confirm('{{ text_confirm_delete }}')) {
+		if (confirm('{{ text_confirm_delete|escape('js') }}')) {
 			$.ajax({
 				url: 'index.php?route=extension/payment/opayo/deleteCard',
 				type: 'post',

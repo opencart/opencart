@@ -112,16 +112,16 @@
 
     var setCronUrl = function() {
         $('#input_advertise_google_cron_url').val(
-            "{{ advertise_google_cron_url }}".replace('{CRON_TOKEN}', $('#input_advertise_google_cron_token').val())
+            "{{ advertise_google_cron_url|escape('js') }}".replace('{CRON_TOKEN}', $('#input_advertise_google_cron_token').val())
         );
     }
 
     $(document).ready(function() {
         $('#button_disconnect').click(function(e) {
-            if ($(this).is(':disabled') || !confirm('{{ text_confirm }}')) {
+            if ($(this).is(':disabled') || !confirm('{{ text_confirm|escape('js') }}')) {
                 e.preventDefault();
             } else {
-                $('#button_disconnect').text('{{ text_disconnecting_please_wait }}').attr('disabled', true);
+                $('#button_disconnect').text('{{ text_disconnecting_please_wait|escape('js') }}').attr('disabled', true);
             }
         });
 

@@ -69,7 +69,7 @@ $('.payment-paypal').on('click', '.button-save', function() {
 $('.payment-paypal').on('click', '.button-agree', function() {
 	$.ajax({
 		type: 'post',
-		url: '{{ agree_url }}',
+		url: '{{ agree_url|escape('js') }}',
 		data: '',
 		dataType: 'json',
 		success: function(json) {
@@ -95,11 +95,11 @@ function readyMerchantConfigurators() {
 
 function initMerchantConfigurators() {	
 	window.merchantConfigurators.Messaging({
-		locale: '{{ locale }}',
-		merchantIdentifier: '{{ client_id }}',
-		partnerClientId:'{{ partner_client_id }}',
+		locale: '{{ locale|escape('js') }}',
+		merchantIdentifier: '{{ client_id|escape('js') }}',
+		partnerClientId:'{{ partner_client_id|escape('js') }}',
 		partnerName: 'Opencart',
-		bnCode: '{{ partner_attribution_id }}',
+		bnCode: '{{ partner_attribution_id|escape('js') }}',
 		placements: ['checkout', 'cart', 'product', 'homepage'],
 		styleOverrides: {
 			button: 'buttonOverride',

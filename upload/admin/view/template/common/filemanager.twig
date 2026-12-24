@@ -94,7 +94,7 @@ $('input[name=\'search\']').on('keydown', function(e) {
 });
 
 $('#button-search').on('click', function(e) {
-	var url = 'index.php?route=common/filemanager&user_token={{ user_token }}&directory={{ directory }}';
+	var url = 'index.php?route=common/filemanager&user_token={{ user_token|escape('js') }}&directory={{ directory|escape('js') }}';
 
 	var filter_name = $('input[name=\'search\']').val();
 
@@ -132,7 +132,7 @@ $('#button-upload').on('click', function() {
 			clearInterval(timer);
 
 			$.ajax({
-				url: 'index.php?route=common/filemanager/upload&user_token={{ user_token }}&directory={{ directory }}',
+				url: 'index.php?route=common/filemanager/upload&user_token={{ user_token|escape('js') }}&directory={{ directory|escape('js') }}',
 				type: 'post',
 				dataType: 'json',
 				data: new FormData($('#form-upload')[0]),
@@ -171,11 +171,11 @@ $('#button-folder').popover({
 	sanitize: false,
 	placement: 'bottom',
 	trigger: 'click',
-	title: '{{ entry_folder }}',
+	title: '{{ entry_folder|escape('js') }}',
 	content: function() {
 		html  = '<div class="input-group">';
-		html += '  <input type="text" name="folder" value="" placeholder="{{ entry_folder }}" class="form-control">';
-		html += '  <span class="input-group-btn"><button type="button" title="{{ button_folder }}" id="button-create" class="btn btn-primary"><i class="fa fa-plus-circle"></i></button></span>';
+		html += '  <input type="text" name="folder" value="" placeholder="{{ entry_folder|escape('js') }}" class="form-control">';
+		html += '  <span class="input-group-btn"><button type="button" title="{{ button_folder|escape('js') }}" id="button-create" class="btn btn-primary"><i class="fa fa-plus-circle"></i></button></span>';
 		html += '</div>';
 
 		return html;
@@ -185,7 +185,7 @@ $('#button-folder').popover({
 $('#button-folder').on('shown.bs.popover', function() {
 	$('#button-create').on('click', function() {
 		$.ajax({
-			url: 'index.php?route=common/filemanager/folder&user_token={{ user_token }}&directory={{ directory }}',
+			url: 'index.php?route=common/filemanager/folder&user_token={{ user_token|escape('js') }}&directory={{ directory|escape('js') }}',
 			type: 'post',
 			dataType: 'json',
 			data: 'folder=' + encodeURIComponent($('input[name=\'folder\']').val()),
@@ -214,9 +214,9 @@ $('#button-folder').on('shown.bs.popover', function() {
 });
 
 $('#modal-image #button-delete').on('click', function(e) {
-	if (confirm('{{ text_confirm }}')) {
+	if (confirm('{{ text_confirm|escape('js') }}')) {
 		$.ajax({
-			url: 'index.php?route=common/filemanager/delete&user_token={{ user_token }}',
+			url: 'index.php?route=common/filemanager/delete&user_token={{ user_token|escape('js') }}',
 			type: 'post',
 			dataType: 'json',
 			data: $('input[name^=\'path\']:checked'),

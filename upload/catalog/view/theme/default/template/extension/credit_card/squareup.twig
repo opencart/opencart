@@ -48,7 +48,7 @@
 <script type="text/javascript">
 $(document).ready(function() {
     $('.remove_card').click(function(e) {
-        return confirm('{{ text_warning_card }}');
+        return confirm('{{ text_warning_card|escape('js') }}');
     });
 });
 </script>

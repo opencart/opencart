@@ -27,16 +27,41 @@ class PDO {
 	 * @param string $password
 	 * @param string $database
 	 * @param string $port
+	 * @param string $ssl_key
+	 * @param string $ssl_cert
+	 * @param string $ssl_ca
 	 */
-	public function __construct(string $hostname, string $username, string $password, string $database, string $port = '') {
+	public function __construct(string $hostname, string $username, string $password, string $database, string $port = '', string $ssl_key = '', string $ssl_cert = '', string $ssl_ca = '') {
 		if (!$port) {
 			$port = '3306';
 		}
 
+		$option = [
+			\PDO::ATTR_PERSISTENT         => false,
+			\PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci'
+		];
+
+		// MySQL SSL connection
+		$files = [];
+
 		try {
-			$pdo = new \PDO('mysql:host=' . $hostname . ';port=' . $port . ';dbname=' . $database . ';charset=utf8mb4', $username, $password, [\PDO::ATTR_PERSISTENT => false, \PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci']);
+			if ($ssl_key) {
+				$files[\PDO::MYSQL_ATTR_SSL_KEY] = $this->createFile($ssl_key);
+			}
+
+			if ($ssl_cert) {
+				$files[\PDO::MYSQL_ATTR_SSL_CERT] = $this->createFile($ssl_cert);
+			}
+
+			if ($ssl_ca) {
+				$files[\PDO::MYSQL_ATTR_SSL_CA] = $this->createFile('-----BEGIN CERTIFICATE-----' . PHP_EOL . $ssl_ca . PHP_EOL . '-----END CERTIFICATE-----');
+			}
+
+			$pdo = new \PDO('mysql:host=' . $hostname . ';port=' . $port . ';dbname=' . $database . ';charset=utf8mb4', $username, $password, $option + $files);
 		} catch (\PDOException $e) {
 			throw new \Exception('Error: Could not make a database link using ' . $username . '@' . $hostname . '!');
+		} finally {
+			array_map('unlink', $files);
 		}
 
 		$this->connection = $pdo;
@@ -46,6 +71,25 @@ class PDO {
 
 		// Sync PHP and DB time zones
 		$this->query("SET `time_zone` = '" . $this->escape(date('P')) . "'");
+	}
+
+	/**
+	 * Create File
+	 *
+	 * The keys and certificates can only be read from files.
+	 *
+	 * @param string $content
+	 *
+	 * @return string path of the file
+	 */
+	private function createFile(string $content): string {
+		$file = tempnam(sys_get_temp_dir(), 'oc_db_');
+
+		if ($file === false || file_put_contents($file, $content) === false) {
+			throw new \Exception('Error: Could not write the SSL files for the database connection!');
+		}
+
+		return $file;
 	}
 
 	/**

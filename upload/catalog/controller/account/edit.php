@@ -101,10 +101,11 @@ class Edit extends \Opencart\System\Engine\Controller {
 		$json = [];
 
 		$required = [
-			'firstname' => '',
-			'lastname'  => '',
-			'email'     => '',
-			'telephone' => ''
+			'firstname'        => '',
+			'lastname'         => '',
+			'email'            => '',
+			'telephone'        => '',
+			'current_password' => ''
 		];
 
 		$post_info = $this->request->post + $required;
@@ -155,11 +156,25 @@ class Edit extends \Opencart\System\Engine\Controller {
 			}
 		}
 
+		// The session alone is not enough to move the account to another email, because the reset link would go there
+		if (!$json && oc_strtolower($this->customer->getEmail()) != oc_strtolower($post_info['email'])) {
+			$error = $this->model_account_customer->confirmPassword($this->customer->getId(), html_entity_decode($post_info['current_password'], ENT_QUOTES, 'UTF-8'));
+
+			if ($error) {
+				$json['error']['current_password'] = $this->language->get($error);
+			}
+		}
+
 		if (!$json) {
+			unset($post_info['current_password']);
+
 			// Update customer in db
 			$this->model_account_customer->editCustomer($this->customer->getId(), $post_info);
 
 			$json['success'] = $this->language->get('text_success');
+
+			// Empty the password field of the form
+			$json['current_password'] = '';
 
 			// Update customer session details
 			$this->session->data['customer'] = [

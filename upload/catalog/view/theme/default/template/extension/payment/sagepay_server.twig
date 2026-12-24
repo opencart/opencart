@@ -119,7 +119,7 @@ $('#button-confirm').bind('click', function() {
 //--></script> 
 <script type="text/javascript"><!--
 $('#button-delete').bind('click', function () {
-  if (confirm('{{ text_confirm_delete }}')) {
+  if (confirm('{{ text_confirm_delete|escape('js') }}')) {
 	$.ajax({
 	  url: 'index.php?route=extension/payment/sagepay_server/delete',
 	  type: 'post',

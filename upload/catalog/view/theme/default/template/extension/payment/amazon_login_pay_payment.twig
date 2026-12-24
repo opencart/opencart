@@ -39,24 +39,24 @@
             $('#walletWidget').before('<div class="alert alert-danger"><button type="button" class="close" data-dismiss="alert">&times;</button><i class="fa fa-exclamation-circle"></i>&nbsp;&nbsp;' + message + '</div>');
         }
 
-        amazon.Login.setClientId('{{ client_id }}');
+        amazon.Login.setClientId('{{ client_id|escape('js') }}');
 
         $('#continue-button').click(function() {
             $('#continue-button').button('loading');
             $('div.alert').remove();
 
             if ($("input[name='payment_method']").val() == '1') {
-                location = '{{ confirm }}';
+                location = '{{ confirm|escape('js') }}';
             } else {
-                showError('{{ error_payment_method }}');
+                showError('{{ error_payment_method|escape('js') }}');
             }
         });
 
         var walletWidgetP  = new OffAmazonPayments.Widgets.Wallet({
-            sellerId: '{{ merchant_id }}',
+            sellerId: '{{ merchant_id|escape('js') }}',
 
             {% if order_reference_id %}
-                orderReferenceId: '{{ order_reference_id }}',
+                orderReferenceId: '{{ order_reference_id|escape('js') }}',
             {% endif %}
 
             onPaymentSelect: function(orderReference) {
@@ -68,10 +68,10 @@
             onError: function(error) {
                 switch (error.getErrorCode()) {
                     case 'BuyerSessionExpired' :
-                        document.location = '{{ session_expired }}';
+                        document.location = '{{ session_expired|escape('js') }}';
                         break;
                     case 'PaymentMethodNotModifiable' :
-                        document.location = '{{ back }}';
+                        document.location = '{{ back|escape('js') }}';
                 }
 
                 {% if sandbox %}
@@ -81,7 +81,7 @@
         });
 
         {% if enabled_buyers_multi_currency %}
-            walletWidgetP.setPresentmentCurrency('{{ buyer_currency }}');
+            walletWidgetP.setPresentmentCurrency('{{ buyer_currency|escape('js') }}');
         {% endif %}
 
         walletWidgetP.bind("walletWidget");

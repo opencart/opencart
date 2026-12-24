@@ -33,12 +33,12 @@
 </table>
 <script type="text/javascript"><!--
 	$('#button-tracking').click(function() {
-		if (confirm('{{ text_confirm }}')) {
+		if (confirm('{{ text_confirm|escape('js') }}')) {
 			$.ajax({
 				type: 'POST',
 				dataType: 'json',
-				data: {'order_id': {{ order_id }}, 'tracking': $('#tracking').val()},
-				url: 'index.php?route=extension/payment/pilibaba/tracking&user_token={{ user_token }}',
+				data: {'order_id': {{ order_id|escape('js') }}, 'tracking': $('#tracking').val()},
+				url: 'index.php?route=extension/payment/pilibaba/tracking&user_token={{ user_token|escape('js') }}',
 				beforeSend: function() {
 					$('#button-tracking').hide();
 					$('#img_loading_tracking').show();

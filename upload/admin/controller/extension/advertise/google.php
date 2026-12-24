@@ -208,8 +208,8 @@ class ControllerExtensionAdvertiseGoogle extends Controller {
         $data['advertise_google_report_campaigns'] = $campaign_reports['reports'];
         $data['text_panel_heading'] = sprintf($this->language->get('text_panel_heading'), $this->googleshopping->getStoreName());
 
-        $data['text_selection_all'] = str_replace("'", "\\'", $this->language->get('text_selection_all'));
-        $data['text_selection_page'] = str_replace("'", "\\'", $this->language->get('text_selection_page'));
+        $data['text_selection_all'] = $this->language->get('text_selection_all');
+        $data['text_selection_page'] = $this->language->get('text_selection_page');
 
         $data['tab_settings'] = $this->load->view('extension/advertise/google_settings', $data);
         $data['tab_ads']      = $this->load->view('extension/advertise/google_ads', $data);

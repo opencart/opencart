@@ -80,7 +80,7 @@
                   {% for api_ip in api_ips %}
                   <tr id="ip-row{{ ip_row }}">
                     <td class="text-left"><input type="text" name="api_ip[]" value="{{ api_ip.ip }}" placeholder="{{ entry_ip }}" class="form-control" /></td>
-                    <td class="text-left"><button type="button" onclick="$('#ip-row{{ ip_row }}').remove()" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
+                    <td class="text-left"><button type="button" onclick="$('#ip-row{{ ip_row|escape('js') }}').remove()" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
                   </tr>
                   {% set ip_row = ip_row + 1 %}
                   {% endfor %}
@@ -149,12 +149,12 @@ $('#button-generate').on('click', function() {
 });
 //--></script> 
   <script type="text/javascript"><!--
-var ip_row = {{ ip_row }};
+var ip_row = {{ ip_row|escape('js') }};
 
 function addIp() {
 	html  = '<tr id="ip-row' + ip_row + '">';
-    html += '  <td class="text-right"><input type="text" name="api_ip[]" value="" placeholder="{{ entry_ip }}" class="form-control" /></td>';
-	html += '  <td class="text-left"><button type="button" onclick="$(\'#ip-row' + ip_row + '\').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
+    html += '  <td class="text-right"><input type="text" name="api_ip[]" value="" placeholder="{{ entry_ip|escape('js') }}" class="form-control" /></td>';
+	html += '  <td class="text-left"><button type="button" onclick="$(\'#ip-row' + ip_row + '\').remove();" data-toggle="tooltip" title="{{ button_remove|escape('js') }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
 	html += '</tr>';
 
 	$('#ip tbody').append(html);
@@ -169,7 +169,7 @@ $('#session button').on('click', function(e) {
 	var node = this;
 
 	$.ajax({
-		url: 'index.php?route=user/api/deletesession&user_token={{ user_token }}&api_session_id=' + $(node).val(),
+		url: 'index.php?route=user/api/deletesession&user_token={{ user_token|escape('js') }}&api_session_id=' + $(node).val(),
 		type: 'post',
 		dataType: 'json',
 		beforeSend: function() {

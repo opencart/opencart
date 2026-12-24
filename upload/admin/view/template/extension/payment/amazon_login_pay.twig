@@ -367,13 +367,13 @@
           }).appendTo('#form-amazon-login-pay');
           $('.pull-right > .btn-primary').click();
         } catch (e) {
-          $('.container-fluid:eq(1)').prepend('<div class="alert alert-danger alert-dismissible"><button type="button" class="close" data-dismiss="alert">&times;</button><i class="fa fa-exclamation-circle"></i> {{ error_credentials }}</div>')
+          $('.container-fluid:eq(1)').prepend('<div class="alert alert-danger alert-dismissible"><button type="button" class="close" data-dismiss="alert">&times;</button><i class="fa fa-exclamation-circle"></i> {{ error_credentials|escape('js') }}</div>')
         }
       });
       //</script>
   <script type="text/javascript">
       $('input[name=\'payment_amazon_login_pay_ipn_token\']').change(function () {
-        var base = '{{ https_catalog }}index.php?route=extension/payment/amazon_login_pay/ipn&token=';
+        var base = '{{ https_catalog|escape('js') }}index.php?route=extension/payment/amazon_login_pay/ipn&token=';
         var allowedLength = 150 - base.length;
         var newVal = $(this).val().substr(0, allowedLength);
         $(this).val(newVal);
@@ -384,13 +384,13 @@
       $('#amazon-login-pay-payment_region').on('change', function () {
         switch ($(this).val()) {
           case 'EUR':
-            $('#amazon-login-pay-language').html('<option selected value="de-DE">{{ text_de }}</option>');
+            $('#amazon-login-pay-language').html('<option selected value="de-DE">{{ text_de|escape('js') }}</option>');
             break;
           case 'GBP':
-            $('#amazon-login-pay-language').html('<option selected value="en-GB">{{ text_uk }}</option>');
+            $('#amazon-login-pay-language').html('<option selected value="en-GB">{{ text_uk|escape('js') }}</option>');
             break;
           case 'USD':
-            $('#amazon-login-pay-language').html('<option selected value="en-US">{{ text_us }}</option>');
+            $('#amazon-login-pay-language').html('<option selected value="en-US">{{ text_us|escape('js') }}</option>');
             $('#buyer-multi-currency').hide();
             break;
         }

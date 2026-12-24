@@ -160,8 +160,8 @@
 
 $('.payment-paypal .switch').bootstrapSwitch({
     'onColor': 'success',
-    'onText': '{{ text_on }}',
-    'offText': '{{ text_off }}'
+    'onText': '{{ text_on|escape('js') }}',
+    'offText': '{{ text_off|escape('js') }}'
 });
 
 $('.payment-paypal .panel-sale-analytics').on('click', '.dropdown-item', function(event) {
@@ -173,7 +173,7 @@ $('.payment-paypal .panel-sale-analytics').on('click', '.dropdown-item', functio
 	
 	$.ajax({
 		type: 'get',
-		url: '{{ sale_analytics_url }}&range=' + $(this).attr('href'),
+		url: '{{ sale_analytics_url|escape('js') }}&range=' + $(this).attr('href'),
 		dataType: 'json',
 		success: function(json) {			
 			if (typeof json['all_sale'] == 'undefined') {
@@ -254,7 +254,7 @@ $('.payment-paypal').on('click', '.button-save', function() {
 $('.payment-paypal').on('click', '.button-agree', function() {
 	$.ajax({
 		type: 'post',
-		url: '{{ agree_url }}',
+		url: '{{ agree_url|escape('js') }}',
 		data: '',
 		dataType: 'json',
 		success: function(json) {

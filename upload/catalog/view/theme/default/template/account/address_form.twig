@@ -356,18 +356,18 @@ $('button[id^=\'button-custom-field\']').on('click', function() {
 //--></script> 
 <script type="text/javascript"><!--
 $('.date').datetimepicker({
-	language: '{{ datepicker }}',
+	language: '{{ datepicker|escape('js') }}',
 	pickTime: false
 });
 
 $('.datetime').datetimepicker({
-	language: '{{ datepicker }}',
+	language: '{{ datepicker|escape('js') }}',
 	pickDate: true,
 	pickTime: true
 });
 
 $('.time').datetimepicker({
-	language: '{{ datepicker }}',
+	language: '{{ datepicker|escape('js') }}',
 	pickDate: false
 });
 //--></script> 
@@ -389,20 +389,20 @@ $('select[name=\'country_id\']').on('change', function() {
 				$('input[name=\'postcode\']').parent().parent().removeClass('required');
 			}
 			
-			html = '<option value="">{{ text_select }}</option>';
+			html = '<option value="">{{ text_select|escape('js') }}</option>';
 			
 			if (json['zone'] && json['zone'] != '') {
 				for (i = 0; i < json['zone'].length; i++) {
 					html += '<option value="' + json['zone'][i]['zone_id'] + '"';
 					
-					if (json['zone'][i]['zone_id'] == '{{ zone_id }}') {
+					if (json['zone'][i]['zone_id'] == '{{ zone_id|escape('js') }}') {
 						html += ' selected="selected"';
 					}
 					
 					html += '>' + json['zone'][i]['name'] + '</option>';
 				}
 			} else {
-				html += '<option value="0" selected="selected">{{ text_none }}</option>';
+				html += '<option value="0" selected="selected">{{ text_none|escape('js') }}</option>';
 			}
 			
 			$('select[name=\'zone_id\']').html(html);

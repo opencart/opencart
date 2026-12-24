@@ -5,6 +5,6 @@
 </div>
 <script type="text/javascript"><!--
   $('#button-confirm').bind('click', function() {
-    location.href = "{{ redirect }}";
+    location.href = "{{ redirect|escape('js') }}";
   });
 //--></script>

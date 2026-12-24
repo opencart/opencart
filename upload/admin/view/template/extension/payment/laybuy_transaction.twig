@@ -237,10 +237,10 @@ var token = '';
 
 // Login to the API
 $.ajax({
-	url: '{{ store_url }}index.php?route=api/login',
+	url: '{{ store_url|escape('js') }}index.php?route=api/login',
 	type: 'post',
 	dataType: 'json',
-	data: 'key={{ api_key }}',
+	data: 'key={{ api_key|escape('js') }}',
 	crossDomain: true,
 	success: function(json) {
         if (json['error']) {
@@ -267,7 +267,7 @@ $('#cancel-plan').on('click', function(e) {
 	e.preventDefault();
 
 	$.ajax({
-		url: 'index.php?route=extension/payment/laybuy/cancel&user_token={{ user_token }}&id={{ id }}&source=extension',
+		url: 'index.php?route=extension/payment/laybuy/cancel&user_token={{ user_token|escape('js') }}&id={{ id|escape('js') }}&source=extension',
 		type: 'post',
 		dataType: 'json',
 		cache: false,
@@ -288,7 +288,7 @@ $('#cancel-plan').on('click', function(e) {
 				if (token) {
 					// Send order history to the API
 					$.ajax({
-						url: '{{ store_url }}index.php?route=api/order/history&token=' + token + '&order_id=' + json['order_id'],
+						url: '{{ store_url|escape('js') }}index.php?route=api/order/history&token=' + token + '&order_id=' + json['order_id'],
 						type: 'post',
 						dataType: 'json',
 						data: 'order_status_id=' + json['order_status_id'] + '&notify=1&override=0&append=0&comment=' + encodeURIComponent(json['comment']),
@@ -319,7 +319,7 @@ $('#revise-plan').on('click', function(e) {
 	e.preventDefault();
 
 	$.ajax({
-		url: 'index.php?route=extension/payment/laybuy/revise&user_token={{ user_token }}&id={{ id }}&source=extension',
+		url: 'index.php?route=extension/payment/laybuy/revise&user_token={{ user_token|escape('js') }}&id={{ id|escape('js') }}&source=extension',
 		type: 'post',
 		data: $('#payment-type, #amount, #down-payment, #months'),
 		dataType: 'json',
@@ -366,10 +366,10 @@ $(document).ready(function() {
    		calculate($('#down-payment').val(), $('#months').val());
 	});
 
-	var symbol_left = "{{ currency_symbol_left }}";
-	var symbol_right = "{{ currency_symbol_right }}";
+	var symbol_left = "{{ currency_symbol_left|escape('js') }}";
+	var symbol_right = "{{ currency_symbol_right|escape('js') }}";
 	var order = {{ order_info|json_encode() }};
-	var total = parseFloat(parseFloat({{ total }}) * parseFloat(order.currency_value)).toFixed(4);
+	var total = parseFloat(parseFloat({{ total|escape('js') }}) * parseFloat(order.currency_value)).toFixed(4);
 
 	calculate($('#down-payment').val(), $('#months').val());
 
@@ -380,8 +380,8 @@ $(document).ready(function() {
 
 		var payments = getPayments(remainder, months);
 			payments[0] = {
-			payment: '{{ text_downpayment }}',
-			dueDate: '{{ text_today }}',
+			payment: '{{ text_downpayment|escape('js') }}',
+			dueDate: '{{ text_today|escape('js') }}',
 			amount: parseFloat(down_payment).toFixed(2)
 		};
 
@@ -405,7 +405,7 @@ $(document).ready(function() {
 			new_date.setMonth(new_date.getMonth() + i);
 
 			payments[i] = {
-				payment: '{{ text_month }} ' + i,
+				payment: '{{ text_month|escape('js') }} ' + i,
 				dueDate: ('0' + new_date.getDate()).slice(-2) + '/' + ('0' + (new_date.getMonth() + 1)).slice(-2) + '/' + new_date.getFullYear(),
 				amount: parseFloat(payment_amount).toFixed(2)
 			}

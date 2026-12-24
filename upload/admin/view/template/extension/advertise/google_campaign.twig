@@ -329,9 +329,9 @@
 </script>
 <script type="text/javascript">
 (function($) {
-    var allowed_targets = {{ json_allowed_targets }};
+    var allowed_targets = {{ json_allowed_targets|raw }};
 
-    var targets = {{ json_targets }};
+    var targets = {{ json_targets|raw }};
 
     var id = 0;
 
@@ -432,7 +432,7 @@
 
     var makeListElementRoasHtml = function(roas_status, roas_warning, roas) {
         if (!roas_status) {
-            return '<span class="label label-default" data-toggle="tooltip" data-original-title="' + roas_warning + '">{{ text_label_unavailable }}</span>';
+            return '<span class="label label-default" data-toggle="tooltip" data-original-title="' + roas_warning + '">{{ text_label_unavailable|escape('js') }}</span>';
         } else {
             return roas.toString() + '&#37;';
         }
@@ -440,9 +440,9 @@
 
     var makeListElementStatusHtml = function(status) {
         if (status == 'paused') {
-            return '<span class="label label-warning">{{ text_label_paused }}</span>';
+            return '<span class="label label-warning">{{ text_label_paused|escape('js') }}</span>';
         } else if (status == 'active') {
-            return '<span class="label label-success">{{ text_label_active }}</span>';
+            return '<span class="label label-success">{{ text_label_active|escape('js') }}</span>';
         }
 
         return '';
@@ -468,11 +468,11 @@
 
     var refreshTargets = function(callback) {
         $.ajax({
-            url: '{{ target_list }}',
+            url: '{{ target_list|escape('js') }}',
             type: 'GET',
             dataType: 'json',
             beforeSend: function() {
-                $(selector.target.container).html('<div class="alert alert-info text-center">{{ text_loading }}</div>');
+                $(selector.target.container).html('<div class="alert alert-info text-center">{{ text_loading|escape('js') }}</div>');
             },
             complete: callback,
             error: function(jqXHR, textStatus, errorThrown) {
@@ -499,7 +499,7 @@
                             }));
                         });
                     } else {
-                        $(selector.target.container).html('<div class="alert alert-warning"><i class="fa fa-warning"></i> {{ text_no_targets }}</div>');
+                        $(selector.target.container).html('<div class="alert alert-warning"><i class="fa fa-warning"></i> {{ text_no_targets|escape('js') }}</div>');
                     }
                 }
             }
@@ -544,7 +544,7 @@
         {% else %}
             var doCampaignCreateTest = function() {
                 $.ajax({
-                    url: '{{ url_campaign_test }}',
+                    url: '{{ url_campaign_test|escape('js') }}',
                     dataType: 'json',
                     success: function(data) {
                         if (data.status) {
@@ -567,13 +567,13 @@
         e.stopPropagation();
 
         var modalData = {
-            title: '{{ text_add_target }}',
-            url: '{{ target_add }}',
+            title: '{{ text_add_target|escape('js') }}',
+            url: '{{ target_add|escape('js') }}',
             campaign_name : '',
             budget: '25.00',
             roas: 0,
             roas_status: false,
-            roas_warning: '{{ text_roas_warning }}',
+            roas_warning: '{{ text_roas_warning|escape('js') }}',
             country: '',
             status: 'active',
             feeds: makeFeedsHtml({
@@ -610,8 +610,8 @@
         });
 
         var modalData = {
-            title: '{{ text_edit_target }}'.replace(/%s/, data.campaign_name),
-            url: '{{ target_edit }}'.replace(/{target_id}/, target_id),
+            title: '{{ text_edit_target|escape('js') }}'.replace(/%s/, data.campaign_name),
+            url: '{{ target_edit|escape('js') }}'.replace(/{target_id}/, target_id),
             campaign_name : data.campaign_name,
             budget: data.budget.value,
             roas: data.roas,
@@ -629,14 +629,14 @@
         e.preventDefault();
         e.stopPropagation();
 
-        if (confirm("{{ text_confirm }}")) {
+        if (confirm("{{ text_confirm|escape('js') }}")) {
             var target_id = $(this).attr('data-target-id');
 
-            $(selector.target.container).html('<div class="alert alert-info text-center">{{ text_loading_please_wait }}</div>');
+            $(selector.target.container).html('<div class="alert alert-info text-center">{{ text_loading_please_wait|escape('js') }}</div>');
 
             campaignCreateTestPromise.then(function() {
                 $.ajax({
-                    url: '{{ target_delete }}'.replace(/{target_id}/, target_id),
+                    url: '{{ target_delete|escape('js') }}'.replace(/{target_id}/, target_id),
                     type: 'GET',
                     dataType: 'json',
                     complete: function() {
@@ -672,7 +672,7 @@
     $(document).on('click', selector.feed.delete, function(e) {
         e.preventDefault();
 
-        if (confirm("{{ text_confirm }}")) {
+        if (confirm("{{ text_confirm|escape('js') }}")) {
             $(this).closest(selector.feed.row).remove();
         }
     });
@@ -793,7 +793,7 @@
         e.preventDefault();
         e.stopPropagation();
 
-        $(selector.save).text('{{ text_loading_please_wait }}').attr('disabled', true);
+        $(selector.save).text('{{ text_loading_please_wait|escape('js') }}').attr('disabled', true);
         $(selector.acknowledge).attr('disabled', true);
 
         campaignCreateTestPromise.then(function() {

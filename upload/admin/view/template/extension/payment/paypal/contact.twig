@@ -151,7 +151,7 @@
 $('.payment-paypal').on('click', '.button-send', function() {
 	$.ajax({
 		type: 'post',
-		url: '{{ contact_url }}',
+		url: '{{ contact_url|escape('js') }}',
 		data: $('#form_payment').serialize(),
 		dataType: 'json',
 		success: function(json) {
@@ -193,7 +193,7 @@ $('.payment-paypal').on('click', '.button-agree', function() {
 	
 	$.ajax({
 		type: 'post',
-		url: '{{ agree_url }}',
+		url: '{{ agree_url|escape('js') }}',
 		data: '',
 		dataType: 'json',
 		success: function(json) {

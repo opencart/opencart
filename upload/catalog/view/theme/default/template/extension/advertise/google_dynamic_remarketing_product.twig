@@ -1,17 +1,17 @@
 <script type="text/javascript">
 (function($) {
-    var option_map = {{ option_map }};
+    var option_map = {{ option_map|raw }};
 
     var submitGtag = function(ecomm_prodid) {
         gtag('event', 'view_item', {
-            'send_to': '{{ send_to }}',
+            'send_to': '{{ send_to|escape('js') }}',
             'ecomm_prodid': [ecomm_prodid],
             'items': [
                 {
-                    'brand': '{{ brand }}',
-                    'category': '{{ category }}',
+                    'brand': '{{ brand|escape('js') }}',
+                    'category': '{{ category|escape('js') }}',
                     'id': ecomm_prodid,
-                    'name': '{{ name }}',
+                    'name': '{{ name|escape('js') }}',
                     'quantity': 1
                 }
             ]

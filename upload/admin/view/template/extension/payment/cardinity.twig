@@ -334,6 +334,6 @@ $(".external_credentials").toggleClass('required', false);
 $(".internal_credentials").toggleClass('required', true);
 }
 });
-$('.date').datetimepicker({language: '{{ datepicker }}', pickTime: false});
+$('.date').datetimepicker({language: '{{ datepicker|escape('js') }}', pickTime: false});
 //--></script>
 	{{ footer }}

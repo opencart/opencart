@@ -9,10 +9,10 @@
 $(document).ready(function() {
     var addOrderHistory = function(success_callback) {
         $.ajax({
-            url: '{{ catalog }}index.php?route=api/order/history&api_token={{ api_token }}&order_id={{ order_id }}',
+            url: '{{ catalog|escape('js') }}index.php?route=api/order/history&api_token={{ api_token|escape('js') }}&order_id={{ order_id|escape('js') }}',
             type: 'post',
             dataType: 'json',
-            data: 'order_status_id={{ order_status_id }}&notify={{ notify }}&override=0&append=0&comment=' + encodeURIComponent("{{ comment }}"),
+            data: 'order_status_id={{ order_status_id|escape('js') }}&notify={{ notify|escape('js') }}&override=0&append=0&comment=' + encodeURIComponent("{{ comment|escape('js') }}"),
             success: function(json) {
                 if (json['error']) {
                     $('#squareup_buttons').before('<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> ' + json['error'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
@@ -29,12 +29,12 @@ $(document).ready(function() {
     }
 
     $(document).delegate('#button-cancel', 'click', function() {
-        if (!confirm("{{ text_confirm_cancel }}")) {
+        if (!confirm("{{ text_confirm_cancel|escape('js') }}")) {
             return false;
         }
 
         $.ajax({
-            url: '{{ cancel }}',
+            url: '{{ cancel|escape('js') }}',
             dataType: 'json',
             beforeSend: function() {
                 $('#button-cancel').button('loading');

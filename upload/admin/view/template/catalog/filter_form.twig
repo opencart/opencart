@@ -69,7 +69,7 @@
                   {% endif %}
                   {% endfor %}</td>
                 <td class="text-right"><input type="text" name="filter[{{ filter_row }}][sort_order]" value="{{ filter.sort_order }}" placeholder="{{ entry_sort_order }}" id="input-sort-order" class="form-control" /></td>
-                <td class="text-right"><button type="button" onclick="$('#filter-row{{ filter_row }}').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
+                <td class="text-right"><button type="button" onclick="$('#filter-row{{ filter_row|escape('js') }}').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
               </tr>
               {% set filter_row = filter_row + 1 %}
               {% endfor %}
@@ -88,19 +88,19 @@
     </div>
   </div>
   <script type="text/javascript"><!--
-var filter_row = {{ filter_row }};
+var filter_row = {{ filter_row|escape('js') }};
 
 function addFilterRow() {
 	html  = '<tr id="filter-row' + filter_row + '">';
     html += '  <td class="text-left" style="width: 70%;"><input type="hidden" name="filter[' + filter_row + '][filter_id]" value="" />';
 	{% for language in languages %}
 	html += '  <div class="input-group">';
-	html += '    <span class="input-group-addon"><img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name }}" /></span><input type="text" name="filter[' + filter_row + '][filter_description][{{ language.language_id }}][name]" value="" placeholder="{{ entry_name }}" class="form-control" />';
+	html += '    <span class="input-group-addon"><img src="language/{{ language.code|escape('js') }}/{{ language.code|escape('js') }}.png" title="{{ language.name|escape('js') }}" /></span><input type="text" name="filter[' + filter_row + '][filter_description][{{ language.language_id|escape('js') }}][name]" value="" placeholder="{{ entry_name|escape('js') }}" class="form-control" />';
     html += '  </div>';
 	{% endfor %}
 	html += '  </td>';
-	html += '  <td class="text-right"><input type="text" name="filter[' + filter_row + '][sort_order]" value="" placeholder="{{ entry_sort_order }}" id="input-sort-order" class="form-control" /></td>';
-	html += '  <td class="text-right"><button type="button" onclick="$(\'#filter-row' + filter_row + '\').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
+	html += '  <td class="text-right"><input type="text" name="filter[' + filter_row + '][sort_order]" value="" placeholder="{{ entry_sort_order|escape('js') }}" id="input-sort-order" class="form-control" /></td>';
+	html += '  <td class="text-right"><button type="button" onclick="$(\'#filter-row' + filter_row + '\').remove();" data-toggle="tooltip" title="{{ button_remove|escape('js') }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
 	html += '</tr>';
 
 	$('#filter tbody').append(html);

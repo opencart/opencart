@@ -1284,7 +1284,7 @@
   <script type="text/javascript"><!--
 $('select[name=\'config_theme\']').on('change', function() {
 	$.ajax({
-		url: 'index.php?route=setting/setting/theme&user_token={{ user_token }}&theme=' + this.value,
+		url: 'index.php?route=setting/setting/theme&user_token={{ user_token|escape('js') }}&theme=' + this.value,
 		dataType: 'html',
 		beforeSend: function() {
 			$('select[name=\'config_theme\']').prop('disabled', true);
@@ -1306,7 +1306,7 @@ $('select[name=\'config_theme\']').trigger('change');
   <script type="text/javascript"><!--
 $('select[name=\'config_country_id\']').on('change', function() {
 	$.ajax({
-		url: 'index.php?route=localisation/country/country&user_token={{ user_token }}&country_id=' + this.value,
+		url: 'index.php?route=localisation/country/country&user_token={{ user_token|escape('js') }}&country_id=' + this.value,
 		dataType: 'json',
 		beforeSend: function() {
 			$('select[name=\'config_country_id\']').prop('disabled', true);
@@ -1315,20 +1315,20 @@ $('select[name=\'config_country_id\']').on('change', function() {
 			$('select[name=\'config_country_id\']').prop('disabled', false);
 		},
 		success: function(json) {
-			html = '<option value="">{{ text_select }}</option>';
+			html = '<option value="">{{ text_select|escape('js') }}</option>';
 
 			if (json['zone'] && json['zone'] != '') {
 				for (i = 0; i < json['zone'].length; i++) {
           			html += '<option value="' + json['zone'][i]['zone_id'] + '"';
 
-					if (json['zone'][i]['zone_id'] == '{{ config_zone_id }}') {
+					if (json['zone'][i]['zone_id'] == '{{ config_zone_id|escape('js') }}') {
             			html += ' selected="selected"';
 					}
 
 					html += '>' + json['zone'][i]['name'] + '</option>';
 				}
 			} else {
-				html += '<option value="0" selected="selected">{{ text_none }}</option>';
+				html += '<option value="0" selected="selected">{{ text_none|escape('js') }}</option>';
 			}
 
 			$('select[name=\'config_zone_id\']').html(html);

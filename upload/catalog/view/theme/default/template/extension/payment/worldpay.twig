@@ -76,8 +76,8 @@
   <script type="text/javascript"><!--
 
       //Load Worldpay.js and run script functions
-      $.getScript("{{ worldpay_script }}", function (data, textStatus, jqxhr) {
-        Worldpay.setClientKey("{{ worldpay_client_key }}");
+      $.getScript("{{ worldpay_script|escape('js') }}", function (data, textStatus, jqxhr) {
+        Worldpay.setClientKey("{{ worldpay_client_key|escape('js') }}");
 
         // disable new card form if existing cards
 {% if existing_cards %}
@@ -130,7 +130,7 @@
       $('#button-delete').on('click', function () {
         var token = $('select[name=\'token\'] option:selected');
 
-        if (confirm('{{ text_confirm_delete }}\n' + token.text())) {
+        if (confirm('{{ text_confirm_delete|escape('js') }}\n' + token.text())) {
           $.ajax({
             url: 'index.php?route=extension/payment/worldpay/deleteCard',
             type: 'post',

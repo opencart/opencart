@@ -952,7 +952,7 @@ $('#order a[data-toggle=\'tab\']').on('click', function(e) {
 // Currency
 $('select[name=\'currency\']').on('change', function() {
 	$.ajax({
-		url: '{{ catalog }}index.php?route=api/currency&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+		url: '{{ catalog|escape('js') }}index.php?route=api/currency&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
 		type: 'post',
 		data: 'currency=' + $('select[name=\'currency\'] option:selected').val(),
 		dataType: 'json',
@@ -986,13 +986,13 @@ $('select[name=\'currency\']').trigger('change');
 $('input[name=\'customer\']').autocomplete({
 	'source': function(request, response) {
 		$.ajax({
-			url: 'index.php?route=customer/customer/autocomplete&user_token={{ user_token }}&filter_name=' +  encodeURIComponent(request),
+			url: 'index.php?route=customer/customer/autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' +  encodeURIComponent(request),
 			dataType: 'json',
 			success: function(json) {
 				json.unshift({
 					customer_id: '0',
-					customer_group_id: '{{ customer_group_id }}',
-					name: '{{ text_none }}',
+					customer_group_id: '{{ customer_group_id|escape('js') }}',
+					name: '{{ text_none|escape('js') }}',
 					customer_group: '',
 					firstname: '',
 					lastname: '',
@@ -1049,7 +1049,7 @@ $('input[name=\'customer\']').autocomplete({
 
 		$('select[name=\'customer_group_id\']').trigger('change');
 
-		html = '<option value="0">{{ text_none }}</option>';
+		html = '<option value="0">{{ text_none|escape('js') }}</option>';
 
 		for (i in  item['address']) {
 			html += '<option value="' + item['address'][i]['address_id'] + '">' + item['address'][i]['firstname'] + ' ' + item['address'][i]['lastname'] + ', ' + item['address'][i]['address_1'] + ', ' + item['address'][i]['city'] + ', ' + item['address'][i]['country'] + '</option>';
@@ -1063,7 +1063,7 @@ $('input[name=\'customer\']').autocomplete({
 // Custom Fields
 $('select[name=\'customer_group_id\']').on('change', function() {
 	$.ajax({
-		url: 'index.php?route=customer/customer/customfield&user_token={{ user_token }}&customer_group_id=' + this.value,
+		url: 'index.php?route=customer/customer/customfield&user_token={{ user_token|escape('js') }}&customer_group_id=' + this.value,
 		dataType: 'json',
 		success: function(json) {
 			$('.custom-field').hide();
@@ -1089,7 +1089,7 @@ $('select[name=\'customer_group_id\']').trigger('change');
 
 $('#button-customer').on('click', function() {
 	$.ajax({
-		url: '{{ catalog }}index.php?route=api/customer&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+		url: '{{ catalog|escape('js') }}index.php?route=api/customer&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
 		type: 'post',
 		data: $('#tab-customer input[type=\'text\'], #tab-customer input[type=\'hidden\'], #tab-customer input[type=\'radio\']:checked, #tab-customer input[type=\'checkbox\']:checked, #tab-customer select, #tab-customer textarea'),
 		dataType: 'json',
@@ -1124,7 +1124,7 @@ $('#button-customer').on('click', function() {
 			} else {
                 // Refresh products, vouchers and totals
                 var request_1 = $.ajax({
-                    url: '{{ catalog }}index.php?route=api/cart/add&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+                    url: '{{ catalog|escape('js') }}index.php?route=api/cart/add&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
                     type: 'post',
                     data: $('#cart input[name^=\'product\'][type=\'text\'], #cart input[name^=\'product\'][type=\'hidden\'], #cart input[name^=\'product\'][type=\'radio\']:checked, #cart input[name^=\'product\'][type=\'checkbox\']:checked, #cart select[name^=\'product\'], #cart textarea[name^=\'product\']'),
                     dataType: 'json',
@@ -1150,7 +1150,7 @@ $('#button-customer').on('click', function() {
 
                 var request_2 = request_1.then(function() {
                     $.ajax({
-                        url: '{{ catalog }}index.php?route=api/voucher/add&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+                        url: '{{ catalog|escape('js') }}index.php?route=api/voucher/add&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
                         type: 'post',
                         data: $('#cart input[name^=\'voucher\'][type=\'text\'], #cart input[name^=\'voucher\'][type=\'hidden\'], #cart input[name^=\'voucher\'][type=\'radio\']:checked, #cart input[name^=\'voucher\'][type=\'checkbox\']:checked, #cart select[name^=\'voucher\'], #cart textarea[name^=\'voucher\']'),
                         dataType: 'json',
@@ -1191,7 +1191,7 @@ $('#button-customer').on('click', function() {
 $('#tab-product input[name=\'product\']').autocomplete({
 	'source': function(request, response) {
 		$.ajax({
-			url: 'index.php?route=catalog/product/autocomplete&user_token={{ user_token }}&filter_name=' +  encodeURIComponent(request),
+			url: 'index.php?route=catalog/product/autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' +  encodeURIComponent(request),
 			dataType: 'json',
 			success: function(json) {
 				response($.map(json, function(item) {
@@ -1212,7 +1212,7 @@ $('#tab-product input[name=\'product\']').autocomplete({
 
 		if (item['option'] != '') {
  			html  = '<fieldset>';
-            html += '  <legend>{{ entry_option }}</legend>';
+            html += '  <legend>{{ entry_option|escape('js') }}</legend>';
 
 			for (i = 0; i < item['option'].length; i++) {
 				option = item['option'][i];
@@ -1222,7 +1222,7 @@ $('#tab-product input[name=\'product\']').autocomplete({
 					html += '  <label class="col-sm-2 control-label" for="input-option' + option['product_option_id'] + '">' + option['name'] + '</label>';
 					html += '  <div class="col-sm-10">';
 					html += '    <select name="option[' + option['product_option_id'] + ']" id="input-option' + option['product_option_id'] + '" class="form-control">';
-					html += '      <option value="">{{ text_select }}</option>';
+					html += '      <option value="">{{ text_select|escape('js') }}</option>';
 
 					for (j = 0; j < option['product_option_value'].length; j++) {
 						option_value = option['product_option_value'][j];
@@ -1246,7 +1246,7 @@ $('#tab-product input[name=\'product\']').autocomplete({
 					html += '  <label class="col-sm-2 control-label" for="input-option' + option['product_option_id'] + '">' + option['name'] + '</label>';
 					html += '  <div class="col-sm-10">';
 					html += '    <select name="option[' + option['product_option_id'] + ']" id="input-option' + option['product_option_id'] + '" class="form-control">';
-					html += '      <option value="">{{ text_select }}</option>';
+					html += '      <option value="">{{ text_select|escape('js') }}</option>';
 
 					for (j = 0; j < option['product_option_value'].length; j++) {
 						option_value = option['product_option_value'][j];
@@ -1296,7 +1296,7 @@ $('#tab-product input[name=\'product\']').autocomplete({
 					html += '  <label class="col-sm-2 control-label" for="input-option' + option['product_option_id'] + '">' + option['name'] + '</label>';
 					html += '  <div class="col-sm-10">';
 					html += '    <select name="option[' + option['product_option_id'] + ']" id="input-option' + option['product_option_id'] + '" class="form-control">';
-					html += '      <option value="">{{ text_select }}</option>';
+					html += '      <option value="">{{ text_select|escape('js') }}</option>';
 
 					for (j = 0; j < option['product_option_value'].length; j++) {
 						option_value = option['product_option_value'][j];
@@ -1333,7 +1333,7 @@ $('#tab-product input[name=\'product\']').autocomplete({
 					html += '<div class="form-group' + (option['required'] ? ' required' : '') + '">';
 					html += '  <label class="col-sm-2 control-label">' + option['name'] + '</label>';
 					html += '  <div class="col-sm-10">';
-					html += '    <button type="button" id="button-upload' + option['product_option_id'] + '" data-loading-text="{{ text_loading }}" class="btn btn-default"><i class="fa fa-upload"></i> {{ button_upload }}</button>';
+					html += '    <button type="button" id="button-upload' + option['product_option_id'] + '" data-loading-text="{{ text_loading|escape('js') }}" class="btn btn-default"><i class="fa fa-upload"></i> {{ button_upload|escape('js') }}</button>';
 					html += '    <input type="hidden" name="option[' + option['product_option_id'] + ']" value="' + option['value'] + '" id="input-option' + option['product_option_id'] + '" />';
 					html += '  </div>';
 					html += '</div>';
@@ -1366,18 +1366,18 @@ $('#tab-product input[name=\'product\']').autocomplete({
 			$('#option').html(html);
 
 			$('.date').datetimepicker({
-				language: '{{ datepicker }}',
+				language: '{{ datepicker|escape('js') }}',
 				pickTime: false
 			});
 
 			$('.datetime').datetimepicker({
-				language: '{{ datepicker }}',
+				language: '{{ datepicker|escape('js') }}',
 				pickDate: true,
 				pickTime: true
 			});
 
 			$('.time').datetimepicker({
-				language: '{{ datepicker }}',
+				language: '{{ datepicker|escape('js') }}',
 				pickDate: false
 			});
 		} else {
@@ -1388,7 +1388,7 @@ $('#tab-product input[name=\'product\']').autocomplete({
 
 $('#button-product-add').on('click', function() {
 	$.ajax({
-		url: '{{ catalog }}index.php?route=api/cart/add&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+		url: '{{ catalog|escape('js') }}index.php?route=api/cart/add&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
 		type: 'post',
 		data: $('#tab-product input[name=\'product_id\'], #tab-product input[name=\'quantity\'], #tab-product input[name^=\'option\'][type=\'text\'], #tab-product input[name^=\'option\'][type=\'hidden\'], #tab-product input[name^=\'option\'][type=\'radio\']:checked, #tab-product input[name^=\'option\'][type=\'checkbox\']:checked, #tab-product select[name^=\'option\'], #tab-product textarea[name^=\'option\']'),
 		dataType: 'json',
@@ -1440,7 +1440,7 @@ $('#button-product-add').on('click', function() {
 // Voucher
 $('#button-voucher-add').on('click', function() {
 	$.ajax({
-		url: '{{ catalog }}index.php?route=api/voucher/add&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+		url: '{{ catalog|escape('js') }}index.php?route=api/voucher/add&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
 		type: 'post',
 		data: $('#tab-voucher input[type=\'text\'], #tab-voucher input[type=\'hidden\'], #tab-voucher input[type=\'radio\']:checked, #tab-voucher input[type=\'checkbox\']:checked, #tab-voucher select, #tab-voucher textarea'),
 		dataType: 'json',
@@ -1494,7 +1494,7 @@ $('#cart').delegate('.btn-danger', 'click', function() {
 	var node = this;
 
 	$.ajax({
-		url: '{{ catalog }}index.php?route=api/cart/remove&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+		url: '{{ catalog|escape('js') }}index.php?route=api/cart/remove&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
 		type: 'post',
 		data: 'key=' + encodeURIComponent(this.value),
 		dataType: 'json',
@@ -1527,7 +1527,7 @@ $('#cart').delegate('.btn-primary', 'click', function() {
 
     // Refresh products, vouchers and totals
     $.ajax({
-        url: '{{ catalog }}index.php?route=api/cart/add&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+        url: '{{ catalog|escape('js') }}index.php?route=api/cart/add&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
         type: 'post',
         data: $('#cart input[name^=\'product\'][type=\'text\'], #cart input[name^=\'product\'][type=\'hidden\'], #cart input[name^=\'product\'][type=\'radio\']:checked, #cart input[name^=\'product\'][type=\'checkbox\']:checked, #cart select[name^=\'product\'], #cart textarea[name^=\'product\']'),
         dataType: 'json',
@@ -1569,7 +1569,7 @@ function htmlDecode(value) {
 // Payment Address
 $('select[name=\'payment_address\']').on('change', function() {
 	$.ajax({
-		url: 'index.php?route=customer/customer/address&user_token={{ user_token }}&address_id=' + this.value,
+		url: 'index.php?route=customer/customer/address&user_token={{ user_token|escape('js') }}&address_id=' + this.value,
 		dataType: 'json',
 		beforeSend: function() {
 			$('select[name=\'payment_address\']').prop('disabled', true);
@@ -1617,11 +1617,11 @@ $('select[name=\'payment_address\']').on('change', function() {
 	});
 });
 
-var payment_zone_id = '{{ payment_zone_id }}';
+var payment_zone_id = '{{ payment_zone_id|escape('js') }}';
 
 $('#tab-payment select[name=\'country_id\']').on('change', function() {
 	$.ajax({
-		url: 'index.php?route=localisation/country/country&user_token={{ user_token }}&country_id=' + this.value,
+		url: 'index.php?route=localisation/country/country&user_token={{ user_token|escape('js') }}&country_id=' + this.value,
 		dataType: 'json',
 		beforeSend: function() {
 			$('#tab-payment select[name=\'country_id\']').after(' <i class="fa fa-circle-o-notch fa-spin"></i>');
@@ -1636,7 +1636,7 @@ $('#tab-payment select[name=\'country_id\']').on('change', function() {
 				$('#tab-payment input[name=\'postcode\']').closest('.form-group').removeClass('required');
 			}
 
-			html = '<option value="">{{ text_select }}</option>';
+			html = '<option value="">{{ text_select|escape('js') }}</option>';
 
 			if (json['zone'] && json['zone'] != '') {
 				for (i = 0; i < json['zone'].length; i++) {
@@ -1649,7 +1649,7 @@ $('#tab-payment select[name=\'country_id\']').on('change', function() {
 	    			html += '>' + json['zone'][i]['name'] + '</option>';
 				}
 			} else {
-				html += '<option value="0" selected="selected">{{ text_none }}</option>';
+				html += '<option value="0" selected="selected">{{ text_none|escape('js') }}</option>';
 			}
 
 			$('#tab-payment select[name=\'zone_id\']').html(html);
@@ -1664,7 +1664,7 @@ $('#tab-payment select[name=\'country_id\']').trigger('change');
 
 $('#button-payment-address').on('click', function() {
 	$.ajax({
-		url: '{{ catalog }}index.php?route=api/payment/address&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+		url: '{{ catalog|escape('js') }}index.php?route=api/payment/address&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
 		type: 'post',
 		data: $('#tab-payment input[type=\'text\'], #tab-payment input[type=\'hidden\'], #tab-payment input[type=\'radio\']:checked, #tab-payment input[type=\'checkbox\']:checked, #tab-payment select, #tab-payment textarea'),
 		dataType: 'json',
@@ -1700,7 +1700,7 @@ $('#button-payment-address').on('click', function() {
 			} else {
 				// Payment Methods
 				$.ajax({
-					url: '{{ catalog }}index.php?route=api/payment/methods&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+					url: '{{ catalog|escape('js') }}index.php?route=api/payment/methods&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
 					dataType: 'json',
 					crossDomain: true,
 					beforeSend: function() {
@@ -1713,7 +1713,7 @@ $('#button-payment-address').on('click', function() {
 						if (json['error']) {
 							$('#content > .container-fluid').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> ' + json['error'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
 						} else {
-							html = '<option value="">{{ text_select }}</option>';
+							html = '<option value="">{{ text_select|escape('js') }}</option>';
 
 							if (json['payment_methods']) {
 								for (i in json['payment_methods']) {
@@ -1753,7 +1753,7 @@ $('#button-payment-address').on('click', function() {
 // Shipping Address
 $('select[name=\'shipping_address\']').on('change', function() {
 	$.ajax({
-		url: 'index.php?route=customer/customer/address&user_token={{ user_token }}&address_id=' + this.value,
+		url: 'index.php?route=customer/customer/address&user_token={{ user_token|escape('js') }}&address_id=' + this.value,
 		dataType: 'json',
 		beforeSend: function() {
 			$('select[name=\'shipping_address\']').prop('disabled', true);
@@ -1801,11 +1801,11 @@ $('select[name=\'shipping_address\']').on('change', function() {
 	});
 });
 
-var shipping_zone_id = '{{ shipping_zone_id }}';
+var shipping_zone_id = '{{ shipping_zone_id|escape('js') }}';
 
 $('#tab-shipping select[name=\'country_id\']').on('change', function() {
 	$.ajax({
-		url: 'index.php?route=localisation/country/country&user_token={{ user_token }}&country_id=' + this.value,
+		url: 'index.php?route=localisation/country/country&user_token={{ user_token|escape('js') }}&country_id=' + this.value,
 		dataType: 'json',
 		beforeSend: function() {
 			$('#tab-shipping select[name=\'country_id\']').prop('disabled', true);
@@ -1820,7 +1820,7 @@ $('#tab-shipping select[name=\'country_id\']').on('change', function() {
 				$('#tab-shipping input[name=\'postcode\']').closest('.form-group').removeClass('required');
 			}
 
-			html = '<option value="">{{ text_select }}</option>';
+			html = '<option value="">{{ text_select|escape('js') }}</option>';
 
 			if (json['zone'] && json['zone'] != '') {
 				for (i = 0; i < json['zone'].length; i++) {
@@ -1833,7 +1833,7 @@ $('#tab-shipping select[name=\'country_id\']').on('change', function() {
 	    			html += '>' + json['zone'][i]['name'] + '</option>';
 				}
 			} else {
-				html += '<option value="0" selected="selected">{{ text_none }}</option>';
+				html += '<option value="0" selected="selected">{{ text_none|escape('js') }}</option>';
 			}
 
 			$('#tab-shipping select[name=\'zone_id\']').html(html);
@@ -1848,7 +1848,7 @@ $('#tab-shipping select[name=\'country_id\']').trigger('change');
 
 $('#button-shipping-address').on('click', function() {
 	$.ajax({
-		url: '{{ catalog }}index.php?route=api/shipping/address&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+		url: '{{ catalog|escape('js') }}index.php?route=api/shipping/address&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
 		type: 'post',
 		data: $('#tab-shipping input[type=\'text\'], #tab-shipping input[type=\'hidden\'], #tab-shipping input[type=\'radio\']:checked, #tab-shipping input[type=\'checkbox\']:checked, #tab-shipping select, #tab-shipping textarea'),
 		dataType: 'json',
@@ -1884,7 +1884,7 @@ $('#button-shipping-address').on('click', function() {
 			} else {
 				// Shipping Methods
 				var request = $.ajax({
-					url: '{{ catalog }}index.php?route=api/shipping/methods&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+					url: '{{ catalog|escape('js') }}index.php?route=api/shipping/methods&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
 					dataType: 'json',
 					beforeSend: function() {
 						$('#button-shipping-address').button('loading');
@@ -1897,7 +1897,7 @@ $('#button-shipping-address').on('click', function() {
 							$('#content > .container-fluid').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> ' + json['error'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
 						} else {
 							// Shipping Methods
-							html = '<option value="">{{ text_select }}</option>';
+							html = '<option value="">{{ text_select|escape('js') }}</option>';
 
 							if (json['shipping_methods']) {
 								for (i in json['shipping_methods']) {
@@ -1942,7 +1942,7 @@ $('#button-shipping-address').on('click', function() {
 // Shipping Method
 $('#button-shipping-method').on('click', function() {
 	$.ajax({
-		url: '{{ catalog }}index.php?route=api/shipping/method&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+		url: '{{ catalog|escape('js') }}index.php?route=api/shipping/method&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
 		type: 'post',
 		data: 'shipping_method=' + $('select[name=\'shipping_method\'] option:selected').val(),
 		dataType: 'json',
@@ -1980,7 +1980,7 @@ $('#button-shipping-method').on('click', function() {
 // Payment Method
 $('#button-payment-method').on('click', function() {
 	$.ajax({
-		url: '{{ catalog }}index.php?route=api/payment/method&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+		url: '{{ catalog|escape('js') }}index.php?route=api/payment/method&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
 		type: 'post',
 		data: 'payment_method=' + $('select[name=\'payment_method\'] option:selected').val(),
 		dataType: 'json',
@@ -2018,7 +2018,7 @@ $('#button-payment-method').on('click', function() {
 // Coupon
 $('#button-coupon').on('click', function() {
 	$.ajax({
-		url: '{{ catalog }}index.php?route=api/coupon&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+		url: '{{ catalog|escape('js') }}index.php?route=api/coupon&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
 		type: 'post',
 		data: 'coupon=' + $('input[name=\'coupon\']').val(),
 		dataType: 'json',
@@ -2056,7 +2056,7 @@ $('#button-coupon').on('click', function() {
 // Voucher
 $('#button-voucher').on('click', function() {
 	$.ajax({
-		url: '{{ catalog }}index.php?route=api/voucher&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+		url: '{{ catalog|escape('js') }}index.php?route=api/voucher&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
 		type: 'post',
 		data: 'voucher=' + $('input[name=\'voucher\']').val(),
 		dataType: 'json',
@@ -2094,7 +2094,7 @@ $('#button-voucher').on('click', function() {
 // Reward
 $('#button-reward').on('click', function() {
 	$.ajax({
-		url: '{{ catalog }}index.php?route=api/reward&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+		url: '{{ catalog|escape('js') }}index.php?route=api/reward&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
 		type: 'post',
 		data: 'reward=' + $('input[name=\'reward\']').val(),
 		dataType: 'json',
@@ -2133,12 +2133,12 @@ $('#button-reward').on('click', function() {
 $('input[name=\'affiliate\']').autocomplete({
 	'source': function(request, response) {
 		$.ajax({
-			url: 'index.php?route=customer/customer/autocomplete&user_token={{ user_token }}&filter_affiliate=1&filter_name=' +  encodeURIComponent(request),
+			url: 'index.php?route=customer/customer/autocomplete&user_token={{ user_token|escape('js') }}&filter_affiliate=1&filter_name=' +  encodeURIComponent(request),
 			dataType: 'json',
 			success: function(json) {
 				json.unshift({
 					customer_id: 0,
-					name: '{{ text_none }}'
+					name: '{{ text_none|escape('js') }}'
 				});
 
 				response($.map(json, function(item) {
@@ -2159,9 +2159,9 @@ $('input[name=\'affiliate\']').autocomplete({
 // Checkout
 $('#button-save').on('click', function() {
 	if ($('input[name=\'order_id\']').val() == 0) {
-		var url = '{{ catalog }}index.php?route=api/order/add&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val();
+		var url = '{{ catalog|escape('js') }}index.php?route=api/order/add&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val();
 	} else {
-		var url = '{{ catalog }}index.php?route=api/order/edit&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val() + '&order_id=' + $('input[name=\'order_id\']').val();
+		var url = '{{ catalog|escape('js') }}index.php?route=api/order/edit&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val() + '&order_id=' + $('input[name=\'order_id\']').val();
 	}
 
 	$.ajax({
@@ -2215,7 +2215,7 @@ $('#content').delegate('button[id^=\'button-upload\'], button[id^=\'button-custo
 			clearInterval(timer);
 
 			$.ajax({
-				url: 'index.php?route=tool/upload/upload&user_token={{ user_token }}',
+				url: 'index.php?route=tool/upload/upload&user_token={{ user_token|escape('js') }}',
 				type: 'post',
 				dataType: 'json',
 				data: new FormData($('#form-upload')[0]),
@@ -2252,18 +2252,18 @@ $('#content').delegate('button[id^=\'button-upload\'], button[id^=\'button-custo
 });
 
 $('.date').datetimepicker({
-	language: '{{ datepicker }}',
+	language: '{{ datepicker|escape('js') }}',
 	pickTime: false
 });
 
 $('.datetime').datetimepicker({
-	language: '{{ datepicker }}',
+	language: '{{ datepicker|escape('js') }}',
 	pickDate: true,
 	pickTime: true
 });
 
 $('.time').datetimepicker({
-	language: '{{ datepicker }}',
+	language: '{{ datepicker|escape('js') }}',
 	pickDate: false
 });
 //--></script>
@@ -2315,7 +2315,7 @@ $('#tab-shipping .form-group[data-sort]').detach().each(function() {
 // Add all products to the cart using the api
 $('#button-refresh').on('click', function() {
 	$.ajax({
-		url: '{{ catalog }}index.php?route=api/cart/products&api_token={{ api_token }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
+		url: '{{ catalog|escape('js') }}index.php?route=api/cart/products&api_token={{ api_token|escape('js') }}&store_id=' + $('select[name=\'store_id\'] option:selected').val(),
 		dataType: 'json',
 		crossDomain: true,
 		beforeSend: function() {
@@ -2378,10 +2378,10 @@ $('#button-refresh').on('click', function() {
 
 					html += '</td>';
 					html += '  <td class="text-left">' + product['model'] + '</td>';
-					html += '  <td class="text-right"><div class="input-group btn-block" style="max-width: 200px;"><input type="text" name="product[' + i + '][quantity]" value="' + product['quantity'] + '" class="form-control" /><span class="input-group-btn"><button type="button" data-toggle="tooltip" title="{{ button_refresh }}" data-loading-text="{{ text_loading }}" class="btn btn-primary"><i class="fa fa-refresh"></i></button></span></div></td>';
+					html += '  <td class="text-right"><div class="input-group btn-block" style="max-width: 200px;"><input type="text" name="product[' + i + '][quantity]" value="' + product['quantity'] + '" class="form-control" /><span class="input-group-btn"><button type="button" data-toggle="tooltip" title="{{ button_refresh|escape('js') }}" data-loading-text="{{ text_loading|escape('js') }}" class="btn btn-primary"><i class="fa fa-refresh"></i></button></span></div></td>';
                     html += '  <td class="text-right">' + product['price'] + '</td>';
 					html += '  <td class="text-right">' + product['total'] + '</td>';
-					html += '  <td class="text-center" style="width: 3px;"><button type="button" value="' + product['cart_id'] + '" data-toggle="tooltip" title="{{ button_remove }}" data-loading-text="{{ text_loading }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
+					html += '  <td class="text-center" style="width: 3px;"><button type="button" value="' + product['cart_id'] + '" data-toggle="tooltip" title="{{ button_remove|escape('js') }}" data-loading-text="{{ text_loading|escape('js') }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
 					html += '</tr>';
 
 					if (product['shipping'] != 0) {
@@ -2419,14 +2419,14 @@ $('#button-refresh').on('click', function() {
 					html += '  <td class="text-right">1</td>';
 					html += '  <td class="text-right">' + voucher['price'] + '</td>';
 					html += '  <td class="text-right">' + voucher['price'] + '</td>';
-					html += '  <td class="text-center" style="width: 3px;"><button type="button" value="' + voucher['code'] + '" data-toggle="tooltip" title="{{ button_remove }}" data-loading-text="{{ text_loading }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
+					html += '  <td class="text-center" style="width: 3px;"><button type="button" value="' + voucher['code'] + '" data-toggle="tooltip" title="{{ button_remove|escape('js') }}" data-loading-text="{{ text_loading|escape('js') }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
 					html += '</tr>';
 				}
 			}
 
 			if (!json['products'].length && !json['vouchers'].length) {
 				html += '<tr>';
-				html += '  <td colspan="6" class="text-center">{{ text_no_results }}</td>';
+				html += '  <td colspan="6" class="text-center">{{ text_no_results|escape('js') }}</td>';
 				html += '</tr>';
 			}
 
@@ -2486,7 +2486,7 @@ $('#button-refresh').on('click', function() {
 
 			if (!json['totals'].length && !json['products'].length && !json['vouchers'].length) {
 				html += '<tr>';
-				html += '  <td colspan="5" class="text-center">{{ text_no_results }}</td>';
+				html += '  <td colspan="5" class="text-center">{{ text_no_results|escape('js') }}</td>';
 				html += '</tr>';
 			}
 

@@ -111,11 +111,11 @@ $('#input_environment').on('change', function() {
 	var environment = $(this).val();
 	
 	if (environment == 'production') {
-		$('.button-connect-ppcp').attr('href', '{{ configure_url['production']['ppcp'] }}');
-		$('.button-connect-express-checkout').attr('href', '{{ configure_url['production']['express_checkout'] }}');
+		$('.button-connect-ppcp').attr('href', '{{ configure_url['production']['ppcp']|escape('js') }}');
+		$('.button-connect-express-checkout').attr('href', '{{ configure_url['production']['express_checkout']|escape('js') }}');
 	} else {
-		$('.button-connect-ppcp').attr('href', '{{ configure_url['sandbox']['ppcp'] }}');
-		$('.button-connect-express_checkout').attr('href', '{{ configure_url['sandbox']['express_checkout'] }}');
+		$('.button-connect-ppcp').attr('href', '{{ configure_url['sandbox']['ppcp']|escape('js') }}');
+		$('.button-connect-express_checkout').attr('href', '{{ configure_url['sandbox']['express_checkout']|escape('js') }}');
 	}	
 });
 
@@ -139,7 +139,7 @@ $('.payment-paypal').on('click', '.button-connect', function() {
 	
 	$.ajax({
 		type: 'post',
-		url: '{{ connect_url }}',
+		url: '{{ connect_url|escape('js') }}',
 		data: 'environment=' + environment + '&merchant_id=' + merchant_id + '&client_id=' + client_id + '&client_secret=' + client_secret,
 		dataType: 'json',
 		success: function(json) {
@@ -164,7 +164,7 @@ $('.payment-paypal').on('click', '.button-connect', function() {
 $('.payment-paypal').on('click', '.button-agree', function() {	
 	$.ajax({
 		type: 'post',
-		url: '{{ agree_url }}',
+		url: '{{ agree_url|escape('js') }}',
 		data: '',
 		dataType: 'json',
 		success: function(json) {
@@ -184,9 +184,9 @@ function onBoardedCallback(authorization_code, shared_id) {
 	var environment = $('#input_environment').val();
 	
 	$.ajax({
-		url: '{{ callback_url }}',
+		url: '{{ callback_url|escape('js') }}',
 		type: 'post',
-		data: 'environment=' + environment + '&authorization_code=' + authorization_code + '&shared_id=' + shared_id + '&seller_nonce={{ seller_nonce }}',
+		data: 'environment=' + environment + '&authorization_code=' + authorization_code + '&shared_id=' + shared_id + '&seller_nonce={{ seller_nonce|escape('js') }}',
 		dataType: 'json',
 		success: function(json) {
 			

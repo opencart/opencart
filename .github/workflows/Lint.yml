@@ -56,6 +56,12 @@ jobs:
           composer require phpstan/phpstan 2.1.17
           ./upload/system/storage/vendor/bin/phpstan analyze --no-progress
 
+      - name: Test the template check
+        run: php tests/twig/check.php --test
+
+      - name: Check that values in scripts are escaped
+        run: php tests/twig/check.php
+
       - name: Code style
         if: matrix.php == '8.3'
         run: |

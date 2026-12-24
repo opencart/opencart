@@ -53,7 +53,7 @@ $_['template_engine']      = 'twig';
 $_['template_extension']   = '.twig';
 
 // Error
-$_['error_display']        = true; // You need to change this to false on a live site.
+$_['error_display']        = false; // Only set this to true for development, visitors can see the errors then.
 $_['error_log']            = true;
 $_['error_filename']       = 'error.log';
 $_['error_page']           = 'error.html';

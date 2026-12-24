@@ -122,6 +122,13 @@ final class Loader {
 				$template->set($key, $value);
 			}
 
+			// Content Security Policy
+			$csp = $this->registry->get('csp');
+
+			if ($csp && $csp->getNonce()) {
+				$template->setCsp($csp);
+			}
+
 			$output = $template->render($this->registry->get('config')->get('template_directory') . $route, $code);
 		}
 		

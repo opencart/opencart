@@ -38,6 +38,17 @@ class Template {
 	public function set($key, $value) {
 		$this->adaptor->set($key, $value);
 	}
+
+	/**
+	 * Set the Content Security Policy, for the nonce of the scripts in the templates
+	 *
+	 * @param	CSP		$csp
+	 */
+	public function setCsp($csp) {
+		if (method_exists($this->adaptor, 'setCsp')) {
+			$this->adaptor->setCsp($csp);
+		}
+	}
 	
 	/**
 	 * 

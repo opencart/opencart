@@ -682,7 +682,7 @@
                               <textarea name="product_attribute[{{ attribute_row }}][product_attribute_description][{{ language.language_id }}][text]" rows="5" placeholder="{{ entry_text }}" id="input-text-{{ attribute_row }}-{{ language.language_id }}" class="form-control">{{ product_attribute.product_attribute_description[language.language_id] ? product_attribute.product_attribute_description[language.language_id].text }}</textarea>
                             </div>
                           {% endfor %}</td>
-                        <td class="text-end"><button type="button" onclick="$('#attribute-row-{{ attribute_row }}').remove();" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
+                        <td class="text-end"><button type="button" onclick="$('#attribute-row-{{ attribute_row|escape('js') }}').remove();" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
                       </tr>
                       {% set attribute_row = attribute_row + 1 %}
                     {% endfor %}
@@ -788,7 +788,7 @@
                                         <input type="hidden" name="product_option[{{ option_row }}][product_option_value][{{ option_value_row }}][points_prefix]" value="{{ product_option_value.points_prefix }}"/> <input type="hidden" name="product_option[{{ option_row }}][product_option_value][{{ option_value_row }}][points]" value="{{ product_option_value.points }}"/></td>
                                       <td class="text-end">{{ product_option_value.weight_prefix }}{{ product_option_value.weight }}
                                         <input type="hidden" name="product_option[{{ option_row }}][product_option_value][{{ option_value_row }}][weight_prefix]" value="{{ product_option_value.weight_prefix }}"/> <input type="hidden" name="product_option[{{ option_row }}][product_option_value][{{ option_value_row }}][weight]" value="{{ product_option_value.weight }}"/></td>
-                                      <td class="text-end"><button type="button" data-bs-toggle="tooltip" title="{{ button_edit }}" data-option-row="{{ option_row }}" data-option-value-row="{{ option_value_row }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></button> <button type="button" onclick="$('#option-value-row-{{ option_value_row }}').remove();" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
+                                      <td class="text-end"><button type="button" data-bs-toggle="tooltip" title="{{ button_edit }}" data-option-row="{{ option_row }}" data-option-value-row="{{ option_value_row }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></button> <button type="button" onclick="$('#option-value-row-{{ option_value_row|escape('js') }}').remove();" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
                                     </tr>
                                     {% set option_value_row = option_value_row + 1 %}
                                   {% endfor %}
@@ -812,7 +812,7 @@
                         </div>
 
                         <div class="col">
-                          <button type="button" class="btn btn-danger" data-bs-toggle="tooltip" title="{{ button_remove }}" onclick="$('#option-row-{{ option_row }}').remove();"><i class="fa-solid fa-minus-circle"></i></button>
+                          <button type="button" class="btn btn-danger" data-bs-toggle="tooltip" title="{{ button_remove }}" onclick="$('#option-row-{{ option_row|escape('js') }}').remove();"><i class="fa-solid fa-minus-circle"></i></button>
                         </div>
                       </div>
                     </fieldset>
@@ -1061,7 +1061,7 @@
                           </select></td>
                         <td><input type="text" name="product_subscription[{{ subscription_row }}][trial_price]" value="{{ product_subscription.trial_price }}" placeholder="{{ entry_trial_price }}" class="form-control"/></td>
                         <td><input type="text" name="product_subscription[{{ subscription_row }}][price]" value="{{ product_subscription.price }}" placeholder="{{ entry_price }}" class="form-control"/></td>
-                        <td class="text-end"><button type="button" onclick="$('#subscription-row-{{ subscription_row }}').remove()" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
+                        <td class="text-end"><button type="button" onclick="$('#subscription-row-{{ subscription_row|escape('js') }}').remove()" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
                       </tr>
                       {% set subscription_row = subscription_row + 1 %}
                     {% endfor %}
@@ -1119,7 +1119,7 @@
                         </td>
                         <td><input type="date" name="product_discount[{{ discount_row }}][date_start]" value="{{ product_discount.date_start }}" placeholder="{{ entry_date_start }}" class="form-control"/></td>
                         <td><input type="date" name="product_discount[{{ discount_row }}][date_end]" value="{{ product_discount.date_end }}" placeholder="{{ entry_date_end }}" class="form-control"/></td>
-                        <td class="text-end"><button type="button" onclick="$('#discount-row-{{ discount_row }}').remove();" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
+                        <td class="text-end"><button type="button" onclick="$('#discount-row-{{ discount_row|escape('js') }}').remove();" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
                       </tr>
                       {% set discount_row = discount_row + 1 %}
                     {% endfor %}
@@ -1181,7 +1181,7 @@
                             </div>
                           </td>
                           <td><input type="text" name="product_image[{{ image_row }}][sort_order]" value="{{ product_image.sort_order }}" placeholder="{{ entry_sort_order }}" class="form-control"/></td>
-                          <td class="text-end"><button type="button" onclick="$('#product-image-row-{{ image_row }}').remove();" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
+                          <td class="text-end"><button type="button" onclick="$('#product-image-row-{{ image_row|escape('js') }}').remove();" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
                         </tr>
                         {% set image_row = image_row + 1 %}
                       {% endfor %}
@@ -1319,10 +1319,10 @@
 </div>
 <script type="text/javascript"><!--
 $('textarea[data-oc-toggle=\'ckeditor\']').ckeditor({
-    language: '{{ ckeditor }}'
+    language: '{{ ckeditor|escape('js') }}'
 });
 
-var code_row = {{ code_row }};
+var code_row = {{ code_row|escape('js') }};
 
 $('#button-code').on('click', function() {
     var html = '';
@@ -1349,12 +1349,12 @@ $('#product-code').on('click', '.btn', function() {
 $('#input-manufacturer').autocomplete({
     'source': function(request, response) {
         $.ajax({
-            url: 'index.php?route=catalog/manufacturer.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            url: 'index.php?route=catalog/manufacturer.autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
             dataType: 'json',
             success: function(json) {
                 json.unshift({
                     manufacturer_id: 0,
-                    name: '{{ text_none }}'
+                    name: '{{ text_none|escape('js') }}'
                 });
 
                 response($.map(json, function(item) {
@@ -1376,7 +1376,7 @@ $('#input-manufacturer').autocomplete({
 $('#input-category').autocomplete({
     'source': function(request, response) {
         $.ajax({
-            url: 'index.php?route=catalog/category.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            url: 'index.php?route=catalog/category.autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
             dataType: 'json',
             success: function(json) {
                 response($.map(json, function(item) {
@@ -1410,7 +1410,7 @@ $('#product-category').on('click', '.btn', function() {
 $('#input-filter').autocomplete({
     'source': function(request, response) {
         $.ajax({
-            url: 'index.php?route=catalog/filter.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            url: 'index.php?route=catalog/filter.autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
             dataType: 'json',
             success: function(json) {
                 response($.map(json, function(item) {
@@ -1444,7 +1444,7 @@ $('#product-filter').on('click', '.btn', function() {
 $('#input-download').autocomplete({
     'source': function(request, response) {
         $.ajax({
-            url: 'index.php?route=catalog/download.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            url: 'index.php?route=catalog/download.autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
             dataType: 'json',
             success: function(json) {
                 response($.map(json, function(item) {
@@ -1478,7 +1478,7 @@ $('#product-download').on('click', '.btn', function() {
 $('#input-related').autocomplete({
     'source': function(request, response) {
         $.ajax({
-            url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
             dataType: 'json',
             success: function(json) {
                 response($.map(json, function(item) {
@@ -1512,7 +1512,7 @@ var attributeautocomplete = function(attribute_row) {
     $('#input-attribute-' + attribute_row).autocomplete({
         'source': function(request, response) {
             $.ajax({
-                url: 'index.php?route=catalog/attribute.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+                url: 'index.php?route=catalog/attribute.autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
                 dataType: 'json',
                 success: function(json) {
                     response($.map(json, function(item) {
@@ -1532,7 +1532,7 @@ var attributeautocomplete = function(attribute_row) {
     });
 }
 
-var attribute_row = {{ attribute_row }};
+var attribute_row = {{ attribute_row|escape('js') }};
 
 $('#product-attribute tr').each(function(index) {
     attributeautocomplete(index);
@@ -1548,8 +1548,8 @@ $('#button-attribute').on('click', function() {
     html += '  <td>';
   {% for language in languages %}
     html += '<div class="input-group">';
-    html += '  <div class="input-group-text"><img src="{{ language.image }}" title="{{ language.name|escape('js') }}" /></div>';
-    html += '  <textarea name="product_attribute[' + attribute_row + '][product_attribute_description][{{ language.language_id }}][text]" rows="5" placeholder="{{ entry_text|escape('js') }}" id="input-text-' + attribute_row + '-{{ language.language_id }}" class="form-control"></textarea>';
+    html += '  <div class="input-group-text"><img src="{{ language.image|escape('js') }}" title="{{ language.name|escape('js') }}" /></div>';
+    html += '  <textarea name="product_attribute[' + attribute_row + '][product_attribute_description][{{ language.language_id|escape('js') }}][text]" rows="5" placeholder="{{ entry_text|escape('js') }}" id="input-text-' + attribute_row + '-{{ language.language_id|escape('js') }}" class="form-control"></textarea>';
     html += '</div>';
   {% endfor %}
     html += '  </td>';
@@ -1564,12 +1564,12 @@ $('#button-attribute').on('click', function() {
 });
 
 {% if not master_id %}
-var option_row = {{ option_row }};
+var option_row = {{ option_row|escape('js') }};
 
 $('#input-option').autocomplete({
     'source': function(request, response) {
         $.ajax({
-            url: 'index.php?route=catalog/option.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            url: 'index.php?route=catalog/option.autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
             dataType: 'json',
             success: function(json) {
                 response($.map(json, function(item) {
@@ -1691,7 +1691,7 @@ $('#input-option').autocomplete({
     }
 });
 
-var option_value_row = {{ option_value_row }};
+var option_value_row = {{ option_value_row|escape('js') }};
 
 $('#option').on('click', '.btn-primary', function() {
     var element = this;
@@ -1845,22 +1845,22 @@ $('#option').on('click', '.btn-primary', function() {
 });
 {% endif %}
 
-var discount_row = {{ discount_row }};
+var discount_row = {{ discount_row|escape('js') }};
 
 $('#button-discount').on('click', function() {
     html = '<tr id="discount-row-' + discount_row + '">';
     html += '  <td><select name="product_discount[' + discount_row + '][customer_group_id]" class="form-select">';
   {% for customer_group in customer_groups %}
-    html += '    <option value="{{ customer_group.customer_group_id }}">{{ customer_group.name|escape('js') }}</option>';
+    html += '    <option value="{{ customer_group.customer_group_id|escape('js') }}">{{ customer_group.name|escape('js') }}</option>';
   {% endfor %}
     html += '  </select><input type="hidden" name="product_discount[' + discount_row + '][product_discount_id]" value=""/></td>';
     html += '  <td class="text-end"><input type="text" name="product_discount[' + discount_row + '][quantity]" value="1" placeholder="{{ entry_quantity|escape('js') }}" class="form-control"/></td>';
     html += '  <td class="text-end"><input type="text" name="product_discount[' + discount_row + '][priority]" value="" placeholder="{{ entry_priority|escape('js') }}" class="form-control"/></td>';
     html += '  <td class="text-end"><input type="text" name="product_discount[' + discount_row + '][price]" value="" placeholder="{{ entry_price|escape('js') }}" class="form-control"/></td>';
     html += '  <td><select name="product_discount[' + discount_row + '][type]" class="form-select">';
-    html += '    <option value="F">{{ text_fixed }}</option>';
-    html += '    <option value="S">{{ text_subtract }}</option>';
-    html += '    <option value="P">{{ text_percentage }}</option>';
+    html += '    <option value="F">{{ text_fixed|escape('js') }}</option>';
+    html += '    <option value="S">{{ text_subtract|escape('js') }}</option>';
+    html += '    <option value="P">{{ text_percentage|escape('js') }}</option>';
     html += '  </select></td>';
     html += '  <td><div class="form-switch form-switch-lg">';
     html += '    <input type="hidden" name="product_discount[' + discount_row + '][special]" value="0"/>';
@@ -1876,7 +1876,7 @@ $('#button-discount').on('click', function() {
     discount_row++;
 });
 
-var image_row = {{ image_row }};
+var image_row = {{ image_row|escape('js') }};
 
 $('#button-image').on('click', function() {
     html = '<tr id="product-image-row-' + image_row + '">';
@@ -1896,18 +1896,18 @@ $('#button-image').on('click', function() {
     image_row++;
 });
 
-var subscription_row = {{ subscription_row }};
+var subscription_row = {{ subscription_row|escape('js') }};
 
 $('#button-subscription').on('click', function() {
     html = '<tr id="subscription-row-' + subscription_row + '">';
     html += '  <td><select name="product_subscription[' + subscription_row + '][subscription_plan_id]" class="form-select">';
   {% for subscription_plan in subscription_plans %}
-    html += '      <option value="{{ subscription_plan.subscription_plan_id }}">{{ subscription_plan.name|escape('js') }}</option>';
+    html += '      <option value="{{ subscription_plan.subscription_plan_id|escape('js') }}">{{ subscription_plan.name|escape('js') }}</option>';
   {% endfor %}
     html += '  </select></td>';
     html += '  <td><select name="product_subscription[' + subscription_row + '][customer_group_id]" class="form-select">';
   {% for customer_group in customer_groups %}
-    html += '      <option value="{{ customer_group.customer_group_id }}">{{ customer_group.name|escape('js') }}</option>';
+    html += '      <option value="{{ customer_group.customer_group_id|escape('js') }}">{{ customer_group.name|escape('js') }}</option>';
   {% endfor %}
     html += '  <select></td>';
     html += '  <td class="text-end"><input type="text" name="product_subscription[' + subscription_row + '][trial_price]" value="" placeholder="{{ entry_trial_price|escape('js') }}" class="form-control"/></td>';

@@ -75,7 +75,7 @@
 <script type="text/javascript"><!--
 $('#input-language').on('change', function() {
     $.ajax({
-        url: 'index.php?route=design/translation.path&user_token={{ user_token }}&language_id=' + $('#input-language').val(),
+        url: 'index.php?route=design/translation.path&user_token={{ user_token|escape('js') }}&language_id=' + $('#input-language').val(),
         dataType: 'json',
         beforeSend: function() {
             $('#input-language').prop('disabled', true);
@@ -92,7 +92,7 @@ $('#input-language').on('change', function() {
 
             if (json) {
                 for (i = 0; i < json.length; i++) {
-                    if (json[i] == '{{ route }}') {
+                    if (json[i] == '{{ route|escape('js') }}') {
                         html += '<option value="' + json[i] + '" selected>' + json[i] + '</option>';
                     } else {
                         html += '<option value="' + json[i] + '">' + json[i] + '</option>';
@@ -112,7 +112,7 @@ $('#input-language').on('change', function() {
 
 $('#input-route').on('change', function() {
     $.ajax({
-        url: 'index.php?route=design/translation.translation&user_token={{ user_token }}&language_id=' + $('#input-language').val() + '&path=' + $('#input-route').val(),
+        url: 'index.php?route=design/translation.translation&user_token={{ user_token|escape('js') }}&language_id=' + $('#input-language').val() + '&path=' + $('#input-route').val(),
         dataType: 'json',
         beforeSend: function() {
             $('#input-language').prop('disabled', true);

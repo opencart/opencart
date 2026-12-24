@@ -89,7 +89,7 @@ $('#input-route').on('change', function(e) {
     var element = this;
 
     $.ajax({
-        url: 'index.php?route=design/theme.template&user_token={{ user_token }}&store_id=' + $('#input-store').val() + '&path=' + $('#input-route').val(),
+        url: 'index.php?route=design/theme.template&user_token={{ user_token|escape('js') }}&store_id=' + $('#input-store').val() + '&path=' + $('#input-route').val(),
         dataType: 'json',
         beforeSend: function() {
             $(element).prop('disabled', true);

@@ -268,7 +268,7 @@ $('#form-order').on('submit', function(e) {
     var element = this;
 
     $.ajax({
-        url: 'index.php?route=sale/order.autocomplete&user_token={{ user_token }}&order_id=' + $('#input-order-id').val(),
+        url: 'index.php?route=sale/order.autocomplete&user_token={{ user_token|escape('js') }}&order_id=' + $('#input-order-id').val(),
         dataType: 'json',
         beforeSend: function() {
             $('#button-order').button('loading');
@@ -289,7 +289,7 @@ $('#form-order').on('submit', function(e) {
             }
 
             if (json['order_id']) {
-                $('#output-order').html('<a href="index.php?route=sale/order.form&user_token={{ user_token }}&order_id=' + json['order_id'] + '" target="_blank">' + json['order_id'] + '</a>');
+                $('#output-order').html('<a href="index.php?route=sale/order.form&user_token={{ user_token|escape('js') }}&order_id=' + json['order_id'] + '" target="_blank">' + json['order_id'] + '</a>');
 
                 $('#input-date-ordered').val(json['date_added']);
                 $('#input-customer').val(decodeHTMLEntities(json['firstname'] + ' ' + json['lastname']));
@@ -299,9 +299,9 @@ $('#form-order').on('submit', function(e) {
                 $('#input-email').val(decodeHTMLEntities(json['email']));
                 $('#input-telephone').val(decodeHTMLEntities(json['telephone']));
 
-                $('#output-customer').empty().append($('<a/>').attr({href: 'index.php?route=customer/customer.form&user_token={{ user_token }}&customer_id=' + json['customer_id'], target: '_blank'}).text($('#input-customer').val()));
+                $('#output-customer').empty().append($('<a/>').attr({href: 'index.php?route=customer/customer.form&user_token={{ user_token|escape('js') }}&customer_id=' + json['customer_id'], target: '_blank'}).text($('#input-customer').val()));
 
-                html = '<option value="0">{{ text_select }}</option>';
+                html = '<option value="0">{{ text_select|escape('js') }}</option>';
 
                 for (i = 0; i < json['products'].length; i++) {
                     html += '<option value="' + i + '"' + (json['products'][i]['product_id'] == $('#input-product-id').val() ? ' selected' : '') + '>' + json['products'][i]['name'] + '</option>';
@@ -323,7 +323,7 @@ $('#form-order').on('submit', function(e) {
 $('#input-customer').autocomplete({
     'source': function(request, response) {
         $.ajax({
-            url: 'index.php?route=customer/customer.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            url: 'index.php?route=customer/customer.autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
             dataType: 'json',
             success: function(json) {
                 response($.map(json, function(item) {
@@ -357,7 +357,7 @@ $('#form-customer').on('submit', function(e) {
     var customer = $('#input-firstname').val() + ' ' + $('#input-lastname').val();
 
     if (customer_id) {
-        $('#output-customer').empty().append($('<a/>').attr({href: 'index.php?route=customer/customer.form&user_token={{ user_token }}&customer_id=' + customer_id, target: '_blank'}).text(customer));
+        $('#output-customer').empty().append($('<a/>').attr({href: 'index.php?route=customer/customer.form&user_token={{ user_token|escape('js') }}&customer_id=' + customer_id, target: '_blank'}).text(customer));
     } else {
         $('#output-customer').text(customer);
     }
@@ -378,11 +378,11 @@ $('#form-product').on('submit', function(e) {
     var row = $('<tr/>');
 
     if ($('#input-return').val()) {
-        row.append($('<td/>').append($('<a/>').attr({href: 'index.php?route=catalog/product.form&user_token={{ user_token }}&product_id=' + $('#input-return').val(), target: '_blank'}).text($('#input-product').val())));
+        row.append($('<td/>').append($('<a/>').attr({href: 'index.php?route=catalog/product.form&user_token={{ user_token|escape('js') }}&product_id=' + $('#input-return').val(), target: '_blank'}).text($('#input-product').val())));
         row.append($('<td/>').text($('#input-model').val()));
         row.append($('<td class="text-end"></td>').text($('#input-quantity').val()));
     } else {
-        row.append('<td colspan="3" class="text-center">{{ text_no_results }}</td>');
+        row.append('<td colspan="3" class="text-center">{{ text_no_results|escape('js') }}</td>');
     }
 
     $('#return-product').empty().append(row);
@@ -394,7 +394,7 @@ $('#button-save').on('click', function() {
     var element = this;
 
     $.ajax({
-        url: 'index.php?route=sale/returns.save&user_token={{ user_token }}',
+        url: 'index.php?route=sale/returns.save&user_token={{ user_token|escape('js') }}',
         type: 'post',
         data: $('#form-order, #form-customer, #form-product, #form-return-reason, #form-opened, #form-return-action, #form-comment, #input-return-status, #input-return-id').serialize(),
         dataType: 'json',
@@ -457,7 +457,7 @@ $('#form-history').on('submit', function(e) {
     e.preventDefault();
 
     $.ajax({
-        url: 'index.php?route=sale/returns.addHistory&user_token={{ user_token }}&return_id=' + $('#input-return-id').val(),
+        url: 'index.php?route=sale/returns.addHistory&user_token={{ user_token|escape('js') }}&return_id=' + $('#input-return-id').val(),
         type: 'post',
         dataType: 'json',
         data: $('#form-history').serialize(),
@@ -476,7 +476,7 @@ $('#form-history').on('submit', function(e) {
             }
 
             if (json['success']) {
-                $('#history').load('index.php?route=sale/returns.history&user_token={{ user_token }}&return_id=' + $('#input-return-id').val());
+                $('#history').load('index.php?route=sale/returns.history&user_token={{ user_token|escape('js') }}&return_id=' + $('#input-return-id').val());
 
                 $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
 

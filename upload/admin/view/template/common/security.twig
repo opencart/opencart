@@ -11,7 +11,7 @@ $('#button-refresh').on('click', function() {
     var element = this;
 
     $.ajax({
-        url: 'index.php?route=common/security.list&user_token={{ user_token }}',
+        url: 'index.php?route=common/security.list&user_token={{ user_token|escape('js') }}',
         dataType: 'html',
         beforeSend: function() {
             $(element).button('loading');
@@ -38,7 +38,7 @@ $('#security').on('click', '#button-install', function() {
     var element = this;
 
     $.ajax({
-        url: 'index.php?route=common/security.install&user_token={{ user_token }}',
+        url: 'index.php?route=common/security.install&user_token={{ user_token|escape('js') }}',
         dataType: 'json',
         beforeSend: function() {
             $(element).button('loading');
@@ -72,7 +72,7 @@ $('#security').on('click', '#button-storage', function() {
 
     $(element).button('loading');
 
-    var next = 'index.php?route=common/security.storage&user_token={{ user_token }}&name=' + encodeURIComponent($('#input-storage').val()) + '&path=' + encodeURIComponent($('#input-path').val());
+    var next = 'index.php?route=common/security.storage&user_token={{ user_token|escape('js') }}&name=' + encodeURIComponent($('#input-storage').val()) + '&path=' + encodeURIComponent($('#input-path').val());
 
     var storage = function() {
         return $.ajax({
@@ -123,7 +123,7 @@ $('#security').on('click', '#button-storage-delete', function() {
     var element = this;
 
     $.ajax({
-        url: 'index.php?route=common/security.delete&user_token={{ user_token }}&remove=storage',
+        url: 'index.php?route=common/security.delete&user_token={{ user_token|escape('js') }}&remove=storage',
         dataType: 'json',
         beforeSend: function() {
             $(element).button('loading');
@@ -157,7 +157,7 @@ $('#security').on('click', '#button-admin', function() {
 
     $(element).button('loading');
 
-    var next = 'index.php?route=common/security.admin&user_token={{ user_token }}&name=' + encodeURIComponent($('#input-admin').val());
+    var next = 'index.php?route=common/security.admin&user_token={{ user_token|escape('js') }}&name=' + encodeURIComponent($('#input-admin').val());
 
     var admin = function() {
         return $.ajax({
@@ -212,7 +212,7 @@ $('#security').on('click', '#button-admin-delete', function() {
     var element = this;
 
     $.ajax({
-        url: 'index.php?route=common/security.delete&user_token={{ user_token }}&remove=admin',
+        url: 'index.php?route=common/security.delete&user_token={{ user_token|escape('js') }}&remove=admin',
         dataType: 'json',
         beforeSend: function() {
             $(element).button('loading');

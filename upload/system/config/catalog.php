@@ -18,6 +18,9 @@ $_['db_port']            = DB_PORT;
 $_['session_autostart']  = false;
 $_['session_engine']     = 'db'; // db or file
 
+// Error
+$_['error_page']         = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\') . '/error.html';
+
 // Actions
 $_['action_pre_action']  = [
 	'startup/setting',

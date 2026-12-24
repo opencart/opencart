@@ -19,7 +19,7 @@ $_['session_autostart'] = false;
 $_['session_engine']    = 'db'; // db or file
 
 // Error
-$_['error_display']     = true;
+$_['error_page']        = rtrim(dirname($_SERVER['SCRIPT_NAME'], 2), '/\\') . '/error.html';
 
 // Response
 // Admin URLs carry the user_token, so admin pages are not framed by other sites and do not send a referrer to

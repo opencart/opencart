@@ -11,6 +11,9 @@ class ControllerStartupRouter extends Controller {
 		// Sanitize the call
 		$route = preg_replace('/[^a-zA-Z0-9_\/]/', '', (string)$route);
 
+		// Do not carry out the forms of other sites
+		$this->load->controller('startup/origin', $route);
+
 		$data = array();
 
 		// Trigger the pre events

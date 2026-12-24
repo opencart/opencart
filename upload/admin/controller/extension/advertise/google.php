@@ -186,7 +186,7 @@ class ControllerExtensionAdvertiseGoogle extends Controller {
         $data['advertise_google_cron_command'] = 'export CUSTOM_SERVER_NAME=' . parse_url($server, PHP_URL_HOST) . '; export CUSTOM_SERVER_PORT=443; export ADVERTISE_GOOGLE_CRON=1; export ADVERTISE_GOOGLE_STORE_ID=' . $this->store_id . '; ' . PHP_BINDIR . '/php -d session.save_path=' . session_save_path() . ' -d memory_limit=256M ' . DIR_SYSTEM . 'library/googleshopping/cron.php > /dev/null 2> /dev/null';
         
         if (!$this->setting->get('advertise_google_cron_token')) {
-            $data['advertise_google_cron_token'] = md5(mt_rand());
+            $data['advertise_google_cron_token'] = token(32);
         }
 
         $host_and_uri = parse_url($server, PHP_URL_HOST) . parse_url($server, PHP_URL_PATH);
@@ -1272,7 +1272,7 @@ class ControllerExtensionAdvertiseGoogle extends Controller {
         $data['advertise_google_cron_command'] = 'export CUSTOM_SERVER_NAME=' . parse_url($server, PHP_URL_HOST) . '; export CUSTOM_SERVER_PORT=443; export ADVERTISE_GOOGLE_CRON=1; export ADVERTISE_GOOGLE_STORE_ID=' . $this->store_id . '; ' . PHP_BINDIR . '/php -d session.save_path=' . session_save_path() . ' -d memory_limit=256M ' . DIR_SYSTEM . 'library/googleshopping/cron.php > /dev/null 2> /dev/null';
         
         if (!$this->setting->get('advertise_google_cron_token')) {
-            $data['advertise_google_cron_token'] = md5(mt_rand());
+            $data['advertise_google_cron_token'] = token(32);
         }
 
         $host_and_uri = parse_url($server, PHP_URL_HOST) . dirname(parse_url($server, PHP_URL_PATH));

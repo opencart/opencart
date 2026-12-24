@@ -191,7 +191,7 @@ class ControllerExtensionPaymentWorldpay extends Controller {
 	}
 
 	public function cron() {
-		if ($this->request->get['token'] == $this->config->get('payment_worldpay_secret_token')) {
+		if (!empty($this->request->get['token']) && hash_equals((string)$this->config->get('payment_worldpay_secret_token'), (string)$this->request->get['token'])) {
 			$this->load->model('extension/payment/worldpay');
 
 			$orders = $this->model_extension_payment_worldpay->cronPayment();

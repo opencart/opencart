@@ -562,7 +562,9 @@ $(document).ready(function() {
     }
 
     var randomString = function() {
-        return (Math.random() * 100).toString(16).replace('.', '');
+        return $.map(window.crypto.getRandomValues(new Uint8Array(16)), function(value) {
+            return ('0' + value.toString(16)).slice(-2);
+        }).join('');
     }
 
     var onConnectClick = function(event) {

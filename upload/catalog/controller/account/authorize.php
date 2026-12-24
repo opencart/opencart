@@ -178,18 +178,21 @@ class Authorize extends \Opencart\System\Engine\Controller {
 				$json['redirect'] = $this->url->link('account/authorize', 'language=' . $this->config->get('config_language'), true);
 			} elseif ($token_info['attempts'] > 2) {
 				$json['redirect'] = $this->url->link('account/authorize.reset', 'language=' . $this->config->get('config_language'), true);
-			} elseif (!isset($post_info['code']) || !isset($this->session->data['code']) || $post_info['code'] !== $this->session->data['code']) {
-				$total = $token_info['total'] + 1;
+			} else {
+				// Count before the code is checked, so parallel requests cannot get past the limit
+				$this->model_account_customer->addAuthorizeAttempt($token_info['customer_authorize_id']);
 
-				if ($total <= 2) {
-					$json['error'] = $this->language->get('error_code');
-				} else {
-					unset($this->session->data['code']);
+				$attempts = $this->model_account_customer->getAuthorizeAttempts($this->customer->getId());
 
-					$json['redirect'] = $this->url->link('account/authorize.reset', 'language=' . $this->config->get('config_language'), true);
+				if ($attempts > 3 || !isset($post_info['code']) || !isset($this->session->data['code']) || $post_info['code'] !== $this->session->data['code']) {
+					if ($attempts <= 2) {
+						$json['error'] = $this->language->get('error_code');
+					} else {
+						unset($this->session->data['code']);
+
+						$json['redirect'] = $this->url->link('account/authorize.reset', 'language=' . $this->config->get('config_language'), true);
+					}
 				}
-
-				$this->model_account_customer->editAuthorizeTotal($token_info['customer_authorize_id'], $total);
 			}
 		} else {
 			$json['redirect'] = $this->url->link('account/login', 'language=' . $this->config->get('config_language'), true);

@@ -70,8 +70,9 @@ class Password extends \Opencart\System\Engine\Controller {
 
 		if (!$json) {
 			$required = [
-				'password' => '',
-				'confirm'  => ''
+				'current_password' => '',
+				'password'         => '',
+				'confirm'          => ''
 			];
 
 			$post_info = $this->request->post + $required;
@@ -109,15 +110,28 @@ class Password extends \Opencart\System\Engine\Controller {
 			}
 		}
 
-		if (!$json) {
-			$this->load->model('account/customer');
+		// Customer
+		$this->load->model('account/customer');
 
+		// The session alone is not enough to take over the account
+		if (!$json) {
+			$error = $this->model_account_customer->confirmPassword($this->customer->getId(), html_entity_decode($post_info['current_password'], ENT_QUOTES, 'UTF-8'));
+
+			if ($error) {
+				$json['error']['current_password'] = $this->language->get($error);
+			}
+		}
+
+		if (!$json) {
 			$this->model_account_customer->editPassword($this->customer->getEmail(), $post_info['password']);
 
 			// Keep this session, all others end with the old password
 			$this->customer->login($this->customer->getEmail(), $password);
 
 			$json['success'] = $this->language->get('text_success');
+
+			// Empty the password field of the form
+			$json['current_password'] = '';
 		}
 
 		$this->response->addHeader('Content-Type: application/json');

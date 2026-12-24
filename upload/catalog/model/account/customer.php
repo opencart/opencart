@@ -440,6 +440,45 @@ class Customer extends \Opencart\System\Engine\Model {
 	}
 
 	/**
+	 * Confirm Password
+	 *
+	 * Check the password of a logged in customer again, before a change that can take over the account. A wrong password counts as a login attempt.
+	 *
+	 * @param int    $customer_id primary key of the customer record
+	 * @param string $password
+	 *
+	 * @return string language key of the error, empty if the password is right
+	 *
+	 * @example
+	 *
+	 * $this->load->model('account/customer');
+	 *
+	 * $error = $this->model_account_customer->confirmPassword($this->customer->getId(), $password);
+	 */
+	public function confirmPassword(int $customer_id, string $password): string {
+		$customer_info = $this->getCustomer($customer_id);
+
+		if (!$customer_info || !$password) {
+			return 'error_current_password';
+		}
+
+		// Count before the password is checked, so parallel requests cannot get past the limit
+		$this->addLoginAttempt($customer_info['email']);
+
+		if ($this->getTotalLoginAttempts($customer_info['email']) > ((int)$this->config->get('config_login_attempts') ?: 5)) {
+			return 'error_attempts';
+		}
+
+		if (!password_verify($password, $customer_info['password'])) {
+			return 'error_current_password';
+		}
+
+		$this->deleteLoginAttempts($customer_info['email']);
+
+		return '';
+	}
+
+	/**
 	 * Add Authorize
 	 *
 	 * Create a new customer authorize record in the database.

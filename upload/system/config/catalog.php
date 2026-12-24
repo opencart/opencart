@@ -2,6 +2,7 @@
 // Site
 $_['site_url']           = HTTP_SERVER;
 $_['site_ssl']           = HTTPS_SERVER;
+$_['site_trusted']       = array(); // Other sites that may send forms to the store, for example 'https://www.example.com'
 
 // Url
 $_['url_autostart']      = false;

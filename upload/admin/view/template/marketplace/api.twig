@@ -45,7 +45,11 @@ $('#form-api').on('submit', function(e) {
             $('.alert-dismissible').remove();
             $('.invalid-feedback').removeClass('d-block');
 
-            if (json['error']) {
+            if (typeof json['error'] == 'string') {
+                $('#modal-api .modal-body').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            }
+
+            if (typeof json['error'] == 'object') {
                 if (json['error']['warning']) {
                     $('#modal-api .modal-body').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error']['warning'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
                 }

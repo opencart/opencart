@@ -199,6 +199,15 @@ class ModelExtensionTotalCoupon extends Model {
 			$coupon_query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "coupon` WHERE code = '" . $this->db->escape($code) . "' AND status = '1'");
 
 			if ($coupon_query->num_rows) {
+				// Two orders that are confirmed at the same time must not both count as the last use of the coupon.
+				$lock = DB_PREFIX . 'coupon_' . (int)$coupon_query->row['coupon_id'];
+
+				$query = $this->db->query("SELECT GET_LOCK('" . $this->db->escape($lock) . "', 10) AS locked");
+
+				if (!$query->row['locked']) {
+					$status = false;
+				}
+
 				$coupon_total = $this->getTotalCouponHistoriesByCoupon($code);
 	
 				if ($coupon_query->row['uses_total'] > 0 && ($coupon_total >= $coupon_query->row['uses_total'])) {
@@ -216,10 +225,19 @@ class ModelExtensionTotalCoupon extends Model {
 				$status = false;	
 			}
 
-			if ($status) {
+			$fraud_status_id = $this->config->get('config_fraud_status_id');
+
+			// Without a fraud status, or with one that counts as accepted, the order goes on, so the use is counted in any case.
+			if ($status || ($coupon_query->num_rows && (!$fraud_status_id || in_array($fraud_status_id, array_merge($this->config->get('config_processing_status'), $this->config->get('config_complete_status')))))) {
 				$this->db->query("INSERT INTO `" . DB_PREFIX . "coupon_history` SET coupon_id = '" . (int)$coupon_query->row['coupon_id'] . "', order_id = '" . (int)$order_info['order_id'] . "', customer_id = '" . (int)$order_info['customer_id'] . "', amount = '" . (float)$order_total['value'] . "', date_added = NOW()");
-			} else {
-				return $this->config->get('config_fraud_status_id');
+			}
+
+			if ($coupon_query->num_rows) {
+				$this->db->query("SELECT RELEASE_LOCK('" . $this->db->escape($lock) . "')");
+			}
+
+			if (!$status) {
+				return $fraud_status_id;
 			}
 		}
 	}

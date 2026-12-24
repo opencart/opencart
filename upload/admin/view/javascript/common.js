@@ -144,14 +144,6 @@ $(document).on('submit', 'form', function(e) {
         var method = $(button).attr('formmethod') || $(form).attr('method') || 'post';
         var enctype = $(button).attr('formenctype') || $(form).attr('enctype') || 'application/x-www-form-urlencoded';
 
-        console.log(e);
-        console.log(element);
-        console.log('action ' + action);
-        console.log('button ' + button);
-        console.log('method ' + method);
-        console.log('enctype ' + enctype);
-        console.log($(element).serialize());
-
         // https://github.com/opencart/opencart/issues/9690
         if (typeof CKEDITOR != 'undefined') {
             for (instance in CKEDITOR.instances) {
@@ -171,10 +163,7 @@ $(document).on('submit', 'form', function(e) {
             complete: function() {
                 $(button).button('reset');
             },
-            success: function(json, textStatus) {
-                console.log(json);
-                console.log(textStatus);
-
+            success: function(json) {
                 $('.alert-dismissible').remove();
                 $(element).find('.is-invalid').removeClass('is-invalid');
                 $(element).find('.invalid-feedback').removeClass('d-block');
@@ -264,8 +253,6 @@ $(document).on('click', '[data-oc-toggle=\'upload\']', function() {
                         $(element).button('reset');
                     },
                     success: function(json) {
-                        console.log(json);
-
                         if (json['error']) {
                             alert(json['error']);
                         }
@@ -501,9 +488,6 @@ $(document).ready(function() {
             data: 'code=' + $(element).attr('href') + '&redirect=' + encodeURIComponent($('#input-redirect').val()),
             dataType: 'json',
             success: function(json) {
-                console.log($(element).attr('href'));
-                console.log($('input-redirect').val());
-
                 if (json['redirect']) {
                     location = json['redirect'];
                 }

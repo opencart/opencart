@@ -15,28 +15,30 @@ cd /var/www/upload
 CONFIG_FILE="config.php"
 ADMIN_CONFIG_FILE="admin/config.php"
 
-# Function to update a config value only if it differs from the environment variable
+# Function to update a config value only if it differs from the environment variable.
+# The value can be a password, so it is not logged, and PHP writes it to escape all characters.
 update_config_if_changed() {
     local file=$1
-    local key=$2
-    local env_value=$3
 
     # Ensure the file exists and is not empty
-    if [ ! -f "$file" ] || [ ! -s "$file" ]; then
+    if [ ! -s "$file" ]; then
         return
     fi
 
-    # Extract the current value
-    local current_value=$(grep "define('$key'" "$file" | sed -n "s/.*define('$key',[ ]*'\([^']*\)').*$/\1/p")
+    CONFIG_KEY="$2" CONFIG_VALUE="$3" php -r '
+        $key = getenv("CONFIG_KEY");
+        $code = file_get_contents($argv[1]);
 
-    # Update only if the value has changed
-    if [ "$current_value" != "$env_value" ]; then
-        echo "--- Value for '$key' in '$file' is outdated. Updating '$current_value' -> '$env_value' ---"
+        $new = preg_replace_callback("/define\(\x27" . preg_quote($key, "/") . "\x27,\s*\x27(?:[^\x27\\\\]|\\\\.)*\x27\)/s", function() use ($key) {
+            return "define(\x27" . $key . "\x27, " . var_export(getenv("CONFIG_VALUE"), true) . ")";
+        }, $code);
 
-        sed -i "s/define('$key',[ ]*'[^']*')/define('$key', '$env_value')/g" "$file"
+        if ($new !== null && $new !== $code) {
+            file_put_contents($argv[1], $new);
 
-        echo "--- Updated '$key' to '$env_value' in '$file' ---"
-    fi
+            echo "--- Updated " . $key . " in " . $argv[1] . " ---\n";
+        }
+    ' "$file"
 }
 
 if [ -f "$CONFIG_FILE" ]; then
@@ -124,11 +126,6 @@ chmod 775 /var/www
 # STEP 5: SETUP CRON
 # ================================================================
 echo "--- STEP 5: Setting up cron ---"
-
-cp /var/www/docker/php/cron/crontab /etc/cron.d/opencart
-
-# Give execution rights on the cron job
-chmod 0644 /etc/cron.d/opencart
 
 # Create cron log file with proper permissions
 touch /var/log/cron.log

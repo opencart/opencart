@@ -318,6 +318,7 @@ class Store extends \Opencart\System\Engine\Model {
 		// Run pre actions to load key settings and classes.
 		$pre_actions = [
 			'startup/setting',
+			'startup/csp',
 			'startup/language',
 			'startup/extension',
 			'startup/customer',

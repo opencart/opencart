@@ -22,6 +22,39 @@ function getURLVar(key) {
     }
 }
 
+// Content Security Policy
++function($) {
+    var nonce = document.currentScript ? document.currentScript.nonce : '';
+
+    if (nonce) {
+        // The scripts in HTML that is loaded later need the nonce of this page
+        $.ajaxPrefilter(function(options, original, xhr) {
+            if (!options.crossDomain) {
+                xhr.setRequestHeader('X-CSP-Nonce', nonce);
+            }
+        });
+
+        // The browser trusts all scripts that jQuery runs, so turn off the scripts without the nonce before jQuery finds them
+        $.htmlPrefilter = function(html) {
+            return html.replace(/<script(?=[\s\/>])( nonce="\w*")?/gi, function(tag, attribute) {
+                if (attribute == ' nonce="' + nonce + '"') {
+                    return tag;
+                }
+
+                console.warn('Content Security Policy: A script in HTML that was added with jQuery has no nonce.');
+
+                // An event handler only works if the policy is not enforced
+                var element = document.createElement('div');
+
+                element.setAttribute('onclick', 'this.allowed = true;');
+                element.click();
+
+                return element.allowed ? tag : '<script type="text/plain"' + (attribute || '');
+            });
+        };
+    }
+}(jQuery);
+
 // Observe
 +function($) {
     $.fn.observe = function(callback) {
@@ -163,6 +196,11 @@ $(document).on('submit', 'form', function (e) {
             }
         });
     }
+});
+
+// Open the page of the selected option
+$(document).on('change', 'select[data-oc-toggle=\'location\']', function() {
+    location = this.value;
 });
 
 // Upload

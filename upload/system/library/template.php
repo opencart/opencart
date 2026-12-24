@@ -46,6 +46,19 @@ class Template {
 	}
 
 	/**
+	 * Set Nonce
+	 *
+	 * @param string $nonce
+	 *
+	 * @return void
+	 */
+	public function setNonce(string $nonce): void {
+		if (method_exists($this->adaptor, 'setNonce')) {
+			$this->adaptor->setNonce($nonce);
+		}
+	}
+
+	/**
 	 * Render
 	 *
 	 * @param string               $filename

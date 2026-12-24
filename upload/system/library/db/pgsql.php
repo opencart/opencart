@@ -44,7 +44,7 @@ class PgSQL {
 	}
 
 	public function escape($value) {
-		return pg_escape_string($this->connection, $value);
+		return pg_escape_string($this->connection, (string)$value);
 	}
 
 	public function countAffected() {

@@ -36,6 +36,20 @@ class Permission extends \Opencart\System\Engine\Controller {
 			if (!in_array($route, $ignore) && !$this->user->hasPermission('access', $route)) {
 				return new \Opencart\System\Engine\Action('error/permission');
 			}
+
+			// These send data without the modify permission of their own page: the orders are only printed, and the addresses
+			// ask for the modify permission of customers.
+			$exclude = [
+				'customer/address.delete',
+				'customer/address.save',
+				'sale/order.invoice',
+				'sale/order.shipping'
+			];
+
+			// Any other request that sends data needs the modify permission, also when the method does not ask for it.
+			if (!in_array($route, $ignore) && !in_array($this->request->get['route'], $exclude) && !in_array($this->request->server['REQUEST_METHOD'], ['GET', 'HEAD']) && !$this->user->hasPermission('modify', $route)) {
+				return new \Opencart\System\Engine\Action('error/permission.modify');
+			}
 		}
 
 		return null;

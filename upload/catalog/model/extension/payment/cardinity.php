@@ -9,8 +9,11 @@ class ModelExtensionPaymentCardinity extends Model {
 	public function addOrder($data) {
 
 		$orderByThisId= $this->getOrder($data['order_id']);
-		if ($orderByThisId && $orderByThisId['payment_status'] != 'failed_3dsv1') {
+		if ($orderByThisId && $orderByThisId['payment_id'] == $data['payment_id']) {
 			//avoid creating duplicate order by same id	
+		}elseif ($orderByThisId && strpos((string)$orderByThisId['payment_status'], 'approved') === false) {
+			//a new payment takes the place of one that was not completed
+			$this->db->query("UPDATE `" . DB_PREFIX . "cardinity_order` SET `payment_id` = '" . $this->db->escape($data['payment_id']) . "', `payment_status` = NULL WHERE `cardinity_order_id` = '" . (int)$orderByThisId['cardinity_order_id'] . "'");
 		}else{
 			$this->db->query("INSERT INTO `" . DB_PREFIX . "cardinity_order` SET `order_id` = '" . (int)$data['order_id'] . "', `payment_id` = '" . $this->db->escape($data['payment_id']) . "'");
 		}
@@ -23,6 +26,17 @@ class ModelExtensionPaymentCardinity extends Model {
 		return $query->row;
 	}
 
+	//an order can have several payments, getOrder() only finds the last one
+	public function isApproved($order_id, $payment_id) {
+		$query = $this->db->query("SELECT `payment_id` FROM `" . DB_PREFIX . "cardinity_order` WHERE `order_id` = '" . (int)$order_id . "' AND `payment_id` = '" . $this->db->escape($payment_id) . "' AND `payment_status` LIKE 'approved%'");
+
+		return $query->num_rows > 0;
+	}
+
+	//only a note, addOrderHistory() would also change the sales statistics and send the gift vouchers of the order again
+	public function addHistory($order_id, $order_status_id, $comment) {
+		$this->db->query("INSERT INTO `" . DB_PREFIX . "order_history` SET `order_id` = '" . (int)$order_id . "', `order_status_id` = '" . (int)$order_status_id . "', `notify` = '0', `comment` = '" . $this->db->escape($comment) . "', `date_added` = NOW()");
+	}
 
 	public function updateOrder($data) {
 		$this->db->query("UPDATE `" . DB_PREFIX . "cardinity_order` SET `payment_status` = '" . $this->db->escape($data['payment_status']) . "' WHERE `payment_id` = '" . $this->db->escape($data['payment_id']) . "'");

@@ -61,6 +61,7 @@ $_['error_php_version']     = 'Minimum version of PHP 7.2.5 is required!';
 $_['error_permission']      = 'Warning: You do not have permission to modify payment Cardinity!';
 $_['error_connection']      = 'There was a problem establishing a connection to the Cardinity API. Please check your Key and Secret settings.';
 $_['error_warning']         = 'Warning: Please check the form carefully for errors!';
+$_['error_refund_amount']   = 'Error: Nothing was refunded. The amount must be a plain number, for example 1210.00';
 $_['error_php_version_unsupported'] = 'You are using an unsupported PHP version %1. You can still use the payment method via external payment.';
 
 $_['refund_approved']       = 'Refund Approved';

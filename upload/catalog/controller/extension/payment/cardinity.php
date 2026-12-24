@@ -15,7 +15,7 @@ class ControllerExtensionPaymentCardinity extends Controller {
 
 			if ($order_info) {
 				$this->load->model('extension/payment/cardinity');
-				$data['amount'] = number_format($order_info['total'], 2, '.', '');
+				$data['amount'] = $this->getAmount($order_info);
 				$data['currency'] = $order_info['currency_code'];
 				$data['country'] = $order_info['shipping_iso_code_2'];
 				//our gateway wont accept id less than 3 digit
@@ -42,9 +42,6 @@ class ControllerExtensionPaymentCardinity extends Controller {
 				//these two are for website not for api
 				$attributes['button_confirm'] = $this->language->get('button_confirm');
 				$attributes['text_loading'] = $this->language->get('text_loading');
-
-				//for external callback
-				$this->setSession();
 
 				return $this->load->view('extension/payment/cardinity_external', $attributes);
 			}
@@ -78,11 +75,11 @@ class ControllerExtensionPaymentCardinity extends Controller {
         return $this->load->view('extension/payment/cardinity', $data);
 	}
 
-	private function setSession() {
+	private function setSession($order_id) {
 
-		$rawSessionData = $this->session->data; // $_SESSION[$this->session->getId()];
+		//only the number of the order is saved, the session of the buyer is not replaced
+		$rawSessionData = array('order_id' => (int)$order_id);
 
-		//$rawSessionData['current_order_id'] = $order_id;
 		////data serialized
 		$serializedSession = json_encode($rawSessionData);
 
@@ -111,8 +108,17 @@ class ControllerExtensionPaymentCardinity extends Controller {
 		$this->load->model('extension/payment/cardinity');
 
 		$sessionDataOnDB = $this->model_extension_payment_cardinity->fetchSession($sessionId);
+
+		if (!$sessionDataOnDB) {
+			return 0;
+		}
+
 		//$sessionDataOnDB = json_decode(base64_decode($sessionDataOnDB['session_data']), true);
 		$sessionDataOnDB = json_decode(($sessionDataOnDB['session_data']), true);
+
+		if (!isset($sessionDataOnDB['signature']) || !isset($sessionDataOnDB['order_id'])) {
+			return 0;
+		}
 
 		//pluck target hash
 		$targetHash = $sessionDataOnDB['signature'];
@@ -122,13 +128,78 @@ class ControllerExtensionPaymentCardinity extends Controller {
 		$serializedSession = json_encode($sessionDataOnDB);
 		$foundHash = hash_hmac('sha256', $serializedSession, $this->config->get('payment_cardinity_project_secret'));
 
-		$this->session->data = $sessionDataOnDB;
+		if (!hash_equals($foundHash, $targetHash)) {
+			return 0;
+		}
+
+		//the session of the buyer has expired, checkout/success needs the number of the order
+		if (!$this->session->data) {
+			$this->session->data['order_id'] = $sessionDataOnDB['order_id'];
+		}
 
 		$this->testLog("Getting session ID ".$sessionId);
 		$this->testLog("Getting session DATA ".substr($serializedSession, 0, 10).".....".substr($serializedSession, -10));
 
-		return $this->session->data['order_id']; //$sessionDataOnDB['order_id'];
+		return (int)$sessionDataOnDB['order_id'];
 
+	}
+
+	/**
+	 * The amount that the buyer has to pay for an order, in the currency of the order
+	 */
+	private function getAmount($order_info) {
+		return number_format($this->currency->format($order_info['total'], $order_info['currency_code'], $order_info['currency_value'], false), 2, '.', '');
+	}
+
+	/**
+	 * A payment only counts for the order that it was made for: number, amount and currency have to be the same
+	 */
+	private function validatePayment($order_info, $payment) {
+		if ($order_info && (int)$payment['order_id'] == $order_info['order_id'] && number_format((float)$payment['amount'], 2, '.', '') === $this->getAmount($order_info) && $payment['currency'] === $order_info['currency_code']) {
+			return true;
+		}
+
+		$this->logTransaction(array(
+			'orderId' => $payment['order_id'],
+			'transactionId' => $payment['id'],
+			'amount' => $payment['amount'] . " " . $payment['currency'],
+			'status' => 'refused, the payment does not match the order'
+		));
+
+		return false;
+	}
+
+	/**
+	 * Only a message that the gateway signed for this shop may be used
+	 */
+	private function validateMessage($data) {
+		$secret = (string)$this->config->get('payment_cardinity_project_secret');
+
+		if ($this->config->get('payment_cardinity_external') != 1 || !$this->config->get('payment_cardinity_project_key') || $secret === '') {
+			return false;
+		}
+
+		foreach (array('id', 'order_id', 'amount', 'currency', 'status', 'description', 'signature') as $key) {
+			if (!isset($data[$key])) {
+				return false;
+			}
+		}
+
+		ksort($data);
+
+		$message = '';
+
+		foreach ($data as $key => $value) {
+			if (!is_string($value)) {
+				return false;
+			}
+
+			if ($key != 'signature') {
+				$message .= $key . $value;
+			}
+		}
+
+		return hash_equals(hash_hmac('sha256', $message, $secret), $data['signature']);
 	}
 
 	private function finishProcessExternalPayment($redirect = true) {
@@ -136,26 +207,44 @@ class ControllerExtensionPaymentCardinity extends Controller {
 		$this->load->model('extension/payment/cardinity');
 		$this->load->model('checkout/order');
 
-		//restore session based on sessionId from description
-		$this->session->start($_POST['description']);
-		$this->getSession($_POST['description']);
+		$orderInfo = array();
 
-		$message = '';
-		ksort($_POST);
+		if ($this->validateMessage($_POST)) {
+			$orderInfo = $this->model_checkout_order->getOrder((int)$_POST['order_id']);
 
-		foreach ($_POST as $key => $value) {
-			if ($key == 'signature') continue;
-			$message .= $key . $value;
+			//an order with another payment method is not the order of this payment
+			if ($orderInfo && $orderInfo['payment_code'] != 'cardinity') {
+				$orderInfo = array();
+			}
+
+			if (!$this->validatePayment($orderInfo, $_POST)) {
+				$orderInfo = array();
+			}
 		}
 
-		error_reporting(null);
-		$signature = hash_hmac('sha256', $message, $this->config->get('payment_cardinity_project_secret'));
-		error_reporting(E_ALL);
+		if (!$orderInfo) {
+			if ($redirect) {
+				$this->response->redirect($this->url->link('checkout/failure', '', true));
+			}
 
-		$orderInfo = $this->model_checkout_order->getOrder($this->session->data['order_id']);
+			return;
+		}
 
-		if ($signature == $_POST['signature'] && $_POST['status'] == 'approved') {
-			if ($orderInfo['order_status_id'] != $this->config->get('payment_cardinity_order_status_id')){
+		//go back to the session of the buyer, the message of the gateway does not need it
+		if ($redirect) {
+			$this->session->start($_POST['description']);
+
+			//the session has expired, checkout/success needs the number of the order
+			if (!$this->session->data) {
+				$this->session->data['order_id'] = $orderInfo['order_id'];
+			}
+		}
+
+		if ($_POST['status'] == 'approved') {
+			//the buyer and the gateway bring the same message, only the first one counts
+			$newPayment = !$orderInfo['order_status_id'] || !$this->model_extension_payment_cardinity->isApproved($orderInfo['order_id'], $_POST['id']);
+
+			if ($newPayment) {
 				$this->model_extension_payment_cardinity->addOrder(array(
 					'order_id'   => $_POST['order_id'],
 					'payment_id' => $_POST['id'],
@@ -173,22 +262,25 @@ class ControllerExtensionPaymentCardinity extends Controller {
 					'status' => 'approved'
 				));
 
-				$this->finalizeOrder($_POST);
+				//without a status at the start both messages can be here at the same time, this is no second payment
+				$this->finalizeOrder($orderInfo['order_id'], $orderInfo['order_status_id'] ? $_POST['id'] : '');
 			}
 			if($redirect){
 				$this->response->redirect($this->url->link('checkout/success', '', true));
-			}else{
+			}elseif($newPayment){
 				$this->model_extension_payment_cardinity->log("Payment finalized by notification");
 			}
 		} else {
-			$this->model_extension_payment_cardinity->addOrder(array(
-				'order_id'   => $_POST['order_id'],
-				'payment_id' => $_POST['id'],
-			));
-			$this->model_extension_payment_cardinity->updateOrder(array(
-				'payment_status' => 'failed_external',
-				'payment_id' => $_POST['id'],
-			));
+			if (!$orderInfo['order_status_id']) {
+				$this->model_extension_payment_cardinity->addOrder(array(
+					'order_id'   => $_POST['order_id'],
+					'payment_id' => $_POST['id'],
+				));
+				$this->model_extension_payment_cardinity->updateOrder(array(
+					'payment_status' => 'failed_external',
+					'payment_id' => $_POST['id'],
+				));
+			}
 
 			$this->failedOrder("Card was declined", $this->language->get("error_payment_declined"));
 
@@ -281,6 +373,7 @@ class ControllerExtensionPaymentCardinity extends Controller {
 			//check if payment repeat
 			$cardinity_order = $this->model_extension_payment_cardinity->getOrder($this->session->data['order_id']);
 			$paid_already = false;
+			$known_already = false;
 
 			if ($cardinity_order &&  $cardinity_order['payment_id']  && $cardinity_order['payment_status'] !='failed_3dsv1' ) {
 
@@ -289,8 +382,9 @@ class ControllerExtensionPaymentCardinity extends Controller {
 				try {
 					$payment_exist = $this->model_extension_payment_cardinity->getPayment($this->config->get('payment_cardinity_key'), $this->config->get('payment_cardinity_secret'), $cardinity_order['payment_id']);
 
-					if ($payment_exist->getStatus() == 'approved') {
+					if ($payment_exist->getStatus() == 'approved' && $this->validatePayment($order_info, $this->getPaymentData($payment_exist))) {
 						$paid_already = true;
+						$known_already = strpos((string)$cardinity_order['payment_status'], 'approved') !== false;
 					}
 				} catch (Cardinity\Exception\Declined $exception) {
 					$this->failedOrder($this->language->get('error_payment_declined'), $this->language->get('error_payment_declined'));
@@ -348,7 +442,7 @@ class ControllerExtensionPaymentCardinity extends Controller {
 							$authorization_information = $payment->getThreeDS2Data();
 
 							//setSession
-							$this->setSession();
+							$this->setSession($this->session->data['order_id']);
 
 							$this->testLog("Session set to database");
 
@@ -368,7 +462,7 @@ class ControllerExtensionPaymentCardinity extends Controller {
 							$authorization_information = $payment->getAuthorizationInformation();
 
 							//setSession
-							$this->setSession();
+							$this->setSession($this->session->data['order_id']);
 							$this->testLog("Session set to database");
 
 
@@ -400,7 +494,7 @@ class ControllerExtensionPaymentCardinity extends Controller {
 						));
 
 
-						$this->finalizeOrder($payment);
+						$this->finalizeOrder($this->session->data['order_id'], $known_already ? '' : $payment->getId());
 
 						$json['redirect'] = $this->url->link('checkout/success', '', true);
 					}
@@ -436,6 +530,7 @@ class ControllerExtensionPaymentCardinity extends Controller {
 		$this->session->start($_POST['MD']);
 		$currentOrderId = $this->getSession($_POST['MD']);
 
+		$this->load->model('checkout/order');
 		$this->load->model('extension/payment/cardinity');
 		$this->load->language('extension/payment/cardinity');
 
@@ -444,11 +539,17 @@ class ControllerExtensionPaymentCardinity extends Controller {
 		$error = '';
 
 		$order = $this->model_extension_payment_cardinity->getOrder($currentOrderId);
+		$order_info = $this->model_checkout_order->getOrder($currentOrderId);
 
-		if ($order && $order['payment_id']) {
+		if ($order && strpos((string)$order['payment_status'], 'approved') !== false) {
+			//payment already finalized
+			$this->finalizeOrder($currentOrderId);
+
+			$this->response->redirect($this->url->link('checkout/success', '', true));
+		} elseif ($order && $order['payment_id']) {
 			$payment = $this->model_extension_payment_cardinity->finalizePayment($this->config->get('payment_cardinity_key'), $this->config->get('payment_cardinity_secret'), $order['payment_id'], $this->request->post['PaRes']);
 
-			if ($payment && $payment->getStatus() == 'approved') {
+			if ($payment && $payment->getStatus() == 'approved' && $this->validatePayment($order_info, $this->getPaymentData($payment))) {
 				$success = true;
 			} else {
 
@@ -471,14 +572,14 @@ class ControllerExtensionPaymentCardinity extends Controller {
 			));
 
 			$this->logTransaction(array(
-				'orderId' => $this->session->data['order_id'],
+				'orderId' => $currentOrderId,
 				'transactionId' =>  $payment->getId(),
 				'3dsVersion' => 'v1',
 				'amount' => $payment->getAmount() . " " . $payment->getCurrency(),
 				'status' => 'approved'
 			));
 
-			$this->finalizeOrder($payment);
+			$this->finalizeOrder($currentOrderId, $order_info['order_status_id'] ? $payment->getId() : '');
 
 			$this->response->redirect($this->url->link('checkout/success', '', true));
 		} else {
@@ -505,6 +606,7 @@ class ControllerExtensionPaymentCardinity extends Controller {
 	}
 
 	public function threeDSecureCallbackV2() {
+		$this->load->model('checkout/order');
 		$this->load->model('extension/payment/cardinity');
 		$this->load->language('extension/payment/cardinity');
 
@@ -513,19 +615,21 @@ class ControllerExtensionPaymentCardinity extends Controller {
 		$currentOrderId = $this->getSession($_POST['threeDSSessionData']);
 
 		$success = false;
+		$new_payment_id = '';
 
 		$order = $this->model_extension_payment_cardinity->getOrder($currentOrderId);
+		$order_info = $this->model_checkout_order->getOrder($currentOrderId);
 
 		if ($order && $order['payment_id']) {
 
-			if ($order && strpos($order['payment_status'], 'approved') !== false) {
+			if ($order && strpos((string)$order['payment_status'], 'approved') !== false) {
 				//payment already finalized
 				$success = true;
 			} else {
 
 				$payment = $this->model_extension_payment_cardinity->finalize3dv2Payment($this->config->get('payment_cardinity_key'), $this->config->get('payment_cardinity_secret'), $order['payment_id'], $this->request->post['cres']);
 
-				if ($payment && $payment->getStatus() == 'approved') {
+				if ($payment && $payment->getStatus() == 'approved' && $this->validatePayment($order_info, $this->getPaymentData($payment))) {
 
 					$this->model_extension_payment_cardinity->updateOrder(array(
 						'payment_status'   => 'approved_3dsv2',
@@ -533,12 +637,16 @@ class ControllerExtensionPaymentCardinity extends Controller {
 					));
 
 					$this->logTransaction(array(
-						'orderId' => $this->session->data['order_id'],
+						'orderId' => $currentOrderId,
 						'transactionId' =>  $payment->getId(),
 						'3dsVersion' => 'v2',
 						'amount' => $payment->getAmount() . " " . $payment->getCurrency(),
 						'status' => 'approved'
 					));
+
+					if ($order_info['order_status_id']) {
+						$new_payment_id = $payment->getId();
+					}
 
 					$success = true;
 				} elseif ($payment && $payment->getStatus() == 'pending') {
@@ -553,7 +661,7 @@ class ControllerExtensionPaymentCardinity extends Controller {
 					$authorization_information = $payment->getAuthorizationInformation();
 
 					//setSession
-					$this->setSession();
+					$this->setSession($currentOrderId);
 
 					$data['url'] = $authorization_information->getUrl();
 					$data['PaReq'] = $authorization_information->getData();
@@ -588,7 +696,7 @@ class ControllerExtensionPaymentCardinity extends Controller {
 
 		if ($success) {
 
-			$this->finalizeOrder($payment);
+			$this->finalizeOrder($currentOrderId, $new_payment_id);
 
 			$this->response->redirect($this->url->link('checkout/success', '', true));
 		} else {
@@ -599,12 +707,39 @@ class ControllerExtensionPaymentCardinity extends Controller {
 		}
 	}
 
-	private function finalizeOrder($payment) {
+	private function getPaymentData($payment) {
+		return array(
+			'id'       => $payment->getId(),
+			'order_id' => $payment->getOrderId(),
+			'amount'   => $payment->getAmount(),
+			'currency' => $payment->getCurrency()
+		);
+	}
+
+	/**
+	 * $payment_id is only given for a new payment of an order that can have a status already
+	 */
+	private function finalizeOrder($order_id, $payment_id = '') {
 		$this->load->model('checkout/order');
 		$this->load->model('extension/payment/cardinity');
 		$this->load->language('extension/payment/cardinity');
 
-		$this->model_checkout_order->addOrderHistory($this->session->data['order_id'], $this->config->get('payment_cardinity_order_status_id'));
+		$order_info = $this->model_checkout_order->getOrder($order_id);
+
+		if (!$order_info) {
+			return;
+		}
+
+		//an order that has a status already keeps it, but the owner of the shop has to see that there is another payment
+		if ($order_info['order_status_id']) {
+			if ($payment_id) {
+				$this->model_extension_payment_cardinity->addHistory($order_id, $order_info['order_status_id'], 'Cardinity payment ' . $payment_id . ' was approved. The order had a status already and keeps it.');
+			}
+
+			return;
+		}
+
+		$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_cardinity_order_status_id'));
 
 		$this->model_extension_payment_cardinity->log($this->language->get('text_payment_success'));
 	}

@@ -298,10 +298,27 @@ class ModelCheckoutOrder extends Model {
 				}
 			}
 
+			// Two callbacks for one order must not both see the old status and subtract the stock and redeem the totals twice.
+			$lock = DB_PREFIX . 'order_' . (int)$order_id;
+
+			$this->db->query("SELECT GET_LOCK('" . $this->db->escape($lock) . "', 10)");
+
+			$order_query = $this->db->query("SELECT order_status_id FROM `" . DB_PREFIX . "order` WHERE order_id = '" . (int)$order_id . "'");
+
+			if (!$order_query->num_rows) {
+				$this->db->query("SELECT RELEASE_LOCK('" . $this->db->escape($lock) . "')");
+
+				return;
+			}
+
+			$order_info['order_status_id'] = $order_query->row['order_status_id'];
+
 			// If current order status is not processing or complete but new status is processing or complete then commence completing the order
 			if (!in_array($order_info['order_status_id'], array_merge($this->config->get('config_processing_status'), $this->config->get('config_complete_status'))) && in_array($order_status_id, array_merge($this->config->get('config_processing_status'), $this->config->get('config_complete_status')))) {
 				// Redeem coupon, vouchers and reward points
 				$order_totals = $this->getOrderTotals($order_id);
+
+				$redeemed = array();
 
 				foreach ($order_totals as $order_total) {
 					$this->load->model('extension/total/' . $order_total['code']);
@@ -313,10 +330,23 @@ class ModelCheckoutOrder extends Model {
 						// If the balance on the coupon, vouchers and reward points is not enough to cover the transaction or has already been used then the fraud order status is returned.
 						if ($fraud_status_id) {
 							$order_status_id = $fraud_status_id;
+						} else {
+							$redeemed[] = $order_total['code'];
 						}
 					}
 				}
 
+				// An order that gets the fraud status is not accepted: it gives back what it has redeemed, and the stock is not subtracted. Otherwise both would be done again when the owner accepts the order.
+				if (!in_array($order_status_id, array_merge($this->config->get('config_processing_status'), $this->config->get('config_complete_status')))) {
+					foreach ($redeemed as $code) {
+						if (property_exists($this->{'model_extension_total_' . $code}, 'unconfirm')) {
+							$this->{'model_extension_total_' . $code}->unconfirm($order_id);
+						}
+					}
+				}
+			}
+
+			if (!in_array($order_info['order_status_id'], array_merge($this->config->get('config_processing_status'), $this->config->get('config_complete_status'))) && in_array($order_status_id, array_merge($this->config->get('config_processing_status'), $this->config->get('config_complete_status')))) {
 				// Stock subtraction
 				$order_products = $this->getOrderProducts($order_id);
 
@@ -378,6 +408,8 @@ class ModelCheckoutOrder extends Model {
 					$this->model_account_customer->deleteTransactionByOrderId($order_id);
 				}
 			}
+
+			$this->db->query("SELECT RELEASE_LOCK('" . $this->db->escape($lock) . "')");
 
 			$this->cache->delete('product');
 		}

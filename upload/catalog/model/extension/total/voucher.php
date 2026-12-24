@@ -108,12 +108,31 @@ class ModelExtensionTotalVoucher extends Model {
 		}
 
 		if ($code) {
+			$status = false;
+			$fraud_status_id = $this->config->get('config_fraud_status_id');
+
 			$voucher_info = $this->getVoucher($code);
 
 			if ($voucher_info) {
-				$this->db->query("INSERT INTO `" . DB_PREFIX . "voucher_history` SET voucher_id = '" . (int)$voucher_info['voucher_id'] . "', order_id = '" . (int)$order_info['order_id'] . "', amount = '" . (float)$order_total['value'] . "', date_added = NOW()");
-			} else {
-				return $this->config->get('config_fraud_status_id');
+				// Two orders that are confirmed at the same time must not spend the same amount.
+				$lock = DB_PREFIX . 'voucher_' . (int)$voucher_info['voucher_id'];
+
+				$query = $this->db->query("SELECT GET_LOCK('" . $this->db->escape($lock) . "', 10) AS locked");
+
+				$voucher_info = $this->getVoucher($code);
+
+				$status = $query->row['locked'] && $voucher_info && round($voucher_info['amount'] + $order_total['value'], 4) >= 0;
+
+				// Without a fraud status, or with one that counts as accepted, the order goes on, so the amount is taken in any case.
+				if ($status || ($voucher_info && (!$fraud_status_id || in_array($fraud_status_id, array_merge($this->config->get('config_processing_status'), $this->config->get('config_complete_status')))))) {
+					$this->db->query("INSERT INTO `" . DB_PREFIX . "voucher_history` SET voucher_id = '" . (int)$voucher_info['voucher_id'] . "', order_id = '" . (int)$order_info['order_id'] . "', amount = '" . (float)$order_total['value'] . "', date_added = NOW()");
+				}
+
+				$this->db->query("SELECT RELEASE_LOCK('" . $this->db->escape($lock) . "')");
+			}
+
+			if (!$status) {
+				return $fraud_status_id;
 			}
 		}
 	}

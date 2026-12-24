@@ -130,7 +130,8 @@ class Backup extends \Opencart\System\Engine\Controller {
 		if (isset($this->request->get['filename'])) {
 			$filename = basename(html_entity_decode($this->request->get['filename'], ENT_QUOTES, 'UTF-8'));
 		} else {
-			$filename = date('Y-m-d H.i.s') . '.sql';
+			// The random part keeps others from guessing the name, in case the storage directory can be reached from the web
+			$filename = date('Y-m-d H.i.s') . ' ' . oc_token(16) . '.sql';
 		}
 
 		if (isset($this->request->get['table'])) {
@@ -484,7 +485,8 @@ class Backup extends \Opencart\System\Engine\Controller {
 			DB_PREFIX . 'user_authorize',
 			DB_PREFIX . 'user_token',
 			DB_PREFIX . 'api',
-			DB_PREFIX . 'api_ip'
+			DB_PREFIX . 'api_ip',
+			DB_PREFIX . 'session'
 		];
 	}
 

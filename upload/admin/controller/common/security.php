@@ -519,6 +519,17 @@ class Security extends \Opencart\System\Engine\Controller {
 
 				$this->session->data['success'] = $this->language->get('text_admin_success');
 
+				// The session cookie is only sent to the admin directory, so the new one needs it too
+				$option = [
+					'expires'  => $this->config->get('config_session_expire') ? time() + (int)$this->config->get('config_session_expire') : 0,
+					'path'     => substr($this->config->get('session_path'), 0, -6) . $name . '/',
+					'secure'   => $this->request->server['HTTPS'],
+					'httponly' => true,
+					'samesite' => $this->config->get('config_session_samesite')
+				];
+
+				setcookie($this->config->get('session_name'), $this->session->getId(), $option);
+
 				// 6. Redirect to the new admin
 				$json['redirect'] = str_replace('&amp;', '&', substr(HTTP_SERVER, 0, -6) . $name . '/index.php?route=common/login');
 			}

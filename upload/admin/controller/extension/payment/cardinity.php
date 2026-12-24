@@ -329,7 +329,14 @@ class ControllerExtensionPaymentCardinity extends Controller {
 			'secret' => $this->config->get('payment_cardinity_secret')
 		));
 
-		$refund = $this->model_extension_payment_cardinity->refundPayment($client, $this->request->post['payment_id'], (float)number_format($this->request->post['amount'], 2), $this->request->post['description']);
+		$refund = false;
+
+		//only a plain number is sent, "1,210.00" or "10,50" would be cut at the comma
+		if (is_numeric($this->request->post['amount']) && $this->request->post['amount'] > 0) {
+			$refund = $this->model_extension_payment_cardinity->refundPayment($client, $this->request->post['payment_id'], (float)number_format((float)$this->request->post['amount'], 2, '.', ''), $this->request->post['description']);
+		} else {
+			$error = $this->language->get('error_refund_amount');
+		}
 
 		if ($refund) {
 			if ($refund->isApproved()) {
@@ -345,7 +352,7 @@ class ControllerExtensionPaymentCardinity extends Controller {
 				'status'      =>  $refund->getStatus(),
 				'description' =>  $refund->getDescription(),
 			);
-		} else {
+		} elseif (!$error) {
 			$error = $this->language->get('text_error_generic');
 		}
 

@@ -35,6 +35,13 @@ $_['text_month_ago']                = 'il y a %s mois';
 $_['text_months_ago']               = 'il y a %s mois';
 $_['text_year_ago']                 = 'il y a %s an';
 $_['text_years_ago']                = 'il y a %s ans';
+$_['text_current_password']         = 'Confirmer les modifications';
+
+// Champ
+$_['entry_current_password']        = 'Votre mot de passe';
+
+// Aide
+$_['help_current_password']         = 'Le mot de passe du compte avec lequel vous êtes connecté. Il est nécessaire pour enregistrer cette page.';
 
 // Bouton
 $_['button_add']                    = 'Ajouter Nouveau';
@@ -138,3 +145,5 @@ $_['error_upload_7']                = 'Avertissement: Échec de l\'écriture du 
 $_['error_upload_8']                = 'Avertissement: Téléversement de fichier arrêté par extension!';
 $_['error_upload_999']              = 'Avertissement: Aucun code d\'erreur disponible!';
 $_['error_upload_size']             = 'Avertissement: Le fichier téléversé dépasse la taille maximale autorisée de %s Mo!';
+$_['error_current_password']        = 'Ce n\'est pas le mot de passe du compte avec lequel vous êtes connecté!';
+$_['error_attempts']                = 'Votre compte a dépassé le nombre autorisé de tentatives de connexion. Veuillez réessayer dans 1 heure.';

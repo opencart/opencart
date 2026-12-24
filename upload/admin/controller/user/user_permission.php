@@ -352,7 +352,21 @@ class UserPermission extends \Opencart\System\Engine\Controller {
 			$json['error']['name'] = $this->language->get('error_name');
 		}
 
+		// User
+		$this->load->model('user/user');
+
+		// The session alone is not enough to give access to the admin
 		if (!$json) {
+			$error = $this->model_user_user->confirmPassword($this->user->getId(), html_entity_decode($post_info['current_password'] ?? '', ENT_QUOTES, 'UTF-8'));
+
+			if ($error) {
+				$json['error']['current_password'] = $this->language->get($error);
+			}
+		}
+
+		if (!$json) {
+			unset($post_info['current_password']);
+
 			// User Group
 			$this->load->model('user/user_group');
 
@@ -361,6 +375,9 @@ class UserPermission extends \Opencart\System\Engine\Controller {
 			} else {
 				$this->model_user_user_group->editUserGroup((int)$post_info['user_group_id'], $post_info);
 			}
+
+			// Empty the password field of the form
+			$json['current_password'] = '';
 
 			$json['success'] = $this->language->get('text_success');
 		}

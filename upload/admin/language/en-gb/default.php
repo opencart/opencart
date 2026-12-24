@@ -35,6 +35,13 @@ $_['text_month_ago']                = '%s month ago';
 $_['text_months_ago']               = '%s months ago';
 $_['text_year_ago']                 = '%s year ago';
 $_['text_years_ago']                = '%s years ago';
+$_['text_current_password']         = 'Confirm the Changes';
+
+// Entry
+$_['entry_current_password']        = 'Your Password';
+
+// Help
+$_['help_current_password']         = 'The password of the account you are logged in with. It is needed to save this page.';
 
 // Buttons
 $_['button_add']                    = 'Add New';
@@ -138,6 +145,8 @@ $_['error_upload_7']                = 'Warning: Failed to write file to disk!';
 $_['error_upload_8']                = 'Warning: File upload stopped by extension!';
 $_['error_upload_999']              = 'Warning: No error code available!';
 $_['error_upload_size']             = 'Warning: The uploaded file exceeds the %smb max file size!';
+$_['error_current_password']        = 'This is not the password of the account you are logged in with!';
+$_['error_attempts']                = 'Your account has exceeded allowed number of login attempts. Please try again in 1 hour.';
 
 // When doing translations only include the matching language code
 

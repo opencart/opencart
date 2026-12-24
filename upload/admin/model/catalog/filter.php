@@ -162,7 +162,7 @@ class Filter extends \Opencart\System\Engine\Model {
 			'f.sort_order'
 		];
 
-		if (isset($data['sort']) && in_array($data['sort'], $sort_data)) {
+		if (isset($data['sort']) && in_array($data['sort'], $sort_data, true)) {
 			$sql .= " ORDER BY " . $data['sort'];
 		} else {
 			$sql .= " ORDER BY `filter_group`";

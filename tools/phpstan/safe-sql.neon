@@ -1,0 +1,10 @@
+# Checks that every value in an SQL query is escaped or a number, see SafeSqlTypeExtension.
+# PHPStan does not notice changes in these classes: run it with clear-result-cache after you changed them.
+services:
+    -
+        class: \Tools\PHPStan\SafeSqlTypeExtension
+        tags:
+            - phpstan.broker.expressionTypeResolverExtension
+rules:
+    - \Tools\PHPStan\SafeSqlRule
+    - \Tools\PHPStan\SafeSqlDeclarationRule

@@ -59,7 +59,7 @@ class Backup extends \Opencart\System\Engine\Model {
 			$limit = 10;
 		}
 
-		$query = $this->db->query("SELECT * FROM `" . $table . "` LIMIT " . (int)$start . "," . (int)$limit);
+		$query = $this->db->query("SELECT * FROM `" . $table . "` LIMIT " . (int)$start . "," . (int)$limit); // @phpstan-ignore opencart.unsafeSql (a table name of getTables())
 
 		if ($query->num_rows) {
 			return $query->rows;
@@ -84,7 +84,7 @@ class Backup extends \Opencart\System\Engine\Model {
 	 * $record_total = $this->model_tool_backup->getTotalRecords($table);
 	 */
 	public function getTotalRecords(string $table): int {
-		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . $table . "`");
+		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . $table . "`"); // @phpstan-ignore opencart.unsafeSql (a table name of getTables())
 
 		if ($query->num_rows) {
 			return (int)$query->row['total'];

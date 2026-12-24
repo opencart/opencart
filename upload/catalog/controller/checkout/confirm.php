@@ -98,6 +98,37 @@ class ControllerCheckoutConfirm extends Controller {
 
 			$order_data['totals'] = $totals;
 
+			// The cart, the address or the total may have changed since the payment method was selected.
+			$code = $this->session->data['payment_method']['code'];
+
+			if (is_file(DIR_APPLICATION . 'model/extension/payment/' . $code . '.php')) {
+				// An extension can set the status of its payment methods when the list is read, so it is read here too, as in the step before.
+				$this->model_setting_extension->getExtensions('payment');
+
+				$this->load->model('extension/payment/' . $code);
+
+				$payment = $this->{'model_extension_payment_' . $code};
+
+				$status = $this->config->get('payment_' . $code . '_status') && $payment->getMethod($this->session->data['payment_address'], $total);
+
+				if ($this->cart->hasRecurringProducts() && (!property_exists($payment, 'recurringPayments') || !$payment->recurringPayments())) {
+					$status = false;
+				}
+
+				if (!$status) {
+					$this->load->language('checkout/checkout');
+
+					$this->session->data['error'] = $this->language->get('error_payment');
+
+					unset($this->session->data['payment_method']);
+					unset($this->session->data['payment_methods']);
+
+					$this->response->setOutput($this->load->view('checkout/confirm', array('redirect' => $this->url->link('checkout/checkout', '', true))));
+
+					return;
+				}
+			}
+
 			$this->load->language('checkout/checkout');
 
 			$order_data['invoice_prefix'] = $this->config->get('config_invoice_prefix');

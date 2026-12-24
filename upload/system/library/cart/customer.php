@@ -74,6 +74,15 @@ class Customer {
 		}
 
 		if ($customer_query->num_rows) {
+			// A new session ID, so that nobody can go on with the one from before the login. The cart of the guest goes with it
+			$session_id = $this->session->getId();
+
+			$this->session->regenerate();
+
+			if ($this->session->getId() != $session_id) {
+				$this->db->query("UPDATE " . DB_PREFIX . "cart SET session_id = '" . $this->db->escape($this->session->getId()) . "' WHERE api_id = '0' AND customer_id = '0' AND session_id = '" . $this->db->escape($session_id) . "'");
+			}
+
 			$this->session->data['customer_id'] = $customer_query->row['customer_id'];
 			$this->session->data['customer_hash'] = hash('sha256', $customer_query->row['password']);
 

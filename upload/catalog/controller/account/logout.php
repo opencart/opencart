@@ -17,6 +17,9 @@ class ControllerAccountLogout extends Controller {
 			unset($this->session->data['voucher']);
 			unset($this->session->data['vouchers']);
 
+			// A new session ID, so that a page that is still loading can not bring back the old session
+			$this->session->regenerate();
+
 			$this->response->redirect($this->url->link('account/logout', '', true));
 		}
 

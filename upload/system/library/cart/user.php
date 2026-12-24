@@ -51,6 +51,9 @@ class User {
 		$user_query = (new Password($this->db))->login(DB_PREFIX . 'user', 'user_id', $user_query, $password);
 
 		if ($user_query->num_rows) {
+			// A new session ID, so that nobody can go on with the one from before the login
+			$this->session->regenerate();
+
 			$this->session->data['user_id'] = $user_query->row['user_id'];
 			$this->session->data['user_hash'] = hash('sha256', $user_query->row['password']);
 

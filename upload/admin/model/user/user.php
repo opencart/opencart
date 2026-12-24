@@ -657,6 +657,25 @@ class User extends \Opencart\System\Engine\Model {
 	}
 
 	/**
+	 * Add Authorize Attempt
+	 *
+	 * Count an attempt to enter the security code. The database adds it, so parallel requests are all counted.
+	 *
+	 * @param int $user_authorize_id primary key of the user authorize record
+	 *
+	 * @return void
+	 *
+	 * @example
+	 *
+	 * $this->load->model('user/user');
+	 *
+	 * $this->model_user_user->addAuthorizeAttempt($user_authorize_id);
+	 */
+	public function addAuthorizeAttempt(int $user_authorize_id): void {
+		$this->db->query("UPDATE `" . DB_PREFIX . "user_authorize` SET `total` = `total` + 1 WHERE `user_authorize_id` = '" . (int)$user_authorize_id . "'");
+	}
+
+	/**
 	 * Edit Authorize Total
 	 *
 	 * Edit user authorize total record in the database.

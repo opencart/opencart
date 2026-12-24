@@ -165,18 +165,21 @@ class Authorize extends \Opencart\System\Engine\Controller {
 			$json['redirect'] = $this->url->link('common/authorize', 'user_token=' . $this->session->data['user_token'], true);
 		} elseif ($token_info['attempts'] > 2) {
 			$json['redirect'] = $this->url->link('common/authorize.reset', 'user_token=' . $this->session->data['user_token'], true);
-		} elseif (!isset($post_info['code']) || !isset($this->session->data['code']) || ($post_info['code'] !== $this->session->data['code'])) {
-			$total = $token_info['total'] + 1;
+		} else {
+			// Count before the code is checked, so parallel requests cannot get past the limit
+			$this->model_user_user->addAuthorizeAttempt($token_info['user_authorize_id']);
 
-			if ($total <= 2) {
-				$json['error'] = $this->language->get('error_code');
-			} else {
-				unset($this->session->data['code']);
+			$attempts = $this->model_user_user->getAuthorizeAttempts($this->user->getId());
 
-				$json['redirect'] = $this->url->link('common/authorize.reset', 'user_token=' . $this->session->data['user_token'], true);
+			if ($attempts > 3 || !isset($post_info['code']) || !isset($this->session->data['code']) || ($post_info['code'] !== $this->session->data['code'])) {
+				if ($attempts <= 2) {
+					$json['error'] = $this->language->get('error_code');
+				} else {
+					unset($this->session->data['code']);
+
+					$json['redirect'] = $this->url->link('common/authorize.reset', 'user_token=' . $this->session->data['user_token'], true);
+				}
 			}
-
-			$this->model_user_user->editAuthorizeTotal($token_info['user_authorize_id'], $total);
 		}
 
 		if (!$json) {

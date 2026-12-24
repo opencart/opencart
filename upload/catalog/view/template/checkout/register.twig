@@ -506,7 +506,7 @@ $('#input-customer-group').on('change', function() {
 
     chain.attach(function() {
         return $.ajax({
-            url: 'index.php?route=account/custom_field&language={{ language }}&customer_group_id=' + $(element).val(),
+            url: 'index.php?route=account/custom_field&language={{ language|escape('js') }}&customer_group_id=' + $(element).val(),
             dataType: 'json',
             beforeSend: function() {
                 $(element).prop('disabled', true);
@@ -552,7 +552,7 @@ $('#form-register').on('submit', function(e) {
 
     chain.attach(function() {
         return $.ajax({
-            url: 'index.php?route=checkout/register.save&language={{ language }}',
+            url: 'index.php?route=checkout/register.save&language={{ language|escape('js') }}',
             type: 'post',
             dataType: 'json',
             data: $('#form-register').serialize(),
@@ -596,7 +596,7 @@ $('#form-register').on('submit', function(e) {
                     $('#input-shipping-method').val('');
                     $('#input-payment-method').val('');
 
-                    $('#checkout-confirm').load('index.php?route=checkout/confirm.confirm&language={{ language }}');
+                    $('#checkout-confirm').load('index.php?route=checkout/confirm.confirm&language={{ language|escape('js') }}');
                 }
             },
             error: function(xhr, ajaxOptions, thrownError) {
@@ -612,7 +612,7 @@ $('select[name$=\'_country_id\']').on('change', function() {
 
     chain.attach(function() {
         return $.ajax({
-            url: 'index.php?route=localisation/country&language={{ language }}&country_id=' + $('#input-' + type + '-country').val(),
+            url: 'index.php?route=localisation/country&language={{ language|escape('js') }}&country_id=' + $('#input-' + type + '-country').val(),
             dataType: 'json',
             beforeSend: function() {
                 $(element).prop('disabled', true);

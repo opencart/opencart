@@ -73,7 +73,7 @@
                         {% endif %}
                       </select></td>
                     <td><input type="text" name="tax_rule[{{ tax_rule_row }}][priority]" value="{{ tax_rule.priority }}" placeholder="{{ entry_priority }}" class="form-control"/></td>
-                    <td class="text-end"><button type="button" onclick="$('#tax-rule-row-{{ tax_rule_row }}').remove();" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
+                    <td class="text-end"><button type="button" onclick="$('#tax-rule-row-{{ tax_rule_row|escape('js') }}').remove();" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i></button></td>
                   </tr>
                   {% set tax_rule_row = tax_rule_row + 1 %}
                 {% endfor %}
@@ -93,13 +93,13 @@
   </div>
 </div>
 <script type="text/javascript"><!--
-var tax_rule_row = {{ tax_rule_row }};
+var tax_rule_row = {{ tax_rule_row|escape('js') }};
 
 $('#button-tax-rule').on('click', function() {
     html = '<tr id="tax-rule-row-' + tax_rule_row + '">';
     html += '  <td><select name="tax_rule[' + tax_rule_row + '][tax_rate_id]" class="form-select">';
   {% for tax_rate in tax_rates %}
-    html += '    <option value="{{ tax_rate.tax_rate_id }}">{{ tax_rate.name|escape('js') }}</option>';
+    html += '    <option value="{{ tax_rate.tax_rate_id|escape('js') }}">{{ tax_rate.name|escape('js') }}</option>';
   {% endfor %}
     html += '  </select></td>';
     html += '  <td><select name="tax_rule[' + tax_rule_row + '][based]" class="form-select">';

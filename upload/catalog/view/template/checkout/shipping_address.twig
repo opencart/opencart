@@ -199,7 +199,7 @@ $('#input-shipping-address').on('change', function() {
 
     chain.attach(function() {
         return $.ajax({
-            url: 'index.php?route=checkout/shipping_address.address&language={{ language }}&address_id=' + $(element).val(),
+            url: 'index.php?route=checkout/shipping_address.address&language={{ language|escape('js') }}&address_id=' + $(element).val(),
             dataType: 'json',
             beforeSend: function() {
                 $(element).prop('disabled', true);
@@ -226,7 +226,7 @@ $('#input-shipping-address').on('change', function() {
                     $('#input-shipping-method').val('');
                     $('#input-payment-method').val('');
 
-                    $('#checkout-confirm').load('index.php?route=checkout/confirm.confirm&language={{ language }}');
+                    $('#checkout-confirm').load('index.php?route=checkout/confirm.confirm&language={{ language|escape('js') }}');
                 }
             },
             error: function(xhr, ajaxOptions, thrownError) {
@@ -242,7 +242,7 @@ $('#form-shipping-address').on('submit', function(e) {
 
     chain.attach(function() {
         return $.ajax({
-            url: 'index.php?route=checkout/shipping_address.save&language={{ language }}',
+            url: 'index.php?route=checkout/shipping_address.save&language={{ language|escape('js') }}',
             type: 'post',
             data: $('#form-shipping-address').serialize(),
             dataType: 'json',
@@ -312,7 +312,7 @@ $('#form-shipping-address').on('submit', function(e) {
                     $('#input-shipping-method').val('');
                     $('#input-payment-method').val('');
 
-                    $('#checkout-confirm').load('index.php?route=checkout/confirm.confirm&language={{ language }}');
+                    $('#checkout-confirm').load('index.php?route=checkout/confirm.confirm&language={{ language|escape('js') }}');
                 }
             },
             error: function(xhr, ajaxOptions, thrownError) {
@@ -327,7 +327,7 @@ $('#input-shipping-country').on('change', function() {
 
     chain.attach(function() {
         return $.ajax({
-            url: 'index.php?route=localisation/country&language={{ language }}&country_id=' + $('#input-shipping-country').val(),
+            url: 'index.php?route=localisation/country&language={{ language|escape('js') }}&country_id=' + $('#input-shipping-country').val(),
             dataType: 'json',
             beforeSend: function() {
                 $(element).prop('disabled', true);
@@ -350,7 +350,7 @@ $('#input-shipping-country').on('change', function() {
                     for (i = 0; i < json['zone'].length; i++) {
                         html += '<option value="' + json['zone'][i]['zone_id'] + '"';
 
-                        if (json['zone'][i]['zone_id'] == '{{ zone_id }}') {
+                        if (json['zone'][i]['zone_id'] == '{{ zone_id|escape('js') }}') {
                             html += ' selected';
                         }
 

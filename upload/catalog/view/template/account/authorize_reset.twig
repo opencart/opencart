@@ -23,7 +23,7 @@ $('#button-reset').on('click', function(e) {
     e.preventDefault();
 
     $.ajax({
-        url: 'index.php?route=account/authorize.confirm&language={{ language }}',
+        url: 'index.php?route=account/authorize.confirm&language={{ language|escape('js') }}',
         dataType: 'json',
         beforeSend: function() {
             $('#button-reset').button('loading');

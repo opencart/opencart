@@ -50,8 +50,8 @@ $('#shopping-cart').on('submit', '#output-cart form', function(e) {
             if (json['success']) {
                 $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
 
-                $('#shopping-cart').load('index.php?route=checkout/cart.list&language={{ language }}', {}, function() {
-                    $('#cart').load('index.php?route=common/cart.info&language={{ language }}');
+                $('#shopping-cart').load('index.php?route=checkout/cart.list&language={{ language|escape('js') }}', {}, function() {
+                    $('#cart').load('index.php?route=common/cart.info&language={{ language|escape('js') }}');
                 });
             }
         },
@@ -87,7 +87,7 @@ $('#shopping-cart').on('click', '#output-cart .btn-danger', function(e) {
             if (json['success']) {
                 $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
 
-                $('#shopping-cart').load('index.php?route=checkout/cart.list&language={{ language }}');
+                $('#shopping-cart').load('index.php?route=checkout/cart.list&language={{ language|escape('js') }}');
             }
         },
         error: function(xhr, ajaxOptions, thrownError) {
@@ -97,12 +97,12 @@ $('#shopping-cart').on('click', '#output-cart .btn-danger', function(e) {
 });
 
 $('#shopping-cart').observe(function(e) {
-    $('#cart').load('index.php?route=common/cart.info&language={{ language }}');
+    $('#cart').load('index.php?route=common/cart.info&language={{ language|escape('js') }}');
 });
 
 $('#cart').on('submit', 'form', function(e) {
     window.setTimeout(function() {
-        $('#shopping-cart').load('index.php?route=checkout/cart.list&language={{ language }}');
+        $('#shopping-cart').load('index.php?route=checkout/cart.list&language={{ language|escape('js') }}');
     }, 3000);
 });
 //--></script>

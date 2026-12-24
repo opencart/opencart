@@ -28,6 +28,19 @@ class Logout extends \Opencart\System\Engine\Controller {
 			unset($this->session->data['coupon']);
 			unset($this->session->data['reward']);
 
+			// New session ID after logout, so a page that is still loading cannot bring back the old session
+			$this->session->regenerate();
+
+			$option = [
+				'expires'  => time() + (int)$this->config->get('config_session_expire'),
+				'path'     => $this->config->get('session_path'),
+				'secure'   => $this->request->server['HTTPS'],
+				'httponly' => true,
+				'samesite' => $this->config->get('config_session_samesite')
+			];
+
+			setcookie($this->config->get('session_name'), $this->session->getId(), $option);
+
 			$this->response->redirect($this->url->link('account/logout', 'language=' . $this->config->get('config_language'), true));
 		}
 

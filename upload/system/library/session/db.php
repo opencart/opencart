@@ -31,6 +31,15 @@ final class DB {
 		return true;
 	}
 
+	/**
+	 * Changes a session and extends its time, but only if it still exists. If the data is null, it stays as it is.
+	 */
+	public function update($session_id, $data) {
+		$this->db->query("UPDATE `" . DB_PREFIX . "session` SET " . ($data !== null ? "`data` = '" . $this->db->escape(json_encode($data)) . "', " : "") . "`expire` = '" . $this->db->escape(gmdate('Y-m-d H:i:s', time() + (int)$this->maxlifetime)) . "' WHERE `session_id` = '" . $this->db->escape($session_id) . "'");
+
+		return true;
+	}
+
 	public function destroy($session_id) {
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "session` WHERE `session_id` = '" . $this->db->escape($session_id) . "'");
 

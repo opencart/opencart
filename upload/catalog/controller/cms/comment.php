@@ -438,7 +438,7 @@ class Comment extends \Opencart\System\Engine\Controller {
 		if ($article_comment_id) {
 			$article_comment_info = $this->model_cms_article->getComment($article_comment_id);
 
-			if (!$article_comment_info) {
+			if (!$article_comment_info || $article_comment_info['article_id'] != $article_id) {
 				$json['error'] = $this->language->get('error_article_comment');
 			}
 		}

@@ -16,7 +16,7 @@ class Basic extends \Opencart\System\Engine\Controller {
 
 		$data['route'] = isset($this->request->get['route']) ? (string)$this->request->get['route'] : '';
 
-		$this->session->data['captcha'] = substr(oc_token(100), mt_rand(0, 94), 6);
+		$this->session->data['captcha'] = $this->getCode();
 
 		return $this->load->view('extension/opencart/captcha/basic', $data);
 	}
@@ -29,7 +29,12 @@ class Basic extends \Opencart\System\Engine\Controller {
 	public function validate(): string {
 		$this->load->language('extension/opencart/captcha/basic');
 
-		if (!isset($this->session->data['captcha']) || !isset($this->request->post['captcha']) || ($this->session->data['captcha'] !== $this->request->post['captcha'])) {
+		$code = $this->session->data['captcha'] ?? '';
+
+		// Each code can only be used once, the page loads a new image after every attempt
+		unset($this->session->data['captcha']);
+
+		if (!$code || !isset($this->request->post['captcha']) || ($code !== $this->request->post['captcha'])) {
 			return $this->language->get('error_captcha');
 		} else {
 			return '';
@@ -42,6 +47,10 @@ class Basic extends \Opencart\System\Engine\Controller {
 	 * @return void
 	 */
 	public function captcha(): void {
+		if (!isset($this->session->data['captcha'])) {
+			$this->session->data['captcha'] = $this->getCode();
+		}
+
 		$image  = imagecreatetruecolor(150, 35);
 
 		$width  = imagesx($image);
@@ -65,10 +74,20 @@ class Basic extends \Opencart\System\Engine\Controller {
 		imagestring($image, 10, (int)(($width - (strlen($this->session->data['captcha']) * 9)) / 2), (int)(($height - 15) / 2), $this->session->data['captcha'], $black);
 
 		header('Content-type: image/jpeg');
+		header('Cache-Control: no-store');
 
 		imagejpeg($image);
 
 		unset($image);
 		exit();
+	}
+
+	/**
+	 * Get Code
+	 *
+	 * @return string
+	 */
+	private function getCode(): string {
+		return substr(oc_token(100), mt_rand(0, 94), 6);
 	}
 }

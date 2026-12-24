@@ -6,36 +6,48 @@ class File {
 	public function read($session_id) {
 		$file = DIR_SESSION . 'sess_' . basename($session_id);
 
-		if (is_file($file)) {
-			$handle = fopen($file, 'r');
+		$handle = is_file($file) ? @fopen($file, 'r') : false;
 
-			flock($handle, LOCK_SH);
-
-			$data = fread($handle, filesize($file));
-
-			flock($handle, LOCK_UN);
-
-			fclose($handle);
-
-			return unserialize($data);
-		} else {
+		if (!$handle) {
 			return array();
 		}
+
+		// Wait until another request has written the whole file
+		flock($handle, LOCK_SH);
+
+		$data = json_decode((string)stream_get_contents($handle), true);
+
+		fclose($handle);
+
+		return is_array($data) ? $data : array();
 	}
 
 	public function write($session_id, $data) {
+		file_put_contents(DIR_SESSION . 'sess_' . basename($session_id), json_encode($data), LOCK_EX);
+
+		return true;
+	}
+
+	/**
+	 * Changes a session and extends its time, but only if it still exists. If the data is null, it stays as it is.
+	 */
+	public function update($session_id, $data) {
 		$file = DIR_SESSION . 'sess_' . basename($session_id);
 
-		$handle = fopen($file, 'w');
+		// The mode r+ does not create the file
+		$handle = is_file($file) ? @fopen($file, 'r+') : false;
+
+		if (!$handle) {
+			return false;
+		}
 
 		flock($handle, LOCK_EX);
 
-		fwrite($handle, serialize($data));
+		$json = ($data === null) ? (string)stream_get_contents($handle) : (string)json_encode($data);
 
-		fflush($handle);
-
-		flock($handle, LOCK_UN);
-
+		ftruncate($handle, 0);
+		rewind($handle);
+		fwrite($handle, $json);
 		fclose($handle);
 
 		return true;

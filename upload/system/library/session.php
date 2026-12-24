@@ -13,6 +13,7 @@
 class Session {
 	protected $adaptor;
 	protected $session_id;
+	protected $stored = array();
 	protected $cookie = '';
 	public $data = array();
 
@@ -72,6 +73,8 @@ class Session {
 		
 		$this->data = $this->adaptor->read($session_id);
 		
+		$this->stored = $this->data;
+		
 		return $session_id;
 	}
 	
@@ -128,16 +131,41 @@ class Session {
 	}
 	
 	/**
-	 * 
+	 * The requests of a visitor can run at the same time. So a request does not write data that it has not changed, and it
+	 * can not bring back a session that another request has ended. Otherwise a page that is still loading could undo a logout.
  	*/
 	public function close() {
-		$this->adaptor->write($this->session_id, $this->data);
+		if (!$this->session_id) {
+			return;
+		}
+		
+		if (!$this->stored) {
+			// A new session, it does not have to be in the storage as long as it is empty
+			if ($this->data) {
+				$this->adaptor->write($this->session_id, $this->data);
+			}
+		} elseif (method_exists($this->adaptor, 'update')) {
+			$this->adaptor->update($this->session_id, ($this->data !== $this->stored) ? $this->data : null);
+		} else {
+			// The adaptor of an extension does not have to have the method update()
+			$data = $this->adaptor->read($this->session_id);
+			
+			if ($data) {
+				$this->adaptor->write($this->session_id, ($this->data !== $this->stored) ? $this->data : $data);
+			}
+		}
+		
+		$this->stored = $this->data;
 	}
 	
 	/**
 	 * 
  	*/	
 	public function destroy() {
+		$this->data = array();
+		
+		$this->stored = array();
+		
 		$this->adaptor->destroy($this->session_id);
 	}
 }

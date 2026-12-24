@@ -22,6 +22,77 @@ function getURLVar(key) {
     }
 }
 
+// Content Security Policy
++function($) {
+    var nonce = document.currentScript ? document.currentScript.nonce : '';
+
+    if (nonce) {
+        // The scripts in HTML that is loaded later need the nonce of this page
+        $.ajaxPrefilter(function(options, original, xhr) {
+            if (!options.crossDomain) {
+                xhr.setRequestHeader('X-CSP-Nonce', nonce);
+            }
+        });
+
+        // An event handler only works if the policy is not enforced
+        var enforced = function() {
+            var element = document.createElement('div');
+
+            element.setAttribute('onclick', 'this.allowed = true;');
+            element.click();
+
+            return !element.allowed;
+        };
+
+        // The browser trusts all scripts that jQuery runs, so turn off the scripts without the nonce before jQuery finds them
+        $.htmlPrefilter = function(html) {
+            return html.replace(/<script(?=[\s\/>])( nonce="\w*")?/gi, function(tag, attribute) {
+                if (attribute == ' nonce="' + nonce + '"') {
+                    return tag;
+                }
+
+                console.warn('Content Security Policy: A script in HTML that was added with jQuery has no nonce.');
+
+                return enforced() ? '<script type="text/plain"' + (attribute || '') : tag;
+            });
+        };
+
+        // Templates of extensions can still have the inline event handlers of older OpenCart templates, which the policy blocks
+        var handler = function(e) {
+            var element = $(e.target).closest('[on' + e.type + ']')[0];
+
+            if (!element || !enforced()) {
+                return;
+            }
+
+            var match;
+            var code = element.getAttribute('on' + e.type).trim();
+
+            if (match = code.match(/^return confirm\('((?:[^'\\]|\\.)*)'\);?$/)) {
+                if (!confirm(match[1].replace(/\\(.)/g, '$1'))) {
+                    e.preventDefault();
+                }
+            } else if (match = code.match(/^\$\('(#[\w-]+)'\)\.(remove\(\)|toggleClass\('d-none'\));?$/)) {
+                match[2] == 'remove()' ? $(match[1]).remove() : $(match[1]).toggleClass('d-none');
+            } else if (match = code.match(/^\$\('input\[name([*^]?=)\\'([\w\[\]]+)\\'\]'\)\.prop\('checked', \$\(this\)\.prop\('checked'\)\);?$/)) {
+                $('input[name' + match[1] + '\'' + match[2] + '\']').prop('checked', $(element).prop('checked'));
+            } else if (code.match(/^location = this\.value;?$/)) {
+                location = element.value;
+            } else {
+                console.error('Content Security Policy: This event handler was blocked: ' + code);
+
+                // Never go on without a question that the user should have answered
+                if (code.indexOf('confirm') != -1) {
+                    e.preventDefault();
+                }
+            }
+        };
+
+        document.addEventListener('click', handler, true);
+        document.addEventListener('change', handler, true);
+    }
+}(jQuery);
+
 $(document).ready(function() {
     // Tooltip
     var oc_tooltip = function() {
@@ -96,6 +167,40 @@ function decodeHTMLEntities(html) {
         });
     };
 }(jQuery);
+
+// Ask before the button does something. In the capture phase, so that no other event handler can stop it.
+document.addEventListener('click', function(e) {
+    var element = $(e.target).closest('[data-oc-confirm]');
+
+    if (element.length && !confirm(element.attr('data-oc-confirm'))) {
+        e.preventDefault();
+    }
+}, true);
+
+// Remove a table row
+$(document).on('click', '[data-oc-toggle=\'remove\']', function() {
+    $($(this).attr('data-oc-target')).remove();
+});
+
+// Show or hide the filter
+$(document).on('click', '[data-oc-toggle=\'filter\']', function() {
+    $($(this).attr('data-oc-target')).toggleClass('d-none');
+});
+
+// Check or uncheck all
+$(document).on('change', '[data-oc-toggle=\'check\']', function() {
+    $($(this).attr('data-oc-target')).prop('checked', $(this).prop('checked'));
+});
+
+// Click all
+$(document).on('click', '[data-oc-toggle=\'click\']', function() {
+    $($(this).attr('data-oc-target')).trigger('click');
+});
+
+// Open the page of the selected option
+$(document).on('change', 'select[data-oc-toggle=\'location\']', function() {
+    location = this.value;
+});
 
 // Chain ajax calls.
 class Chain {

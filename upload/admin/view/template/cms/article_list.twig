@@ -3,7 +3,7 @@
     <table class="table table-bordered table-hover">
       <thead>
         <tr>
-          <th class="text-center" style="width: 1px;"><input type="checkbox" onclick="$('input[name*=\'selected\']').prop('checked', $(this).prop('checked'));" class="form-check-input"/></th>
+          <th class="text-center" style="width: 1px;"><input type="checkbox" data-oc-toggle="check" data-oc-target="input[name*='selected']" class="form-check-input"/></th>
           <th><a href="{{ sort_name }}"{% if sort == 'ad.name' %} class="{{ order|lower }}"{% endif %}>{{ column_name }}</a></th>
           <th><a href="{{ sort_author }}"{% if sort == 'a.author' %} class="{{ order|lower }}"{% endif %}>{{ column_author }}</a></th>
           <th class="text-end"><a href="{{ sort_rating }}"{% if sort == 'a.rating' %} class="{{ order|lower }}"{% endif %}>{{ column_rating }}</a></th>

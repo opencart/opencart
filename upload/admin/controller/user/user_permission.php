@@ -243,6 +243,7 @@ class UserPermission extends \Opencart\System\Engine\Controller {
 			'event/statistics',
 			'startup/application',
 			'startup/authorize',
+			'startup/csp',
 			'startup/error',
 			'startup/event',
 			'startup/extension',

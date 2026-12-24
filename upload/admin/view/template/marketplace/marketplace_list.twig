@@ -138,7 +138,7 @@ $('#button-api').on('click', function(e) {
     $('#modal-api').remove();
 
     $.ajax({
-        url: 'index.php?route=marketplace/api&user_token={{ user_token }}',
+        url: 'index.php?route=marketplace/api&user_token={{ user_token|escape('js') }}',
         dataType: 'html',
         beforeSend: function() {
             $('#button-api').button('loading');
@@ -159,7 +159,7 @@ $('#button-api').on('click', function(e) {
 //--></script>
 <script type="text/javascript"><!--
 $('#button-filter').on('click', function(e) {
-    var url = 'index.php?route=marketplace/marketplace&user_token={{ user_token }}';
+    var url = 'index.php?route=marketplace/marketplace&user_token={{ user_token|escape('js') }}';
 
     var input = $('#extension-filter :input');
 

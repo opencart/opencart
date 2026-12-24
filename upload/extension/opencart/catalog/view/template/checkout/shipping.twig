@@ -41,7 +41,7 @@
       e.preventDefault();
 
       $.ajax({
-          url: 'index.php?route=extension/opencart/checkout/shipping.quote&language={{ language }}',
+          url: 'index.php?route=extension/opencart/checkout/shipping.quote&language={{ language|escape('js') }}',
           type: 'post',
           data: $('#form-quote').serialize(),
           dataType: 'json',
@@ -104,7 +104,7 @@
 
                               html += '<input type="radio" name="shipping_method" value="' + json['shipping_methods'][i]['quote'][j]['code'] + '" id="input-shipping-method-' + code + '"';
 
-                              if (json['shipping_methods'][i]['quote'][j]['code'] == '{{ code }}') {
+                              if (json['shipping_methods'][i]['quote'][j]['code'] == '{{ code|escape('js') }}') {
                                   html += ' checked';
                               }
 
@@ -141,7 +141,7 @@
       e.preventDefault();
 
       $.ajax({
-          url: 'index.php?route=extension/opencart/checkout/shipping.save&language={{ language }}',
+          url: 'index.php?route=extension/opencart/checkout/shipping.save&language={{ language|escape('js') }}',
           type: 'post',
           data: $('#form-shipping').serialize(),
           dataType: 'json',
@@ -164,7 +164,7 @@
               if (json['success']) {
                   $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
 
-                  $('#shopping-cart').load('index.php?route=checkout/cart.list&language={{ language }}');
+                  $('#shopping-cart').load('index.php?route=checkout/cart.list&language={{ language|escape('js') }}');
 
                   $('#modal-shipping').modal('hide');
               }
@@ -179,7 +179,7 @@
       var element = this;
 
       $.ajax({
-          url: 'index.php?route=localisation/country&country_id=' + this.value + '&language={{ language }}',
+          url: 'index.php?route=localisation/country&country_id=' + this.value + '&language={{ language|escape('js') }}',
           dataType: 'json',
           beforeSend: function() {
               $(element).prop('disabled', true);
@@ -202,7 +202,7 @@
                   for (i = 0; i < json['zone'].length; i++) {
                       html += '<option value="' + json['zone'][i]['zone_id'] + '"';
 
-                      if (json['zone'][i]['zone_id'] == '{{ zone_id }}') {
+                      if (json['zone'][i]['zone_id'] == '{{ zone_id|escape('js') }}') {
                           html += ' selected';
                       }
 

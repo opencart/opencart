@@ -54,16 +54,16 @@ $('#button-upload').on('click', function() {
         $('#form-upload input[name=\'file\']').trigger('click');
 
         $('#form-upload input[name=\'file\']').on('change', function() {
-            if ((this.files[0].size) > {{ config_file_max_size }}) {
+            if ((this.files[0].size) > {{ config_file_max_size|escape('js') }}) {
                 $(this).val('');
 
-                alert('{{ error_upload_size }}');
+                alert('{{ error_upload_size|escape('js') }}');
             }
 
             if (!this.files[0].name.endsWith('.ocmod.zip')) {
                 $(this).val('');
 
-                alert('{{ error_file_type }}');
+                alert('{{ error_file_type|escape('js') }}');
             }
         });
 
@@ -76,7 +76,7 @@ $('#button-upload').on('click', function() {
                 clearInterval(timer);
 
                 $.ajax({
-                    url: 'index.php?route=marketplace/installer.upload&user_token={{ user_token }}',
+                    url: 'index.php?route=marketplace/installer.upload&user_token={{ user_token|escape('js') }}',
                     type: 'post',
                     data: new FormData($('#form-upload')[0]),
                     dataType: 'json',
@@ -97,7 +97,7 @@ $('#button-upload').on('click', function() {
                         if (json['success']) {
                             $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
 
-                            $('#extension').load('index.php?route=marketplace/installer.list&user_token={{ user_token }}');
+                            $('#extension').load('index.php?route=marketplace/installer.list&user_token={{ user_token|escape('js') }}');
                         }
                     },
                     error: function(xhr, ajaxOptions, thrownError) {
@@ -149,7 +149,7 @@ $('#extension').on('click', '.btn-success, .btn-warning', function(e) {
 
                     $(element).button('reset');
 
-                    $('#extension').load('index.php?route=marketplace/installer.list&user_token={{ user_token }}');
+                    $('#extension').load('index.php?route=marketplace/installer.list&user_token={{ user_token|escape('js') }}');
                 }
 
                 if (json['next']) {
@@ -175,7 +175,7 @@ $('#extension').on('click', '.btn-danger', function(e) {
 
     var element = this;
 
-    if (confirm('{{ text_confirm }}')) {
+    if (confirm('{{ text_confirm|escape('js') }}')) {
         $.ajax({
             url: $(element).attr('href'),
             dataType: 'json',
@@ -197,7 +197,7 @@ $('#extension').on('click', '.btn-danger', function(e) {
                 if (json['success']) {
                     $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
 
-                    $('#extension').load('index.php?route=marketplace/installer.list&user_token={{ user_token }}');
+                    $('#extension').load('index.php?route=marketplace/installer.list&user_token={{ user_token|escape('js') }}');
                 }
             },
             error: function(xhr, ajaxOptions, thrownError) {
@@ -210,7 +210,7 @@ $('#extension').on('click', '.btn-danger', function(e) {
 $('.tab-content .btn-danger').on('click', function() {
     var element = this;
 
-    if (confirm('{{ text_confirm }}')) {
+    if (confirm('{{ text_confirm|escape('js') }}')) {
         $.ajax({
             url: $(element).attr('value'),
             dataType: 'json',

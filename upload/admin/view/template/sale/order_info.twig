@@ -1051,18 +1051,18 @@ $('#button-collapse').on('click', function() {
 
     if (!target.is(':hidden')) {
         target.slideUp('400', function() {
-            $(element).html('{{ text_more }} <i class="fa-solid fa-angle-down"></i>');
+            $(element).html('{{ text_more|escape('js') }} <i class="fa-solid fa-angle-down"></i>');
         });
     } else {
         target.slideDown('400', function() {
-            $(element).html('{{ text_less }} <i class="fa-solid fa-angle-up"></i>');
+            $(element).html('{{ text_less|escape('js') }} <i class="fa-solid fa-angle-up"></i>');
         });
     }
 });
 
 $(document).on('click', '#button-invoice', function() {
     $.ajax({
-        url: 'index.php?route=sale/order.createInvoiceNo&user_token={{ user_token }}&order_id=' + $('#input-order-id').val(),
+        url: 'index.php?route=sale/order.createInvoiceNo&user_token={{ user_token|escape('js') }}&order_id=' + $('#input-order-id').val(),
         dataType: 'json',
         beforeSend: function() {
             $('#button-invoice').button('loading');
@@ -1095,13 +1095,13 @@ $(document).on('click', '#button-invoice', function() {
 $('#input-customer').autocomplete({
     'source': function(request, response) {
         $.ajax({
-            url: 'index.php?route=customer/customer.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            url: 'index.php?route=customer/customer.autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
             dataType: 'json',
             success: function(json) {
                 json.unshift({
                     customer_id: 0,
-                    customer_group_id: {{ customer_group_id }},
-                    name: '{{ text_none }}',
+                    customer_group_id: {{ customer_group_id|escape('js') }},
+                    name: '{{ text_none|escape('js') }}',
                     customer_group: '',
                     firstname: '',
                     lastname: '',
@@ -1164,7 +1164,7 @@ $('#input-customer').autocomplete({
 // Custom Fields
 $('#input-customer-group').on('change', function() {
     $.ajax({
-        url: 'index.php?route=customer/customer.customfield&user_token={{ user_token }}&customer_group_id=' + this.value,
+        url: 'index.php?route=customer/customer.customfield&user_token={{ user_token|escape('js') }}&customer_group_id=' + this.value,
         dataType: 'json',
         success: function(json) {
             $('.custom-field').hide();
@@ -1190,7 +1190,7 @@ $('#form-customer').on('submit', function(e) {
     e.preventDefault();
 
     $.ajax({
-        url: 'index.php?route=sale/order.call&user_token={{ user_token }}&call=customer&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
+        url: 'index.php?route=sale/order.call&user_token={{ user_token|escape('js') }}&call=customer&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
         type: 'post',
         data: $('#form-customer').serialize(),
         dataType: 'json',
@@ -1223,7 +1223,7 @@ $('#form-customer').on('submit', function(e) {
             if (json['success']) {
                 $('#form-customer').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
 
-                $('#output-customer').empty().append($('<a/>').attr({href: 'index.php?route=customer/customer.form&user_token={{ user_token }}&customer_id=' + $('#input-customer-id').val(), target: '_blank'}).text($('#input-firstname').val() + ' ' + $('#input-lastname').val()));
+                $('#output-customer').empty().append($('<a/>').attr({href: 'index.php?route=customer/customer.form&user_token={{ user_token|escape('js') }}&customer_id=' + $('#input-customer-id').val(), target: '_blank'}).text($('#input-firstname').val() + ' ' + $('#input-lastname').val()));
             }
         },
         error: function(xhr, ajaxOptions, thrownError) {
@@ -1242,7 +1242,7 @@ $('#input-store, #input-language, #input-currency').on('change', function(e) {
 $('#input-product').autocomplete({
     'source': function(request, response) {
         $.ajax({
-            url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            url: 'index.php?route=catalog/product.autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
             dataType: 'json',
             success: function(json) {
                 response($.map(json, function(item) {
@@ -1363,7 +1363,7 @@ $('#input-product').autocomplete({
                     html += '<div class="mb-3' + (option['required'] == 1 ? ' required' : '') + '">';
                     html += '  <label class="form-label">' + option['name'] + '</label>';
                     html += '  <div>';
-                    html += '    <button ' + (option['disabled'] ? 'disabled' : '') + ' type="button" data-oc-toggle="upload" data-oc-url="{{ upload }}" data-oc-target="#input-option-' + option['product_option_id'] + '" data-oc-size-max="{{ config_file_max_size }}" data-oc-size-error="{{ error_upload_size|escape('js') }}" class="btn btn-light"><i class="fa-solid fa-upload"></i> {{ button_upload|escape('js') }}</button>';
+                    html += '    <button ' + (option['disabled'] ? 'disabled' : '') + ' type="button" data-oc-toggle="upload" data-oc-url="{{ upload|escape('js') }}" data-oc-target="#input-option-' + option['product_option_id'] + '" data-oc-size-max="{{ config_file_max_size|escape('js') }}" data-oc-size-error="{{ error_upload_size|escape('js') }}" class="btn btn-light"><i class="fa-solid fa-upload"></i> {{ button_upload|escape('js') }}</button>';
                     html += '    <a href="" class="btn btn-light"><i class="fa-solid fa-download"></i></a>';
                     html += '    <input type="hidden" name="option[' + option['product_option_id'] + ']" value="' + option['value'] + '" id="input-option-' + option['product_option_id'] + '"/>';
                     html += '  </div>';
@@ -1468,7 +1468,7 @@ $('#form-product-add').on('submit', function(e) {
     e.preventDefault();
 
     $.ajax({
-        url: 'index.php?route=sale/order.call&user_token={{ user_token }}&call=product_add&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
+        url: 'index.php?route=sale/order.call&user_token={{ user_token|escape('js') }}&call=product_add&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
         type: 'post',
         data: $('#form-product-add, #form-customer, #form-cart, #form-shipping-address, #form-shipping-method, #form-payment-address, #form-payment-method, #collapse-order form, #input-order-id').serialize(),
         dataType: 'json',
@@ -1533,7 +1533,7 @@ $('#input-payment-address').on('change', function() {
     var element = this;
 
     $.ajax({
-        url: 'index.php?route=customer/address.address&user_token={{ user_token }}&address_id=' + this.value,
+        url: 'index.php?route=customer/address.address&user_token={{ user_token|escape('js') }}&address_id=' + this.value,
         dataType: 'json',
         beforeSend: function() {
             $(element).prop('disabled', true);
@@ -1586,7 +1586,7 @@ $('#form-payment-address').on('submit', function(e) {
     e.preventDefault();
 
     $.ajax({
-        url: 'index.php?route=sale/order.call&user_token={{ user_token }}&call=payment_address&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
+        url: 'index.php?route=sale/order.call&user_token={{ user_token|escape('js') }}&call=payment_address&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
         type: 'post',
         data: $('#form-payment-address').serialize(),
         dataType: 'json',
@@ -1666,13 +1666,13 @@ $('#form-payment-address').on('submit', function(e) {
     });
 });
 
-var payment_zone_id = {{ payment_zone_id }};
+var payment_zone_id = {{ payment_zone_id|escape('js') }};
 
 $('#input-payment-country').on('change', function() {
     var element = this;
 
     $.ajax({
-        url: 'index.php?route=localisation/country.country&user_token={{ user_token }}&country_id=' + this.value,
+        url: 'index.php?route=localisation/country.country&user_token={{ user_token|escape('js') }}&country_id=' + this.value,
         dataType: 'json',
         beforeSend: function() {
             $(element).prop('disabled', true);
@@ -1722,7 +1722,7 @@ $('#input-shipping-address').on('change', function() {
     var element = this;
 
     $.ajax({
-        url: 'index.php?route=customer/address.address&user_token={{ user_token }}&address_id=' + this.value,
+        url: 'index.php?route=customer/address.address&user_token={{ user_token|escape('js') }}&address_id=' + this.value,
         dataType: 'json',
         beforeSend: function() {
             $(element).prop('disabled', true);
@@ -1775,7 +1775,7 @@ $('#form-shipping-address').on('submit', function(e) {
     e.preventDefault();
 
     $.ajax({
-        url: 'index.php?route=sale/order.call&user_token={{ user_token }}&call=shipping_address&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
+        url: 'index.php?route=sale/order.call&user_token={{ user_token|escape('js') }}&call=shipping_address&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
         type: 'post',
         data: $('#form-cart, #form-shipping-address').serialize(),
         dataType: 'json',
@@ -1856,13 +1856,13 @@ $('#form-shipping-address').on('submit', function(e) {
     });
 });
 
-var shipping_zone_id = {{ shipping_zone_id }};
+var shipping_zone_id = {{ shipping_zone_id|escape('js') }};
 
 $('#input-shipping-country').on('change', function() {
     var element = this;
 
     $.ajax({
-        url: 'index.php?route=localisation/country.country&user_token={{ user_token }}&country_id=' + this.value,
+        url: 'index.php?route=localisation/country.country&user_token={{ user_token|escape('js') }}&country_id=' + this.value,
         dataType: 'json',
         beforeSend: function() {
             $(element).prop('disabled', true);
@@ -1914,7 +1914,7 @@ $('#button-shipping-methods').on('click', function() {
     var element = this;
 
     $.ajax({
-        url: 'index.php?route=sale/order.call&user_token={{ user_token }}&call=shipping_methods&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
+        url: 'index.php?route=sale/order.call&user_token={{ user_token|escape('js') }}&call=shipping_methods&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
         type: 'post',
         data: $('#form-customer, #form-cart, #form-shipping-address, #form-shipping-method, #form-payment-address, #form-payment-method, #collapse-order form').serialize(),
         dataType: 'json',
@@ -2004,7 +2004,7 @@ $('#form-shipping-method').on('submit', function(e) {
     var element = this;
 
     $.ajax({
-        url: 'index.php?route=sale/order.call&user_token={{ user_token }}&call=shipping_method&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
+        url: 'index.php?route=sale/order.call&user_token={{ user_token|escape('js') }}&call=shipping_method&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
         type: 'post',
         data: $('#form-customer, #form-cart, #form-shipping-address, #form-shipping-method, #form-payment-address, #form-payment-method, #collapse-order form').serialize(),
         dataType: 'json',
@@ -2056,7 +2056,7 @@ $('#button-payment-methods').on('click', function() {
     var element = this;
 
     $.ajax({
-        url: 'index.php?route=sale/order.call&user_token={{ user_token }}&call=payment_methods&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
+        url: 'index.php?route=sale/order.call&user_token={{ user_token|escape('js') }}&call=payment_methods&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
         type: 'post',
         data: $('#form-customer, #form-cart, #form-shipping-address, #form-shipping-method, #form-payment-address, #form-payment-method, #collapse-order form').serialize(),
         dataType: 'json',
@@ -2141,7 +2141,7 @@ $('#form-payment-method').on('submit', function(e) {
     var element = this;
 
     $.ajax({
-        url: 'index.php?route=sale/order.call&user_token={{ user_token }}&call=payment_method&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
+        url: 'index.php?route=sale/order.call&user_token={{ user_token|escape('js') }}&call=payment_method&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
         type: 'post',
         data: $('#form-customer, #form-cart, #form-shipping-address, #form-shipping-method, #form-payment-address, #form-payment-method, #collapse-order form').serialize(),
         dataType: 'json',
@@ -2192,7 +2192,7 @@ $('#form-comment').on('submit', function(e) {
 
 $('#button-refresh').on('click', function() {
     $.ajax({
-        url: 'index.php?route=sale/order.call&user_token={{ user_token }}&call=cart&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
+        url: 'index.php?route=sale/order.call&user_token={{ user_token|escape('js') }}&call=cart&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
         type: 'post',
         data: $('#form-customer, #form-cart, #form-shipping-address, #form-shipping-method, #form-payment-address, #form-payment-method, #collapse-order form, #input-order-id').serialize(),
         dataType: 'json',
@@ -2229,7 +2229,7 @@ $('#button-confirm').on('click', function() {
     var element = this;
 
     $.ajax({
-        url: 'index.php?route=sale/order.call&user_token={{ user_token }}&call=confirm&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
+        url: 'index.php?route=sale/order.call&user_token={{ user_token|escape('js') }}&call=confirm&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
         type: 'post',
         data: $('#form-customer, #form-cart, #form-shipping-address, #form-shipping-method, #form-payment-address, #form-payment-method, #collapse-order form, #form-comment, #input-order-id').serialize(),
         dataType: 'json',
@@ -2315,7 +2315,7 @@ $('#button-confirm').on('click', function() {
 });
 
 // Refresh all products and totals
-var order_product_row = {{ order_product_row }};
+var order_product_row = {{ order_product_row|escape('js') }};
 
 function cart_render(products, totals, shipping_required) {
     html = '';
@@ -2325,7 +2325,7 @@ function cart_render(products, totals, shipping_required) {
             product = products[i];
 
             html += '<tr>';
-            html += '  <td><a href="index.php?route=catalog/product.form&user_token={{ user_token }}&product_id=' + product['product_id'] + '" target="_blank">' + product['name'] + '</a>' + (!product['stock'] ? ' <span class="text-danger">***</span>' : '');
+            html += '  <td><a href="index.php?route=catalog/product.form&user_token={{ user_token|escape('js') }}&product_id=' + product['product_id'] + '" target="_blank">' + product['name'] + '</a>' + (!product['stock'] ? ' <span class="text-danger">***</span>' : '');
             html += '    <div id="error-product-' + order_product_row + '-product" class="invalid-feedback mt-0"></div>';
 
             html += '<ul class="list-unstyled mb-0">';
@@ -2431,7 +2431,7 @@ $(document).on('click', '#button-reward-add, #button-reward-remove', function(e)
     }
 
     $.ajax({
-        url: 'index.php?route=sale/order.' + action + 'Reward&user_token={{ user_token }}&order_id=' + $('#input-order-id').val(),
+        url: 'index.php?route=sale/order.' + action + 'Reward&user_token={{ user_token|escape('js') }}&order_id=' + $('#input-order-id').val(),
         type: 'post',
         dataType: 'json',
         beforeSend: function() {
@@ -2469,12 +2469,12 @@ $(document).on('click', '#button-reward-add, #button-reward-remove', function(e)
 $('#input-affiliate').autocomplete({
     'source': function(request, response) {
         $.ajax({
-            url: 'index.php?route=marketing/affiliate.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            url: 'index.php?route=marketing/affiliate.autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
             dataType: 'json',
             success: function(json) {
                 json.unshift({
                     customer_id: 0,
-                    name: '{{ text_none }}'
+                    name: '{{ text_none|escape('js') }}'
                 });
 
                 response($.map(json, function(item) {
@@ -2496,7 +2496,7 @@ $('#form-affiliate').on('submit', function(e) {
     e.preventDefault();
 
     $.ajax({
-        url: 'index.php?route=sale/order.call&user_token={{ user_token }}&call=affiliate&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
+        url: 'index.php?route=sale/order.call&user_token={{ user_token|escape('js') }}&call=affiliate&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val(),
         type: 'post',
         data: $('#form-affiliate').serialize(),
         dataType: 'json',
@@ -2517,7 +2517,7 @@ $('#form-affiliate').on('submit', function(e) {
                 $('#form-affiliate').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
 
                 if ($('#input-affiliate-id').val()) {
-                    $('#output-affiliate').empty().append($('<a/>').attr({href: 'index.php?route=marketing/affiliate.form&user_token={{ user_token }}&customer_id=' + $('#input-affiliate-id').val(), target: '_blank'}).text($('#input-affiliate').val()));
+                    $('#output-affiliate').empty().append($('<a/>').attr({href: 'index.php?route=marketing/affiliate.form&user_token={{ user_token|escape('js') }}&customer_id=' + $('#input-affiliate-id').val(), target: '_blank'}).text($('#input-affiliate').val()));
                 } else {
                     $('#output-affiliate').html('');
                 }
@@ -2540,7 +2540,7 @@ $(document).on('click', '#button-commission-add, #button-commission-remove', fun
     }
 
     $.ajax({
-        url: 'index.php?route=sale/order.' + action + 'Commission&user_token={{ user_token }}&order_id=' + $('#input-order-id').val(),
+        url: 'index.php?route=sale/order.' + action + 'Commission&user_token={{ user_token|escape('js') }}&order_id=' + $('#input-order-id').val(),
         type: 'post',
         dataType: 'json',
         beforeSend: function() {
@@ -2584,7 +2584,7 @@ $('#form-history').on('submit', function(e) {
     e.preventDefault();
 
     $.ajax({
-        url: 'index.php?route=sale/order.call&user_token={{ user_token }}&call=history_add&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val() + '&order_id=' + $('#input-order-id').val(),
+        url: 'index.php?route=sale/order.call&user_token={{ user_token|escape('js') }}&call=history_add&store_id=' + $('#input-store').val() + '&language=' + $('#input-language').val() + '&currency=' + $('#input-currency').val() + '&order_id=' + $('#input-order-id').val(),
         type: 'post',
         dataType: 'json',
         data: $('#form-history').serialize(),
@@ -2605,7 +2605,7 @@ $('#form-history').on('submit', function(e) {
             if (json['success']) {
                 $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
 
-                $('#history').load('index.php?route=sale/order.history&user_token={{ user_token }}&order_id=' + $('#input-order-id').val());
+                $('#history').load('index.php?route=sale/order.history&user_token={{ user_token|escape('js') }}&order_id=' + $('#input-order-id').val());
 
                 $('#input-history').val('');
             }

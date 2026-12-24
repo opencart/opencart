@@ -208,18 +208,18 @@
 </div>
 <script type="text/javascript"><!--
 $('textarea[data-oc-toggle=\'ckeditor\']').ckeditor({
-    language: '{{ ckeditor }}'
+    language: '{{ ckeditor|escape('js') }}'
 });
 
 $('#input-parent').autocomplete({
     'source': function(request, response) {
         $.ajax({
-            url: 'index.php?route=catalog/category.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            url: 'index.php?route=catalog/category.autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
             dataType: 'json',
             success: function(json) {
                 json.unshift({
                     'category_id': '0',
-                    'name': '{{ text_none }}'
+                    'name': '{{ text_none|escape('js') }}'
                 });
 
                 response($.map(json, function(item) {
@@ -240,7 +240,7 @@ $('#input-parent').autocomplete({
 $('#input-filter').autocomplete({
     'source': function(request, response) {
         $.ajax({
-            url: 'index.php?route=catalog/filter.autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+            url: 'index.php?route=catalog/filter.autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
             dataType: 'json',
             success: function(json) {
                 response($.map(json, function(item) {

@@ -1,0 +1,35 @@
+{# Examples for tools/twig/check.php. A line with a "report" comment has to be reported, every other line must not be. #}
+<a href="{{ href }}" title="{{ title }}" data-one="{{ one }}">{{ text }}</a>
+<!-- <script> --> {{ text }}
+<!-- <a onclick="{{ text }}"> -->
+<script src="{{ src }}"></script>
+{{ text }}
+<script type="text/javascript">
+var a = '{{ name|escape('js') }}';
+var b = '{{ name|e('js') }}';
+var c = '{{ name }}'; {# report #}
+var d = {{ id }}; {# report #}
+var e = '{{ name|escape }}'; {# report #}
+var f = '{{ name|escape('html') }}'; {# report #}
+var g = '{{ name|escape('js')|upper }}'; {# report #}
+var h = '{{ status ? name : text|escape('js') }}'; {# report #}
+var i = '{{ (status ? name : text)|escape('js') }}';
+var j = {{ status ? 'true' : 'false' }};
+var k = '<a href="{{ href }}">'; {# report #}
+{% if status %}
+var l = '{{ name }}'; {# report #}
+{% else %}
+var m = '{{ name|escape('js') }}';
+{% endif %}
+{% for row in rows %}
+var n = '{{ row.name }}'; {# report #}
+{% endfor %}
+{% set text = name %}
+</script>
+{{ text }}
+<button type="button" onclick="return confirm('{{ text }}');" class="{{ class }}">{{ text }}</button> {# report #}
+<button type="button" onclick="return confirm('{{ text|escape('js') }}');" class="{{ class }}">{{ text }}</button>
+<button type="button" onclick='open("{{ text }}")'>{{ text }}</button> {# report #}
+<button type="button" {% if status %} class="{{ class }}"{% endif %} onclick="{{ text }}">{{ text }}</button> {# report #}
+<a href="javascript:open('{{ text }}')">{{ text }}</a> {# report #}
+<input type="text" value="{{ text }}"{% if status %} disabled{% endif %}/> {{ text }}

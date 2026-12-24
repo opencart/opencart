@@ -13,7 +13,7 @@ $('#button-shipping-methods').on('click', function() {
 
     chain.attach(function() {
         return $.ajax({
-            url: 'index.php?route=checkout/shipping_method.quote&language={{ language }}',
+            url: 'index.php?route=checkout/shipping_method.quote&language={{ language|escape('js') }}',
             dataType: 'json',
             beforeSend: function() {
                 $(element).button('loading');
@@ -112,7 +112,7 @@ $(document).on('submit', '#form-shipping-method', function(e) {
 
     chain.attach(function() {
         return $.ajax({
-            url: 'index.php?route=checkout/shipping_method.save&language={{ language }}',
+            url: 'index.php?route=checkout/shipping_method.save&language={{ language|escape('js') }}',
             type: 'post',
             data: $('#form-shipping-method').serialize(),
             dataType: 'json',
@@ -142,8 +142,8 @@ $(document).on('submit', '#form-shipping-method', function(e) {
 
                     $('#input-payment-method').val('');
 
-                    $('#cart').load('index.php?route=common/cart.info&language={{ language }}');
-                    $('#checkout-confirm').load('index.php?route=checkout/confirm.confirm&language={{ language }}');
+                    $('#cart').load('index.php?route=common/cart.info&language={{ language|escape('js') }}');
+                    $('#checkout-confirm').load('index.php?route=checkout/confirm.confirm&language={{ language|escape('js') }}');
                 }
             },
             error: function(xhr, ajaxOptions, thrownError) {

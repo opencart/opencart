@@ -100,7 +100,7 @@
 </div>
 <script type="text/javascript"><!--
 $('#button-search').on('click', function() {
-    url = 'index.php?route=product/search&language={{ language }}';
+    url = 'index.php?route=product/search&language={{ language|escape('js') }}';
 
     var search = $('#input-search').val();
 

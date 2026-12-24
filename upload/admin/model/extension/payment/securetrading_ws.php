@@ -261,7 +261,7 @@ class ModelExtensionPaymentSecureTradingWs extends Model {
 		$defaults = array(
 			CURLOPT_POST => 1,
 			CURLOPT_HEADER => 0,
-			CURLOPT_SSL_VERIFYPEER => 0,
+			CURLOPT_SSL_VERIFYPEER => true,
 			CURLOPT_URL => 'https://myst.securetrading.net/auto/transactions/transactionsearch',
 			CURLOPT_FRESH_CONNECT => 1,
 			CURLOPT_RETURNTRANSFER => 1,
@@ -321,7 +321,7 @@ class ModelExtensionPaymentSecureTradingWs extends Model {
 		$defaults = array(
 			CURLOPT_POST => 1,
 			CURLOPT_HEADER => 0,
-			CURLOPT_SSL_VERIFYPEER => 0,
+			CURLOPT_SSL_VERIFYPEER => true,
 			CURLOPT_URL => 'https://webservices.securetrading.net/xml/',
 			CURLOPT_FRESH_CONNECT => 1,
 			CURLOPT_RETURNTRANSFER => 1,

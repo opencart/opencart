@@ -66,7 +66,7 @@ class ModelExtensionPaymentGlobalpayRemote extends Model {
 			curl_setopt($ch, CURLOPT_USERAGENT, "OpenCart " . VERSION);
 			curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
 			curl_setopt($ch, CURLOPT_POSTFIELDS, $xml);
-			curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+			curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
 			$response = curl_exec ($ch);
 			if (version_compare(phpversion(), '8.0.', '>=')) {
 				unset($ch);
@@ -134,7 +134,7 @@ class ModelExtensionPaymentGlobalpayRemote extends Model {
 			curl_setopt($ch, CURLOPT_USERAGENT, "OpenCart " . VERSION);
 			curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
 			curl_setopt($ch, CURLOPT_POSTFIELDS, $xml);
-			curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+			curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
 			$response = curl_exec ($ch);
 			if (version_compare(phpversion(), '8.0.', '>=')) {
 				unset($ch);
@@ -206,7 +206,7 @@ class ModelExtensionPaymentGlobalpayRemote extends Model {
 			curl_setopt($ch, CURLOPT_USERAGENT, "OpenCart " . VERSION);
 			curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
 			curl_setopt($ch, CURLOPT_POSTFIELDS, $xml);
-			curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+			curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
 			$response = curl_exec ($ch);
 			if (version_compare(phpversion(), '8.0.', '>=')) {
 				unset($ch);

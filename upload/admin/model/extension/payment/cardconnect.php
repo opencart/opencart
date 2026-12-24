@@ -103,7 +103,7 @@ class ModelExtensionPaymentCardConnect extends Model {
 		curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'GET');
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 		curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
 		$response_data = curl_exec($ch);
 		if (curl_errno($ch)) {
 			$this->model_extension_payment_cardconnect->log('cURL error: ' . curl_errno($ch));
@@ -202,7 +202,7 @@ class ModelExtensionPaymentCardConnect extends Model {
 		curl_setopt($ch, CURLOPT_POSTFIELDS, $data_json);
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 		curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
 		$response_data = curl_exec($ch);
 		if (curl_errno($ch)) {
 			$this->model_extension_payment_cardconnect->log('cURL error: ' . curl_errno($ch));
@@ -255,7 +255,7 @@ class ModelExtensionPaymentCardConnect extends Model {
 		curl_setopt($ch, CURLOPT_POSTFIELDS, $data_json);
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 		curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
 		$response_data = curl_exec($ch);
 		if (curl_errno($ch)) {
 			$this->model_extension_payment_cardconnect->log('cURL error: ' . curl_errno($ch));
@@ -308,7 +308,7 @@ class ModelExtensionPaymentCardConnect extends Model {
 		curl_setopt($ch, CURLOPT_POSTFIELDS, $data_json);
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 		curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
 		$response_data = curl_exec($ch);
 		if (curl_errno($ch)) {
 			$this->model_extension_payment_cardconnect->log('cURL error: ' . curl_errno($ch));

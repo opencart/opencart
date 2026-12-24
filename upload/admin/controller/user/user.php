@@ -596,7 +596,18 @@ class User extends \Opencart\System\Engine\Controller {
 			}
 		}
 
+		// The session alone is not enough to give access to the admin
 		if (!$json) {
+			$error = $this->model_user_user->confirmPassword($this->user->getId(), html_entity_decode($post_info['current_password'] ?? '', ENT_QUOTES, 'UTF-8'));
+
+			if ($error) {
+				$json['error']['current_password'] = $this->language->get($error);
+			}
+		}
+
+		if (!$json) {
+			unset($post_info['current_password']);
+
 			if (!$post_info['user_id']) {
 				$json['user_id'] = $this->model_user_user->addUser($post_info);
 			} else {
@@ -607,6 +618,9 @@ class User extends \Opencart\System\Engine\Controller {
 					$this->user->login($post_info['username'], html_entity_decode($post_info['password'], ENT_QUOTES, 'UTF-8'));
 				}
 			}
+
+			// Empty the password field of the form
+			$json['current_password'] = '';
 
 			$json['success'] = $this->language->get('text_success');
 		}

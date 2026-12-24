@@ -30,6 +30,8 @@ $_['text_mail_order']                = 'Orders';
 $_['text_mail_review']               = 'Reviews';
 $_['text_general']                   = 'General';
 $_['text_security']                  = 'Security';
+$_['text_csp_report']                = 'Report Only';
+$_['text_csp_enforce']               = 'Enabled';
 $_['text_upload']                    = 'Uploads';
 $_['text_error']                     = 'Error Handling';
 
@@ -120,6 +122,7 @@ $_['entry_file_ext_allowed']         = 'Allowed File Extensions';
 $_['entry_file_mime_allowed']        = 'Allowed File Mime Types';
 $_['entry_maintenance']              = 'Maintenance Mode';
 $_['entry_password']                 = 'Allow Forgotten Password';
+$_['entry_csp']                      = 'Content Security Policy';
 $_['entry_encryption']               = 'Encryption Key';
 $_['entry_compression']              = 'Output Compression Level';
 $_['entry_error_display']            = 'Display Errors';
@@ -186,6 +189,7 @@ $_['help_file_ext_allowed']          = 'Add which file extensions are allowed to
 $_['help_file_mime_allowed']         = 'Add which file mime types are allowed to be uploaded. Use a new line for each value.';
 $_['help_maintenance']               = 'Prevents customers from browsing your store. They will instead see a maintenance message. If logged in as admin, you will see the store as normal.';
 $_['help_password']                  = 'Allow forgotten password to be used for the admin.';
+$_['help_csp']                       = 'Protects customers from injected scripts (XSS). Their browser only runs the scripts in the templates of the store, the analytics code and the HTML Content modules. Before you enable it, use Report Only to list the scripts that the policy would block in the console of your browser.';
 $_['help_encryption']                = 'Please provide a secret key that will be used to encrypt private information when processing orders.';
 $_['help_compression']               = 'GZIP for more efficient transfer to requesting clients. Compression level must be between 0 - 9.';
 

@@ -300,14 +300,31 @@ class Api extends \Opencart\System\Engine\Controller {
 			$json['error']['warning'] = $this->language->get('error_ip');
 		}
 
+		// User
+		$this->load->model('user/user');
+
+		// The session alone is not enough to give access to the admin
 		if (!$json) {
+			$error = $this->model_user_user->confirmPassword($this->user->getId(), html_entity_decode($post_info['current_password'] ?? '', ENT_QUOTES, 'UTF-8'));
+
+			if ($error) {
+				$json['error']['current_password'] = $this->language->get($error);
+			}
+		}
+
+		if (!$json) {
+			unset($post_info['current_password']);
+
 			$this->load->model('user/api');
 
 			if (!$post_info['api_id']) {
-				$json['api_id'] = $this->model_user_api->addApi($this->request->post);
+				$json['api_id'] = $this->model_user_api->addApi($post_info);
 			} else {
-				$this->model_user_api->editApi($post_info['api_id'], $this->request->post);
+				$this->model_user_api->editApi($post_info['api_id'], $post_info);
 			}
+
+			// Empty the password field of the form
+			$json['current_password'] = '';
 
 			$json['success'] = $this->language->get('text_success');
 		}

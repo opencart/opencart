@@ -571,6 +571,45 @@ class User extends \Opencart\System\Engine\Model {
 	}
 
 	/**
+	 * Confirm Password
+	 *
+	 * Check the password of a logged in user again, before a change that can give access to the admin. A wrong password counts as a login attempt.
+	 *
+	 * @param int    $user_id  primary key of the user record
+	 * @param string $password
+	 *
+	 * @return string language key of the error, empty if the password is right
+	 *
+	 * @example
+	 *
+	 * $this->load->model('user/user');
+	 *
+	 * $error = $this->model_user_user->confirmPassword($this->user->getId(), $password);
+	 */
+	public function confirmPassword(int $user_id, string $password): string {
+		$user_info = $this->getUser($user_id);
+
+		if (!$user_info || !$password) {
+			return 'error_current_password';
+		}
+
+		// Count before the password is checked, so parallel requests cannot get past the limit
+		$this->addLoginAttempt($user_info['username']);
+
+		if ($this->getTotalLoginAttempts($user_info['username']) > ((int)$this->config->get('config_login_attempts') ?: 5)) {
+			return 'error_attempts';
+		}
+
+		if (!password_verify($password, $user_info['password'])) {
+			return 'error_current_password';
+		}
+
+		$this->deleteLoginAttempts($user_info['username']);
+
+		return '';
+	}
+
+	/**
 	 * Add Authorize
 	 *
 	 * Create a new user authorize record in the database.

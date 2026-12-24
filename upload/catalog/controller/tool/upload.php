@@ -17,7 +17,7 @@ class Upload extends \Opencart\System\Engine\Controller {
 		$json = [];
 
 		// Validate the filename length
-		if (!isset($this->request->get['upload_token']) || !isset($this->session->data['upload_token']) || ($this->session->data['upload_token'] != $this->request->get['upload_token'])) {
+		if (!isset($this->request->get['upload_token']) || !isset($this->session->data['upload_token']) || (!is_string($this->request->get['upload_token']) || !hash_equals($this->session->data['upload_token'], $this->request->get['upload_token']))) {
 			$json['error'] = $this->language->get('error_token');
 		}
 

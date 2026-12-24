@@ -137,7 +137,7 @@ class Review extends \Opencart\System\Engine\Controller {
 			$product_id = 0;
 		}
 
-		if (!isset($this->request->get['review_token']) || !isset($this->session->data['review_token']) || $this->request->get['review_token'] != $this->session->data['review_token']) {
+		if (!isset($this->request->get['review_token']) || !isset($this->session->data['review_token']) || !is_string($this->request->get['review_token']) || !hash_equals($this->session->data['review_token'], $this->request->get['review_token'])) {
 			$json['error']['warning'] = $this->language->get('error_token');
 		}
 

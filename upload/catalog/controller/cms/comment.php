@@ -296,7 +296,7 @@ class Comment extends \Opencart\System\Engine\Controller {
 
 		$post_info = $this->request->post + $required;
 
-		if (!isset($this->request->get['comment_token']) || !isset($this->session->data['comment_token']) || $this->request->get['comment_token'] != $this->session->data['comment_token']) {
+		if (!isset($this->request->get['comment_token']) || !isset($this->session->data['comment_token']) || !is_string($this->request->get['comment_token']) || !hash_equals($this->session->data['comment_token'], $this->request->get['comment_token'])) {
 			$json['error']['warning'] = $this->language->get('error_token');
 		}
 
@@ -420,7 +420,7 @@ class Comment extends \Opencart\System\Engine\Controller {
 			$rating = 0;
 		}
 
-		if (!isset($this->request->get['comment_token']) || !isset($this->session->data['comment_token']) || $this->request->get['comment_token'] != $this->session->data['comment_token']) {
+		if (!isset($this->request->get['comment_token']) || !isset($this->session->data['comment_token']) || !is_string($this->request->get['comment_token']) || !hash_equals($this->session->data['comment_token'], $this->request->get['comment_token'])) {
 			$json['error'] = $this->language->get('error_token');
 		}
 

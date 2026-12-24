@@ -158,7 +158,7 @@ class Forgotten extends \Opencart\System\Engine\Controller {
 			$json['redirect'] = $this->url->link('account/account', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token'], true);
 		}
 
-		if (!isset($this->request->get['reset_token']) || !isset($this->session->data['reset_token']) || ($this->request->get['reset_token'] != $this->session->data['reset_token'])) {
+		if (!isset($this->request->get['reset_token']) || !isset($this->session->data['reset_token']) || (!is_string($this->request->get['reset_token']) || !hash_equals($this->session->data['reset_token'], $this->request->get['reset_token']))) {
 			$this->session->data['error'] = $this->language->get('error_session');
 
 			$json['redirect'] = $this->url->link('account/forgotten', 'language=' . $this->config->get('config_language'), true);

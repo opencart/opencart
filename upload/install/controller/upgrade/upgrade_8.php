@@ -157,6 +157,15 @@ class Upgrade8 extends \Opencart\System\Engine\Controller {
 				}
 			}
 
+			// Session - Only the hash of a session ID is stored, so hash the IDs of the sessions and carts that already exist
+			foreach (['session', 'cart'] as $table) {
+				$query = $this->db->query("SELECT * FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = '" . DB_DATABASE . "' AND TABLE_NAME = '" . DB_PREFIX . $table . "' AND COLUMN_NAME = 'session_id'");
+
+				if ($query->num_rows) {
+					$this->db->query("UPDATE `" . DB_PREFIX . $table . "` SET `session_id` = LEFT(SHA2(`session_id`, 256), 32) WHERE CHAR_LENGTH(`session_id`) = '26'");
+				}
+			}
+
 			// Drop Fields
 			$remove = [];
 

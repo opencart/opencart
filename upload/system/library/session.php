@@ -54,6 +54,22 @@ class Session {
 	}
 
 	/**
+	 * Get Hash
+	 *
+	 * Get the value to store instead of a session ID, for example in the database, in a file name or in a cache key.
+	 *
+	 * Anyone who has a session ID can use the session, so the ID must only be in the cookie of the visitor. The session
+	 * ID is random, so a plain SHA-256 is enough. It is cut to 32 characters, the size of the columns in the database.
+	 *
+	 * @param string $session_id default is the current session ID
+	 *
+	 * @return string
+	 */
+	public function getHash(string $session_id = ''): string {
+		return substr(oc_token_hash($session_id ?: $this->session_id), 0, 32);
+	}
+
+	/**
 	 * Start
 	 *
 	 * Starts a session.
@@ -73,7 +89,8 @@ class Session {
 			throw new \Exception('Error: Invalid session ID!');
 		}
 
-		$this->data = $this->adaptor->read($session_id);
+		// The adaptor only gets the hash, so the session ID is not in the storage
+		$this->data = $this->adaptor->read($this->getHash());
 
 		return $session_id;
 	}
@@ -89,7 +106,7 @@ class Session {
 	public function regenerate(): string {
 		$data = $this->data;
 
-		$this->adaptor->destroy($this->session_id);
+		$this->adaptor->destroy($this->getHash());
 
 		$session_id = $this->start();
 
@@ -106,7 +123,7 @@ class Session {
 	 * @return void
 	 */
 	public function close(): void {
-		$this->adaptor->write($this->session_id, $this->data);
+		$this->adaptor->write($this->getHash(), $this->data);
 	}
 
 	/**
@@ -119,7 +136,7 @@ class Session {
 	public function destroy(): void {
 		$this->data = [];
 
-		$this->adaptor->destroy($this->session_id);
+		$this->adaptor->destroy($this->getHash());
 	}
 
 	/**

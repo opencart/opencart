@@ -12,6 +12,8 @@
 */
 final class Loader {
 	protected $registry;
+	private $html = array();
+	private $language = array();
 
 	/**
 	 * Constructor
@@ -54,6 +56,9 @@ final class Loader {
 		if ($result && !$result instanceof Exception) {
 			$output = $result;
 		}
+
+		// The part of the page that a controller returns is HTML code
+		$this->addHtml($output);
 
 		if (!$output instanceof Exception) {
 			return $output;
@@ -108,7 +113,10 @@ final class Loader {
 		
 		// Template contents. Not the output!
 		$code = '';
-		
+
+		// The values are escaped, but modified controllers and event handlers can have HTML code in the data
+		$args = $this->isModified(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0], $route) ? array() : (array)$data;
+
 		// Trigger the pre events
 		$result = $this->registry->get('event')->trigger('view/' . $trigger . '/before', array(&$route, &$data, &$code));
 		
@@ -122,6 +130,11 @@ final class Loader {
 				$template->set($key, $value);
 			}
 
+			$this->addLanguage($this->registry->get('language'));
+
+			// An event handler adds the strings of the language files to the data
+			$template->setHtml($this->html, $this->language, $args + $this->registry->get('language')->all());
+
 			$output = $template->render($this->registry->get('config')->get('template_directory') . $route, $code);
 		}
 		
@@ -131,8 +144,60 @@ final class Loader {
 		if ($result && !$result instanceof Exception) {
 			$output = $result;
 		}
+
+		$this->addHtml($output);
 		
 		return $output;
+	}
+
+	/**
+	 * Remember a part of the page, so that the templates print it without escaping it
+	 *
+	 * @param	mixed	$output
+	 */
+	private function addHtml($output) {
+		if (is_string($output)) {
+			$this->html[$output] = true;
+		}
+	}
+
+	/**
+	 * Remember the strings of the language files that have HTML code
+	 *
+	 * @param	object	$language
+	 */
+	private function addLanguage($language) {
+		if ($language instanceof Language) {
+			foreach ($language->all() as $string) {
+				if (is_string($string) && strpos($string, '<') !== false) {
+					$this->language[$string] = true;
+				}
+			}
+		}
+	}
+
+	/**
+	 * Check if the data of a template can have HTML code, because the controller is modified, or because an extension uses a
+	 * template that is not its own
+	 *
+	 * @param	array	$caller	the call of the template, from debug_backtrace()
+	 * @param	string	$route	the template
+	 *
+	 * @return	bool
+	 */
+	private function isModified($caller, $route) {
+		if (!isset($caller['file'])) {
+			return true;
+		}
+
+		$file = str_replace('\\', '/', $caller['file']);
+		$directory = realpath(DIR_MODIFICATION);
+
+		if ($directory && strpos($file, str_replace('\\', '/', $directory) . '/') === 0) {
+			return true;
+		}
+
+		return strpos($file, '/controller/extension/') !== false && !preg_match('/^(?:extension|mail)\//', $route);
 	}
 
 	/**
@@ -212,6 +277,9 @@ final class Loader {
 		if ($result && !$result instanceof Exception) {
 			$output = $result;
 		}
+
+		// Remember the strings now, because the next language file can replace them
+		$this->addLanguage($key ? $this->registry->get('language')->get($key) : $this->registry->get('language'));
 				
 		return $output;
 	}

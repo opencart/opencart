@@ -222,7 +222,9 @@ class ControllerExtensionFraudFraudLabsPro extends Controller {
 			}
 
 			if ($fraud_info['ip_country']) {
-				$data['flp_ip_location'] = $this->fix_case($fraud_info['ip_continent']) . ", " . $fraud_info['ip_country'] . ", " . $fraud_info['ip_region'] . ", " . $fraud_info['ip_city'] . " <a href=\"http://www.geolocation.com/" . $fraud_info['ip_address'] . "\" target=\"_blank\">[Map]</a>";
+				$location = $this->fix_case($fraud_info['ip_continent']) . ", " . $fraud_info['ip_country'] . ", " . $fraud_info['ip_region'] . ", " . $fraud_info['ip_city'];
+
+				$data['flp_ip_location'] = htmlspecialchars($location, ENT_QUOTES, 'UTF-8', false) . " <a href=\"http://www.geolocation.com/" . urlencode($fraud_info['ip_address']) . "\" target=\"_blank\">[Map]</a>";
 			} else {
 				$data['flp_ip_location'] = '-';
 			}

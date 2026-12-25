@@ -1688,19 +1688,20 @@ class ControllerExtensionAdvertiseGoogle extends Controller {
 
         foreach ($data['menus'] as &$menu) {
             if (isset($menu['id']) && $menu['id'] == 'menu-marketing') {
+                // What an event handler adds is not escaped by the template
                 $children = array();
 
                 $this->load->model('setting/store');
 
                 $children[] = array(
-                    'name' => $this->config->get('config_name'),
+                    'name' => htmlspecialchars($this->config->get('config_name'), ENT_QUOTES, 'UTF-8', false),
                     'children' => array(),
                     'href' => $this->url->link('extension/advertise/google', 'store_id=0&user_token=' . $this->session->data['user_token'], true)
                 );
 
                 foreach ($this->model_setting_store->getStores() as $store) {
                     $children[] = array(
-                        'name' => $store['name'],
+                        'name' => htmlspecialchars($store['name'], ENT_QUOTES, 'UTF-8', false),
                         'children' => array(),
                         'href' => $this->url->link('extension/advertise/google', 'store_id=' . $store['store_id'] . '&user_token=' . $this->session->data['user_token'], true)
                     );

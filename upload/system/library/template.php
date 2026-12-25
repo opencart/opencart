@@ -38,6 +38,19 @@ class Template {
 	public function set($key, $value) {
 		$this->adaptor->set($key, $value);
 	}
+
+	/**
+	 * Set the HTML code that the template can print, other values are escaped
+	 *
+	 * @param	array	$html		output of the controllers and the templates, as keys
+	 * @param	array	$language	strings of the language files that have HTML code, as keys
+	 * @param	array	$args		the part of the data that has no HTML code
+	 */
+	public function setHtml($html, $language, $args) {
+		if (method_exists($this->adaptor, 'setHtml')) {
+			$this->adaptor->setHtml($html, $language, $args);
+		}
+	}
 	
 	/**
 	 * 

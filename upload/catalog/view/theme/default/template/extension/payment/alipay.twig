@@ -1,3 +1,4 @@
+{# autoescape #}
 <form id="alipaysubmit" name="alipaysubmit" action="{{ action }}" method="POST">
     {% for key, value in form_params %}
         <input type="hidden" name="{{ key }}" value="{{ value }}"/>

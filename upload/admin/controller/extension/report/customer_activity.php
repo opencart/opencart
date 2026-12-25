@@ -121,21 +121,26 @@ class ControllerExtensionReportCustomerActivity extends Controller {
 
 		$results = $this->model_extension_report_customer->getCustomerActivities($filter_data);
 
+		$find = array(
+			'customer_id=',
+			'order_id='
+		);
+
+		$replace = array(
+			$this->url->link('customer/customer/edit', 'user_token=' . $this->session->data['user_token'] . '&customer_id=', true),
+			$this->url->link('sale/order/info', 'user_token=' . $this->session->data['user_token'] . '&order_id=', true)
+		);
+
+		// The links are part of the language strings, so that the template only has to escape the data in them
+		foreach ($this->language->all() as $key => $value) {
+			if (strpos($key, 'text_activity_') === 0) {
+				$this->language->set($key, str_replace($find, str_replace('%', '%%', $replace), $value));
+			}
+		}
+
 		foreach ($results as $result) {
-			$comment = vsprintf($this->language->get('text_activity_' . $result['key']), json_decode($result['data'], true));
-
-			$find = array(
-				'customer_id=',
-				'order_id='
-			);
-
-			$replace = array(
-				$this->url->link('customer/customer/edit', 'user_token=' . $this->session->data['user_token'] . '&customer_id=', true),
-				$this->url->link('sale/order/info', 'user_token=' . $this->session->data['user_token'] . '&order_id=', true)
-			);
-
 			$data['activities'][] = array(
-				'comment'    => str_replace($find, $replace, $comment),
+				'comment'    => vsprintf($this->language->get('text_activity_' . $result['key']), json_decode($result['data'], true)),
 				'ip'         => $result['ip'],
 				'date_added' => date($this->language->get('datetime_format'), strtotime($result['date_added']))
 			);

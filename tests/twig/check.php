@@ -5,14 +5,18 @@
  * A value that is code itself, such as JSON, ends with json_encode() or, when the controller has already encoded it, raw.
  * In quotes, as in JSON.parse('...'), it is not code and also needs escape('js').
  *
- * The templates have no automatic escaping, and input is only escaped for HTML, without the single quotes. In a script,
- * such a quote ends the string that the value is in.
+ * The template engine does not escape these values, because only the template knows what they are for. Input is escaped for
+ * HTML, but in a script a quote or a line break in it still ends the string that the value is in.
+ *
+ * The template engine escapes the values in the HTML itself, see upload/system/library/template/escape.php. For this, a template
+ * has to start with the comment {# autoescape #}, so this is checked, too.
  *
  *   php tests/twig/check.php          checks the templates of the store
  *   php tests/twig/check.php --test   checks the examples in tests/twig/tests
  */
 namespace Tests\Twig;
 
+use Template\Escape;
 use Twig\Environment;
 use Twig\Error\SyntaxError;
 use Twig\Loader\ArrayLoader;
@@ -24,6 +28,9 @@ use Twig\Node\TextNode;
 use Twig\Source;
 
 require __DIR__ . '/../../upload/system/storage/vendor/autoload.php';
+require __DIR__ . '/../../upload/system/library/template/context.php';
+require __DIR__ . '/../../upload/system/library/template/escaped.php';
+require __DIR__ . '/../../upload/system/library/template/escape.php';
 
 /**
  * Class ScriptContext
@@ -216,6 +223,27 @@ function check(Node $node, ScriptContext $context): array {
 	return $lines;
 }
 
+/**
+ * Render
+ *
+ * @param string               $code
+ * @param string               $original the code before a change, or empty
+ * @param array<string, mixed> $info     the data of the example
+ *
+ * @return array<int, string> the lines that the store prints
+ */
+function render(string $code, string $original, array $info): array {
+	preg_match(Escape::COMMENT, $original ?: $code, $match);
+
+	$escape = new Escape($match[1] ?? '', $original);
+	$escape->setHtml(array_fill_keys($info['html'], true), array_fill_keys($info['language'], true), $info['data'], $info['data']);
+
+	$twig = new Environment(new ArrayLoader(['example' => $code]), ['autoescape' => false]);
+	$twig->addExtension($escape);
+
+	return explode("\n", $twig->render('example', $info['data']));
+}
+
 $test = in_array('--test', $argv, true);
 $root = dirname(__DIR__, 2);
 
@@ -253,6 +281,13 @@ foreach ($files as $file) {
 		$lines = array_merge($lines, check($module->getNode($part), new ScriptContext()));
 	}
 
+	// A mail that is only text does not need the comment
+	if (!preg_match(Escape::COMMENT, $code) && !$test && preg_match('/<[a-z!]/i', $code)) {
+		echo $name . ':1 does not start with the comment {# autoescape #}' . "\n";
+
+		$errors++;
+	}
+
 	// The examples have a comment on every line that has to be reported
 	$expected = $test ? array_keys(preg_grep('/\{# report #\}/', explode("\n", "\n" . $code)) ?: []) : [];
 
@@ -266,6 +301,25 @@ foreach ($files as $file) {
 		echo $name . ':' . $line . ' has to be reported, but is not' . "\n";
 
 		$errors++;
+	}
+
+	// If an example has data, the store has to print it like the .html file
+	if ($test && is_file(substr($file, 0, -5) . '.json')) {
+		$info = json_decode((string)file_get_contents(substr($file, 0, -5) . '.json'), true);
+		$html = (string)file_get_contents(substr($file, 0, -5) . '.html');
+
+		// A modification can add its own values, they are printed as they are. The other values are still escaped.
+		$changed = "{{ file }}\n" . substr($code, strpos($code, "\n") + 1);
+
+		foreach ([[$html, render($code, '', $info)], [$info['data']['file'] . "\n" . $html, render($changed, $code, $info)]] as $change => [$result, $output]) {
+			foreach (explode("\n", $result) as $key => $line) {
+				if (($output[$key] ?? null) !== $line) {
+					echo substr($name, 0, -5) . '.html:' . ($key + 1) . ' is different' . ($change ? ' after a change' : '') . ': ' . ($output[$key] ?? '') . "\n";
+
+					$errors++;
+				}
+			}
+		}
 	}
 }
 

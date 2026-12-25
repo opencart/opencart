@@ -55,7 +55,7 @@ class HTML extends \Opencart\System\Engine\Controller {
 		if (isset($this->request->get['module_id']) && ($this->request->server['REQUEST_METHOD'] != 'POST')) {
 			$this->load->model('setting/module');
 
-			$module_info = $this->model_setting_module->getModule($this->request->get['module_id']);
+			$module_info = $this->model_setting_module->getModule($this->request->get['module_id'], 'opencart.html');
 		}
 
 		if (isset($module_info['name'])) {
@@ -126,7 +126,7 @@ class HTML extends \Opencart\System\Engine\Controller {
 			if (!$post_info['module_id']) {
 				$json['module_id'] = $this->model_setting_module->addModule('opencart.html', $post_info);
 			} else {
-				$this->model_setting_module->editModule($post_info['module_id'], $post_info);
+				$this->model_setting_module->editModule($post_info['module_id'], $post_info, 'opencart.html');
 			}
 
 			$json['success'] = $this->language->get('text_success');

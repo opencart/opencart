@@ -17,15 +17,35 @@ class Upgrade1 extends \Opencart\System\Engine\Controller {
 		$json = [];
 
 		if (isset($this->request->get['version'])) {
-			$version = $this->request->get['version'];
+			if (is_string($this->request->get['version'])) {
+				$version = $this->request->get['version'];
+			} else {
+				$version = '';
+				$json['error'] = $this->language->get('error_upgrade');
+			}
 		} else {
 			$version = '';
 		}
 
 		if (isset($this->request->get['admin'])) {
-			$admin = basename($this->request->get['admin']);
+			$admin = is_string($this->request->get['admin']) ? rtrim($this->request->get['admin'], '/') : '';
 		} else {
 			$admin = 'admin';
+		}
+
+		if (!$json && !preg_match('/^[a-zA-Z0-9_-]+\z/', $admin)) {
+			$json['error'] = sprintf($this->language->get('error_admin'), $admin);
+		}
+
+		if (!$json && $version !== '' && !preg_match('/^\d+\.\d+\.\d+\.\d+\z/', $version)) {
+			$json['error'] = $this->language->get('error_upgrade');
+		}
+
+		if ($json) {
+			$this->response->addHeader('Content-Type: application/json');
+			$this->response->setOutput(json_encode($json));
+
+			return;
 		}
 
 		// Config and file structure changes
@@ -480,12 +500,12 @@ class Upgrade1 extends \Opencart\System\Engine\Controller {
 
 			$url = '';
 
-			if (isset($this->request->get['version'])) {
-				$url .= '&version=' . $this->request->get['version'];
+			if ($version !== '') {
+				$url .= '&version=' . urlencode($version);
 			}
 
 			if (isset($this->request->get['admin'])) {
-				$url .= '&admin=' . $this->request->get['admin'];
+				$url .= '&admin=' . urlencode($admin);
 			}
 
 			$json['next'] = $this->url->link('upgrade/upgrade_2', $url, true);

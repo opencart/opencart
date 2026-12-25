@@ -16,6 +16,21 @@ class Upgrade12 extends \Opencart\System\Engine\Controller {
 
 		$json = [];
 
+		if (isset($this->request->get['admin'])) {
+			$admin = is_string($this->request->get['admin']) ? rtrim($this->request->get['admin'], '/') : '';
+		} else {
+			$admin = 'admin';
+		}
+
+		if (!preg_match('/^[a-zA-Z0-9_-]+\z/', $admin)) {
+			$json['error'] = sprintf($this->language->get('error_admin'), $admin);
+
+			$this->response->addHeader('Content-Type: application/json');
+			$this->response->setOutput(json_encode($json));
+
+			return;
+		}
+
 		try {
 			$this->load->model('upgrade/upgrade');
 
@@ -211,11 +226,6 @@ class Upgrade12 extends \Opencart\System\Engine\Controller {
 			$this->deleteEntries(DIR_EXTENSION . '/ocmod/*/*');
 
 			// remove obsolete files
-			if (isset($this->request->get['admin'])) {
-				$admin = basename($this->request->get['admin']);
-			} else {
-				$admin = 'admin';
-			}
 			$dir_opencart = str_replace('\\', '/', realpath(DIR_OPENCART));
 			$this->deleteEntry($dir_opencart . '/' . $admin . '/view/stylesheet/fonts/fontawesome/webfonts/fa-brands-400.ttf');
 			$this->deleteEntry($dir_opencart . '/' . $admin . '/view/stylesheet/fonts/fontawesome/webfonts/fa-regular-400.ttf');
@@ -247,7 +257,7 @@ class Upgrade12 extends \Opencart\System\Engine\Controller {
 			$url = '';
 
 			if (isset($this->request->get['admin'])) {
-				$url .= '&admin=' . $this->request->get['admin'];
+				$url .= '&admin=' . urlencode($admin);
 			}
 
 			$json['redirect'] = $this->url->link('install/step_4', $url, true);

@@ -124,9 +124,11 @@ class Escape extends \Twig\Extension\AbstractExtension implements \Twig\NodeVisi
 			$original = $this->original;
 
 			if ($original) {
+				// Twig calls this method for the original template too, which finds its values
 				$this->original = '';
+				$this->values = [];
 
-				$this->values = $this->getValues($env->parse($env->tokenize(new \Twig\Source((string)file_get_contents($original), $original))));
+				$env->parse($env->tokenize(new \Twig\Source((string)file_get_contents($original), $original)));
 
 				$this->original = $original;
 			}
@@ -337,9 +339,12 @@ class Escape extends \Twig\Extension\AbstractExtension implements \Twig\NodeVisi
 		if ($node instanceof \Twig\Node\PrintNode) {
 			$value = $node->getNode('expr');
 			$place = $this->context->getPlace();
+			$key = $this->getKey($value);
 
-			if ($place != 'script' && !$this->isRaw($value) && (!$this->original || isset($this->values[(string)$value]))) {
+			if ($place != 'script' && !$this->isRaw($value) && (!$this->original || isset($this->values[$key]))) {
 				$node->setNode('expr', new Escaped($value, $place ?: 'text'));
+
+				$this->values[$key] = true;
 			}
 
 			return;
@@ -387,10 +392,7 @@ class Escape extends \Twig\Extension\AbstractExtension implements \Twig\NodeVisi
 	 * @return bool
 	 */
 	private function isRaw(\Twig\Node\Node $value): bool {
-		// The sandbox has put a check around the value
-		if ($value instanceof \Twig\Node\CheckToStringNode) {
-			$value = $value->getNode('expr');
-		}
+		$value = $this->getExpression($value);
 
 		if (!$value instanceof \Twig\Node\Expression\FilterExpression) {
 			return false;
@@ -401,23 +403,48 @@ class Escape extends \Twig\Extension\AbstractExtension implements \Twig\NodeVisi
 	}
 
 	/**
-	 * Get Values
+	 * Get Expression
 	 *
-	 * @param \Twig\Node\Node $node
+	 * @param \Twig\Node\Node $value
 	 *
-	 * @return array<string, bool>
+	 * @return \Twig\Node\Node the value without the check that the sandbox has put around it
 	 */
-	private function getValues(\Twig\Node\Node $node): array {
-		if ($node instanceof Escaped) {
-			return [(string)$node->getNode('value') => true];
+	private function getExpression(\Twig\Node\Node $value): \Twig\Node\Node {
+		return ($value instanceof \Twig\Node\CheckToStringNode) ? $value->getNode('expr') : $value;
+	}
+
+	/**
+	 * Get Name
+	 *
+	 * @param \Twig\Node\Node $value
+	 *
+	 * @return string such as description or product.description, it is empty if the value is another expression
+	 */
+	private function getName(\Twig\Node\Node $value): string {
+		if ($value instanceof \Twig\Node\Expression\NameExpression) {
+			return $value->getAttribute('name');
 		}
 
-		$values = [];
+		if ($value instanceof \Twig\Node\Expression\GetAttrExpression && $value->getNode('attribute') instanceof \Twig\Node\Expression\ConstantExpression) {
+			$name = $this->getName($value->getNode('node'));
 
-		foreach ($node as $child) {
-			$values += $this->getValues($child);
+			return $name ? $name . '.' . $value->getNode('attribute')->getAttribute('value') : '';
 		}
 
-		return $values;
+		return '';
+	}
+
+	/**
+	 * Get Key
+	 *
+	 * @param \Twig\Node\Node $value
+	 *
+	 * @return string the same for the same value in two templates
+	 */
+	private function getKey(\Twig\Node\Node $value): string {
+		$value = $this->getExpression($value);
+
+		// Twig does not write names that are also the name of a PHP function, such as date
+		return $this->getName($value) ?: (string)$value;
 	}
 }

@@ -223,16 +223,23 @@ foreach ($files as $file) {
 			$escape->addHtml($html);
 		}
 
-		$store = new Environment(new ArrayLoader([$name => $code]), ['autoescape' => false]);
-		$store->addExtension($escape);
+		$html = (string)file_get_contents(substr($file, 0, -5) . '.html');
 
-		$output = explode("\n", $store->render($name, $info['data']));
+		// A modification can add its own values, they are printed as they are. The other values are still escaped.
+		foreach (['' => $html, "{{ file }}\n" => $info['data']['file'] . "\n" . $html] as $change => $result) {
+			$escape->setOriginal($change ? $file : '');
 
-		foreach (explode("\n", (string)file_get_contents(substr($file, 0, -5) . '.html')) as $key => $line) {
-			if (!isset($output[$key]) || $output[$key] !== $line) {
-				echo substr($name, 0, -5) . '.html:' . ($key + 1) . ' is different: ' . ($output[$key] ?? '') . "\n";
+			$store = new Environment(new ArrayLoader([$name => $change . $code]), ['autoescape' => false]);
+			$store->addExtension($escape);
 
-				$errors++;
+			$output = explode("\n", $store->render($name, $info['data']));
+
+			foreach (explode("\n", $result) as $key => $line) {
+				if (!isset($output[$key]) || $output[$key] !== $line) {
+					echo substr($name, 0, -5) . '.html:' . ($key + 1) . ' is different' . ($change ? ' after a change' : '') . ': ' . ($output[$key] ?? '') . "\n";
+
+					$errors++;
+				}
 			}
 		}
 	}

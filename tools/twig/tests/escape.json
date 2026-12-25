@@ -9,6 +9,7 @@
 		"<ul><li>Menu</li></ul>"
 	],
 	"data": {
+		"file": "<img src=\"file.png\">",
 		"tag": "a\"><img src=x onerror='x()'>",
 		"input": "Tom &amp; Jerry&#039;s &quot;5 &lt; 6&quot; & more",
 		"entities": "&nbsp;&#146;&check;&#x2713;&amp;lt; &x &copy 5&6;",

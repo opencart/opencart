@@ -52,7 +52,7 @@ class Latest extends \Opencart\System\Engine\Controller {
 		if (isset($this->request->get['module_id'])) {
 			$this->load->model('setting/module');
 
-			$module_info = $this->model_setting_module->getModule($this->request->get['module_id']);
+			$module_info = $this->model_setting_module->getModule($this->request->get['module_id'], 'opencart.latest');
 		}
 
 		if (isset($module_info['name'])) {
@@ -146,7 +146,7 @@ class Latest extends \Opencart\System\Engine\Controller {
 			if (!$post_info['module_id']) {
 				$json['module_id'] = $this->model_setting_module->addModule('opencart.latest', $post_info);
 			} else {
-				$this->model_setting_module->editModule($post_info['module_id'], $post_info);
+				$this->model_setting_module->editModule($post_info['module_id'], $post_info, 'opencart.latest');
 			}
 
 			$this->cache->delete('product');

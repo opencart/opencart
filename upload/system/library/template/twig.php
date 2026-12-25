@@ -120,7 +120,7 @@ class Twig {
 			$config = [
 				'charset'     => 'utf-8',
 				'autoescape'  => false,
-				'debug'       => true,
+				'debug'       => false,
 				'auto_reload' => true,
 				'cache'       => DIR_CACHE . 'template/'
 			];

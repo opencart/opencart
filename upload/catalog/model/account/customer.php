@@ -651,6 +651,41 @@ class Customer extends \Opencart\System\Engine\Model {
 	}
 
 	/**
+	 * Reserve Token
+	 *
+	 * Reserve a token if there is no valid one of this type yet. Of several requests at the same time only one gets it. addToken() replaces the reserved record.
+	 *
+	 * @param int    $customer_id primary key of the customer record
+	 * @param string $type
+	 *
+	 * @return bool false if there is a valid token already
+	 *
+	 * @example
+	 *
+	 * $this->load->model('account/customer');
+	 *
+	 * $reserved = $this->model_account_customer->reserveToken($customer_id, $type);
+	 */
+	public function reserveToken(int $customer_id, string $type): bool {
+		$this->db->query("START TRANSACTION");
+
+		// Lock the customer, so that only one request at a time gets to the check
+		$this->db->query("SELECT `customer_id` FROM `" . DB_PREFIX . "customer` WHERE `customer_id` = '" . (int)$customer_id . "' FOR UPDATE");
+
+		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "customer_token` WHERE `customer_id` = '" . (int)$customer_id . "' AND `type` = '" . $this->db->escape($type) . "' AND DATE_ADD(`date_added`, INTERVAL 10 MINUTE) >= NOW()");
+
+		$reserved = !$query->row['total'];
+
+		if ($reserved) {
+			$this->db->query("INSERT INTO `" . DB_PREFIX . "customer_token` SET `customer_id` = '" . (int)$customer_id . "', `code` = '', `type` = '" . $this->db->escape($type) . "', `date_added` = NOW()");
+		}
+
+		$this->db->query("COMMIT");
+
+		return $reserved;
+	}
+
+	/**
 	 * Add Token
 	 *
 	 * Create a new customer token record in the database.
@@ -666,9 +701,14 @@ class Customer extends \Opencart\System\Engine\Model {
 	 * $authorize_total = $this->model_account_customer->addToken($customer_id, $code);
 	 */
 	public function addToken(int $customer_id, string $type, string $code): void {
+		// In one step, so that reserveToken() always finds a token
+		$this->db->query("START TRANSACTION");
+
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "customer_token` WHERE `customer_id` = '" . (int)$customer_id . "' AND `type` = '" . $this->db->escape($type) . "'");
 
 		$this->db->query("INSERT INTO `" . DB_PREFIX . "customer_token` SET `customer_id` = '" . (int)$customer_id . "', `code` = '" . $this->db->escape(oc_token_hash($code)) . "', `type` = '" . $this->db->escape($type) . "', `date_added` = NOW()");
+
+		$this->db->query("COMMIT");
 	}
 
 	/**

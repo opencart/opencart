@@ -928,6 +928,12 @@ class ControllerSettingSetting extends Controller {
 			$data['config_csp'] = $this->config->get('config_csp');
 		}
 
+		if (isset($this->request->post['config_csp_admin'])) {
+			$data['config_csp_admin'] = $this->request->post['config_csp_admin'];
+		} else {
+			$data['config_csp_admin'] = $this->config->get('config_csp_admin');
+		}
+
 		if (isset($this->request->post['config_encryption'])) {
 			$data['config_encryption'] = $this->request->post['config_encryption'];
 		} else {

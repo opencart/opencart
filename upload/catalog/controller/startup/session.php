@@ -69,7 +69,9 @@ class Session extends \Opencart\System\Engine\Controller {
 			$session_id = '';
 		}
 
+		// The admin has its own session, setPreview() adds the user who is logged in there
 		$session->start($session_id);
+		$session->setPreview((string)($this->request->cookie['admin_preview'] ?? ''));
 
 		$option = [
 			'expires'  => time() + (int)$this->config->get('config_session_expire'),

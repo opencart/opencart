@@ -21,20 +21,20 @@ class FileManager extends \Opencart\System\Engine\Controller {
 		$data['config_file_max_size'] = (int)((float)$this->config->get('config_file_max_size') * 1024 * 1024);
 
 		// Return the target ID for the file manager to set the value
-		if (isset($this->request->get['target'])) {
+		if (isset($this->request->get['target']) && is_string($this->request->get['target'])) {
 			$data['target'] = $this->request->get['target'];
 		} else {
 			$data['target'] = '';
 		}
 
 		// Return the thumbnail for the file manager to show a thumbnail
-		if (isset($this->request->get['thumb'])) {
+		if (isset($this->request->get['thumb']) && is_string($this->request->get['thumb'])) {
 			$data['thumb'] = $this->request->get['thumb'];
 		} else {
 			$data['thumb'] = '';
 		}
 
-		if (isset($this->request->get['ckeditor'])) {
+		if (isset($this->request->get['ckeditor']) && is_string($this->request->get['ckeditor'])) {
 			$data['ckeditor'] = $this->request->get['ckeditor'];
 		} else {
 			$data['ckeditor'] = '';
@@ -53,38 +53,54 @@ class FileManager extends \Opencart\System\Engine\Controller {
 	public function list(): void {
 		$this->load->language('common/filemanager');
 
-		$base = DIR_IMAGE . 'catalog/';
-		$real_base = realpath($base);
-		$real_base = ($real_base !== false) ? rtrim(str_replace('\\', '/', $real_base), '/') . '/' : $base;
+		$real_base = $this->getRealBase();
 
 		// Make sure we have the correct directory
-		if (isset($this->request->get['directory'])) {
-			$directory = $base . html_entity_decode($this->request->get['directory'], ENT_QUOTES, 'UTF-8') . '/';
-		} else {
-			$directory = $base;
+		$raw_directory = '';
+
+		if (isset($this->request->get['directory']) && is_string($this->request->get['directory'])) {
+			$raw_directory = html_entity_decode($this->request->get['directory'], ENT_QUOTES, 'UTF-8');
 		}
 
-		$real_directory = realpath($directory);
+		$directory = null;
+		$current_directory = '';
 
-		if ($real_directory === false || !is_dir($real_directory) || !str_starts_with(rtrim(str_replace('\\', '/', $real_directory), '/') . '/', $real_base)) {
-			$directory = $base;
-		} else {
-			$directory = rtrim(str_replace('\\', '/', $real_directory), '/') . '/';
+		if ($real_base !== null) {
+			$directory = $this->resolveContainedPath($real_base, $raw_directory, true, true);
+
+			if ($directory === null) {
+				$directory = $real_base;
+			}
+
+			$current_directory = trim(substr($directory, strlen($real_base)), '/');
 		}
 
-		if (isset($this->request->get['filter_name'])) {
-			$filter_name = basename(html_entity_decode($this->request->get['filter_name'], ENT_QUOTES, 'UTF-8'));
+		if (isset($this->request->get['filter_name']) && is_string($this->request->get['filter_name'])) {
+			$decoded_filter = html_entity_decode($this->request->get['filter_name'], ENT_QUOTES, 'UTF-8');
+
+			if (preg_match('/[\x00-\x1f\x7f]/', $decoded_filter) === 1) {
+				$raw_filter_name = '';
+				$filter_name = '';
+			} else {
+				$raw_filter_name = $this->request->get['filter_name'];
+				$filter_name = basename(str_replace('\\', '/', $decoded_filter));
+			}
 		} else {
+			$raw_filter_name = '';
 			$filter_name = '';
 		}
 
-		$filter_case = isset($this->request->get['filter_case']) ? (bool)$this->request->get['filter_case'] : true;
+		$filter_case = (isset($this->request->get['filter_case']) && is_scalar($this->request->get['filter_case'])) ? (bool)$this->request->get['filter_case'] : true;
 
-		if (isset($this->request->get['page'])) {
-			$page = (int)$this->request->get['page'];
+		if (isset($this->request->get['page']) && is_scalar($this->request->get['page'])) {
+			$page = max(1, (int)$this->request->get['page']);
 		} else {
 			$page = 1;
 		}
+
+		$target = (isset($this->request->get['target']) && is_string($this->request->get['target'])) ? $this->request->get['target'] : '';
+		$thumb = (isset($this->request->get['thumb']) && is_string($this->request->get['thumb'])) ? $this->request->get['thumb'] : '';
+		$ckeditor = (isset($this->request->get['ckeditor']) && is_string($this->request->get['ckeditor'])) ? $this->request->get['ckeditor'] : '';
 
 		$allowed = [
 			'.ico',
@@ -98,22 +114,59 @@ class FileManager extends \Opencart\System\Engine\Controller {
 		$directories = [];
 		$files = [];
 
+		$filter_pattern = '';
+
+		if ($filter_name !== '') {
+			$collapsed_filter = (string)preg_replace('/\*+/', '*', $filter_name);
+			$filter_pattern = '~' . str_replace(['\*', '\?'], ['.*', '.'], preg_quote($collapsed_filter, '~')) . '~' . ($filter_case ? '' : 'i');
+		}
+
 		// Get directories and files
-		$paths = array_diff(scandir($directory), ['..', '.']);
+		$paths = [];
 
-		foreach ($paths as $value) {
-			if ($filter_name && !preg_match('~' . str_replace(['\*', '\?'], ['.*', '.'], preg_quote($filter_name, '~')) . '~' . ($filter_case ? '' : 'i'), $value)) {
-				continue;
+		if ($real_base !== null) {
+			$entries = @scandir($directory);
+
+			if ($entries !== false) {
+				$paths = array_diff($entries, ['..', '.']);
 			}
 
-			$path = str_replace('\\', '/', realpath($directory . $value));
+			foreach ($paths as $value) {
+				if ($value === '' || str_starts_with($value, '.')) {
+					continue;
+				}
 
-			if (is_dir($path)) {
-				$directories[] = $path;
-			}
+				if ($filter_pattern !== '' && preg_match($filter_pattern, $value) !== 1) {
+					continue;
+				}
 
-			if (is_file($path) && in_array(strtolower(substr($value, strrpos($value, '.'))), $allowed)) {
-				$files[] = $path;
+				$entry = $directory . $value;
+
+				if (is_link($entry)) {
+					continue;
+				}
+
+				$real_entry = realpath($entry);
+
+				if ($real_entry === false) {
+					continue;
+				}
+
+				$path = rtrim(str_replace('\\', '/', $real_entry), '/');
+
+				if (!str_starts_with($path . '/', $real_base) || $path === rtrim($real_base, '/')) {
+					continue;
+				}
+
+				if (is_dir($path)) {
+					$directories[] = $path;
+				} elseif (is_file($path)) {
+					$ext_pos = strrpos($value, '.');
+
+					if ($ext_pos !== false && $ext_pos > 0 && in_array(strtolower(substr($value, $ext_pos)), $allowed, true)) {
+						$files[] = $path;
+					}
+				}
 			}
 		}
 
@@ -128,81 +181,70 @@ class FileManager extends \Opencart\System\Engine\Controller {
 
 		$this->load->model('tool/image');
 
-		if ($paths) {
+		if ($paths && $real_base !== null) {
 			$url = '';
 
-			if (isset($this->request->get['target'])) {
-				$url .= '&target=' . $this->request->get['target'];
+			if ($target !== '') {
+				$url .= '&target=' . urlencode($target);
 			}
 
-			if (isset($this->request->get['thumb'])) {
-				$url .= '&thumb=' . $this->request->get['thumb'];
+			if ($thumb !== '') {
+				$url .= '&thumb=' . urlencode($thumb);
 			}
 
-			if (isset($this->request->get['ckeditor'])) {
-				$url .= '&ckeditor=' . $this->request->get['ckeditor'];
+			if ($ckeditor !== '') {
+				$url .= '&ckeditor=' . urlencode($ckeditor);
 			}
 
 			// Split the array based on current page number and max number of items per page of 10
 			foreach (array_slice(array_merge($directories, $files), $start, $limit) as $path) {
-				if (substr($path, 0, strlen($base)) == $base) {
+				if (str_starts_with($path . '/', $real_base)) {
 					$name = basename($path);
+					$relative = oc_substr($path, oc_strlen($real_base));
 
 					if (is_dir($path)) {
 						$data['directories'][] = [
 							'name' => $name,
-							'path' => oc_substr($path, oc_strlen($base)) . '/',
-							'href' => $this->url->link('common/filemanager.list', 'user_token=' . $this->session->data['user_token'] . '&directory=' . urlencode(oc_substr($path, oc_strlen($base))) . $url)
+							'path' => $relative . '/',
+							'href' => $this->url->link('common/filemanager.list', 'user_token=' . $this->session->data['user_token'] . '&directory=' . urlencode($relative) . $url)
 						];
-					}
-
-					if (is_file($path)) {
+					} elseif (is_file($path)) {
 						$data['images'][] = [
 							'name'  => $name,
-							'path'  => oc_substr($path, oc_strlen($base)),
-							'href'  => HTTP_CATALOG . 'image/catalog/' . oc_substr($path, oc_strlen($base)),
-							'thumb' => $this->model_tool_image->resize(oc_substr($path, oc_strlen(DIR_IMAGE)), $this->config->get('config_image_default_width'), $this->config->get('config_image_default_height'))
+							'path'  => $relative,
+							'href'  => HTTP_CATALOG . 'image/catalog/' . $relative,
+							'thumb' => $this->model_tool_image->resize('catalog/' . $relative, $this->config->get('config_image_default_width'), $this->config->get('config_image_default_height'))
 						];
 					}
 				}
 			}
 		}
 
-		if (isset($this->request->get['directory'])) {
-			$data['directory'] = $this->request->get['directory'];
-		} else {
-			$data['directory'] = '';
-		}
-
-		if (isset($this->request->get['filter_name'])) {
-			$data['filter_name'] = $this->request->get['filter_name'];
-		} else {
-			$data['filter_name'] = '';
-		}
-
+		$data['directory'] = htmlspecialchars($current_directory, ENT_COMPAT, 'UTF-8');
+		$data['filter_name'] = $raw_filter_name;
 		$data['filter_case'] = $filter_case;
 
 		// Parent
 		$url = '';
 
-		if (isset($this->request->get['directory'])) {
-			$pos = strrpos($this->request->get['directory'], '/');
+		if ($current_directory !== '') {
+			$pos = strrpos($current_directory, '/');
 
-			if ($pos) {
-				$url .= '&directory=' . urlencode(substr($this->request->get['directory'], 0, $pos));
+			if ($pos !== false) {
+				$url .= '&directory=' . urlencode(substr($current_directory, 0, $pos));
 			}
 		}
 
-		if (isset($this->request->get['target'])) {
-			$url .= '&target=' . $this->request->get['target'];
+		if ($target !== '') {
+			$url .= '&target=' . urlencode($target);
 		}
 
-		if (isset($this->request->get['thumb'])) {
-			$url .= '&thumb=' . $this->request->get['thumb'];
+		if ($thumb !== '') {
+			$url .= '&thumb=' . urlencode($thumb);
 		}
 
-		if (isset($this->request->get['ckeditor'])) {
-			$url .= '&ckeditor=' . $this->request->get['ckeditor'];
+		if ($ckeditor !== '') {
+			$url .= '&ckeditor=' . urlencode($ckeditor);
 		}
 
 		$data['parent'] = $this->url->link('common/filemanager.list', 'user_token=' . $this->session->data['user_token'] . $url);
@@ -210,56 +252,56 @@ class FileManager extends \Opencart\System\Engine\Controller {
 		// Refresh
 		$url = '';
 
-		if (isset($this->request->get['directory'])) {
-			$url .= '&directory=' . urlencode(html_entity_decode($this->request->get['directory'], ENT_QUOTES, 'UTF-8'));
+		if ($current_directory !== '') {
+			$url .= '&directory=' . urlencode($current_directory);
 		}
 
-		if (isset($this->request->get['filter_name'])) {
-			$url .= '&filter_name=' . urlencode(html_entity_decode($this->request->get['filter_name'], ENT_QUOTES, 'UTF-8'));
+		if ($raw_filter_name !== '') {
+			$url .= '&filter_name=' . urlencode(html_entity_decode($raw_filter_name, ENT_QUOTES, 'UTF-8'));
 		}
 
 		$url .= '&filter_case=' . (int)$filter_case;
 
-		if (isset($this->request->get['target'])) {
-			$url .= '&target=' . $this->request->get['target'];
+		if ($target !== '') {
+			$url .= '&target=' . urlencode($target);
 		}
 
-		if (isset($this->request->get['thumb'])) {
-			$url .= '&thumb=' . $this->request->get['thumb'];
+		if ($thumb !== '') {
+			$url .= '&thumb=' . urlencode($thumb);
 		}
 
-		if (isset($this->request->get['ckeditor'])) {
-			$url .= '&ckeditor=' . $this->request->get['ckeditor'];
+		if ($ckeditor !== '') {
+			$url .= '&ckeditor=' . urlencode($ckeditor);
 		}
 
-		if (isset($this->request->get['page'])) {
-			$url .= '&page=' . $this->request->get['page'];
+		if (isset($this->request->get['page']) && is_scalar($this->request->get['page'])) {
+			$url .= '&page=' . $page;
 		}
 
 		$data['refresh'] = $this->url->link('common/filemanager.list', 'user_token=' . $this->session->data['user_token'] . $url);
 
 		$url = '';
 
-		if (isset($this->request->get['directory'])) {
-			$url .= '&directory=' . urlencode(html_entity_decode($this->request->get['directory'], ENT_QUOTES, 'UTF-8'));
+		if ($current_directory !== '') {
+			$url .= '&directory=' . urlencode($current_directory);
 		}
 
-		if (isset($this->request->get['filter_name'])) {
-			$url .= '&filter_name=' . urlencode(html_entity_decode($this->request->get['filter_name'], ENT_QUOTES, 'UTF-8'));
+		if ($raw_filter_name !== '') {
+			$url .= '&filter_name=' . urlencode(html_entity_decode($raw_filter_name, ENT_QUOTES, 'UTF-8'));
 		}
 
 		$url .= '&filter_case=' . (int)$filter_case;
 
-		if (isset($this->request->get['target'])) {
-			$url .= '&target=' . $this->request->get['target'];
+		if ($target !== '') {
+			$url .= '&target=' . urlencode($target);
 		}
 
-		if (isset($this->request->get['thumb'])) {
-			$url .= '&thumb=' . $this->request->get['thumb'];
+		if ($thumb !== '') {
+			$url .= '&thumb=' . urlencode($thumb);
 		}
 
-		if (isset($this->request->get['ckeditor'])) {
-			$url .= '&ckeditor=' . $this->request->get['ckeditor'];
+		if ($ckeditor !== '') {
+			$url .= '&ckeditor=' . urlencode($ckeditor);
 		}
 
 		// Get total number of files and directories
@@ -283,107 +325,194 @@ class FileManager extends \Opencart\System\Engine\Controller {
 
 		$json = [];
 
-		$base = DIR_IMAGE . 'catalog/';
-
 		// Check user has permission
 		if (!$this->user->hasPermission('modify', 'common/filemanager')) {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
-		// Make sure we have the correct directory
-		if (isset($this->request->get['directory'])) {
-			$directory = $base . html_entity_decode($this->request->get['directory'], ENT_QUOTES, 'UTF-8') . '/';
-		} else {
-			$directory = $base;
-		}
-
-		// Check it's a directory
-		if (!is_dir($directory) || substr(str_replace('\\', '/', realpath($directory)) . '/', 0, strlen($base)) != $base) {
-			$json['error'] = $this->language->get('error_directory');
-		}
+		$real_base = $this->getRealBase();
+		$directory = null;
 
 		if (!$json) {
+			if ($real_base === null) {
+				$json['error'] = $this->language->get('error_directory');
+			} elseif (isset($this->request->get['directory'])) {
+				if (is_string($this->request->get['directory'])) {
+					$raw_directory = html_entity_decode($this->request->get['directory'], ENT_QUOTES, 'UTF-8');
+					$directory = $this->resolveContainedPath($real_base, $raw_directory, true, true);
+				}
+
+				if ($directory === null) {
+					$json['error'] = $this->language->get('error_directory');
+				}
+			} else {
+				$directory = $real_base;
+			}
+		}
+
+		if (!$json && $directory !== null) {
 			// Check if multiple files are uploaded or just one
 			$files = [];
 
-			if (!empty($this->request->files['file']['name']) && is_array($this->request->files['file']['name'])) {
+			if (
+				!empty($this->request->files['file']['name'])
+				&& is_array($this->request->files['file']['name'])
+				&& isset($this->request->files['file']['type'], $this->request->files['file']['tmp_name'], $this->request->files['file']['error'], $this->request->files['file']['size'])
+				&& is_array($this->request->files['file']['type'])
+				&& is_array($this->request->files['file']['tmp_name'])
+				&& is_array($this->request->files['file']['error'])
+				&& is_array($this->request->files['file']['size'])
+			) {
 				foreach (array_keys($this->request->files['file']['name']) as $key) {
+					if (
+						!isset($this->request->files['file']['name'][$key], $this->request->files['file']['type'][$key], $this->request->files['file']['tmp_name'][$key], $this->request->files['file']['error'][$key], $this->request->files['file']['size'][$key])
+						|| !is_string($this->request->files['file']['name'][$key])
+						|| !is_string($this->request->files['file']['type'][$key])
+						|| !is_string($this->request->files['file']['tmp_name'][$key])
+						|| !is_scalar($this->request->files['file']['error'][$key])
+						|| !is_scalar($this->request->files['file']['size'][$key])
+					) {
+						$json['error'] = $this->language->get('error_upload');
+
+						break;
+					}
+
 					$files[] = [
 						'name'     => $this->request->files['file']['name'][$key],
 						'type'     => $this->request->files['file']['type'][$key],
 						'tmp_name' => $this->request->files['file']['tmp_name'][$key],
-						'error'    => $this->request->files['file']['error'][$key],
-						'size'     => $this->request->files['file']['size'][$key]
+						'error'    => (int)$this->request->files['file']['error'][$key],
+						'size'     => (int)$this->request->files['file']['size'][$key]
+					];
+				}
+			} else {
+				$json['error'] = $this->language->get('error_upload');
+			}
+
+			if (!$json && !$files) {
+				$json['error'] = $this->language->get('error_upload');
+			}
+
+			$allowed_types = [
+				'ico'  => [IMAGETYPE_ICO],
+				'jpg'  => [IMAGETYPE_JPEG],
+				'jpeg' => [IMAGETYPE_JPEG],
+				'png'  => [IMAGETYPE_PNG],
+				'gif'  => [IMAGETYPE_GIF],
+				'webp' => [IMAGETYPE_WEBP]
+			];
+
+			$allowed_mimes = [
+				'ico'  => ['image/x-icon', 'image/vnd.microsoft.icon'],
+				'jpg'  => ['image/jpeg', 'image/pjpeg'],
+				'jpeg' => ['image/jpeg', 'image/pjpeg'],
+				'png'  => ['image/png', 'image/x-png'],
+				'gif'  => ['image/gif'],
+				'webp' => ['image/webp']
+			];
+
+			$max_size_bytes = (int)((float)$this->config->get('config_file_max_size') * 1024 * 1024);
+
+			$validated = [];
+
+			if (!$json) {
+				foreach ($files as $file) {
+					// Return any PHP upload error before inspecting tmp_name
+					if ($file['error'] != UPLOAD_ERR_OK) {
+						$error_key = 'error_upload_' . $file['error'];
+						$error_message = $this->language->get($error_key);
+						$json['error'] = ($error_message !== $error_key) ? $error_message : $this->language->get('error_upload');
+
+						break;
+					}
+
+					if ($file['tmp_name'] === '' || str_contains($file['tmp_name'], "\0") || is_link($file['tmp_name']) || !is_file($file['tmp_name'])) {
+						$json['error'] = $this->language->get('error_upload');
+
+						break;
+					}
+
+					// Enforce configured max upload size server-side
+					$file_size = filesize($file['tmp_name']);
+
+					if ($file_size === false) {
+						$json['error'] = $this->language->get('error_upload');
+
+						break;
+					}
+
+					if ($max_size_bytes > 0 && $file_size > $max_size_bytes) {
+						$json['error'] = sprintf($this->language->get('error_upload_size'), $this->config->get('config_file_max_size'));
+
+						break;
+					}
+
+					// Sanitize and validate the filename
+					$raw_name = html_entity_decode($file['name'], ENT_QUOTES, 'UTF-8');
+
+					if (preg_match('/[\x00-\x1f\x7f]/', $raw_name) === 1) {
+						$json['error'] = $this->language->get('error_filename');
+
+						break;
+					}
+
+					$filename = trim((string)preg_replace('/[\/\\\?%*:|"<>]/', '', basename(str_replace('\\', '/', $raw_name))));
+
+					// Validate the filename length and disallow dotfiles or parent traversal tokens
+					if (!oc_validate_length($filename, 4, 255) || str_starts_with($filename, '.') || str_contains($filename, '..')) {
+						$json['error'] = $this->language->get('error_filename');
+
+						break;
+					}
+
+					// Allowed file extension types
+					$ext_pos = strrpos($filename, '.');
+					$extension = ($ext_pos !== false && $ext_pos > 0) ? strtolower(substr($filename, $ext_pos + 1)) : '';
+
+					if (!isset($allowed_types[$extension])) {
+						$json['error'] = $this->language->get('error_file_type');
+
+						break;
+					}
+
+					// Allowed file mime types matching the extension
+					if (!in_array(strtolower($file['type']), $allowed_mimes[$extension], true)) {
+						$json['error'] = $this->language->get('error_file_type');
+
+						break;
+					}
+
+					// Verify real image content matches the extension
+					$image_info = @getimagesize($file['tmp_name']);
+
+					if ($image_info === false || !in_array($image_info[2], $allowed_types[$extension], true)) {
+						$json['error'] = $this->language->get('error_file_type');
+
+						break;
+					}
+
+					$target = $directory . $filename;
+
+					if (is_link($target) || is_dir($target)) {
+						$json['error'] = $this->language->get('error_exists');
+
+						break;
+					}
+
+					$validated[] = [
+						'tmp_name' => $file['tmp_name'],
+						'target'   => $target
 					];
 				}
 			}
 
-			foreach ($files as $file) {
-				if (is_file($file['tmp_name'])) {
-					// Sanitize the filename
-					$filename = preg_replace('/[\/\\\?%*:|"<>]/', '', basename(html_entity_decode($file['name'], ENT_QUOTES, 'UTF-8')));
+			if (!$json) {
+				foreach ($validated as $item) {
+					if (!move_uploaded_file($item['tmp_name'], $item['target'])) {
+						$json['error'] = $this->language->get('error_upload');
 
-					// Validate the filename length
-					if (!oc_validate_length($filename, 4, 255)) {
-						$json['error'] = $this->language->get('error_filename');
+						break;
 					}
-
-					// Allowed file extension types
-					$allowed = [
-						'ico',
-						'jpg',
-						'jpeg',
-						'png',
-						'gif',
-						'webp'
-					];
-
-					$ext_pos = strrpos($filename, '.');
-
-					if ($ext_pos === false || !in_array(strtolower(substr($filename, $ext_pos + 1)), $allowed, true)) {
-						$json['error'] = $this->language->get('error_file_type');
-					}
-
-					// Allowed file mime types
-					$allowed = [
-						'image/x-icon',
-						'image/jpeg',
-						'image/pjpeg',
-						'image/png',
-						'image/x-png',
-						'image/gif',
-						'image/webp'
-					];
-
-					if (!in_array($file['type'], $allowed, true)) {
-						$json['error'] = $this->language->get('error_file_type');
-					}
-
-					// Verify real image content
-					$allowed_types = [
-						IMAGETYPE_ICO,
-						IMAGETYPE_JPEG,
-						IMAGETYPE_PNG,
-						IMAGETYPE_GIF,
-						IMAGETYPE_WEBP
-					];
-
-					$image_info = @getimagesize($file['tmp_name']);
-
-					if ($image_info === false || !in_array($image_info[2], $allowed_types, true)) {
-						$json['error'] = $this->language->get('error_file_type');
-					}
-
-					// Return any upload error
-					if ($file['error'] != UPLOAD_ERR_OK) {
-						$json['error'] = $this->language->get('error_upload_' . $file['error']);
-					}
-				} else {
-					$json['error'] = $this->language->get('error_upload');
-				}
-
-				if (!$json) {
-					move_uploaded_file($file['tmp_name'], $directory . $filename);
 				}
 			}
 		}
@@ -406,47 +535,63 @@ class FileManager extends \Opencart\System\Engine\Controller {
 
 		$json = [];
 
-		$base = DIR_IMAGE . 'catalog/';
-
 		// Check user has permission
 		if (!$this->user->hasPermission('modify', 'common/filemanager')) {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
-		// Make sure we have the correct directory
-		if (isset($this->request->get['directory'])) {
-			$directory = $base . html_entity_decode($this->request->get['directory'], ENT_QUOTES, 'UTF-8') . '/';
-		} else {
-			$directory = $base;
-		}
-
-		if (isset($this->request->post['folder'])) {
-			// Sanitize the folder name
-			$folder = preg_replace('/[\/\\\?%*&:|"<>]/', '', basename(html_entity_decode($this->request->post['folder'], ENT_QUOTES, 'UTF-8')));
-		} else {
-			$folder = '';
-		}
-
-		// Check it's a directory
-		if (!is_dir($directory) || substr(str_replace('\\', '/', realpath($directory)) . '/', 0, strlen($base)) != $base) {
-			$json['error'] = $this->language->get('error_directory');
-		}
-
-		// Validate the filename length
-		if (!oc_validate_length($folder, 3, 128)) {
-			$json['error'] = $this->language->get('error_folder');
-		} elseif (is_dir($directory . $folder)) {
-			$json['error'] = $this->language->get('error_exists');
-		}
+		$real_base = $this->getRealBase();
+		$directory = null;
 
 		if (!$json) {
-			mkdir($directory . $folder, 0777);
+			if ($real_base === null) {
+				$json['error'] = $this->language->get('error_directory');
+			} elseif (isset($this->request->get['directory'])) {
+				if (is_string($this->request->get['directory'])) {
+					$raw_directory = html_entity_decode($this->request->get['directory'], ENT_QUOTES, 'UTF-8');
+					$directory = $this->resolveContainedPath($real_base, $raw_directory, true, true);
+				}
 
-			chmod($directory . $folder, 0777);
+				if ($directory === null) {
+					$json['error'] = $this->language->get('error_directory');
+				}
+			} else {
+				$directory = $real_base;
+			}
+		}
 
-			@touch($directory . $folder . '/' . 'index.html');
+		$folder = '';
 
-			$json['success'] = $this->language->get('text_directory');
+		if (!$json) {
+			if (isset($this->request->post['folder']) && is_string($this->request->post['folder'])) {
+				$raw_folder = html_entity_decode($this->request->post['folder'], ENT_QUOTES, 'UTF-8');
+
+				if (preg_match('/[\x00-\x1f\x7f]/', $raw_folder) === 1) {
+					$json['error'] = $this->language->get('error_folder');
+				} else {
+					// Sanitize the folder name
+					$folder = trim((string)preg_replace('/[\/\\\?%*&:|"<>]/', '', basename(str_replace('\\', '/', $raw_folder))));
+				}
+			}
+
+			// Validate the folder name length and disallow dotfiles or parent traversal tokens
+			if (!$json && (!oc_validate_length($folder, 3, 128) || str_starts_with($folder, '.') || str_contains($folder, '..'))) {
+				$json['error'] = $this->language->get('error_folder');
+			}
+		}
+
+		if (!$json && $directory !== null) {
+			$target = $directory . $folder;
+
+			if (is_link($target) || file_exists($target)) {
+				$json['error'] = $this->language->get('error_exists');
+			} elseif (!@mkdir($target, 0755)) {
+				$json['error'] = $this->language->get('error_directory');
+			} else {
+				@touch($target . '/index.html');
+
+				$json['success'] = $this->language->get('text_directory');
+			}
 		}
 
 		$this->response->addHeader('Content-Type: application/json');
@@ -463,61 +608,71 @@ class FileManager extends \Opencart\System\Engine\Controller {
 
 		$json = [];
 
-		$base = DIR_IMAGE . 'catalog/';
-
 		// Check user has permission
 		if (!$this->user->hasPermission('modify', 'common/filemanager')) {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
-		if (isset($this->request->post['path'])) {
-			$paths = $this->request->post['path'];
-		} else {
-			$paths = [];
+		$paths = [];
+
+		if (!$json && isset($this->request->post['path'])) {
+			if (is_array($this->request->post['path'])) {
+				$paths = $this->request->post['path'];
+			} else {
+				$json['error'] = $this->language->get('error_delete');
+			}
 		}
 
-		$real_base = realpath($base);
-		$real_base = ($real_base !== false) ? rtrim(str_replace('\\', '/', $real_base), '/') . '/' : $base;
+		$real_base = $this->getRealBase();
+		$targets = [];
 
 		// Loop through each path to run validations
-		foreach ($paths as $path) {
-			// Convert any html encoded characters.
-			$path = html_entity_decode((string)$path, ENT_QUOTES, 'UTF-8');
-			$real_path = realpath($base . $path);
-
-			if ($real_path === false) {
+		if (!$json && $paths) {
+			if ($real_base === null) {
 				$json['error'] = $this->language->get('error_delete');
+			} else {
+				foreach ($paths as $path) {
+					if (!is_string($path)) {
+						$json['error'] = $this->language->get('error_delete');
 
-				break;
-			}
+						break;
+					}
 
-			$real_path_norm = rtrim(str_replace('\\', '/', $real_path), '/');
+					// Convert any html encoded characters.
+					$decoded_path = html_entity_decode($path, ENT_QUOTES, 'UTF-8');
+					$resolved = $this->resolveContainedPath($real_base, $decoded_path, false, false);
 
-			// Reject deleting the base catalog directory itself or anything outside it
-			if ($real_path_norm == rtrim($real_base, '/') || !str_starts_with($real_path_norm . '/', $real_base)) {
-				$json['error'] = $this->language->get('error_delete');
+					if ($resolved === null) {
+						$json['error'] = $this->language->get('error_delete');
 
-				break;
+						break;
+					}
+
+					$targets[] = $resolved;
+				}
 			}
 		}
 
 		if (!$json) {
-			// Loop through each path
-			foreach ($paths as $path) {
+			// Loop through each validated target
+			foreach ($targets as $target) {
 				$files = [];
-				$path = rtrim($base . html_entity_decode((string)$path, ENT_QUOTES, 'UTF-8'), '/');
 
 				// Make path into an array
-				$directory = [$path];
+				$directory = [$target];
 
 				// While the path array is still populated keep looping through
-				while (count($directory) != 0) {
+				while ($directory) {
 					$next = array_shift($directory);
 
-					if (is_dir($next)) {
-						foreach (array_diff(scandir($next), ['..', '.']) as $file) {
-							// If directory add to path array
-							$directory[] = $next . '/' . $file;
+					if (!is_link($next) && is_dir($next)) {
+						$entries = @scandir($next);
+
+						if ($entries !== false) {
+							foreach (array_diff($entries, ['..', '.']) as $file) {
+								// If directory add to path array
+								$directory[] = $next . '/' . $file;
+							}
 						}
 					}
 
@@ -525,26 +680,116 @@ class FileManager extends \Opencart\System\Engine\Controller {
 					$files[] = $next;
 				}
 
-				// Reverse sort the file array
-				rsort($files);
-
-				foreach ($files as $file) {
-					// If file just delete
-					if (is_file($file)) {
-						unlink($file);
+				// Delete children before parent directories without following symlinks
+				foreach (array_reverse($files) as $file) {
+					if (is_link($file)) {
+						if (!@unlink($file) && is_dir($file)) {
+							@rmdir($file);
+						}
+					} elseif (is_file($file)) {
+						@unlink($file);
+					} elseif (is_dir($file)) {
+						@rmdir($file);
 					}
+				}
 
-					// If directory use the remove directory function
-					if (is_dir($file)) {
-						rmdir($file);
-					}
+				clearstatcache(true, $target);
+
+				if (is_link($target) || file_exists($target)) {
+					$json['error'] = $this->language->get('error_delete');
+
+					break;
 				}
 			}
 
-			$json['success'] = $this->language->get('text_delete');
+			if (!$json) {
+				$json['success'] = $this->language->get('text_delete');
+			}
 		}
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Get Real Base
+	 *
+	 * @return string|null
+	 */
+	private function getRealBase(): ?string {
+		$real_base = realpath(DIR_IMAGE . 'catalog/');
+
+		if ($real_base === false || !is_dir($real_base)) {
+			return null;
+		}
+
+		return rtrim(str_replace('\\', '/', $real_base), '/') . '/';
+	}
+
+	/**
+	 * Resolve Contained Path
+	 *
+	 * @param string $real_base
+	 * @param string $relative
+	 * @param bool   $allow_root
+	 * @param bool   $require_dir
+	 *
+	 * @return string|null
+	 */
+	private function resolveContainedPath(string $real_base, string $relative, bool $allow_root, bool $require_dir): ?string {
+		if (preg_match('/[\x00-\x1f\x7f]/', $relative) === 1) {
+			return null;
+		}
+
+		$normalized = trim(str_replace('\\', '/', $relative), '/');
+
+		if ($normalized === '') {
+			return $allow_root ? $real_base : null;
+		}
+
+		$base_no_slash = rtrim($real_base, '/');
+		$current = $base_no_slash;
+
+		foreach (explode('/', $normalized) as $segment) {
+			if ($segment === '') {
+				continue;
+			}
+
+			if ($segment === '.' || $segment === '..') {
+				return null;
+			}
+
+			$current .= '/' . $segment;
+
+			if (is_link($current)) {
+				return null;
+			}
+		}
+
+		$real_path = realpath($current);
+
+		if ($real_path === false) {
+			return null;
+		}
+
+		$real_path_norm = rtrim(str_replace('\\', '/', $real_path), '/');
+
+		if (!str_starts_with($real_path_norm . '/', $real_base)) {
+			return null;
+		}
+
+		if (!$allow_root && $real_path_norm === $base_no_slash) {
+			return null;
+		}
+
+		if ($require_dir) {
+			if (!is_dir($real_path)) {
+				return null;
+			}
+
+			return $real_path_norm . '/';
+		}
+
+		return $real_path_norm;
 	}
 }

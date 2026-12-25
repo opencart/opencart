@@ -273,6 +273,19 @@ class Cart extends \Opencart\System\Engine\Controller {
 			foreach ($product_options as $product_option) {
 				if ($product_option['required'] && empty($option[$product_option['product_option_id']])) {
 					$json['error']['option_' . $product_option['product_option_id']] = sprintf($this->language->get('error_required'), $product_option['name']);
+				} elseif (($product_option['type'] == 'select' || $product_option['type'] == 'radio' || $product_option['type'] == 'checkbox') && !empty($option[$product_option['product_option_id']])) {
+					// The submitted values must be values of this option, otherwise a
+					// required option can be bypassed with a value that does not exist
+					// and its price is never added.
+					$product_option_value_ids = array_map('intval', array_column($product_option['product_option_value'], 'product_option_value_id'));
+
+					foreach ((array)$option[$product_option['product_option_id']] as $product_option_value_id) {
+						if (!is_scalar($product_option_value_id) || !in_array((int)$product_option_value_id, $product_option_value_ids, true)) {
+							$json['error']['option_' . $product_option['product_option_id']] = $this->language->get('error_option');
+
+							break;
+						}
+					}
 				} elseif (($product_option['type'] == 'text') && !empty($product_option['validation']) && !oc_validate_regex($option[$product_option['product_option_id']], $product_option['validation'])) {
 					$json['error']['option_' . $product_option['product_option_id']] = sprintf($this->language->get('error_regex'), $product_option['name']);
 				}

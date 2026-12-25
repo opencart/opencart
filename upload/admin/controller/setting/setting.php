@@ -903,6 +903,12 @@ class ControllerSettingSetting extends Controller {
 			$data['config_password'] = $this->config->get('config_password');
 		}
 
+		if (isset($this->request->post['config_csp'])) {
+			$data['config_csp'] = $this->request->post['config_csp'];
+		} else {
+			$data['config_csp'] = $this->config->get('config_csp');
+		}
+
 		if (isset($this->request->post['config_encryption'])) {
 			$data['config_encryption'] = $this->request->post['config_encryption'];
 		} else {

@@ -47,7 +47,7 @@
           location.href = "{{ action_success }}";
         }
         if (loop) {
-          setTimeout("chekOrderStatus()", 1000);
+          setTimeout(chekOrderStatus, 1000);
         }
       },
       error: function(xhr, ajaxOptions, thrownError) {

@@ -98,7 +98,7 @@ var PayPalAPI = (function () {
 				if ($(paypal_data['button_insert_tag']).length) {
 					html = '<div id="paypal_button" class="paypal-button clearfix"><div id="paypal_button_container" class="paypal-button-container paypal-spinner"></div></div>';
 			
-					eval("$('" + paypal_data['button_insert_tag'] + "')." + paypal_data['button_insert_type'] + "(html)");
+					$(paypal_data['button_insert_tag'])[paypal_data['button_insert_type']](html);
 				}
 			}
 		}
@@ -108,7 +108,7 @@ var PayPalAPI = (function () {
 				if ($(paypal_data['googlepay_button_insert_tag']).length) {
 					html = '<div id="googlepay_button" class="googlepay-button clearfix"><div id="googlepay_button_container" class="googlepay-button-container paypal-spinner"></div></div>';
 			
-					eval("$('" + paypal_data['googlepay_button_insert_tag'] + "')." + paypal_data['googlepay_button_insert_type'] + "(html)");
+					$(paypal_data['googlepay_button_insert_tag'])[paypal_data['googlepay_button_insert_type']](html);
 				}
 			}
 		}
@@ -118,7 +118,7 @@ var PayPalAPI = (function () {
 				if ($(paypal_data['applepay_button_insert_tag']).length) {
 					html = '<div id="applepay_button" class="applepay-button clearfix"><div id="applepay_button_container" class="applepay-button-container paypal-spinner"></div></div>';
 			
-					eval("$('" + paypal_data['applepay_button_insert_tag'] + "')." + paypal_data['applepay_button_insert_type'] + "(html)");
+					$(paypal_data['applepay_button_insert_tag'])[paypal_data['applepay_button_insert_type']](html);
 				}
 			}
 		}
@@ -128,7 +128,7 @@ var PayPalAPI = (function () {
 				if ($(paypal_data['message_insert_tag']).length) {
 					html = '<div id="paypal_message" class="paypal-message"><div id="paypal_message_container" class="paypal-message-container paypal-spinner"></div></div>';
 					
-					eval("$('" + paypal_data['message_insert_tag'] + "')." + paypal_data['message_insert_type'] + "(html)");
+					$(paypal_data['message_insert_tag'])[paypal_data['message_insert_type']](html);
 				}
 			}
 		}

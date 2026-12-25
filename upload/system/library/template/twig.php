@@ -2,11 +2,16 @@
 namespace Template;
 final class Twig {
 	private $data = array();
+	private $csp;
 
 	public function set($key, $value) {
 		$this->data[$key] = $value;
 	}
 	
+	public function setCsp($csp) {
+		$this->csp = $csp;
+	}
+
 	public function render($filename, $code = '') {
 		// Code from the theme editor or from an event is already here. This is checked first, because a modification can read
 		// a template file into $code below.
@@ -38,6 +43,10 @@ final class Twig {
 
 			// Without the sandbox, filters such as map() can call any PHP function by its name
 			$twig->addExtension(new \Twig\Extension\SandboxExtension(new Policy($edited), true));
+
+			if ($this->csp) {
+				$twig->addExtension(new Nonce($this->csp));
+			}
 
 			return $twig->render($filename . '.twig', $this->data);
 		} catch (\Exception $e) {

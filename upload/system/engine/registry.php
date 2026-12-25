@@ -20,6 +20,7 @@
  * @property Cart\Weight                   $weight
  * @property Config                        $config
  * @property Config                        $setting
+ * @property CSP                           $csp
  * @property DB                            $db
  * @property Document                      $document
  * @property Encryption                    $encryption

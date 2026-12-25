@@ -14,7 +14,7 @@
         <img src="{{ image }}" alt="{{ heading_title }}" title="{{ heading_title }}" class="img-thumbnail mb-3"/>
       {% endif %}
       {% if description %}
-        <div class="mb-3">{{ description }}</div>
+        <div class="mb-3">{{ description|raw }}</div>
       {% endif %}
       <hr/>
       <h3>{{ text_refine }}</h3>

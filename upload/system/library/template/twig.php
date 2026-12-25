@@ -26,6 +26,14 @@ class Twig {
 	 * @var string
 	 */
 	protected string $nonce = '';
+	/**
+	 * @var Escape
+	 */
+	protected Escape $escape;
+	/**
+	 * @var array<string, mixed>
+	 */
+	protected array $args = [];
 
 	/**
 	 * Constructor
@@ -38,6 +46,8 @@ class Twig {
 		// rather than a multiple namespace system, which took me less than a minute to write. If symphony is like
 		// this, then I have no idea why people use the framework.
 		$this->loader = new \Twig\Loader\FilesystemLoader('./', $this->root);
+
+		$this->escape = new Escape();
 	}
 
 	/**
@@ -68,6 +78,39 @@ class Twig {
 	}
 
 	/**
+	 * Add Html
+	 *
+	 * @param string $html code that the templates print without escaping it
+	 *
+	 * @return void
+	 */
+	public function addHtml(string $html): void {
+		$this->escape->addHtml($html);
+	}
+
+	/**
+	 * Set Language
+	 *
+	 * @param array<string, mixed> $language strings of the language files, they can have HTML code
+	 *
+	 * @return void
+	 */
+	public function setLanguage(array $language): void {
+		$this->escape->setLanguage($language);
+	}
+
+	/**
+	 * Set Args
+	 *
+	 * @param array<string, mixed> $args data for the next template that has no HTML code, other data can have it
+	 *
+	 * @return void
+	 */
+	public function setArgs(array $args): void {
+		$this->args = $args;
+	}
+
+	/**
 	 * Render
 	 *
 	 * @param string               $filename
@@ -77,8 +120,6 @@ class Twig {
 	 * @return string
 	 */
 	public function render(string $filename, array $data = [], string $code = ''): string {
-		$file = $this->directory . $filename . '.twig';
-
 		/*
 		 * FYI: To all the Twig lovers out there!
 		 * The Twig syntax is good, but the implementation and the available methods is a joke!
@@ -89,24 +130,10 @@ class Twig {
 		 * The fact that this system cache is just compiling php into more php code instead of html, is a disgrace!
 		 */
 
-		$namespace = '';
-
-		$parts = explode('/', $filename);
-
-		foreach ($parts as $part) {
-			if (!$namespace) {
-				$namespace .= $part;
-			} else {
-				$namespace .= '/' . $part;
-			}
-
-			if (isset($this->path[$namespace])) {
-				$file = $this->path[$namespace] . substr($filename, strlen($namespace) + 1) . '.twig';
-			}
-		}
+		$path = $this->getPath($filename);
 
 		// We have to remove the root web directory.
-		$file = substr($file, strlen($this->root) + 1);
+		$file = substr($path, strlen($this->root) + 1);
 
 		if ($code) {
 			// render from modified template code
@@ -139,9 +166,48 @@ class Twig {
 				$twig->addExtension(new Nonce($this->nonce));
 			}
 
+			// The templates of themes and of other extensions print their values like before
+			$original = $this->getPath(preg_replace('/^extension\/ocmod\//', '', $filename));
+
+			if ((str_starts_with($original, $this->directory) || str_starts_with($original, DIR_EXTENSION . 'opencart/')) && is_file($original)) {
+				$this->escape->setOriginal(($code || $path != $original) ? $original : '');
+				$this->escape->setData($data, $this->args);
+
+				$twig->addExtension($this->escape);
+			}
+
 			return $twig->render($file, $data);
 		} catch (\Twig\Error\SyntaxError $e) {
 			throw new \Exception('Error: Could not load template ' . $filename . '!');
 		}
+	}
+
+	/**
+	 * Get Path
+	 *
+	 * @param string $filename
+	 *
+	 * @return string
+	 */
+	protected function getPath(string $filename): string {
+		$path = $this->directory . $filename . '.twig';
+
+		$namespace = '';
+
+		$parts = explode('/', $filename);
+
+		foreach ($parts as $part) {
+			if (!$namespace) {
+				$namespace .= $part;
+			} else {
+				$namespace .= '/' . $part;
+			}
+
+			if (isset($this->path[$namespace])) {
+				$path = $this->path[$namespace] . substr($filename, strlen($namespace) + 1) . '.twig';
+			}
+		}
+
+		return $path;
 	}
 }

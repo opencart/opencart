@@ -42,8 +42,8 @@
               <li class="nav-item"><a href="#tab-comment" class="nav-link" data-bs-toggle="tab">{{ tab_comment }} ({{ comment_total }})</a></li>
             </ul>
             <div class="tab-content">
-              <div id="tab-description" class="tab-pane fade show active">{{ description }}</div>
-              <div id="tab-documentation" class="tab-pane fade">{{ documentation }}</div>
+              <div id="tab-description" class="tab-pane fade show active">{{ description|raw }}</div>
+              <div id="tab-documentation" class="tab-pane fade">{{ documentation|raw }}</div>
               <div id="tab-download" class="tab-pane fade">
                 <fieldset>
                   <legend>{{ text_available }}</legend>

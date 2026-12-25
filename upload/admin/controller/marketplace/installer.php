@@ -141,11 +141,11 @@ class Installer extends \Opencart\System\Engine\Controller {
 							'extension_id'          => $install_info['extension_id'],
 							'extension_download_id' => $install_info['extension_download_id'],
 							'name'                  => strip_tags($install_info['name']),
-							'description'           => nl2br(strip_tags($install_info['description'])),
+							'description'           => strip_tags($install_info['description']),
 							'code'                  => $code,
-							'version'               => $install_info['version'],
-							'author'                => $install_info['author'],
-							'link'                  => $install_info['link']
+							'version'               => strip_tags($install_info['version']),
+							'author'                => strip_tags($install_info['author']),
+							'link'                  => preg_match('/^https?:\/\//i', $install_info['link']) ? $install_info['link'] : ''
 						];
 
 						$this->model_setting_extension->addInstall($extension_data);
@@ -170,10 +170,14 @@ class Installer extends \Opencart\System\Engine\Controller {
 		$results = $this->model_setting_extension->getInstalls($filter_data);
 
 		foreach ($results as $result) {
+			$result['name'] = htmlspecialchars($result['name'], ENT_QUOTES, 'UTF-8');
+			$result['description'] = htmlspecialchars($result['description'], ENT_QUOTES, 'UTF-8');
+			$result['version'] = htmlspecialchars($result['version'], ENT_QUOTES, 'UTF-8');
+
 			if ($result['extension_id']) {
 				$link = $this->url->link('marketplace/marketplace.info', 'user_token=' . $this->session->data['user_token'] . '&extension_id=' . $result['extension_id']);
-			} elseif ($result['link']) {
-				$link = $result['link'];
+			} elseif ($result['link'] && preg_match('/^https?:\/\//i', $result['link'])) {
+				$link = htmlspecialchars($result['link'], ENT_QUOTES, 'UTF-8');
 			} else {
 				$link = '';
 			}
@@ -349,12 +353,12 @@ class Installer extends \Opencart\System\Engine\Controller {
 			$extension_data = [
 				'extension_id'          => 0,
 				'extension_download_id' => 0,
-				'name'                  => $install_info['name'],
-				'description'           => $install_info['description'],
+				'name'                  => strip_tags($install_info['name']),
+				'description'           => strip_tags($install_info['description']),
 				'code'                  => $code,
-				'version'               => $install_info['version'],
-				'author'                => $install_info['author'],
-				'link'                  => $install_info['link']
+				'version'               => strip_tags($install_info['version']),
+				'author'                => strip_tags($install_info['author']),
+				'link'                  => preg_match('/^https?:\/\//i', $install_info['link']) ? $install_info['link'] : ''
 			];
 
 			$this->load->model('setting/extension');

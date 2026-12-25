@@ -45,6 +45,7 @@ class Module extends \Opencart\System\Engine\Model {
 	 *
 	 * @param int                  $module_id primary key of the module record
 	 * @param array<string, mixed> $data      array of data
+	 * @param string|null          $code      only edit the record if it belongs to this module code
 	 *
 	 * @return void
 	 *
@@ -60,8 +61,14 @@ class Module extends \Opencart\System\Engine\Model {
 	 *
 	 * $this->model_setting_module->editModule($module_id, $module_data);
 	 */
-	public function editModule(int $module_id, array $data): void {
-		$this->db->query("UPDATE `" . DB_PREFIX . "module` SET `name` = '" . $this->db->escape((string)$data['name']) . "', `setting` = '" . $this->db->escape(json_encode($data)) . "' WHERE `module_id` = '" . (int)$module_id . "'");
+	public function editModule(int $module_id, array $data, ?string $code = null): void {
+		$sql = "UPDATE `" . DB_PREFIX . "module` SET `name` = '" . $this->db->escape((string)$data['name']) . "', `setting` = '" . $this->db->escape(json_encode($data)) . "' WHERE `module_id` = '" . (int)$module_id . "'";
+
+		if ($code !== null) {
+			$sql .= " AND `code` = '" . $this->db->escape($code) . "'";
+		}
+
+		$this->db->query($sql);
 	}
 
 	/**
@@ -110,7 +117,8 @@ class Module extends \Opencart\System\Engine\Model {
 	 *
 	 * Get the record of the module record in the database.
 	 *
-	 * @param int $module_id primary key of the module record
+	 * @param int         $module_id primary key of the module record
+	 * @param string|null $code      only return the record if it belongs to this module code
 	 *
 	 * @return array<mixed> module record that has module ID
 	 *
@@ -120,8 +128,14 @@ class Module extends \Opencart\System\Engine\Model {
 	 *
 	 * $module_info = $this->model_setting_module->getModule($module_id);
 	 */
-	public function getModule(int $module_id): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "module` WHERE `module_id` = '" . (int)$module_id . "'");
+	public function getModule(int $module_id, ?string $code = null): array {
+		$sql = "SELECT * FROM `" . DB_PREFIX . "module` WHERE `module_id` = '" . (int)$module_id . "'";
+
+		if ($code !== null) {
+			$sql .= " AND `code` = '" . $this->db->escape($code) . "'";
+		}
+
+		$query = $this->db->query($sql);
 
 		if ($query->row) {
 			return $query->row['setting'] ? json_decode($query->row['setting'], true) : [];

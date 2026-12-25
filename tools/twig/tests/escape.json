@@ -1,0 +1,50 @@
+{
+	"language": {
+		"text_all": "All",
+		"text_login": "You must <a href=\"%s\">login</a> as <b title=\"%s\">%s</b> to save 5%%!",
+		"text_default": " <b>(Default)</b>",
+		"text_store": "<i>Store:</i> %s <b>(Default)</b>"
+	},
+	"html": [
+		"<ul><li>Menu</li></ul>"
+	],
+	"data": {
+		"file": "<img src=\"file.png\">",
+		"tag": "a\"><img src=x onerror='x()'>",
+		"input": "Tom &amp; Jerry&#039;s &quot;5 &lt; 6&quot; & more",
+		"entities": "&nbsp;&#146;&check;&#x2713;&amp;lt; &x &copy 5&6;",
+		"comment": "--><script>x()</script>",
+		"upper": "<b>",
+		"status": false,
+		"url": "https://example.com/index.php?route=product/product&amp;product_id=1&language=en-gb",
+		"lines": "First & <i>\nSecond<br />\nThird<br>Fourth",
+		"number": 5,
+		"nothing": null,
+		"scripts": [
+			"javascript:x()",
+			" JavaScript:x()",
+			"java\nscript:x()",
+			"java&#115;cript:x()",
+			"javascript&colon;x()",
+			"vbscript:x()",
+			"data:text/html,<script>x()</script>"
+		],
+		"links": [
+			"",
+			"#tab",
+			"index.php?route=common/home:x",
+			"image/a:b.png",
+			"mailto:a@example.com",
+			"//example.com/\"onclick=\"x()",
+			"data:image/png;base64,AAAA"
+		],
+		"width": 12.5,
+		"style": "red; background: url(//example.com)",
+		"controller": "<ul><li>Menu</li></ul>",
+		"text_login": "You must <a href=\"https://example.com/?a=1&b=2\">login</a> as <b title=\"a\" onclick=\"x()\"><i>b</i></b> to save 5%!",
+		"text_script": "You must <a href=\"javascript:x()\">login</a> as <b title=\"a\">b</b> to save 5%!",
+		"text_name": "<i>Store</i> <b>(Default)</b>",
+		"text_store": "<i>Store:</i> <u>Name</u> <b>(Default)</b> <b>(Default)</b>",
+		"text_other": "<b>(Other)</b>"
+	}
+}

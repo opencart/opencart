@@ -1041,7 +1041,11 @@
                 <div class="form-group">
                   <label class="col-sm-2 control-label" for="input-mail-smtp-password"><span data-toggle="tooltip" title="{{ help_mail_smtp_password }}">{{ entry_mail_smtp_password }}</span></label>
                   <div class="col-sm-10">
-                    <input type="text" name="config_mail_smtp_password" value="{{ config_mail_smtp_password }}" placeholder="{{ entry_mail_smtp_password }}" id="input-mail-smtp-password" class="form-control" />
+                    <input type="password" name="config_mail_smtp_password" value="{{ config_mail_smtp_password }}" placeholder="{{ entry_mail_smtp_password }}" id="input-mail-smtp-password" class="form-control" autocomplete="new-password" />
+                    <span class="help-block">{{ help_mail_smtp_password_saved }}</span>
+                    {% if error_mail_smtp_password %}
+                    <div class="text-danger">{{ error_mail_smtp_password }}</div>
+                    {% endif %}
                   </div>
                 </div>
                 <div class="form-group">

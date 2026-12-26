@@ -21,6 +21,9 @@ $_['column_action']      = 'Action';
 $_['entry_progress']     = 'Progression';
 $_['entry_export']       = 'Exporter';
 
+// Aide
+$_['help_current_password'] = 'Le mot de passe du compte avec lequel vous êtes connecté. Il est nécessaire pour restaurer une sauvegarde.';
+
 // Erreur
 $_['error_permission']   = 'Attention: Vous n\'avez pas la permission de modifier la sauvegarde &amp; restauration!';
 $_['error_table']        = 'La table %s n\'est pas dans la liste autorisée!';

@@ -307,7 +307,18 @@ class Installer extends \Opencart\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_upload');
 		}
 
-		// 5. Validate if the file can be opened and there is install.json that can be read.
+		// 5. The session alone is not enough to put code in the store.
+		if (!$json) {
+			$this->load->model('user/user');
+
+			$error = $this->model_user_user->confirmPassword($this->user->getId(), html_entity_decode((string)($this->request->post['current_password'] ?? ''), ENT_QUOTES, 'UTF-8'));
+
+			if ($error) {
+				$json['error'] = $this->language->get($error);
+			}
+		}
+
+		// 6. Validate if the file can be opened and there is install.json that can be read.
 		if (!$json) {
 			move_uploaded_file($this->request->files['file']['tmp_name'], $file);
 

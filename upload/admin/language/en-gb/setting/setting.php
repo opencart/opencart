@@ -234,6 +234,7 @@ $_['help_customer_price']                 = 'Only show prices when a customer is
 $_['help_2fa']                            = 'Two-factor security for customers.';
 $_['help_2fa_expire']                     = 'Number of days until the token expires.';
 $_['help_login_attempts']                 = 'Maximum login attempts allowed before the account is locked for 1 hour. Customer accounts can be unlocked on the customer admin pages. Admin accounts can be unlocked with the Forgotten Password link on the login page.';
+$_['help_current_password']               = 'The password of the account you are logged in with. It is only needed to change the mail settings, the two-factor security for admin users or the login attempts.';
 $_['help_account']                        = 'Forces people to agree to terms before an account can be created.';
 $_['help_invoice_prefix']                 = 'Set the invoice prefix (e.g. INV-2011-00). Invoice IDs will start at 1 for each unique prefix.';
 $_['help_cart_weight']                    = 'Show the cart weight on the cart page.';

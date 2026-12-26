@@ -150,12 +150,16 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			if ($pending) {
 				$json['error']['warning'] = $this->language->get('error_exists');
 			} elseif ($unverified) {
-				// Resend the confirmation e-mail for the existing unverified request
+				// Resend the confirmation e-mail for the existing unverified request, with a new code because only the hash of the old one is stored
+				$code = oc_token(32);
 				$route = 'account/gdpr.addGdpr';
-				$args = [$unverified['code'], $post_info['email'], $post_info['action']];
+				$args = [$code, $post_info['email'], $post_info['action']];
 				$output = '';
 
 				$this->load->controller('mail/gdpr', $route, $args, $output);
+
+				// After the mail, so the link that was sent before still works if this one can not be sent
+				$this->model_account_gdpr->editCode($unverified['gdpr_id'], $code);
 
 				$json['success'] = $this->language->get('text_exists');
 			} else {

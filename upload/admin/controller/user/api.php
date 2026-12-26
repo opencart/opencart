@@ -14,6 +14,7 @@ class ControllerUserApi extends Controller {
 
 	public function add() {
 		$this->load->language('user/api');
+		$this->load->language('user/current_password');
 
 		$this->document->setTitle($this->language->get('heading_title'));
 
@@ -46,6 +47,7 @@ class ControllerUserApi extends Controller {
 
 	public function edit() {
 		$this->load->language('user/api');
+		$this->load->language('user/current_password');
 
 		$this->document->setTitle($this->language->get('heading_title'));
 
@@ -272,6 +274,12 @@ class ControllerUserApi extends Controller {
 		} else {
 			$data['error_key'] = '';
 		}
+
+		if (isset($this->error['current_password'])) {
+			$data['error_current_password'] = $this->error['current_password'];
+		} else {
+			$data['error_current_password'] = '';
+		}
 		
 		$url = '';
 
@@ -384,6 +392,20 @@ class ControllerUserApi extends Controller {
 		if (!isset($this->error['warning']) && !isset($this->request->post['api_ip'])) {
 			$this->error['warning'] = $this->language->get('error_ip');
 		}
+
+		$this->load->model('user/user');
+
+		// The session alone is not enough to give access to the admin
+		if (!$this->error) {
+			$error = $this->model_user_user->confirmPassword($this->user->getId(), $this->request->post['current_password'] ?? '');
+
+			if ($error) {
+				$this->error['current_password'] = $this->language->get($error);
+			}
+		}
+
+		// The models that save the form and their events do not need it
+		unset($this->request->post['current_password']);
 
 		return !$this->error;
 	}

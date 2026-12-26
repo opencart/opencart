@@ -1,6 +1,7 @@
 <?php
 class ControllerToolBackup extends Controller {
 	public function index() {
+		$this->load->language('user/current_password');
 		$this->load->language('tool/backup');
 
 		$this->document->setTitle($this->language->get('heading_title'));
@@ -41,6 +42,7 @@ class ControllerToolBackup extends Controller {
 	}
 	
 	public function import() {
+		$this->load->language('user/current_password');
 		$this->load->language('tool/backup');
 		
 		$json = array();
@@ -68,8 +70,26 @@ class ControllerToolBackup extends Controller {
 		} else {
 			$position = 0; 	
 		}
-				
+
+		// The session alone is not enough to write to the database. A step that goes on where the last one stopped is not checked again, so the limit on login attempts does not leave a restore half done
+		if (!$json && (!isset($this->session->data['restore']) || $this->session->data['restore'] !== basename($filename) . '|' . $position)) {
+			$this->load->model('user/user');
+
+			$error = $this->model_user_user->confirmPassword($this->user->getId(), $this->request->post['current_password'] ?? '');
+
+			if ($error) {
+				$json['error'] = $this->language->get($error);
+
+				// Do not keep the file that was uploaded for this. One that is named in the address can be any file of this directory
+				if (!isset($this->request->get['import'])) {
+					unlink($filename);
+				}
+			}
+		}
+
 		if (!$json) {
+			unset($this->session->data['restore']);
+
 			// We set $i so we can batch execute the queries rather than do them all at once.
 			$i = 0;
 			$start = false;
@@ -119,6 +139,8 @@ class ControllerToolBackup extends Controller {
 			$json['total'] = round(($position / $size) * 100);
 
 			if ($position && !feof($handle)) {
+				$this->session->data['restore'] = basename($filename) . '|' . $position;
+
 				$json['next'] = str_replace('&amp;', '&', $this->url->link('tool/backup/import', 'user_token=' . $this->session->data['user_token'] . '&import=' . $filename . '&position=' . $position, true));
 			
 				fclose($handle);

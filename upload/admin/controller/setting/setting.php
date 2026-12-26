@@ -10,6 +10,11 @@ class ControllerSettingSetting extends Controller {
 		$this->load->model('setting/setting');
 
 		if (($this->request->server['REQUEST_METHOD'] == 'POST') && $this->validate()) {
+			// The form does not have the saved SMTP password, an empty field keeps it
+			if (empty($this->request->post['config_mail_smtp_password']) && $this->isSameMailAccount()) {
+				$this->request->post['config_mail_smtp_password'] = $this->config->get('config_mail_smtp_password');
+			}
+
 			$this->model_setting_setting->editSetting('config', $this->request->post);
 
 //			if ($this->config->get('config_currency_auto')) {
@@ -87,6 +92,12 @@ class ControllerSettingSetting extends Controller {
 			$data['error_login_attempts'] = $this->error['login_attempts'];
 		} else {
 			$data['error_login_attempts'] = '';
+		}
+
+		if (isset($this->error['mail_smtp_password'])) {
+			$data['error_mail_smtp_password'] = $this->error['mail_smtp_password'];
+		} else {
+			$data['error_mail_smtp_password'] = '';
 		}
 
 		if (isset($this->error['voucher_min'])) {
@@ -792,7 +803,7 @@ class ControllerSettingSetting extends Controller {
 		if (isset($this->request->post['config_mail_smtp_password'])) {
 			$data['config_mail_smtp_password'] = $this->request->post['config_mail_smtp_password'];
 		} else {
-			$data['config_mail_smtp_password'] = $this->config->get('config_mail_smtp_password');
+			$data['config_mail_smtp_password'] = '';
 		}
 
 		if (isset($this->request->post['config_mail_smtp_port'])) {
@@ -981,6 +992,11 @@ class ControllerSettingSetting extends Controller {
 			$this->error['login_attempts'] = $this->language->get('error_login_attempts');
 		}
 
+		// The saved SMTP password is only kept for the same account, so it is never sent to another server
+		if (empty($this->request->post['config_mail_smtp_password']) && $this->config->get('config_mail_smtp_password') && !empty($this->request->post['config_mail_smtp_hostname']) && !empty($this->request->post['config_mail_smtp_username']) && !$this->isSameMailAccount()) {
+			$this->error['mail_smtp_password'] = $this->language->get('error_mail_smtp_password');
+		}
+
 		if (!$this->request->post['config_voucher_min']) {
 			$this->error['voucher_min'] = $this->language->get('error_voucher_min');
 		}
@@ -1015,7 +1031,17 @@ class ControllerSettingSetting extends Controller {
 
 		return !$this->error;
 	}
-	
+
+	protected function isSameMailAccount() {
+		foreach (array('config_mail_smtp_hostname', 'config_mail_smtp_username') as $key) {
+			if (!isset($this->request->post[$key]) || $this->request->post[$key] !== (string)$this->config->get($key)) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
 	public function theme() {
 		if ($this->request->server['HTTPS']) {
 			$server = HTTPS_CATALOG;

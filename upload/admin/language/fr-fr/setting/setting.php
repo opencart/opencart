@@ -265,6 +265,7 @@ $_['help_mail_engine']                    = 'Choisissez uniquement "Mail" sauf s
 $_['help_mail_parameter']                 = 'Lorsque "Mail" est utilisé, des paramètres supplémentaires peuvent être ajoutés ici (par exemple: -f email@adresse.com).';
 $_['help_mail_smtp_hostname']             = 'Ajoutez le préfixe "tls://" ou "ssl://" si une connexion sécurisée est requise (par exemple: tls://smtp.gmail.com, ssl://smtp.gmail.com).';
 $_['help_mail_smtp_password']             = 'Pour Gmail, vous pourriez avoir besoin de configurer un mot de passe spécifique à l\'application ici: <a href="https://security.google.com/settings/security/apppasswords" target="_blank">https://security.google.com/settings/security/apppasswords</a>.';
+$_['help_mail_smtp_password_saved']       = 'Le mot de passe enregistré n\'est pas affiché. Laissez ce champ vide pour le conserver.';
 $_['help_mail_alert']                     = 'Sélectionnez les fonctionnalités pour lesquelles vous souhaitez recevoir un mail d\'alerte lorsqu\'un client les utilise.';
 $_['help_mail_alert_email']               = 'Ajoutez des adresses e-mails supplémentaires pour recevoir les alertes, en plus de l\'email principal du magasin (séparées par des virgules).';
 $_['help_session_expire']                 = 'Définir la durée de vie de la session PHP en secondes (par exemple: 3600 = 1 heure).';
@@ -291,6 +292,7 @@ $_['error_product_description_length']    = 'La longueur de la description du pr
 $_['error_pagination']                    = 'La pagination est requise!';
 $_['error_autocomplete_limit']            = 'La limite de la saisie automatique est requise!';
 $_['error_login_attempts']                = 'Les tentatives de connexion doivent être supérieures à 0!';
+$_['error_mail_smtp_password']            = 'Veuillez saisir à nouveau le mot de passe SMTP si vous modifiez le nom d\'hôte ou le nom d\'utilisateur!';
 $_['error_customer_group_display']        = 'Vous devez inclure le groupe de clients par défaut si vous utilisez cette fonctionnalité!';
 $_['error_customer_online_expire']        = 'Le paramètre de délai d\'expiration pour la liste des clients en ligne est requis!';
 $_['error_processing_status']             = 'Vous devez choisir au moins 1 statut de traitement de commande!';

@@ -20,6 +20,7 @@ $_['entry_progress']    = 'Progress';
 
 // Help
 $_['help_upload']       = 'Requires a modification file with extension \'.ocmod.zip\'.';
+$_['help_current_password'] = 'The password of the account you are logged in with. It is needed to install an extension.';
 
 // Error
 $_['error_permission']  = 'Warning: You do not have permission to modify extensions!';

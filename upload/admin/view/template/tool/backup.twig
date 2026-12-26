@@ -56,6 +56,12 @@
           </div>
           <div class="tab-pane" id="tab-restore">
             <form class="form-horizontal">
+              <div class="form-group required">
+                <label class="col-sm-2 control-label" for="input-current-password"><span data-toggle="tooltip" title="{{ help_current_password }}">{{ entry_current_password }}</span></label>
+                <div class="col-sm-10">
+                  <input type="password" name="current_password" value="" placeholder="{{ entry_current_password }}" id="input-current-password" class="form-control" autocomplete="current-password" />
+                </div>
+              </div>
               <div class="form-group">
                 <label class="col-sm-2 control-label">{{ entry_progress }}</label>
                 <div class="col-sm-10">
@@ -76,7 +82,26 @@
     </div>
   </div>
   <script type="text/javascript"><!--
+// The enter key would send the password as a part of the address
+$('#input-current-password').closest('form').on('submit', function(e) {
+	e.preventDefault();
+
+	$('#button-import').trigger('click');
+});
+
 $('#button-import').on('click', function() {
+	var element = $('#input-current-password');
+
+	element.next('.text-danger').remove();
+	element.closest('.form-group').toggleClass('has-error', !element.val());
+
+	// Ask for the password before a file is chosen
+	if (!element.val()) {
+		element.after('<div class="text-danger">{{ error_current_password|escape('js') }}</div>').trigger('focus');
+
+		return;
+	}
+
 	$('#form-upload').remove();
 	
 	$('body').prepend('<form enctype="multipart/form-data" id="form-upload" style="display: none;"><input type="file" name="import" /></form>');
@@ -94,11 +119,15 @@ $('#button-import').on('click', function() {
 			$('#progress-import .progress-bar').attr('aria-valuenow', 0);
 			$('#progress-import .progress-bar').css('width', '0%');
 	
+			var data = new FormData($('#form-upload')[0]);
+
+			data.append('current_password', $('#input-current-password').val());
+
 			$.ajax({
 				url: 'index.php?route=tool/backup/import&user_token={{ user_token }}',
 				type: 'post',
 				dataType: 'json',
-				data: new FormData($('#form-upload')[0]),
+				data: data,
 				cache: false,
 				contentType: false,
 				processData: false,
@@ -117,6 +146,8 @@ $('#button-import').on('click', function() {
 					
 					if (json['success']) {
 						$('#content > .container-fluid').prepend('<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
+
+						$('#input-current-password').val('');
 					}
 					
 					if (json['total']) {
@@ -139,6 +170,8 @@ $('#button-import').on('click', function() {
 function next(url) {
 	$.ajax({
 		url: url,
+		type: 'post',
+		data: $('#input-current-password'),
 		dataType: 'json',
 		success: function(json) {
 			$('.alert-dismissible').remove();
@@ -149,6 +182,8 @@ function next(url) {
 			
 			if (json['success']) {
 				$('#content > .container-fluid').prepend('<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
+
+				$('#input-current-password').val('');
 			}
 			
 			if (json['total']) {

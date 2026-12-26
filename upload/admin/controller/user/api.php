@@ -236,12 +236,6 @@ class Api extends \Opencart\System\Engine\Controller {
 		}
 
 		if (!empty($api_info)) {
-			$data['key'] = $api_info['key'];
-		} else {
-			$data['key'] = '';
-		}
-
-		if (!empty($api_info)) {
 			$data['status'] = $api_info['status'];
 		} else {
 			$data['status'] = 0;
@@ -288,6 +282,18 @@ class Api extends \Opencart\System\Engine\Controller {
 
 		$post_info = $this->request->post + $required;
 
+		// API
+		$this->load->model('user/api');
+
+		// The page does not have the saved key, an empty field keeps it
+		if ($post_info['key'] === '') {
+			$api_info = $this->model_user_api->getApi((int)$post_info['api_id']);
+
+			if ($api_info) {
+				$post_info['key'] = $api_info['key'];
+			}
+		}
+
 		if (!oc_validate_length($post_info['username'], 3, 64)) {
 			$json['error']['username'] = $this->language->get('error_username');
 		}
@@ -315,15 +321,14 @@ class Api extends \Opencart\System\Engine\Controller {
 		if (!$json) {
 			unset($post_info['current_password']);
 
-			$this->load->model('user/api');
-
 			if (!$post_info['api_id']) {
 				$json['api_id'] = $this->model_user_api->addApi($post_info);
 			} else {
 				$this->model_user_api->editApi($post_info['api_id'], $post_info);
 			}
 
-			// Empty the password field of the form
+			// Empty the key and the password in the form
+			$json['key'] = '';
 			$json['current_password'] = '';
 
 			$json['success'] = $this->language->get('text_success');

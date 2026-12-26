@@ -20,6 +20,12 @@
         <fieldset>
           <legend>{{ text_upload }}</legend>
           <div class="form-group required">
+            <label class="col-sm-2 control-label" for="input-current-password"><span data-toggle="tooltip" title="{{ help_current_password }}">{{ entry_current_password }}</span></label>
+            <div class="col-sm-10">
+              <input type="password" name="current_password" value="" placeholder="{{ entry_current_password }}" id="input-current-password" class="form-control" autocomplete="current-password" />
+            </div>
+          </div>
+          <div class="form-group required">
             <label class="col-sm-2 control-label" for="button-upload"><span data-toggle="tooltip" title="{{ help_upload }}">{{ entry_upload }}</span></label>
             <div class="col-sm-10">
               <button type="button" id="button-upload" data-loading-text="{{ text_loading }}" class="btn btn-primary"><i class="fa fa-upload"></i> {{ button_upload }}</button>
@@ -56,7 +62,26 @@ $('#history').delegate('.pagination a', 'click', function(e) {
 
 $('#history').load('index.php?route=marketplace/installer/history&user_token={{ user_token }}');
   
+// The enter key would send the password as a part of the address
+$('#input-current-password').closest('form').on('submit', function(e) {
+	e.preventDefault();
+
+	$('#button-upload').trigger('click');
+});
+
 $('#button-upload').on('click', function() {
+	var element = $('#input-current-password');
+
+	element.next('.text-danger').remove();
+	element.closest('.form-group').toggleClass('has-error', !element.val());
+
+	// Ask for the password before a file is chosen
+	if (!element.val()) {
+		element.after('<div class="text-danger">{{ error_current_password|escape('js') }}</div>').trigger('focus');
+
+		return;
+	}
+
 	$('#form-upload').remove();
 
 	$('body').prepend('<form enctype="multipart/form-data" id="form-upload" style="display: none;"><input type="file" name="file" /></form>');
@@ -77,11 +102,15 @@ $('#button-upload').on('click', function() {
 			$('#progress-bar').removeClass('progress-bar-danger progress-bar-success');
 			$('#progress-text').html('');
 
+			var data = new FormData($('#form-upload')[0]);
+
+			data.append('current_password', $('#input-current-password').val());
+
 			$.ajax({
 				url: 'index.php?route=marketplace/installer/upload&user_token={{ user_token }}',
 				type: 'post',
 				dataType: 'json',
-				data: new FormData($('#form-upload')[0]),
+				data: data,
 				cache: false,
 				contentType: false,
 				processData: false,
@@ -95,6 +124,8 @@ $('#button-upload').on('click', function() {
 					if (json['error']) {
 						$('#progress-bar').addClass('progress-bar-danger');
 						$('#progress-text').html('<div class="text-danger">' + json['error'] + '</div>');
+					} else {
+						$('#input-current-password').val('');
 					}
 			
 					if (json['text']) {

@@ -266,6 +266,7 @@ $_['help_mail_engine']                    = 'Only choose \'Mail\' unless your ho
 $_['help_mail_parameter']                 = 'When using \'Mail\', additional mail parameters can be added here (e.g. -f email@storeaddress.com).';
 $_['help_mail_smtp_hostname']             = 'Add \'tls://\' or \'ssl://\' prefix if security connection is required. (e.g. tls://smtp.gmail.com, ssl://smtp.gmail.com).';
 $_['help_mail_smtp_password']             = 'For Gmail you might need to setup an application specific password here: <a href="https://security.google.com/settings/security/apppasswords" target="_blank">https://security.google.com/settings/security/apppasswords</a>.';
+$_['help_mail_smtp_password_saved']       = 'The saved password is not shown. Leave this field empty to keep it.';
 $_['help_mail_alert']                     = 'Select which features you would like to receive an alert email on when a customer uses them.';
 $_['help_mail_alert_email']               = 'Any additional emails you want to receive the alert email, in addition to the main store email. (comma separated).';
 $_['help_session_expire']                 = 'Set the PHP Session lifetime in seconds (e.g. 3600 = 1 hour)';
@@ -292,6 +293,7 @@ $_['error_product_description_length']    = 'Product description length required
 $_['error_pagination']                    = 'Pagination required!';
 $_['error_autocomplete_limit']            = 'Autocomplete limit required!';
 $_['error_login_attempts']                = 'Login Attempts must be greater than 0!';
+$_['error_mail_smtp_password']            = 'Please enter the SMTP password again if you change the hostname or the username!';
 $_['error_customer_group_display']        = 'You must include the default customer group if you are going to use this feature!';
 $_['error_customer_online_expire']        = 'Timeout setting required for customer online list!';
 $_['error_processing_status']             = 'You must choose at least 1 order process status';

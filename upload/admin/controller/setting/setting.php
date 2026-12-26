@@ -425,7 +425,6 @@ class Setting extends \Opencart\System\Engine\Controller {
 		$data['config_mail_parameter'] = $this->config->get('config_mail_parameter');
 		$data['config_mail_smtp_hostname'] = $this->config->get('config_mail_smtp_hostname');
 		$data['config_mail_smtp_username'] = $this->config->get('config_mail_smtp_username');
-		$data['config_mail_smtp_password'] = $this->config->get('config_mail_smtp_password');
 		$data['config_mail_smtp_port'] = $this->config->get('config_mail_smtp_port');
 		$data['config_mail_smtp_timeout'] = $this->config->get('config_mail_smtp_timeout');
 		$data['config_mail_alert'] = (array)$this->config->get('config_mail_alert');
@@ -509,6 +508,18 @@ class Setting extends \Opencart\System\Engine\Controller {
 
 		if (!$this->user->hasPermission('modify', 'setting/setting')) {
 			$json['error']['warning'] = $this->language->get('error_permission');
+		}
+
+		// The page does not have the saved SMTP password. An empty field keeps it for the same server and username, so it is never sent to another server
+		if (($this->request->post['config_mail_smtp_password'] ?? '') === '' && $this->config->get('config_mail_smtp_password')) {
+			$hostname = $this->request->post['config_mail_smtp_hostname'] ?? '';
+			$username = $this->request->post['config_mail_smtp_username'] ?? '';
+
+			if ($hostname === $this->config->get('config_mail_smtp_hostname') && $username === $this->config->get('config_mail_smtp_username')) {
+				$this->request->post['config_mail_smtp_password'] = $this->config->get('config_mail_smtp_password');
+			} elseif ($hostname && $username) {
+				$json['error']['mail_smtp_password'] = $this->language->get('error_mail_smtp_password');
+			}
 		}
 
 		if (!$this->request->post['config_name']) {
@@ -685,6 +696,9 @@ class Setting extends \Opencart\System\Engine\Controller {
 			$this->model_setting_setting->editSetting('config', $this->request->post);
 
 			$json['success'] = $this->language->get('text_success');
+
+			// Empty the password field of the form
+			$json['config_mail_smtp_password'] = '';
 		}
 
 		$this->response->addHeader('Content-Type: application/json');

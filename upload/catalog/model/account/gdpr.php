@@ -26,7 +26,27 @@ class Gdpr extends \Opencart\System\Engine\Model {
 	 * $this->model_account_gdpr->addGdpr($code, $email, $action);
 	 */
 	public function addGdpr(string $code, string $email, string $action): void {
-		$this->db->query("INSERT INTO `" . DB_PREFIX . "gdpr` SET `store_id` = '" . $this->db->escape($this->config->get('config_store_id')) . "', `language_id` = '" . $this->db->escape($this->config->get('config_language_id')) . "', `code` = '" . $this->db->escape($code) . "', `email` = '" . $this->db->escape($email) . "', `action` = '" . $this->db->escape($action) . "', `date_added` = NOW()");
+		$this->db->query("INSERT INTO `" . DB_PREFIX . "gdpr` SET `store_id` = '" . $this->db->escape($this->config->get('config_store_id')) . "', `language_id` = '" . $this->db->escape($this->config->get('config_language_id')) . "', `code` = '" . $this->db->escape(oc_token_hash($code)) . "', `email` = '" . $this->db->escape($email) . "', `action` = '" . $this->db->escape($action) . "', `date_added` = NOW()");
+	}
+
+	/**
+	 * Edit Code
+	 *
+	 * Replace the code of an unverified gdpr record, the time to confirm it starts again.
+	 *
+	 * @param int    $gdpr_id primary key of the gdpr record
+	 * @param string $code
+	 *
+	 * @return void
+	 *
+	 * @example
+	 *
+	 * $this->load->model('account/gdpr');
+	 *
+	 * $this->model_account_gdpr->editCode($gdpr_id, $code);
+	 */
+	public function editCode(int $gdpr_id, string $code): void {
+		$this->db->query("UPDATE `" . DB_PREFIX . "gdpr` SET `code` = '" . $this->db->escape(oc_token_hash($code)) . "', `date_added` = NOW() WHERE `gdpr_id` = '" . (int)$gdpr_id . "' AND `status` = '0'");
 	}
 
 	/**
@@ -71,6 +91,8 @@ class Gdpr extends \Opencart\System\Engine\Model {
 	/**
 	 * Get Gdpr By Code
 	 *
+	 * The code of an unverified request is valid for 24 hours.
+	 *
 	 * @param string $code
 	 *
 	 * @return array<string, mixed>
@@ -82,7 +104,7 @@ class Gdpr extends \Opencart\System\Engine\Model {
 	 * $gdpr_info = $this->model_account_gdpr->getGdprByCode($code);
 	 */
 	public function getGdprByCode(string $code): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `code` = '" . $this->db->escape($code) . "'");
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `code` = '" . $this->db->escape(oc_token_hash($code)) . "' AND (`status` != '0' OR DATE_ADD(`date_added`, INTERVAL 24 HOUR) > NOW())");
 
 		return $query->row;
 	}

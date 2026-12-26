@@ -3,6 +3,8 @@ class ControllerSettingSetting extends Controller {
 	private $error = array();
 
 	public function index() {
+		$this->load->language('user/current_password');
+
 		$this->load->language('setting/setting');
 
 		$this->document->setTitle($this->language->get('heading_title'));
@@ -129,6 +131,12 @@ class ControllerSettingSetting extends Controller {
 			$data['error_encryption'] = $this->error['encryption'];
 		} else {
 			$data['error_encryption'] = '';
+		}
+
+		if (isset($this->error['current_password'])) {
+			$data['error_current_password'] = $this->error['current_password'];
+		} else {
+			$data['error_current_password'] = '';
 		}
 
 		$data['breadcrumbs'] = array();
@@ -1008,6 +1016,41 @@ class ControllerSettingSetting extends Controller {
 		if ((utf8_strlen($this->request->post['config_encryption']) < 32) || (utf8_strlen($this->request->post['config_encryption']) > 1024)) {
 			$this->error['encryption'] = $this->language->get('error_encryption');
 		}
+
+		// The session alone is not enough to change where the reset links are sent or how the login is protected
+		if (!$this->error) {
+			$keys = array(
+				'config_login_attempts',
+				'config_mail_engine',
+				'config_mail_parameter',
+				'config_mail_smtp_hostname',
+				'config_mail_smtp_username',
+				'config_mail_smtp_port'
+			);
+
+			// An empty SMTP password cannot be used to log in to another mail account
+			if (!empty($this->request->post['config_mail_smtp_password'])) {
+				$keys[] = 'config_mail_smtp_password';
+			}
+
+			foreach ($keys as $key) {
+				// An empty setting can be stored as 0, as an empty value or not at all
+				if ((string)(($this->request->post[$key] ?? '') ?: '') !== (string)($this->config->get($key) ?: '')) {
+					$this->load->model('user/user');
+
+					$error = $this->model_user_user->confirmPassword($this->user->getId(), $this->request->post['current_password'] ?? '');
+
+					if ($error) {
+						$this->error['current_password'] = $this->language->get($error);
+					}
+
+					break;
+				}
+			}
+		}
+
+		// The model that saves the settings and its events do not need it
+		unset($this->request->post['current_password']);
 
 		if ($this->error && !isset($this->error['warning'])) {
 			$this->error['warning'] = $this->language->get('error_warning');

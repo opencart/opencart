@@ -106,6 +106,36 @@ class ModelUserUser extends Model {
 		return $query->row['total'];
 	}
 
+	/**
+	 * Checks the password of a logged in user again, before a change that can give access to the admin. A wrong
+	 * password counts as a login attempt. Returns the language key of the error, or an empty string if it is right.
+	 */
+	public function confirmPassword($user_id, $password) {
+		$user_info = $this->getUser($user_id);
+
+		if (!$user_info || !$password) {
+			return 'error_current_password';
+		}
+
+		// The same limit as in common/login
+		$login_info = $this->getLoginAttempts($user_info['username']);
+
+		if ($login_info && ($login_info['total'] >= $this->config->get('config_login_attempts')) && strtotime('-1 hour') < strtotime($login_info['date_modified'])) {
+			return 'error_attempts';
+		}
+
+		// Count before the password is checked, which takes longer, so that parallel requests are counted too
+		$this->addLoginAttempt($user_info['username']);
+
+		if (!(new Cart\Password($this->db))->verify($password, $user_info)) {
+			return 'error_current_password';
+		}
+
+		$this->deleteLoginAttempts($user_info['username']);
+
+		return '';
+	}
+
 	public function addLoginAttempt($username) {
 		$query = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer_login WHERE email = '" . $this->db->escape(utf8_strtolower((string)$username)) . "'");
 

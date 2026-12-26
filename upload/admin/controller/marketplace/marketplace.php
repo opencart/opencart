@@ -548,6 +548,7 @@ class ControllerMarketplaceMarketplace extends Controller {
 		$response_info = json_decode($response, true);
 
 		if ($response_info) {
+			$this->load->language('user/current_password');
 			$this->load->language('marketplace/marketplace');
 
 			$this->document->setTitle($this->language->get('heading_title'));
@@ -743,6 +744,7 @@ class ControllerMarketplaceMarketplace extends Controller {
 	}
 
 	public function download() {
+		$this->load->language('user/current_password');
 		$this->load->language('marketplace/marketplace');
 
 		$json = array();
@@ -820,6 +822,17 @@ class ControllerMarketplaceMarketplace extends Controller {
 				$json['error'] = $this->language->get('error_install');
 
 				break;
+			}
+		}
+
+		// The session alone is not enough to put code in the store
+		if (!$json) {
+			$this->load->model('user/user');
+
+			$error = $this->model_user_user->confirmPassword($this->user->getId(), $this->request->post['current_password'] ?? '');
+
+			if ($error) {
+				$json['error'] = $this->language->get($error);
 			}
 		}
 

@@ -54,6 +54,10 @@
                 </fieldset>
                 <fieldset>
                   <legend>{{ text_available }}</legend>
+                  <div class="form-group required">
+                    <label class="control-label" for="input-current-password"><span data-toggle="tooltip" title="{{ help_current_password }}">{{ entry_current_password }}</span></label>
+                    <input type="password" name="current_password" value="" placeholder="{{ entry_current_password }}" id="input-current-password" class="form-control" autocomplete="current-password" />
+                  </div>
                   <table class="table table-bordered">
                     <thead>
                     <th>{{ text_name }}</th>
@@ -263,6 +267,8 @@ $('#tab-download').on('click', '.btn-primary', function(e) {
 	$.ajax({
 		url: 'index.php?route=marketplace/marketplace/download&user_token={{ user_token }}&extension_id={{ extension_id }}&extension_download_id=' + $(this).attr('data-install'),
 		dataType: 'json',
+		type: 'post',
+		data: $('#input-current-password'),
 		beforeSend: function() {
 			$(element).button('loading');
 		},
@@ -274,6 +280,8 @@ $('#tab-download').on('click', '.btn-primary', function(e) {
 			
 			if (json['error']) {
 				$('#tab-download').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> ' + json['error'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button</div>');
+			} else {
+				$('#input-current-password').val('');
 			}
 
 			if (json['redirect']) {

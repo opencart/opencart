@@ -49,6 +49,28 @@ class Api extends \Opencart\System\Engine\Model {
 	}
 
 	/**
+	 * Add Signature
+	 *
+	 * Remember the signature of an accepted request. Only the hash is stored, for longer than the 15 minutes in which a signature can be valid. The time is in UTC, so a change of the clock does not remove it too early.
+	 *
+	 * @param string $signature
+	 *
+	 * @return bool false if the signature was used before
+	 *
+	 * @example
+	 *
+	 * $this->load->model('user/api');
+	 *
+	 * $status = $this->model_user_api->addSignature($signature);
+	 */
+	public function addSignature(string $signature): bool {
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "api_signature` WHERE `date_added` < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 MINUTE)");
+		$this->db->query("INSERT IGNORE INTO `" . DB_PREFIX . "api_signature` SET `signature` = '" . $this->db->escape(hash('sha256', $signature)) . "', `date_added` = UTC_TIMESTAMP()");
+
+		return $this->db->countAffected() > 0;
+	}
+
+	/**
 	 * Add History
 	 *
 	 * Create a new api history record in the database.

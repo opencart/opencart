@@ -99,7 +99,10 @@ class Api extends \Opencart\System\Engine\Controller {
 				$string .= md5(http_build_query($this->request->post)) . "\n";
 				$string .= $time . "\n";
 
-				if (!hash_equals(base64_encode(hash_hmac('sha1', $string, $api_info['key'], true)), rawurldecode($this->request->get['signature']))) {
+				$signature = base64_encode(hash_hmac('sha1', $string, $api_info['key'], true));
+
+				// A signature is only accepted once, so a copy of a request can not be sent again
+				if (!hash_equals($signature, rawurldecode($this->request->get['signature'])) || !$this->model_user_api->addSignature($signature)) {
 					$status = false;
 				}
 			}

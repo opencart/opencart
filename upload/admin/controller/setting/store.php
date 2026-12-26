@@ -682,6 +682,17 @@ class ControllerSettingStore extends Controller {
 			$this->error['telephone'] = $this->language->get('error_telephone');
 		}
 
+		// This page does not have the name of the error log, but the request can have it. The same check as in setting/setting
+		if (isset($this->request->post['config_error_filename'])) {
+			if (!$this->request->post['config_error_filename']) {
+				$this->error['warning'] = $this->language->get('error_log_required');
+			} elseif (preg_match('/\.\.[\/\\\]?/', $this->request->post['config_error_filename'])) {
+				$this->error['warning'] = $this->language->get('error_log_invalid');
+			} elseif (substr($this->request->post['config_error_filename'], strrpos($this->request->post['config_error_filename'], '.')) != '.log') {
+				$this->error['warning'] = $this->language->get('error_log_extension');
+			}
+		}
+
 		if (!empty($this->request->post['config_customer_group_display']) && !in_array($this->request->post['config_customer_group_id'], $this->request->post['config_customer_group_display'])) {
 			$this->error['customer_group_display'] = $this->language->get('error_customer_group_display');
 		}

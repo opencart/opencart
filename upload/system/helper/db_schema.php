@@ -297,6 +297,34 @@ function oc_db_schema() {
 	];
 
 	$tables[] = [
+		'name'  => 'api_signature',
+		'field' => [
+			[
+				'name' => 'signature',
+				'type' => 'varchar(64)'
+			],
+			[
+				'name' => 'date_added',
+				'type' => 'datetime'
+			]
+		],
+		'primary' => [
+			'signature'
+		],
+		'index' => [
+			[
+				'name' => 'date_added',
+				'key'  => [
+					'date_added'
+				]
+			]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
 		'name'  => 'attribute',
 		'field' => [
 			[

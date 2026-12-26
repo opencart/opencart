@@ -749,21 +749,55 @@ class Store extends \Opencart\System\Engine\Controller {
 			$json['error']['warning'] = $this->language->get('error_warning');
 		}
 
-		if (!$json) {
-			// Setting
-			$this->load->model('setting/setting');
+		// A value such as 00 is not empty, but it is the ID of the default store, which has its own page
+		$store_id = (int)$this->request->post['store_id'];
 
+		// Setting
+		$this->load->model('setting/setting');
+
+		// This page does not have these settings, but a store can have its own ones, for example for the reset links of its customers
+		if (!$json) {
+			$setting_info = $this->model_setting_setting->getSetting('config', $store_id);
+
+			$keys = [
+				'config_login_attempts',
+				'config_mail_engine',
+				'config_mail_parameter',
+				'config_mail_smtp_hostname',
+				'config_mail_smtp_username',
+				'config_mail_smtp_password',
+				'config_mail_smtp_port',
+				'config_user_2fa'
+			];
+
+			foreach ($keys as $key) {
+				// Without its own value a store uses the one of the default store
+				if (isset($this->request->post[$key]) && (string)($this->request->post[$key] ?: '') !== (string)(($setting_info[$key] ?? $this->config->get($key)) ?: '')) {
+					$this->load->model('user/user');
+
+					$error = $this->model_user_user->confirmPassword($this->user->getId(), html_entity_decode($this->request->post['current_password'] ?? '', ENT_QUOTES, 'UTF-8'));
+
+					if ($error) {
+						$json['error']['warning'] = $this->language->get($error);
+					}
+
+					break;
+				}
+			}
+		}
+
+		if (!$json) {
 			// Store
 			$this->load->model('setting/store');
 
-			if (!$this->request->post['store_id']) {
+			if (!$store_id) {
 				$json['store_id'] = $this->model_setting_store->addStore($this->request->post);
 
 				$this->model_setting_setting->editSetting('config', $this->request->post, $json['store_id']);
 			} else {
-				$this->model_setting_store->editStore($this->request->post['store_id'], $this->request->post);
+				$this->model_setting_store->editStore($store_id, $this->request->post);
 
-				$this->model_setting_setting->editSetting('config', $this->request->post, $this->request->post['store_id']);
+				$this->model_setting_setting->editSetting('config', $this->request->post, $store_id);
 			}
 
 			$json['success'] = $this->language->get('text_success');
@@ -800,7 +834,7 @@ class Store extends \Opencart\System\Engine\Controller {
 		$this->load->model('sale/subscription');
 
 		foreach ($selected as $store_id) {
-			if (!$store_id) {
+			if (!(int)$store_id) {
 				$json['error'] = $this->language->get('error_default');
 			}
 

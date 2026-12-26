@@ -157,6 +157,13 @@ class Upgrade8 extends \Opencart\System\Engine\Controller {
 				}
 			}
 
+			// GDPR - Only the hash of a code is stored, so hash the codes of the links that were sent before
+			$query = $this->db->query("SELECT * FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = '" . DB_DATABASE . "' AND TABLE_NAME = '" . DB_PREFIX . "gdpr' AND COLUMN_NAME = 'code'");
+
+			if ($query->num_rows) {
+				$this->db->query("UPDATE `" . DB_PREFIX . "gdpr` SET `code` = SHA2(`code`, 256) WHERE CHAR_LENGTH(`code`) BETWEEN '1' AND '40'");
+			}
+
 			// Session - Only the hash of a session ID is stored, so hash the IDs of the sessions and carts that already exist
 			foreach (['session', 'cart'] as $table) {
 				$query = $this->db->query("SELECT * FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = '" . DB_DATABASE . "' AND TABLE_NAME = '" . DB_PREFIX . $table . "' AND COLUMN_NAME = 'session_id'");

@@ -21,5 +21,6 @@ $_['entry_extension']  = 'Extensions';
 
 // Error
 $_['error_permission'] = 'Warning: You do not have permission to modify user groups!';
+$_['error_own_group']  = 'Warning: You cannot remove the permissions for users and user groups from your own user group!';
 $_['error_name']       = 'User Group Name must be between 3 and 64 characters!';
 $_['error_user']       = 'Warning: This user group cannot be deleted as it is currently assigned to %s users!';

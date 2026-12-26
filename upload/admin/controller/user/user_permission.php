@@ -352,6 +352,24 @@ class UserPermission extends \Opencart\System\Engine\Controller {
 			$json['error']['name'] = $this->language->get('error_name');
 		}
 
+		// User Group
+		$this->load->model('user/user_group');
+
+		$user_group_info = $this->model_user_user_group->getUserGroup((int)$post_info['user_group_id']);
+
+		if (!$json) {
+			$permission = (array)$post_info['permission'];
+
+			$missing = $this->user->getMissingPermission($user_group_info['permission']) ?: $this->user->getMissingPermission($permission);
+
+			if ($missing) {
+				$json['error']['warning'] = sprintf($this->language->get('error_grant'), $missing);
+			} elseif ((int)$post_info['user_group_id'] == $this->user->getGroupId() && $this->user->hasFullAccess() && !$this->user->hasFullAccess($permission)) {
+				// Nobody in this group could undo it
+				$json['error']['warning'] = $this->language->get('error_own_group');
+			}
+		}
+
 		// User
 		$this->load->model('user/user');
 
@@ -366,9 +384,6 @@ class UserPermission extends \Opencart\System\Engine\Controller {
 
 		if (!$json) {
 			unset($post_info['current_password']);
-
-			// User Group
-			$this->load->model('user/user_group');
 
 			if (!$post_info['user_group_id']) {
 				$json['user_group_id'] = $this->model_user_user_group->addUserGroup($post_info);
@@ -406,6 +421,21 @@ class UserPermission extends \Opencart\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
+		// User Group
+		$this->load->model('user/user_group');
+
+		if (!$json) {
+			foreach ($selected as $user_group_id) {
+				$user_group_info = $this->model_user_user_group->getUserGroup((int)$user_group_id);
+
+				$missing = $this->user->getMissingPermission($user_group_info['permission']);
+
+				if ($missing) {
+					$json['error'] = sprintf($this->language->get('error_grant'), $missing);
+				}
+			}
+		}
+
 		$this->load->model('user/user');
 
 		foreach ($selected as $user_group_id) {
@@ -417,9 +447,6 @@ class UserPermission extends \Opencart\System\Engine\Controller {
 		}
 
 		if (!$json) {
-			// User Group
-			$this->load->model('user/user_group');
-
 			foreach ($selected as $user_group_id) {
 				$this->model_user_user_group->deleteUserGroup($user_group_id);
 			}

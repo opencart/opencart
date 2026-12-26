@@ -27,6 +27,7 @@ $_['entry_ip']             = 'IP';
 
 // Erreur
 $_['error_permission']     = 'Attention: Vous n\'avez pas la permission de modifier les APIs!';
+$_['error_grant_api']      = 'Attention: Une clé API peut modifier les commandes et les abonnements, mais vous n\'avez pas la permission d\'accéder aux deux et de les modifier!';
 $_['error_username']       = 'Le nom d\'utilisateur API doit contenir entre 3 et 20 caractères!';
 $_['error_key']            = 'La clé API doit contenir entre 64 et 256 caractères!';
 $_['error_ip']             = 'Vous devez ajouter au moins une IP à la liste autorisée!';

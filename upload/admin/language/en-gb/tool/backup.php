@@ -21,6 +21,9 @@ $_['column_action']      = 'Action';
 $_['entry_progress']     = 'Progress';
 $_['entry_export']       = 'Export';
 
+// Help
+$_['help_current_password'] = 'The password of the account you are logged in with. It is needed to restore a backup.';
+
 // Error
 $_['error_permission']   = 'Warning: You do not have permission to modify Backup &amp; Restore!';
 $_['error_table']        = 'Table %s is not in the allowed list!';

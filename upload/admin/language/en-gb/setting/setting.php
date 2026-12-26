@@ -188,6 +188,7 @@ $_['help_maintenance']               = 'Prevents customers from browsing your st
 $_['help_password']                  = 'Allow forgotten password to be used for the admin.';
 $_['help_encryption']                = 'Please provide a secret key that will be used to encrypt private information when processing orders.';
 $_['help_compression']               = 'GZIP for more efficient transfer to requesting clients. Compression level must be between 0 - 9.';
+$_['help_current_password']          = 'The password of the account you are logged in with. It is only needed to change the mail settings or the login attempts.';
 
 // Error
 $_['error_warning']                  = 'Warning: Please check the form carefully for errors!';

@@ -37,6 +37,11 @@ class ControllerSettingStore extends Controller {
 	}
 
 	public function edit() {
+		// The default store has its own page
+		if (!(int)($this->request->get['store_id'] ?? 0)) {
+			$this->response->redirect($this->url->link('setting/setting', 'user_token=' . $this->session->data['user_token'], true));
+		}
+
 		$this->load->language('setting/store');
 
 		$this->document->setTitle($this->language->get('heading_title'));
@@ -686,6 +691,43 @@ class ControllerSettingStore extends Controller {
 			$this->error['customer_group_display'] = $this->language->get('error_customer_group_display');
 		}
 
+		// This page does not have these settings, but a store can have its own ones, for example for the reset links of its customers
+		if (!$this->error) {
+			$this->load->model('setting/setting');
+
+			$setting_info = $this->model_setting_setting->getSetting('config', $this->request->get['store_id'] ?? 0);
+
+			$keys = array(
+				'config_login_attempts',
+				'config_mail_engine',
+				'config_mail_parameter',
+				'config_mail_smtp_hostname',
+				'config_mail_smtp_username',
+				'config_mail_smtp_password',
+				'config_mail_smtp_port'
+			);
+
+			foreach ($keys as $key) {
+				// Without its own value a store uses the one of the default store
+				if (isset($this->request->post[$key]) && (string)($this->request->post[$key] ?: '') !== (string)(($setting_info[$key] ?? $this->config->get($key)) ?: '')) {
+					$this->load->language('user/current_password');
+
+					$this->load->model('user/user');
+
+					$error = $this->model_user_user->confirmPassword($this->user->getId(), $this->request->post['current_password'] ?? '');
+
+					if ($error) {
+						$this->error['warning'] = $this->language->get($error);
+					}
+
+					break;
+				}
+			}
+		}
+
+		// The models that save the store and their events do not need it
+		unset($this->request->post['current_password']);
+
 		if ($this->error && !isset($this->error['warning'])) {
 			$this->error['warning'] = $this->language->get('error_warning');
 		}
@@ -701,7 +743,7 @@ class ControllerSettingStore extends Controller {
 		$this->load->model('sale/order');
 
 		foreach ($this->request->post['selected'] as $store_id) {
-			if (!$store_id) {
+			if (!(int)$store_id) {
 				$this->error['warning'] = $this->language->get('error_default');
 			}
 

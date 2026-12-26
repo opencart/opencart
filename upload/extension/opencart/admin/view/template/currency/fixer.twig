@@ -22,7 +22,8 @@
           <div class="row mb-3 required">
             <label for="entry-api" class="col-sm-2 col-form-label">{{ entry_api }}</label>
             <div class="col-sm-10">
-              <input type="text" name="currency_fixer_api" value="{{ currency_fixer_api }}" placeholder="{{ entry_api }}" id="input-api" class="form-control"/>
+              <input type="password" name="currency_fixer_api" value="" placeholder="{{ entry_api }}" id="input-api" class="form-control" autocomplete="new-password"/>
+              <div class="form-text">{{ help_api }}</div>
               <div id="error-api" class="invalid-feedback"></div>
             </div>
           </div>

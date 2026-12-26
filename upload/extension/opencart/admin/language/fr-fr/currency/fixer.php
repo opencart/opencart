@@ -12,6 +12,9 @@ $_['text_signup']      = 'Fixer.io est un service de conversion de taux de chang
 $_['entry_api']        = 'Utilisateur API';
 $_['entry_status']     = 'Statut';
 
+// Aide
+$_['help_api']         = 'La clé enregistrée n\'est pas affichée. Laissez ce champ vide pour la conserver.';
+
 // Erreur
 $_['error_permission'] = 'Attention: Vous n\'avez pas la permission de modifier les taux de change fixes!';
 $_['error_api']        = 'Attention: Vous devez entrer vos informations d\'API OpenCart!';

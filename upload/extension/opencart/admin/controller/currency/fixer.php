@@ -36,7 +36,6 @@ class Fixer extends \Opencart\System\Engine\Controller {
 		$data['save'] = $this->url->link('extension/opencart/currency/fixer.save', 'user_token=' . $this->session->data['user_token']);
 		$data['back'] = $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=currency');
 
-		$data['currency_fixer_api'] = $this->config->get('currency_fixer_api');
 		$data['currency_fixer_status'] = $this->config->get('currency_fixer_status');
 
 		$data['header'] = $this->load->controller('common/header');
@@ -60,6 +59,11 @@ class Fixer extends \Opencart\System\Engine\Controller {
 			$json['error']['warning'] = $this->language->get('error_permission');
 		}
 
+		// The page does not have the saved key, an empty field keeps it
+		if (($this->request->post['currency_fixer_api'] ?? '') === '') {
+			$this->request->post['currency_fixer_api'] = $this->config->get('currency_fixer_api');
+		}
+
 		if (!$this->request->post['currency_fixer_api']) {
 			$json['error']['api'] = $this->language->get('error_api');
 		}
@@ -71,6 +75,9 @@ class Fixer extends \Opencart\System\Engine\Controller {
 			$this->model_setting_setting->editSetting('currency_fixer', $this->request->post);
 
 			$json['success'] = $this->language->get('text_success');
+
+			// Empty the key field of the form
+			$json['currency_fixer_api'] = '';
 		}
 
 		$this->response->addHeader('Content-Type: application/json');

@@ -66,6 +66,8 @@ $('#extension').on('click', '#recommended .btn-primary', function(e) {
 
     $.ajax({
         url: $(element).attr('value'),
+        type: 'post',
+        data: $('#input-current-password'),
         dataType: 'json',
         beforeSend: function() {
             $(element).button('loading');
@@ -75,13 +77,21 @@ $('#extension').on('click', '#recommended .btn-primary', function(e) {
         },
         success: function(json) {
             $('.alert-dismissible').remove();
+            $('#input-current-password').removeClass('is-invalid');
 
-            if (json['error']) {
+            if (typeof json['error'] == 'string') {
                 $('#extension').before('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div></div>');
+            }
+
+            if (typeof json['error'] == 'object') {
+                $('#error-current-password').html(json['error']['current_password']);
+                $('#input-current-password').addClass('is-invalid').trigger('focus');
             }
 
             if (json['success']) {
                 $('#extension').before('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + '  <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+
+                $('#input-current-password').val('');
 
                 // Manually build the url so no need to refresh extensions and can trigger install
                 // Once the extension is downloaded we trigger the installer

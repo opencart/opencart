@@ -277,7 +277,20 @@ class Backup extends \Opencart\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_file');
 		}
 
+		// The session alone is not enough to write to the database. A step that goes on with the same file where the last one stopped is not checked again, so the limit on login attempts does not leave a restore half done.
+		if (!$json && ($this->session->data['restore'] ?? '') !== $filename . '|' . filemtime($file) . '|' . $position) {
+			$this->load->model('user/user');
+
+			$error = $this->model_user_user->confirmPassword($this->user->getId(), html_entity_decode((string)($this->request->post['current_password'] ?? ''), ENT_QUOTES, 'UTF-8'));
+
+			if ($error) {
+				$json['error'] = $this->language->get($error);
+			}
+		}
+
 		if (!$json) {
+			unset($this->session->data['restore']);
+
 			$this->load->model('tool/backup');
 
 			$allowed = array_diff($this->model_tool_backup->getTables(), $this->getIgnoredTables());
@@ -322,6 +335,8 @@ class Backup extends \Opencart\System\Engine\Controller {
 			}
 
 			if ($position && !feof($handle)) {
+				$this->session->data['restore'] = $filename . '|' . filemtime($file) . '|' . $position;
+
 				$json['text'] = sprintf($this->language->get('text_restore'), $position, $size);
 
 				$json['next'] = $this->url->link('tool/backup.restore', 'user_token=' . $this->session->data['user_token'] . '&filename=' . urlencode($filename) . '&position=' . $position, true);

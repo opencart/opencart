@@ -74,6 +74,18 @@
               </div>
               <button type="button" onclick="$(this).parent().find(':checkbox').prop('checked', true);" class="btn btn-link">{{ text_select_all }}</button> / <button type="button" onclick="$(this).parent().find(':checkbox').prop('checked', false);" class="btn btn-link">{{ text_unselect_all }}</button></div>
           </div>
+          <fieldset>
+            <legend>{{ text_current_password }}</legend>
+            <div class="form-group required">
+              <label class="col-sm-2 control-label" for="input-current-password"><span data-toggle="tooltip" title="{{ help_current_password }}">{{ entry_current_password }}</span></label>
+              <div class="col-sm-10">
+                <input type="password" name="current_password" value="" placeholder="{{ entry_current_password }}" id="input-current-password" class="form-control" autocomplete="current-password" />
+                {% if error_current_password %}
+                <div class="text-danger">{{ error_current_password }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </fieldset>
         </form>
       </div>
     </div>

@@ -56,6 +56,14 @@
         <fieldset>
           <legend>{{ text_history }}</legend>
           <div class="alert alert-info"><i class="fa-solid fa-circle-exclamation"></i> {{ text_import }}</div>
+          <div class="row mb-3 required">
+            <label for="input-current-password" class="col-sm-2 col-form-label">{{ entry_current_password }}</label>
+            <div class="col-sm-10">
+              <input type="password" name="current_password" value="" placeholder="{{ entry_current_password }}" id="input-current-password" class="form-control" autocomplete="current-password"/>
+              <div class="form-text">{{ help_current_password }}</div>
+              <div id="error-current-password" class="invalid-feedback"></div>
+            </div>
+          </div>
           <div id="history">{{ history }}</div>
         </fieldset>
       </div>
@@ -134,6 +142,15 @@ $('#button-backup').on('click', function() {
 $('#history').on('click', '.btn-warning', function() {
     var element = this;
 
+    $('#input-current-password').removeClass('is-invalid');
+
+    if (!$('#input-current-password').val()) {
+        $('#error-current-password').html('{{ error_current_password|escape('js') }}');
+        $('#input-current-password').addClass('is-invalid').trigger('focus');
+
+        return;
+    }
+
     $(element).button('loading');
 
     $('#button-upload, #button-backup, #history .btn').not(element).prop('disabled', true);
@@ -143,10 +160,13 @@ $('#history').on('click', '.btn-warning', function() {
 
     var next = 'index.php?route=tool/backup.restore&user_token={{ user_token|escape('js') }}&filename=' + encodeURIComponent($(this).val());
 
+    var data = {'current_password': $('#input-current-password').val()};
+
     var restore = function() {
         return $.ajax({
             url: next,
             type: 'post',
+            data: data,
             dataType: 'json',
             success: function(json) {
                 console.log(json);
@@ -175,6 +195,8 @@ $('#history').on('click', '.btn-warning', function() {
                 if (json['success']) {
                     $('#progress-bar').css('width', '100%').addClass('bg-success');
                     $('#progress-text').html('<div class="text-success">' + json['success'] + '</div>');
+
+                    $('#input-current-password').val('');
 
                     $('#history').load('index.php?route=tool/backup.history&user_token={{ user_token|escape('js') }}');
 

@@ -9,6 +9,7 @@ $_['text_progress']          = 'Install Progress';
 $_['text_installed']         = 'Installed Extensions';
 $_['text_info']              = 'Extension Information';
 $_['text_install']           = 'Installing files %s to %s of %s';
+$_['text_current_password']  = 'Extension Upload';
 
 // Column
 $_['column_image']           = 'Image';
@@ -22,6 +23,9 @@ $_['entry_progress']         = 'Progress';
 $_['entry_name']             = 'Extension Name';
 $_['entry_description']      = 'Description';
 $_['entry_code']             = 'Code';
+
+// Help
+$_['help_current_password']  = 'The password of the account you are logged in with. It is needed to upload an extension.';
 
 // Error
 $_['error_permission']       = 'Warning: You do not have permission to modify extensions!';

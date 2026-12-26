@@ -486,6 +486,7 @@ class Backup extends \Opencart\System\Engine\Controller {
 			DB_PREFIX . 'user_token',
 			DB_PREFIX . 'api',
 			DB_PREFIX . 'api_ip',
+			DB_PREFIX . 'api_signature',
 			DB_PREFIX . 'session'
 		];
 	}

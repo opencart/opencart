@@ -1057,7 +1057,7 @@ class ControllerSettingSetting extends Controller {
 
 			foreach ($keys as $key) {
 				// An empty setting can be stored as 0, as an empty value or not at all
-				if ((string)(($this->request->post[$key] ?? '') ?: '') !== (string)($this->config->get($key) ?: '')) {
+				if (($key == 'config_mail_smtp_password') || (string)(($this->request->post[$key] ?? '') ?: '') !== (string)($this->config->get($key) ?: '')) {
 					$this->load->model('user/user');
 
 					$error = $this->model_user_user->confirmPassword($this->user->getId(), $this->request->post['current_password'] ?? '');

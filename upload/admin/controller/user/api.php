@@ -235,7 +235,8 @@ class Api extends \Opencart\System\Engine\Controller {
 			$data['username'] = '';
 		}
 
-		if (!empty($api_info)) {
+		// Whoever knows the key can change orders and subscriptions with it
+		if (!empty($api_info) && $this->canGrant()) {
 			$data['key'] = $api_info['key'];
 		} else {
 			$data['key'] = '';
@@ -277,6 +278,8 @@ class Api extends \Opencart\System\Engine\Controller {
 
 		if (!$this->user->hasPermission('modify', 'user/api')) {
 			$json['error']['warning'] = $this->language->get('error_permission');
+		} elseif (!$this->canGrant()) {
+			$json['error']['warning'] = $this->language->get('error_grant_api');
 		}
 
 		$required = [
@@ -351,6 +354,8 @@ class Api extends \Opencart\System\Engine\Controller {
 
 		if (!$this->user->hasPermission('modify', 'user/api')) {
 			$json['error'] = $this->language->get('error_permission');
+		} elseif (!$this->canGrant()) {
+			$json['error'] = $this->language->get('error_grant_api');
 		}
 
 		if (!$json) {
@@ -365,6 +370,19 @@ class Api extends \Opencart\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Can Grant
+	 *
+	 * Whether the user has the permissions that every API key gives.
+	 *
+	 * @return bool
+	 */
+	private function canGrant(): bool {
+		$routes = ['sale/order', 'sale/subscription'];
+
+		return !$this->user->getMissingPermission(['access' => $routes, 'modify' => $routes]);
 	}
 
 	/**

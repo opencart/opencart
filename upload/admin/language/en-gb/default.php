@@ -145,6 +145,7 @@ $_['error_upload_7']                = 'Warning: Failed to write file to disk!';
 $_['error_upload_8']                = 'Warning: File upload stopped by extension!';
 $_['error_upload_999']              = 'Warning: No error code available!';
 $_['error_upload_size']             = 'Warning: The uploaded file exceeds the %smb max file size!';
+$_['error_grant']                   = 'Warning: The account or user group has a permission that you do not have yourself: %s. Please ask an administrator!';
 $_['error_current_password']        = 'This is not the password of the account you are logged in with!';
 $_['error_attempts']                = 'Your account has exceeded allowed number of login attempts. Please try again in 1 hour.';
 

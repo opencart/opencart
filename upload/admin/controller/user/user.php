@@ -439,15 +439,24 @@ class User extends \Opencart\System\Engine\Controller {
 			$data['username'] = '';
 		}
 
-		// User Group
-		$this->load->model('user/user_group');
-
-		$data['user_groups'] = $this->model_user_user_group->getUserGroups();
-
 		if (!empty($user_info)) {
 			$data['user_group_id'] = $user_info['user_group_id'];
 		} else {
 			$data['user_group_id'] = 0;
+		}
+
+		// User Group
+		$data['user_groups'] = [];
+
+		$this->load->model('user/user_group');
+
+		$results = $this->model_user_user_group->getUserGroups();
+
+		foreach ($results as $result) {
+			// The current group stays in the list, otherwise the form would show another one
+			if ($result['user_group_id'] == $data['user_group_id'] || !$this->user->getMissingPermission((array)json_decode($result['permission'], true))) {
+				$data['user_groups'][] = $result;
+			}
 		}
 
 		if (!empty($user_info)) {
@@ -596,6 +605,21 @@ class User extends \Opencart\System\Engine\Controller {
 			}
 		}
 
+		// User Group
+		$this->load->model('user/user_group');
+
+		$user_group_info = $this->model_user_user_group->getUserGroup((int)$post_info['user_group_id']);
+
+		if (!isset($json['error']['warning'])) {
+			$missing = $this->user->getMissingPermission($user_group_info['permission']) ?: $this->getMissingPermission((int)$post_info['user_id']);
+
+			if (!isset($user_group_info['user_group_id'])) {
+				$json['error']['warning'] = $this->language->get('error_user_group');
+			} elseif ($missing) {
+				$json['error']['warning'] = sprintf($this->language->get('error_grant'), $missing);
+			}
+		}
+
 		// The session alone is not enough to give access to the admin
 		if (!$json) {
 			$error = $this->model_user_user->confirmPassword($this->user->getId(), html_entity_decode($post_info['current_password'] ?? '', ENT_QUOTES, 'UTF-8'));
@@ -655,9 +679,19 @@ class User extends \Opencart\System\Engine\Controller {
 			}
 		}
 
-		if (!$json) {
-			$this->load->model('user/user');
+		$this->load->model('user/user');
 
+		if (!$json) {
+			foreach ($selected as $user_id) {
+				$missing = $this->getMissingPermission((int)$user_id);
+
+				if ($missing) {
+					$json['error']['warning'] = sprintf($this->language->get('error_grant'), $missing);
+				}
+			}
+		}
+
+		if (!$json) {
 			foreach ($selected as $user_id) {
 				$this->model_user_user->deleteUser($user_id);
 			}
@@ -667,6 +701,29 @@ class User extends \Opencart\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Get Missing Permission
+	 *
+	 * The first permission of this account that the user does not have. Empty if there is none.
+	 *
+	 * @param int $user_id
+	 *
+	 * @return string
+	 */
+	private function getMissingPermission(int $user_id): string {
+		$user_info = $this->model_user_user->getUser($user_id);
+
+		if (!$user_info) {
+			return '';
+		}
+
+		$this->load->model('user/user_group');
+
+		$user_group_info = $this->model_user_user_group->getUserGroup((int)$user_info['user_group_id']);
+
+		return $this->user->getMissingPermission($user_group_info['permission']);
 	}
 
 	/**

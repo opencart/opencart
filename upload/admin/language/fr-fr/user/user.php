@@ -49,6 +49,7 @@ $_['tab_login']             = 'Connexion';
 $_['error_permission']      = 'Attention: Vous n\'avez pas la permission de modifier les utilisateurs!';
 $_['error_account']         = 'Attention: Vous ne pouvez pas supprimer votre propre compte!';
 $_['error_login']           = 'Attention: La connexion de l\'utilisateur n\'existe pas!';
+$_['error_user_group']      = 'Attention: Le groupe d\'utilisateurs n\'existe pas!';
 $_['error_username']        = 'Le nom d\'utilisateur doit contenir entre 3 et 20 caractères!';
 $_['error_username_exists'] = 'Attention: Le nom d\'utilisateur est déjà utilisé!';
 $_['error_firstname']       = 'Le prénom doit contenir entre 1 et 32 caractères!';

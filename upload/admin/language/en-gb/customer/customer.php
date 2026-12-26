@@ -94,6 +94,7 @@ $_['help_points']               = 'Use minus to remove points';
 $_['error_warning']             = 'Warning: Please check the form carefully for errors!';
 $_['error_permission']          = 'Warning: You do not have permission to modify customers!';
 $_['error_exists']              = 'Warning: E-Mail Address is already registered!';
+$_['error_unlock']              = 'Warning: The login attempts of an admin account cannot be cleared here. They end after 1 hour!';
 $_['error_firstname']           = 'First Name must be between 1 and 32 characters!';
 $_['error_lastname']            = 'Last Name must be between 1 and 32 characters!';
 $_['error_email']               = 'E-Mail Address does not appear to be valid!';

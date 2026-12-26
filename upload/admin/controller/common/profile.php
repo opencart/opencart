@@ -4,6 +4,7 @@ class ControllerCommonProfile extends Controller {
 
 	public function index() {
 		$this->load->language('common/profile');
+		$this->load->language('user/current_password');
 
 		$this->document->setTitle($this->language->get('heading_title'));
 
@@ -77,6 +78,12 @@ class ControllerCommonProfile extends Controller {
 			$data['error_email'] = $this->error['email'];
 		} else {
 			$data['error_email'] = '';
+		}
+
+		if (isset($this->error['current_password'])) {
+			$data['error_current_password'] = $this->error['current_password'];
+		} else {
+			$data['error_current_password'] = '';
 		}
 
 		$data['breadcrumbs'] = array();
@@ -212,6 +219,18 @@ class ControllerCommonProfile extends Controller {
 				$this->error['confirm'] = $this->language->get('error_confirm');
 			}
 		}
+
+		// The session alone is not enough to give access to the admin
+		if (!$this->error) {
+			$error = $this->model_user_user->confirmPassword($this->user->getId(), $this->request->post['current_password'] ?? '');
+
+			if ($error) {
+				$this->error['current_password'] = $this->language->get($error);
+			}
+		}
+
+		// The models that save the form and their events do not need it
+		unset($this->request->post['current_password']);
 
 		return !$this->error;
 	}

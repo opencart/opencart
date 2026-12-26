@@ -681,6 +681,35 @@ class Setting extends \Opencart\System\Engine\Controller {
 			$json['error']['error_filename'] = $this->language->get('error_log_extension');
 		}
 
+		// The session alone is not enough to change where the reset links are sent or how the login is protected
+		if (!$json) {
+			$keys = [
+				'config_login_attempts',
+				'config_mail_engine',
+				'config_mail_parameter',
+				'config_mail_smtp_hostname',
+				'config_mail_smtp_username',
+				'config_mail_smtp_password',
+				'config_mail_smtp_port',
+				'config_user_2fa'
+			];
+
+			foreach ($keys as $key) {
+				// A setting that is off or empty can be stored as 0, as an empty value or not at all
+				if ((string)(($this->request->post[$key] ?? '') ?: '') !== (string)($this->config->get($key) ?: '')) {
+					$this->load->model('user/user');
+
+					$error = $this->model_user_user->confirmPassword($this->user->getId(), html_entity_decode($this->request->post['current_password'] ?? '', ENT_QUOTES, 'UTF-8'));
+
+					if ($error) {
+						$json['error']['current_password'] = $this->language->get($error);
+					}
+
+					break;
+				}
+			}
+		}
+
 		if (isset($json['error']) && !isset($json['error']['warning'])) {
 			$json['error']['warning'] = $this->language->get('error_warning');
 		}
@@ -689,6 +718,9 @@ class Setting extends \Opencart\System\Engine\Controller {
 			$this->load->model('setting/setting');
 
 			$this->model_setting_setting->editSetting('config', $this->request->post);
+
+			// Empty the password field of the form
+			$json['current_password'] = '';
 
 			$json['success'] = $this->language->get('text_success');
 		}

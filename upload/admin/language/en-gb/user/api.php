@@ -25,6 +25,9 @@ $_['entry_key']            = 'API Key';
 $_['entry_status']         = 'Status';
 $_['entry_ip']             = 'IP';
 
+// Help
+$_['help_key']             = 'Copy the key before you save, it is not shown again. An empty field keeps the saved key.';
+
 // Error
 $_['error_permission']     = 'Warning: You do not have permission to modified APIs!';
 $_['error_username']       = 'API Username must be between 3 and 20 characters!';

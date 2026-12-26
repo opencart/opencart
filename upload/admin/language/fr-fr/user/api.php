@@ -25,6 +25,9 @@ $_['entry_key']            = 'Clé API';
 $_['entry_status']         = 'Statut';
 $_['entry_ip']             = 'IP';
 
+// Aide
+$_['help_key']             = 'Copiez la clé avant d\'enregistrer, elle ne sera plus affichée. Un champ vide conserve la clé enregistrée.';
+
 // Erreur
 $_['error_permission']     = 'Attention: Vous n\'avez pas la permission de modifier les APIs!';
 $_['error_username']       = 'Le nom d\'utilisateur API doit contenir entre 3 et 20 caractères!';

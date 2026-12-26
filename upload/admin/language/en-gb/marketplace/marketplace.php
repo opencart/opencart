@@ -56,6 +56,9 @@ $_['text_refresh']       = 'refresh';
 // Entry
 $_['entry_pin']          = 'PIN';
 
+// Help
+$_['help_current_password'] = 'The password of the account you are logged in with. It is needed to download an extension.';
+
 // Tabs
 $_['tab_description']    = 'Description';
 $_['tab_documentation']  = 'Documentation';

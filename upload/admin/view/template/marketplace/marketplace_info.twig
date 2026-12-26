@@ -47,6 +47,14 @@
               <div id="tab-download" class="tab-pane fade">
                 <fieldset>
                   <legend>{{ text_available }}</legend>
+                  <div class="row mb-3 required">
+                    <label for="input-current-password" class="col-sm-2 col-form-label">{{ entry_current_password }}</label>
+                    <div class="col-sm-10">
+                      <input type="password" name="current_password" value="" placeholder="{{ entry_current_password }}" id="input-current-password" class="form-control" autocomplete="current-password"/>
+                      <div class="form-text">{{ help_current_password }}</div>
+                      <div id="error-current-password" class="invalid-feedback"></div>
+                    </div>
+                  </div>
                   <div id="download"></div>
                 </fieldset>
               </div>
@@ -248,6 +256,8 @@ $('#tab-download').on('click', '.btn-primary', function(e) {
 
     $.ajax({
         url: $(element).val(),
+        type: 'post',
+        data: $('#input-current-password'),
         dataType: 'json',
         beforeSend: function() {
             $(element).button('loading');
@@ -257,13 +267,21 @@ $('#tab-download').on('click', '.btn-primary', function(e) {
         },
         success: function(json) {
             $('.alert-dismissible').remove();
+            $('#input-current-password').removeClass('is-invalid');
 
-            if (json['error']) {
+            if (typeof json['error'] == 'string') {
                 $('#download').before('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div></div>');
+            }
+
+            if (typeof json['error'] == 'object') {
+                $('#error-current-password').html(json['error']['current_password']);
+                $('#input-current-password').addClass('is-invalid').trigger('focus');
             }
 
             if (json['success']) {
                 $('#download').before('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json['success'] + '  <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+
+                $('#input-current-password').val('');
             }
         },
         error: function(xhr, ajaxOptions, thrownError) {

@@ -234,6 +234,7 @@ $_['help_customer_price']                 = 'Afficher les prix uniquement lorsqu
 $_['help_2fa']                            = 'L\'authentification à Deux Facteurs pour les clients.';
 $_['help_2fa_expire']                     = 'Nombre de jours jusqu\'à ce que le jeton logiciel expire.';
 $_['help_login_attempts']                 = 'Nombre maximum de tentatives de connexion autorisées avant que le compte ne soit verrouillé pendant 1 heure. Les comptes clients et affiliés peuvent être déverrouillés dans les pages administratives correspondantes. Les comptes administrateurs peuvent être déverrouillés avec le lien Mot de passe oublié de la page de connexion.';
+$_['help_current_password']               = 'Le mot de passe du compte avec lequel vous êtes connecté. Il n\'est nécessaire que pour modifier les paramètres de courriel, l\'authentification à deux facteurs des administrateurs ou les tentatives de connexion.';
 $_['help_account']                        = 'Oblige les utilisateurs à accepter les conditions générales avant de créer un compte.';
 $_['help_invoice_prefix']                 = 'Définir le préfixe de facture (par exemple: INV-2023-00). Les identifiants de facture commenceront à 1 pour chaque préfixe unique.';
 $_['help_cart_weight']                    = 'Afficher le poids du panier sur la page du panier.';

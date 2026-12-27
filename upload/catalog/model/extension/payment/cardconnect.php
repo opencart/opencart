@@ -169,7 +169,7 @@ class ModelExtensionPaymentCardConnect extends Model {
 		if ($this->config->get('cardconnect_logging')) {
 			$log = new Log('cardconnect.log');
 
-			$log->write($data);
+			$log->write(Cardmask::mask($data));
 		}
 	}
 }

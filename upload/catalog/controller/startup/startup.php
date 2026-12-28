@@ -121,12 +121,13 @@ class ControllerStartupStartup extends Controller {
 				
 		// Overwrite the default language object
 		$language = new Language($code);
-		$language->load($code);
-		
+
 		$this->registry->set('language', $language);
-		
+
 		// Set the config language_id
 		$this->config->set('config_language_id', $languages[$code]['language_id']);	
+
+		$this->load->language($code);
 
 		// Customer
 		$customer = new Cart\Customer($this->registry);

@@ -1,5 +1,6 @@
 includes:
     - tools/phpstan/safe-sql.neon
+    - tools/phpstan/modify-permission.neon
 services:
     -
         class: \Tools\PHPStan\RegistryPropertyReflectionExtension
@@ -30,3 +31,30 @@ parameters:
             paths:
                 - ./upload/install/*
                 - ./upload/system/helper/db_schema.php
+        -
+            # Nobody is logged in yet, or the framework and the events call these methods and not a user
+            identifier: opencart.modifyPermission
+            paths:
+                - ./upload/admin/controller/common/authorize.php
+                - ./upload/admin/controller/common/forgotten.php
+                - ./upload/admin/controller/common/login.php
+                - ./upload/admin/controller/event/statistics.php
+                - ./upload/admin/controller/startup/notification.php
+                - ./upload/admin/controller/startup/sass.php
+                - ./upload/admin/controller/startup/setting.php
+        -
+            # Reading a notification marks it as read
+            message: '#^The page info\(\) calls model_tool_notification->editStatus\(\) #'
+            path: ./upload/admin/controller/tool/notification.php
+        -
+            # Creates an empty log file if there is none, and opens it with the mode "r+" to read it
+            message: '#^The page index\(\) calls (file_put_contents|fopen)\(\) #'
+            path: ./upload/admin/controller/tool/log.php
+        -
+            # Only removes the temporary file of the upload itself
+            message: '#^The page upload\(\) calls unlink\(\) #'
+            path: ./upload/admin/controller/marketplace/installer.php
+        -
+            # Removes the codes that are no longer valid before it reads one
+            message: '#^The model method getTokenByCode\(\) calls db->query\(\), #'
+            path: ./upload/admin/model/user/user.php

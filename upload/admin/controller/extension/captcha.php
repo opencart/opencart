@@ -42,7 +42,7 @@ class Captcha extends \Opencart\System\Engine\Controller {
 		foreach ($extensions as $extension) {
 			if (in_array($extension['code'], $available)) {
 				$installed[] = $extension['code'];
-			} else {
+			} elseif ($this->user->hasPermission('modify', 'extension/captcha')) {
 				$this->model_setting_extension->uninstall('captcha', $extension['code']);
 			}
 		}

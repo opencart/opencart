@@ -61,19 +61,27 @@ class Forgotten extends \Opencart\System\Engine\Controller {
 		if (!$json) {
 			$post_info = $this->request->post + ['email' => ''];
 
-			$this->load->model('user/user');
-
-			$user_info = $this->model_user_user->getUserByEmail((string)$post_info['email']);
-
-			if (!$user_info) {
+			if (!oc_validate_email((string)$post_info['email'])) {
 				$json['error'] = $this->language->get('error_email');
 			}
 		}
 
 		if (!$json) {
-			$this->session->data['success'] = $this->language->get('text_success');
+			// User
+			$this->load->model('user/user');
 
-			$this->model_user_user->addToken($user_info['user_id'], 'password', oc_token(40));
+			$user_info = $this->model_user_user->getUserByEmail((string)$post_info['email']);
+
+			// The answer is the same without an account, so that nobody can find out who is a user
+			if ($user_info) {
+				try {
+					$this->model_user_user->addToken($user_info['user_id'], 'password', oc_token(40));
+				} catch (\Opencart\System\Library\Mail\TransportException $e) {
+					$this->log->write('User #' . (int)$user_info['user_id'] . ' forgotten password mail: ' . $e->getMessage());
+				}
+			}
+
+			$this->session->data['success'] = $this->language->get('text_success');
 
 			$json['redirect'] = $this->url->link('common/login', '', true);
 		}

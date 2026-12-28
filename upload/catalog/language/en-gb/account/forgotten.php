@@ -9,7 +9,7 @@ $_['text_forgotten']           = 'Forgotten Password';
 $_['text_your_email']          = 'Your E-Mail Address';
 $_['text_email']               = 'Enter the e-mail address associated with your account. Click submit to have a password reset link e-mailed to you.';
 $_['text_password']            = 'Enter the new password you wish to use.';
-$_['text_sent']                = 'An email with a confirmation link has been sent to your email address!';
+$_['text_sent']                = 'If there is an account with this email address, an email with a confirmation link has been sent to it.';
 $_['text_reset']               = 'Success: Your password has been successfully updated.';
 
 // Entry
@@ -20,7 +20,6 @@ $_['entry_confirm']            = 'Confirm';
 
 // Error
 $_['error_email']              = 'E-Mail Address does not appear to be valid!';
-$_['error_not_found']          = 'Warning: The E-Mail Address was not found in our records!';
 $_['error_password']           = 'Password must contain a %s and be between %d and 40 characters!';
 $_['error_password_uppercase'] = 'uppercase';
 $_['error_password_lowercase'] = 'lowercase';

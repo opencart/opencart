@@ -67,20 +67,27 @@ class Forgotten extends \Opencart\System\Engine\Controller {
 		if (!$json) {
 			$post_info = $this->request->post + ['email' => ''];
 
-			// Customer
-			$this->load->model('account/customer');
-
-			$customer_info = $this->model_account_customer->getCustomerByEmail($post_info['email']);
-
-			if (!$customer_info) {
-				$json['error'] = $this->language->get('error_not_found');
+			if (!oc_validate_email((string)$post_info['email'])) {
+				$json['error'] = $this->language->get('error_email');
 			}
 		}
 
 		if (!$json) {
-			$this->session->data['success'] = $this->language->get('text_sent');
+			// Customer
+			$this->load->model('account/customer');
 
-			$this->model_account_customer->addToken($customer_info['customer_id'], 'password', oc_token(40));
+			$customer_info = $this->model_account_customer->getCustomerByEmail((string)$post_info['email']);
+
+			// The answer is the same without an account, so that nobody can find out who is a customer
+			if ($customer_info) {
+				try {
+					$this->model_account_customer->addToken($customer_info['customer_id'], 'password', oc_token(40));
+				} catch (\Opencart\System\Library\Mail\TransportException $e) {
+					$this->log->write('Customer #' . (int)$customer_info['customer_id'] . ' forgotten password mail: ' . $e->getMessage());
+				}
+			}
+
+			$this->session->data['success'] = $this->language->get('text_sent');
 
 			$json['redirect'] = $this->url->link('account/login', 'language=' . $this->config->get('config_language'), true);
 		}

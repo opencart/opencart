@@ -21,6 +21,17 @@ $_['session_engine']     = 'db'; // db or file
 // Error
 $_['error_page']         = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\') . '/error.html';
 
+// Response
+// Other sites can not show the store in a frame (clickjacking). Content-Type is repeated because this list replaces the
+// one in default.php. startup/csp replaces the Content-Security-Policy, so its policy has frame-ancestors too.
+$_['response_header']    = [
+	'Content-Type: text/html; charset=utf-8',
+	"Content-Security-Policy: frame-ancestors 'self'",
+	'X-Frame-Options: SAMEORIGIN',
+	'X-Content-Type-Options: nosniff',
+	'Referrer-Policy: strict-origin-when-cross-origin'
+];
+
 // Actions
 $_['action_pre_action']  = [
 	'startup/setting',

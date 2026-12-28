@@ -39,7 +39,7 @@ class CSP {
 	 * @return string
 	 */
 	public function getPolicy(): string {
-		return "script-src 'nonce-" . $this->nonce . "' 'strict-dynamic' 'unsafe-inline' https: http:; object-src 'none'; base-uri 'self'";
+		return "script-src 'nonce-" . $this->nonce . "' 'strict-dynamic' 'unsafe-inline' https: http:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'";
 	}
 
 	/**

@@ -41,7 +41,7 @@ class Payment extends \Opencart\System\Engine\Controller {
 		foreach ($extensions as $extension) {
 			if (in_array($extension['code'], $available)) {
 				$installed[] = $extension['code'];
-			} else {
+			} elseif ($this->user->hasPermission('modify', 'extension/payment')) {
 				$this->model_setting_extension->uninstall('payment', $extension['code']);
 			}
 		}

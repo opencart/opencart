@@ -41,7 +41,7 @@ class Fraud extends \Opencart\System\Engine\Controller {
 		foreach ($extensions as $extension) {
 			if (in_array($extension['code'], $available)) {
 				$installed[] = $extension['code'];
-			} else {
+			} elseif ($this->user->hasPermission('modify', 'extension/fraud')) {
 				$this->model_setting_extension->uninstall('fraud', $extension['code']);
 			}
 		}

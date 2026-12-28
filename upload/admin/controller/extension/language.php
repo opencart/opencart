@@ -41,7 +41,7 @@ class Language extends \Opencart\System\Engine\Controller {
 		foreach ($extensions as $extension) {
 			if (in_array($extension['code'], $available)) {
 				$installed[] = $extension['code'];
-			} else {
+			} elseif ($this->user->hasPermission('modify', 'extension/language')) {
 				$this->model_setting_extension->uninstall('language', $extension['code']);
 			}
 		}

@@ -85,6 +85,10 @@ class Fixer extends \Opencart\System\Engine\Controller {
 	 * @return void
 	 */
 	public function currency(string $default = ''): void {
+		if (!$this->user->hasPermission('modify', 'localisation/currency')) {
+			return;
+		}
+
 		if ($this->config->get('currency_fixer_status')) {
 			$curl = curl_init();
 

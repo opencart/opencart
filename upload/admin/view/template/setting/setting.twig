@@ -1455,6 +1455,17 @@
                   </div>
                 </div>
                 <div class="row mb-3">
+                  <label for="input-csp-admin" class="col-sm-2 col-form-label">{{ entry_csp_admin }}</label>
+                  <div class="col-sm-10">
+                    <select name="config_csp_admin" id="input-csp-admin" class="form-select">
+                      <option value="">{{ text_disabled }}</option>
+                      <option value="report"{% if config_csp_admin == 'report' %} selected{% endif %}>{{ text_csp_report }}</option>
+                      <option value="enforce"{% if config_csp_admin == 'enforce' %} selected{% endif %}>{{ text_csp_enforce }}</option>
+                    </select>
+                    <div class="form-text">{{ help_csp_admin }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
                   <label class="col-sm-2 col-form-label">{{ entry_user_2fa }}</label>
                   <div class="col-sm-10">
                     <div class="form-check form-switch form-switch-lg">

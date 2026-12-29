@@ -36,3 +36,13 @@ $_['error_bank_account_name']   = 'Account Name required!';
 $_['error_bank_account_number'] = 'Account Number required!';
 $_['error_custom_field']        = '%s required!';
 $_['error_regex']               = '%s is not a valid input!';
+
+// Entry
+$_['entry_current_password'] = 'Current Password';
+
+// Help
+$_['help_current_password']  = 'Only needed if you are changing your payment details.';
+
+// Error
+$_['error_current_password'] = 'This is not the correct password for your account.';
+$_['error_attempts']         = 'Your account has exceeded allowed number of login attempts. Please try again in 1 hour.';

@@ -193,6 +193,42 @@ class Affiliate extends \Opencart\System\Engine\Controller {
 					$json['error']['warning'] = sprintf($this->language->get('error_agree'), $information_info['title']);
 				}
 			}
+			// Ask for the current password before the payout details are changed
+			if ($affiliate_info) {
+				$payout_fields = [
+					'payment_method',
+					'cheque',
+					'paypal',
+					'bank_name',
+					'bank_branch_number',
+					'bank_swift_code',
+					'bank_account_name',
+					'bank_account_number'
+				];
+
+				$payout_changed = false;
+
+				foreach ($payout_fields as $payout_field) {
+					if ((string)($post_info[$payout_field] ?? '') !== (string)($affiliate_info[$payout_field] ?? '')) {
+						$payout_changed = true;
+
+						break;
+					}
+				}
+
+				if ($payout_changed) {
+					$this->load->model('account/customer');
+
+					$error = $this->model_account_customer->confirmPassword($this->customer->getId(), html_entity_decode((string)($post_info['current_password'] ?? ''), ENT_QUOTES, 'UTF-8'));
+
+					if ($error) {
+						$json['error']['current_password'] = $this->language->get($error);
+					}
+				}
+			}
+
+			unset($post_info['current_password']);
+
 		}
 
 		if (!$json) {

@@ -12,12 +12,29 @@ namespace Opencart\System\Library\Template;
  * - the output of the controllers and the templates that are part of the page
  * - the strings of the language files, but the values that the controller has put into them with sprintf() are escaped
  * - the data of extensions, of modified controllers and of event handlers
+ * - the names of payment and shipping methods and the titles of totals, because extensions add icons to them
  * - line breaks, like nl2br() adds them
  * - a value that the template prints with |raw
  *
  * @package Opencart\System\Library\Template
  */
 class Escape extends \Twig\Extension\AbstractExtension implements \Twig\NodeVisitor\NodeVisitorInterface {
+	/**
+	 * Names and titles that extensions have saved with the order, they can have HTML code between two tags
+	 *
+	 * @var array<int, string>
+	 */
+	private const HTML = [
+		'order.payment_method',
+		'order.shipping_method',
+		'order.title',
+		'order_total.title',
+		'payment_method',
+		'payment_method_name',
+		'shipping_method',
+		'shipping_method_name',
+		'total.title'
+	];
 	/**
 	 * @var array<string, bool> the output of the controllers and the templates
 	 */
@@ -341,7 +358,9 @@ class Escape extends \Twig\Extension\AbstractExtension implements \Twig\NodeVisi
 			$place = $this->context->getPlace();
 			$key = $this->getKey($value);
 
-			if ($place != 'script' && !$this->isRaw($value) && (!$this->original || isset($this->values[$key]))) {
+			$raw = $this->isRaw($value) || ($place == 'html' && in_array($key, self::HTML, true));
+
+			if ($place != 'script' && !$raw && (!$this->original || isset($this->values[$key]))) {
 				$node->setNode('expr', new Escaped($value, $place ?: 'text'));
 
 				$this->values[$key] = true;

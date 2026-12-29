@@ -1,6 +1,7 @@
 includes:
     - tools/phpstan/safe-sql.neon
     - tools/phpstan/modify-permission.neon
+    - tools/phpstan/customer-ownership.neon
 services:
     -
         class: \Tools\PHPStan\RegistryPropertyReflectionExtension
@@ -58,3 +59,7 @@ parameters:
             # Removes the codes that are no longer valid before it reads one
             message: '#^The model method getTokenByCode\(\) calls db->query\(\), #'
             path: ./upload/admin/model/user/user.php
+        -
+            # The GDPR cron job erases the data of the customer of a request, nobody is logged in there
+            message: '#^The model method (getTotalRetainedRecords|eraseCustomerData|anonymiseRecords)\(\) queries #'
+            path: ./upload/catalog/model/account/gdpr.php

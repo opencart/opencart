@@ -251,12 +251,16 @@ class Escape extends \Twig\Extension\AbstractExtension implements \Twig\NodeVisi
 	/**
 	 * Style
 	 *
+	 * What could end the value is written as its CSS code, so that the address of a picture works with every file name.
+	 *
 	 * @param mixed $value
 	 *
 	 * @return string
 	 */
 	public function style($value): string {
-		return preg_replace('/[^\w\s#%.,+-]/', '', (string)$value);
+		$style = html_entity_decode((string)$value, ENT_QUOTES, 'UTF-8');
+
+		return preg_replace_callback('/[^\w #%.,+\/:\x80-\xff-]/', fn (array $match): string => '\\' . dechex(ord($match[0])) . ' ', $style);
 	}
 
 	/**

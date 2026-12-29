@@ -29,47 +29,25 @@ class MySQLi {
 		}
 
 		// MySQL SSL connection
-		$temp_ssl_key_file = '';
-
-		if ($ssl_key) {
-			$temp_ssl_key_file = tempnam(sys_get_temp_dir(), 'mysqli_key_');
-
-			$handle = fopen($temp_ssl_key_file, 'w');
-
-			fwrite($handle, $ssl_key);
-
-			fclose($handle);
-		}
-
-		$temp_ssl_cert_file = '';
-
-		if ($ssl_cert) {
-			$temp_ssl_cert_file = tempnam(sys_get_temp_dir(), 'mysqli_cert_');
-
-			$handle = fopen($temp_ssl_cert_file, 'w');
-
-			fwrite($handle, $ssl_cert);
-
-			fclose($handle);
-		}
-
-		$temp_ssl_ca_file = '';
-
-		if ($ssl_ca) {
-			$temp_ssl_ca_file = tempnam(sys_get_temp_dir(), 'mysqli_ca_');
-
-			$handle = fopen($temp_ssl_ca_file, 'w');
-
-			fwrite($handle, '-----BEGIN CERTIFICATE-----' . PHP_EOL . $ssl_ca . PHP_EOL . '-----END CERTIFICATE-----');
-
-			fclose($handle);
-		}
+		$files = [];
 
 		try {
+			if ($ssl_key) {
+				$files['key'] = $this->createFile($ssl_key);
+			}
+
+			if ($ssl_cert) {
+				$files['cert'] = $this->createFile($ssl_cert);
+			}
+
+			if ($ssl_ca) {
+				$files['ca'] = $this->createFile('-----BEGIN CERTIFICATE-----' . PHP_EOL . $ssl_ca . PHP_EOL . '-----END CERTIFICATE-----');
+			}
+
 			$this->connection = mysqli_init() ?: null;
 
-			if ($temp_ssl_key_file || $temp_ssl_cert_file || $temp_ssl_ca_file) {
-				$this->connection->ssl_set($temp_ssl_key_file, $temp_ssl_cert_file, $temp_ssl_ca_file, null, null);
+			if ($files) {
+				$this->connection->ssl_set($files['key'] ?? '', $files['cert'] ?? '', $files['ca'] ?? '', null, null);
 				$this->connection->real_connect($hostname, $username, $password, $database, $port, null, MYSQLI_CLIENT_SSL);
 			} else {
 				$this->connection->real_connect($hostname, $username, $password, $database, $port, null);
@@ -84,7 +62,28 @@ class MySQLi {
 			$this->query("SET `time_zone` = '" . $this->escape(date('P')) . "'");
 		} catch (\mysqli_sql_exception $e) {
 			throw new \Exception('Error: Could not make a database link using ' . $username . '@' . $hostname . '!<br/>Message: ' . $e->getMessage());
+		} finally {
+			array_map('unlink', $files);
 		}
+	}
+
+	/**
+	 * Create File
+	 *
+	 * The keys and certificates can only be read from files.
+	 *
+	 * @param string $content
+	 *
+	 * @return string path of the file
+	 */
+	private function createFile(string $content): string {
+		$file = tempnam(sys_get_temp_dir(), 'oc_db_');
+
+		if ($file === false || file_put_contents($file, $content) === false) {
+			throw new \Exception('Error: Could not write the SSL files for the database connection!');
+		}
+
+		return $file;
 	}
 
 	/**

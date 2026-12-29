@@ -745,6 +745,17 @@ class Store extends \Opencart\System\Engine\Controller {
 			$json['error']['image_location'] = $this->language->get('error_image_location');
 		}
 
+		// The error log filename is only on the main settings page, but a request can still carry it here: validate it the same way
+		if (isset($this->request->post['config_error_filename'])) {
+			if (!$this->request->post['config_error_filename']) {
+				$json['error']['error_filename'] = $this->language->get('error_log_required');
+			} elseif (preg_match('/\.\.[\/\\\]?/', $this->request->post['config_error_filename'])) {
+				$json['error']['error_filename'] = $this->language->get('error_log_invalid');
+			} elseif (substr($this->request->post['config_error_filename'], strrpos($this->request->post['config_error_filename'], '.')) != '.log') {
+				$json['error']['error_filename'] = $this->language->get('error_log_extension');
+			}
+		}
+
 		if (isset($json['error']) && !isset($json['error']['warning'])) {
 			$json['error']['warning'] = $this->language->get('error_warning');
 		}

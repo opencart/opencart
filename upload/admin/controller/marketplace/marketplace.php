@@ -879,6 +879,17 @@ class Marketplace extends \Opencart\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
+		// The session alone is not enough to put code in the store.
+		if (!$json) {
+			$this->load->model('user/user');
+
+			$error = $this->model_user_user->confirmPassword($this->user->getId(), html_entity_decode((string)($this->request->post['current_password'] ?? ''), ENT_QUOTES, 'UTF-8'));
+
+			if ($error) {
+				$json['error']['current_password'] = $this->language->get($error);
+			}
+		}
+
 		if (!$json) {
 			$time = time();
 

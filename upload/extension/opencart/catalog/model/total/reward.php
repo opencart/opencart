@@ -34,13 +34,13 @@ class Reward extends \Opencart\System\Engine\Model {
 					}
 				}
 
-				$points = min($points, $points_total);
+				$points = min($this->session->data['reward'], $points_total);
 
 				foreach ($this->cart->getProducts() as $product) {
 					$discount = 0;
 
 					if ($product['points']) {
-						$discount = $product['total'] * ($this->session->data['reward'] / $points_total);
+						$discount = $product['total'] * ($points / $points_total);
 
 						if ($product['tax_class_id']) {
 							$tax_rates = $this->tax->getRates($product['total'] - ($product['total'] - $discount), $product['tax_class_id']);
@@ -54,6 +54,11 @@ class Reward extends \Opencart\System\Engine\Model {
 					}
 
 					$discount_total += $discount;
+				}
+
+				// If discount greater than total
+				if ($discount_total > $total) {
+					$discount_total = $total;
 				}
 
 				$totals[] = [

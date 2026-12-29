@@ -116,6 +116,8 @@ class Cart extends \Opencart\System\Engine\Controller {
 			$quantity = 1;
 		}
 
+		$quantity = max(1, $quantity);
+
 		if (isset($this->request->post['option'])) {
 			$option = array_filter((array)$this->request->post['option']);
 		} else {

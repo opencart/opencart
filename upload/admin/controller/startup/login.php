@@ -35,6 +35,18 @@ class Login extends \Opencart\System\Engine\Controller {
 		// User
 		$this->registry->set('user', new \Opencart\System\Library\Cart\User($this->registry));
 
+		// The session cookie is only sent to the admin, so the storefront gets another one to find out who is logged in
+		$option = [
+			'expires'  => $this->config->get('config_session_expire') ? time() + (int)$this->config->get('config_session_expire') : 0,
+			'path'     => '/',
+			'secure'   => $this->request->server['HTTPS'],
+			'httponly' => true,
+			'samesite' => $this->config->get('config_session_samesite')
+		];
+
+		// An empty value deletes the cookie, also if the browser did not send it because of a link from another site
+		setcookie('admin_preview', $this->user->isLogged() ? $this->session->getPreview() : '', $option);
+
 		if (!$this->user->isLogged() && !in_array($route, $ignore)) {
 			return new \Opencart\System\Engine\Action('common/login');
 		}

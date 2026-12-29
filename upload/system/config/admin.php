@@ -15,8 +15,12 @@ $_['db_port']           = DB_PORT;
 //$_['db_ssl_ca']         = DB_SSL_CA;
 
 // Session
+// The admin does not share the session of the storefront, and its cookie is only sent to the admin directory. The path
+// is encoded, as the browser sends it.
 $_['session_autostart'] = false;
 $_['session_engine']    = 'db'; // db or file
+$_['session_name']      = 'OCADMINSESSID';
+$_['session_path']      = preg_replace_callback('/[^\x21-\x7E]/', fn ($match) => rawurlencode($match[0]), (string)parse_url(HTTP_SERVER, PHP_URL_PATH)) ?: '/';
 
 // Error
 $_['error_page']        = rtrim(dirname($_SERVER['SCRIPT_NAME'], 2), '/\\') . '/error.html';

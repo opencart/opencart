@@ -54,7 +54,8 @@ class Subscription extends \Opencart\System\Engine\Controller {
 		$results = $this->model_checkout_subscription->getSubscriptions($filter_data);
 
 		foreach ($results as $result) {
-			if (($result['trial_status'] && $result['trial_remaining']) || (!$result['duration'] && $result['remaining'])) {
+			// Renew while in trial, while there are payments left, or without end if the duration is 0
+			if (($result['trial_status'] && $result['trial_remaining']) || !$result['duration'] || $result['remaining']) {
 				$error = [];
 
 				// Create new instance of a store
@@ -199,8 +200,8 @@ class Subscription extends \Opencart\System\Engine\Controller {
 
 						$price = $product['price'];
 
-						if ($result['trial_status']) {
-							$price = $result['trial_price'];
+						if ($result['trial_status'] && $result['trial_remaining']) {
+							$price = $product['trial_price'];
 						}
 
 						$store->cart->add($product['product_id'], $product['quantity'], $option_data, $result['subscription_plan_id'], ['price' => $price]);
@@ -312,7 +313,7 @@ class Subscription extends \Opencart\System\Engine\Controller {
 					foreach ($products as $product) {
 						$order_data['products'][] = [
 							'subscription' => [],
-							'tax'          => $store->tax->getTax($price, $product['tax_class_id'])
+							'tax'          => $store->tax->getTax($product['price'], $product['tax_class_id'])
 						] + $product;
 					}
 

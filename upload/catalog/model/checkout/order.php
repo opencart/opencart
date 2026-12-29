@@ -906,19 +906,24 @@ class Order extends \Opencart\System\Engine\Model {
 				$this->load->model('checkout/subscription');
 
 				foreach ($order_subscriptions as $key => $order_subscription) {
+					// Skip products already added to the subscription of an earlier product on the same plan
+					if (!isset($order_subscriptions[$key])) {
+						continue;
+					}
+
 					$subscription_product_data = [];
 
-					foreach ($order_subscriptions as $subscription) {
+					foreach ($order_subscriptions as $subscription_key => $subscription) {
 						if ($subscription['subscription_plan_id'] == $order_subscription['subscription_plan_id']) {
 							$subscription_product_data[] = [
-								'option'      => $this->model_checkout_order->getOptions($order_id, $order_subscription['order_product_id']),
-								'trial_price' => $order_subscription['trial_price'],
-								'trial_tax'   => $order_subscription['trial_tax'],
-								'price'       => $order_subscription['price'],
-								'tax'         => $order_subscription['tax']
-							] + $order_subscription;
+								'option'      => $this->model_checkout_order->getOptions($order_id, $subscription['order_product_id']),
+								'trial_price' => $subscription['trial_price'],
+								'trial_tax'   => $subscription['trial_tax'],
+								'price'       => $subscription['price'],
+								'tax'         => $subscription['tax']
+							] + $subscription;
 
-							unset($order_subscriptions[$key]);
+							unset($order_subscriptions[$subscription_key]);
 						}
 					}
 
@@ -929,8 +934,7 @@ class Order extends \Opencart\System\Engine\Model {
 						'tax'                  => array_sum(array_column($subscription_product_data, 'tax')),
 						'subscription_product' => $subscription_product_data,
 						'language'             => $order_info['language_code'],
-						'currency_code'        => $order_info['currency_code'],
-						'currency_value'       => $order_info['currency_value']
+						'currency'             => $order_info['currency_code']
 					] + $order_info + $order_subscription;
 
 					$subscription_info = $this->model_checkout_subscription->getProductByOrderProductId($order_id, $order_subscription['order_product_id']);

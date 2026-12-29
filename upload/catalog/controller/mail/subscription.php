@@ -101,10 +101,10 @@ class Subscription extends \Opencart\System\Engine\Controller {
 
 						if ($subscription_order_product) {
 							// Order
-							$this->load->model('account/order');
+							$this->load->model('checkout/order');
 
 							// Order Products
-							$order_product = $this->model_account_order->getProduct($value['order_id'], $value['order_product_id']);
+							$order_product = $this->model_checkout_order->getProduct($value['order_id'], $value['order_product_id']);
 
 							if ($order_product && $order_product['order_product_id'] == $subscription['order_product_id']) {
 								$products = $this->cart->getProducts();

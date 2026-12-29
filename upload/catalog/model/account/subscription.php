@@ -190,7 +190,7 @@ class Subscription extends \Opencart\System\Engine\Model {
 	 * $subscription_product_total = $this->model_account_subscription->getTotalProducts($subscription_id);
 	 */
 	public function getTotalProducts(int $subscription_id): int {
-		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "subscription_product` WHERE `subscription_id` = '" . (int)$subscription_id . "'");
+		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "subscription_product` `sp` INNER JOIN `" . DB_PREFIX . "subscription` `s` ON (`sp`.`subscription_id` = `s`.`subscription_id`) WHERE `sp`.`subscription_id` = '" . (int)$subscription_id . "' AND `s`.`customer_id` = '" . (int)$this->customer->getId() . "'");
 
 		return (int)$query->row['total'];
 	}

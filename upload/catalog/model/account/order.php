@@ -165,7 +165,7 @@ class Order extends \Opencart\System\Engine\Model {
 	 * $order_product = $this->model_account_order->getProduct($order_id, $order_product_id);
 	 */
 	public function getProduct(int $order_id, int $order_product_id): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "order_product` WHERE `order_id` = '" . (int)$order_id . "' AND `order_product_id` = '" . (int)$order_product_id . "'");
+		$query = $this->db->query("SELECT `op`.* FROM `" . DB_PREFIX . "order_product` `op` INNER JOIN `" . DB_PREFIX . "order` `o` ON (`op`.`order_id` = `o`.`order_id`) WHERE `op`.`order_id` = '" . (int)$order_id . "' AND `op`.`order_product_id` = '" . (int)$order_product_id . "' AND `o`.`customer_id` = '" . (int)$this->customer->getId() . "' AND `o`.`customer_id` != '0'");
 
 		return $query->row;
 	}
@@ -186,7 +186,7 @@ class Order extends \Opencart\System\Engine\Model {
 	 * $order_products = $this->model_account_order->getProducts($order_id);
 	 */
 	public function getProducts(int $order_id): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "order_product` WHERE `order_id` = '" . (int)$order_id . "'");
+		$query = $this->db->query("SELECT `op`.* FROM `" . DB_PREFIX . "order_product` `op` INNER JOIN `" . DB_PREFIX . "order` `o` ON (`op`.`order_id` = `o`.`order_id`) WHERE `op`.`order_id` = '" . (int)$order_id . "' AND `o`.`customer_id` = '" . (int)$this->customer->getId() . "' AND `o`.`customer_id` != '0'");
 
 		return $query->rows;
 	}
@@ -208,7 +208,7 @@ class Order extends \Opencart\System\Engine\Model {
 	 * $options = $this->model_account_order->getOptions($order_id, $order_product_id);
 	 */
 	public function getOptions(int $order_id, int $order_product_id): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "order_option` WHERE `order_id` = '" . (int)$order_id . "' AND `order_product_id` = '" . (int)$order_product_id . "'");
+		$query = $this->db->query("SELECT `oo`.* FROM `" . DB_PREFIX . "order_option` `oo` INNER JOIN `" . DB_PREFIX . "order` `o` ON (`oo`.`order_id` = `o`.`order_id`) WHERE `oo`.`order_id` = '" . (int)$order_id . "' AND `oo`.`order_product_id` = '" . (int)$order_product_id . "' AND `o`.`customer_id` = '" . (int)$this->customer->getId() . "' AND `o`.`customer_id` != '0'");
 
 		return $query->rows;
 	}
@@ -230,7 +230,7 @@ class Order extends \Opencart\System\Engine\Model {
 	 * $subscription_info = $this->model_account_order->getSubscription($order_id, $order_product_id);
 	 */
 	public function getSubscription(int $order_id, int $order_product_id): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "order_subscription` WHERE `order_id` = '" . (int)$order_id . "' AND `order_product_id` = '" . (int)$order_product_id . "'");
+		$query = $this->db->query("SELECT `os`.* FROM `" . DB_PREFIX . "order_subscription` `os` INNER JOIN `" . DB_PREFIX . "order` `o` ON (`os`.`order_id` = `o`.`order_id`) WHERE `os`.`order_id` = '" . (int)$order_id . "' AND `os`.`order_product_id` = '" . (int)$order_product_id . "' AND `o`.`customer_id` = '" . (int)$this->customer->getId() . "' AND `o`.`customer_id` != '0'");
 
 		return $query->row;
 	}
@@ -251,7 +251,7 @@ class Order extends \Opencart\System\Engine\Model {
 	 * $totals = $this->model_account_order->getTotals($order_id);
 	 */
 	public function getTotals(int $order_id): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "order_total` WHERE `order_id` = '" . (int)$order_id . "' ORDER BY `sort_order`");
+		$query = $this->db->query("SELECT `ot`.* FROM `" . DB_PREFIX . "order_total` `ot` INNER JOIN `" . DB_PREFIX . "order` `o` ON (`ot`.`order_id` = `o`.`order_id`) WHERE `ot`.`order_id` = '" . (int)$order_id . "' AND `o`.`customer_id` = '" . (int)$this->customer->getId() . "' AND `o`.`customer_id` != '0' ORDER BY `ot`.`sort_order`");
 
 		return $query->rows;
 	}
@@ -272,7 +272,7 @@ class Order extends \Opencart\System\Engine\Model {
 	 * $results = $this->model_account_order->getHistories($order_id);
 	 */
 	public function getHistories(int $order_id): array {
-		$query = $this->db->query("SELECT `date_added`, `os`.`name` AS `status`, `oh`.`comment`, `oh`.`notify` FROM `" . DB_PREFIX . "order_history` `oh` LEFT JOIN `" . DB_PREFIX . "order_status` `os` ON `oh`.`order_status_id` = `os`.`order_status_id` WHERE `oh`.`order_id` = '" . (int)$order_id . "' AND `os`.`language_id` = '" . (int)$this->config->get('config_language_id') . "' ORDER BY `oh`.`date_added`");
+		$query = $this->db->query("SELECT `oh`.`date_added`, `os`.`name` AS `status`, `oh`.`comment`, `oh`.`notify` FROM `" . DB_PREFIX . "order_history` `oh` LEFT JOIN `" . DB_PREFIX . "order_status` `os` ON `oh`.`order_status_id` = `os`.`order_status_id` INNER JOIN `" . DB_PREFIX . "order` `o` ON (`oh`.`order_id` = `o`.`order_id`) WHERE `oh`.`order_id` = '" . (int)$order_id . "' AND `o`.`customer_id` = '" . (int)$this->customer->getId() . "' AND `o`.`customer_id` != '0' AND `os`.`language_id` = '" . (int)$this->config->get('config_language_id') . "' ORDER BY `oh`.`date_added`");
 
 		return $query->rows;
 	}
@@ -293,7 +293,7 @@ class Order extends \Opencart\System\Engine\Model {
 	 * $history_total = $this->model_account_order->getTotalHistories($order_id);
 	 */
 	public function getTotalHistories(int $order_id): int {
-		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "order_history` WHERE `order_id` = '" . (int)$order_id . "'");
+		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "order_history` `oh` INNER JOIN `" . DB_PREFIX . "order` `o` ON (`oh`.`order_id` = `o`.`order_id`) WHERE `oh`.`order_id` = '" . (int)$order_id . "' AND `o`.`customer_id` = '" . (int)$this->customer->getId() . "' AND `o`.`customer_id` != '0'");
 
 		if ($query->num_rows) {
 			return (int)$query->row['total'];
@@ -366,7 +366,7 @@ class Order extends \Opencart\System\Engine\Model {
 	 * $order_total = $this->model_account_order->getTotalProductsByOrderId($order_id);
 	 */
 	public function getTotalProductsByOrderId(int $order_id): int {
-		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "order_product` WHERE `order_id` = '" . (int)$order_id . "'");
+		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "order_product` `op` INNER JOIN `" . DB_PREFIX . "order` `o` ON (`op`.`order_id` = `o`.`order_id`) WHERE `op`.`order_id` = '" . (int)$order_id . "' AND `o`.`customer_id` = '" . (int)$this->customer->getId() . "' AND `o`.`customer_id` != '0'");
 
 		if ($query->num_rows) {
 			return (int)$query->row['total'];

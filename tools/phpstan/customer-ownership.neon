@@ -1,0 +1,4 @@
+# Checks that the account models of the storefront only reach records of the logged in customer, see CustomerOwnershipRule.
+# PHPStan does not notice changes in this class: run it with clear-result-cache after you changed it.
+rules:
+    - \Tools\PHPStan\CustomerOwnershipRule

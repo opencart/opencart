@@ -56,6 +56,9 @@ $_['text_refresh']       = 'Actualiser';
 // Entrée
 $_['entry_pin']          = 'PIN';
 
+// Aide
+$_['help_current_password'] = 'Le mot de passe du compte avec lequel vous êtes connecté. Il est nécessaire pour télécharger une extension.';
+
 // Onglets
 $_['tab_description']    = 'Description';
 $_['tab_documentation']  = 'Documentation';

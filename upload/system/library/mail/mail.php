@@ -68,7 +68,7 @@ class Mail {
 			if (!empty($this->option['text'])) {
 				$message .= chunk_split(base64_encode($this->option['text'])) . $eol;
 			} else {
-				$message .= chunk_split(base64_encode(strip_tags($this->option['html']))) . $eol;
+				$message .= chunk_split(base64_encode(html_entity_decode(strip_tags($this->option['html']), ENT_QUOTES, 'UTF-8'))) . $eol;
 			}
 
 			$message .= '--' . $boundary . '_alt' . $eol;

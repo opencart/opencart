@@ -3322,7 +3322,7 @@ function oc_db_schema() {
 			],
 			[
 				'name' => 'code',
-				'type' => 'varchar(40)'
+				'type' => 'varchar(64)'
 			],
 			[
 				'name' => 'email',

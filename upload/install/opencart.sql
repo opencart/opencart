@@ -6462,7 +6462,7 @@ INSERT INTO `oc_zone` (`zone_id`, `country_id`, `name`, `code`, `status`) VALUES
 (2574, 168, 'Catanduanes', 'CAT', 1),
 (2575, 168, 'Cavite', 'CAV', 1),
 (2576, 168, 'Cebu', 'CEB', 1),
-(2577, 168, 'Compostela', 'CMP', 1),
+(2577, 168, 'Davao de Oro', 'COM', 1),
 (2578, 168, 'Davao del Norte', 'DNO', 1),
 (2579, 168, 'Davao del Sur', 'DSU', 1),
 (2580, 168, 'Davao Oriental', 'DOR', 1),
@@ -6479,7 +6479,7 @@ INSERT INTO `oc_zone` (`zone_id`, `country_id`, `name`, `code`, `status`) VALUES
 (2591, 168, 'Lanao del Sur', 'LSU', 1),
 (2592, 168, 'La Union', 'UNI', 1),
 (2593, 168, 'Leyte', 'LEY', 1),
-(2594, 168, 'Maguindanao', 'MAG', 1),
+(2594, 168, 'Maguindanao del Norte', 'MGN', 1),
 (2595, 168, 'Marinduque', 'MRN', 1),
 (2596, 168, 'Masbate', 'MSB', 1),
 (2597, 168, 'Mindoro Occidental', 'MIC', 1),
@@ -8089,7 +8089,11 @@ INSERT INTO `oc_zone` (`zone_id`, `country_id`, `name`, `code`, `status`) VALUES
 (4235, 100, 'Kepulauan Riau', 'KR', 1),
 (4236, 105, 'Barletta-Andria-Trani', 'BT', 1),
 (4237, 105, 'Fermo', 'FM', 1),
-(4238, 105, 'Monza Brianza', 'MB', 1);
+(4238, 105, 'Monza Brianza', 'MB', 1),
+(4478, 168, 'Metro Manila', '00', 1),
+(4479, 168, 'Dinagat Islands', 'DIN', 1),
+(4480, 168, 'Davao Occidental', 'DVO', 1),
+(4481, 168, 'Maguindanao del Sur', 'MGS', 1);
 
 -----------------------------------------------------------
 

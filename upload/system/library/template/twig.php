@@ -31,9 +31,9 @@ class Twig {
 	 */
 	protected Escape $escape;
 	/**
-	 * @var array<string, mixed>
+	 * @var array<string, mixed>|null null, if the next template prints its values without escaping them
 	 */
-	protected array $args = [];
+	protected ?array $args = null;
 
 	/**
 	 * Constructor
@@ -169,12 +169,14 @@ class Twig {
 			// The templates of themes and of other extensions print their values like before
 			$original = $this->getPath(preg_replace('/^extension\/ocmod\//', '', $filename));
 
-			if ((str_starts_with($original, $this->directory) || str_starts_with($original, DIR_EXTENSION . 'opencart/')) && is_file($original)) {
+			if ($this->args !== null && (str_starts_with($original, $this->directory) || str_starts_with($original, DIR_EXTENSION . 'opencart/')) && is_file($original)) {
 				$this->escape->setOriginal(($code || $this->root . '/' . $file != $original) ? $original : '');
 				$this->escape->setData($data, $this->args);
 
 				$twig->addExtension($this->escape);
 			}
+
+			$this->args = null;
 
 			return $twig->render($file, $data);
 		} catch (\Twig\Error\SyntaxError $e) {

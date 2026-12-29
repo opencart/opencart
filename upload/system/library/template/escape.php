@@ -11,7 +11,7 @@ namespace Opencart\System\Library\Template;
  *
  * - the output of the controllers and the templates that are part of the page
  * - the strings of the language files, but the values that the controller has put into them with sprintf() are escaped
- * - the data of extensions, of modified controllers and of event handlers
+ * - the data of extensions, of controllers that OCMOD has modified and of the event handlers of view/before
  * - the names of payment and shipping methods and the titles of totals, because extensions add icons to them
  * - line breaks, like nl2br() adds them
  * - a value that the template prints with |raw

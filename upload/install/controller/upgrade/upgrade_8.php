@@ -162,7 +162,10 @@ class Upgrade8 extends \Opencart\System\Engine\Controller {
 				$query = $this->db->query("SELECT * FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = '" . DB_DATABASE . "' AND TABLE_NAME = '" . DB_PREFIX . $table . "' AND COLUMN_NAME = 'session_id'");
 
 				if ($query->num_rows) {
-					$this->db->query("UPDATE `" . DB_PREFIX . $table . "` SET `session_id` = LEFT(SHA2(`session_id`, 256), 32) WHERE CHAR_LENGTH(`session_id`) = '26'");
+					$this->db->query("UPDATE IGNORE `" . DB_PREFIX . $table . "` SET `session_id` = LEFT(SHA2(`session_id`, 256), 32) WHERE CHAR_LENGTH(`session_id`) = '26'");
+
+					// Visitors who have opened a page since the files were copied already have a new session with this hash, so remove the old one
+					$this->db->query("DELETE FROM `" . DB_PREFIX . $table . "` WHERE CHAR_LENGTH(`session_id`) = '26'");
 				}
 			}
 

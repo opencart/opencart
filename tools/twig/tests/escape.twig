@@ -1,0 +1,29 @@
+<title>{{ tag }}</title>
+<p title="{{ tag }}" class='{{ tag }}'>{{ tag }}</p>
+<p title="{{ input }}">{{ input }}</p>
+<p title="{{ entities }}">{{ entities }}</p>
+<textarea>{{ input }}</textarea>
+<!-- {{ comment }} -->
+<p>{{ upper|upper }}{{ status ? tag : input }}</p>
+<a href="{{ url }}">{{ lines }}</a>
+<a href="{{ url }}&a={{ tag }}">{{ number }}{{ nothing }}</a>
+{% for script in scripts %}
+<a href="{{ script }}">x</a>
+{% endfor %}
+{% for link in links %}
+<a href="{{ link }}">x</a>
+{% endfor %}
+<div style="width: {{ width }}%; color: {{ style }}">x</div>
+<nav>{{ controller }}</nav>
+<nav title="{{ controller }}">{{ controller|raw }}{{ tag|raw }}</nav>
+<p>{{ text_login }}</p>
+<p>{{ text_script }}</p>
+<p>{{ text_name }}</p>
+<p>{{ text_store }}</p>
+<p>{{ text_other }}</p>
+<p title="{{ text_login }}"></p>
+{% set html %}<b>{{ tag }}</b>{% endset %}
+<p>{{ html }}</p>
+<script>
+var tag = '{{ tag|escape('js') }}';
+</script>

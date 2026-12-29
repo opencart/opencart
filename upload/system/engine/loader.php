@@ -112,6 +112,11 @@ class Loader {
 
 			// Trigger the post events
 			$this->event->trigger('controller/' . $trigger . '/after', [&$route, &$args, &$output]);
+
+			// The part of the page that a controller returns is HTML code
+			if (is_string($output) && $this->registry->has('template')) {
+				$this->template->addHtml($output);
+			}
 		} else {
 			// If action cannot be executed, we return an action error object.
 			return new \Exception('Error: Could not call controller ' . $route . '!');
@@ -180,16 +185,26 @@ class Loader {
 
 		$output = '';
 
+		// The values are escaped, but extensions, modified controllers and event handlers can have HTML code in the data
+		$class = explode('\\', debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2)[1]['class'] ?? '');
+
+		$args = (count($class) > 5 && $class[3] == 'Extension' && $class[4] != 'Opencart') ? [] : $data;
+
 		// Trigger the pre events
 		$this->event->trigger('view/' . $trigger . '/before', [&$route, &$data, &$code, &$output]);
 
 		if (!$output) {
+			$this->template->setLanguage($this->language->all());
+			$this->template->setArgs($args);
+
 			// Make sure it's only the last event that returns an output if required.
 			$output = $this->template->render($route, $data, $code);
 		}
 
 		// Trigger the post events
 		$this->event->trigger('view/' . $trigger . '/after', [&$route, &$data, &$output]);
+
+		$this->template->addHtml($output);
 
 		return $output;
 	}

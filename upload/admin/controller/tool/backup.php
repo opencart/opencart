@@ -86,7 +86,8 @@ class ControllerToolBackup extends Controller {
 				if (substr($line, 0, 14) == 'TRUNCATE TABLE' || substr($line, 0, 11) == 'INSERT INTO') {
 					$sql = '';
 					
-					$start = true;
+					// Backups from before can have the sessions. The import needs the session of the administrator until its end.
+					$start = !preg_match('/^(TRUNCATE TABLE|INSERT INTO) `' . DB_PREFIX . '(api_)?session`/', $line);
 				}
 
 				if ($i > 0 && (substr($line, 0, 24) == 'TRUNCATE TABLE `' . DB_PREFIX .  'user`' || substr($line, 0, 30) == 'TRUNCATE TABLE `' . DB_PREFIX . 'user_group`')) {

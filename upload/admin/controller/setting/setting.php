@@ -468,6 +468,7 @@ class Setting extends \Opencart\System\Engine\Controller {
 
 		// Security
 		$data['config_csp'] = $this->config->get('config_csp');
+		$data['config_csp_admin'] = $this->config->get('config_csp_admin');
 		$data['config_user_2fa'] = $this->config->get('config_user_2fa');
 		$data['config_2fa_expire'] = $this->config->get('config_2fa_expire');
 		$data['config_user_password_uppercase'] = $this->config->get('config_user_password_uppercase');

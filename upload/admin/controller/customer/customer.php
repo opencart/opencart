@@ -1156,6 +1156,13 @@ class ControllerCustomerCustomer extends Controller {
 			$this->error['warning'] = $this->language->get('error_permission');
 		}
 
+		// The login attempts of the admin accounts are in the same table, and they limit confirmPassword() too
+		$this->load->model('user/user');
+
+		if ($this->model_user_user->getUserByUsername($this->request->get['email'])) {
+			$this->error['warning'] = $this->language->get('error_unlock');
+		}
+
 		return !$this->error;
 	}
 

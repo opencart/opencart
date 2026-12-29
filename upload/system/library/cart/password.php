@@ -91,7 +91,10 @@ class Password {
 		return $query;
 	}
 
-	private function verify($password, $row) {
+	/**
+	 * Checks if this is the password of a row, which has the columns password and salt.
+	 */
+	public function verify($password, $row) {
 		if (password_get_info($row['password'])['algo']) {
 			$text = html_entity_decode($password, ENT_QUOTES, 'UTF-8');
 

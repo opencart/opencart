@@ -50,6 +50,6 @@
 {{ payment }}
 {% else %} 
 <script type="text/javascript"><!--
-location = '{{ redirect }}';
+location = '{{ redirect|escape('js') }}';
 //--></script> 
 {% endif %} 

@@ -38,19 +38,19 @@
             $('#addressBookWidget').before('<div class="alert alert-danger"><button type="button" class="close" data-dismiss="alert">&times;</button><i class="fa fa-exclamation-circle"></i>&nbsp;&nbsp;' + message + '</div>');
         }
 
-        amazon.Login.setClientId('{{ client_id }}');
+        amazon.Login.setClientId('{{ client_id|escape('js') }}');
 
         $('#continue-button').click(function() {
             $('#continue-button').button('loading');
             $('.alert').remove();
 
             if ($('input[name="addressSelected"]').val() == '0') {
-                showError('{{ error_shipping_address }}');
+                showError('{{ error_shipping_address|escape('js') }}');
             } else if ($('input[name="shipping_method"]:checked').length == 0) {
-                showError('{{ error_shipping }}');
+                showError('{{ error_shipping|escape('js') }}');
             } else {
                 $.ajax({
-                    url: '{{ shipping }}',
+                    url: '{{ shipping|escape('js') }}',
                     type: 'post',
                     data: $('input[name="shipping_method"]:checked'),
                     dataType: 'json',
@@ -69,7 +69,7 @@
         });
 
         new OffAmazonPayments.Widgets.AddressBook({
-            sellerId: '{{ merchant_id }}',
+            sellerId: '{{ merchant_id|escape('js') }}',
             onOrderReferenceCreate: function(orderReference) {
                 AmazonOrderReferenceId = orderReference.getAmazonOrderReferenceId();
             },
@@ -79,7 +79,7 @@
 
                 $('#shippingMethods').empty();
 
-                $.get('{{ shipping_methods }}&AmazonOrderReferenceId=' + AmazonOrderReferenceId, {}, function(data) {
+                $.get('{{ shipping_methods|escape('js') }}&AmazonOrderReferenceId=' + AmazonOrderReferenceId, {}, function(data) {
                     $('#shippingMethods').empty();
 
                     if (data.error) {
@@ -120,7 +120,7 @@
             },
             onError: function(error) {
                 if (error.getErrorCode() == 'BuyerSessionExpired') {
-                    document.location = '{{ session_expired }}';
+                    document.location = '{{ session_expired|escape('js') }}';
                 }
 
                 {% if sandbox %}

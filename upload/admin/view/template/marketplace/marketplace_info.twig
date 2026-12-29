@@ -160,7 +160,7 @@ $('#button-opencart').on('click', function(e) {
 	$('#modal-opencart').remove();
 	
 	$.ajax({
-		url: 'index.php?route=marketplace/api&user_token={{ user_token }}',
+		url: 'index.php?route=marketplace/api&user_token={{ user_token|escape('js') }}',
 		dataType: 'html',
 		beforeSend: function() {
 			$('#button-opencart').button('loading');
@@ -190,17 +190,17 @@ $('#button-buy').on('click', function(e) {
 	html += '    <div class="modal-content">';
 	html += '      <div class="modal-header">';
 	html += '        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>';
-	html += '        <h4 class="modal-title">{{ text_purchase }}</h4>';
+	html += '        <h4 class="modal-title">{{ text_purchase|escape('js') }}</h4>';
 	html += '      </div>';
 	html += '      <div class="modal-body">';
-	html += '        <p>{{ text_pin }}</p>';
-	html += '        <p>{{ text_secure }}</p>';
+	html += '        <p>{{ text_pin|escape('js') }}</p>';
+	html += '        <p>{{ text_secure|escape('js') }}</p>';
 	html += '        <div class="form-group">';
-	html += '          <label for="input-pin">{{ entry_pin }}</label>';
-	html += '          <input type="password" name="pin" value="" placeholder="{{ entry_pin }}" id="input-pin" class="form-control" />';
+	html += '          <label for="input-pin">{{ entry_pin|escape('js') }}</label>';
+	html += '          <input type="password" name="pin" value="" placeholder="{{ entry_pin|escape('js') }}" id="input-pin" class="form-control" />';
 	html += '        </div>';
 	html += '        <div class="form-group text-right">';
-	html += '          <button type="button" id="button-purchase" data-loading-text="{{ text_loading }}" class="btn btn-primary btn-lg">{{ button_purchase }}</button>';
+	html += '          <button type="button" id="button-purchase" data-loading-text="{{ text_loading|escape('js') }}" class="btn btn-primary btn-lg">{{ button_purchase|escape('js') }}</button>';
 	html += '        </div>';
 	html += '      </div>';
 	html += '    </div>';
@@ -218,7 +218,7 @@ $('body').on('click', '#modal-purchase #button-purchase', function(e) {
 	var element = this;
 
 	$.ajax({
-		url: 'index.php?route=marketplace/marketplace/purchase&user_token={{ user_token }}&extension_id={{ extension_id }}',
+		url: 'index.php?route=marketplace/marketplace/purchase&user_token={{ user_token|escape('js') }}&extension_id={{ extension_id|escape('js') }}',
 		type: 'post',
 		data: $('input[name=\'pin\']'),
 		dataType: 'json',
@@ -261,7 +261,7 @@ $('#tab-download').on('click', '.btn-primary', function(e) {
 	$('#progress-text').html('');
 
 	$.ajax({
-		url: 'index.php?route=marketplace/marketplace/download&user_token={{ user_token }}&extension_id={{ extension_id }}&extension_download_id=' + $(this).attr('data-install'),
+		url: 'index.php?route=marketplace/marketplace/download&user_token={{ user_token|escape('js') }}&extension_id={{ extension_id|escape('js') }}&extension_download_id=' + $(this).attr('data-install'),
 		dataType: 'json',
 		beforeSend: function() {
 			$(element).button('loading');
@@ -286,7 +286,7 @@ $('#tab-download').on('click', '.btn-primary', function(e) {
 			}
 						
 			if (json['extension_install_id']) {
-				$(element).replaceWith('<button type="button" data-install="' + $(element).attr('data-install') + '" data-uninstall="' + json['extension_install_id'] + '" data-loading="{{ text_loading }}" class="btn btn-danger"><i class="fa fa-trash-o"></i> {{ button_uninstall }}</button>');
+				$(element).replaceWith('<button type="button" data-install="' + $(element).attr('data-install') + '" data-uninstall="' + json['extension_install_id'] + '" data-loading="{{ text_loading|escape('js') }}" class="btn btn-danger"><i class="fa fa-trash-o"></i> {{ button_uninstall|escape('js') }}</button>');
 			}
 						
 			if (json['next']) {
@@ -343,7 +343,7 @@ $('#tab-download').on('click', ' .btn-danger', function(e) {
 	$('#progress-text').html('');
 
 	$.ajax({
-		url: 'index.php?route=marketplace/install/uninstall&user_token={{ user_token }}&extension_install_id=' + $(this).attr('data-uninstall'),
+		url: 'index.php?route=marketplace/install/uninstall&user_token={{ user_token|escape('js') }}&extension_install_id=' + $(this).attr('data-uninstall'),
 		dataType: 'json',
 		beforeSend: function() {
 			$(element).button('loading');
@@ -362,7 +362,7 @@ $('#tab-download').on('click', ' .btn-danger', function(e) {
 				$('#progress-bar').addClass('progress-bar-success');
 				$('#progress-text').html(json['success']);
 				
-				$(element).replaceWith('<button type="button" data-install="' + $(element).attr('data-install') + '" data-uninstall="" data-loading="{{ text_loading }}" class="btn btn-primary"><i class="fa fa-download"></i> {{ button_install }}</button>');
+				$(element).replaceWith('<button type="button" data-install="' + $(element).attr('data-install') + '" data-uninstall="" data-loading="{{ text_loading|escape('js') }}" class="btn btn-primary"><i class="fa fa-download"></i> {{ button_install|escape('js') }}</button>');
 			}
 		},
 		error: function(xhr, ajaxOptions, thrownError) {
@@ -378,12 +378,12 @@ $('#comment').delegate('.pagination a', 'click', function(e) {
 });
 
 // Comment
-$('#comment').load('index.php?route=marketplace/marketplace/comment&user_token={{ user_token }}&extension_id={{ extension_id }}');
+$('#comment').load('index.php?route=marketplace/marketplace/comment&user_token={{ user_token|escape('js') }}&extension_id={{ extension_id|escape('js') }}');
 
 // Add comment
 $('#button-comment').on('click', function() {
 	$.ajax({
-		url: 'index.php?route=marketplace/marketplace/addcomment&user_token={{ user_token }}&extension_id={{ extension_id }}',
+		url: 'index.php?route=marketplace/marketplace/addcomment&user_token={{ user_token|escape('js') }}&extension_id={{ extension_id|escape('js') }}',
 		type: 'post',
 		dataType: 'json',
 		data: 'comment=' + encodeURIComponent($('textarea[name=\'comment\']').val()),
@@ -403,7 +403,7 @@ $('#button-comment').on('click', function() {
 			if (json['success']) {
 				$('#tab-comment').prepend('<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
 
-				$('#comment').load('index.php?route=marketplace/marketplace/comment&user_token={{ user_token }}&extension_id={{ extension_id }}');
+				$('#comment').load('index.php?route=marketplace/marketplace/comment&user_token={{ user_token|escape('js') }}&extension_id={{ extension_id|escape('js') }}');
 			
 				$('textarea[name=\'comment\']').val('');
 			}

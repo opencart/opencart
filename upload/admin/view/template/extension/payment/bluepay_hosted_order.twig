@@ -73,12 +73,12 @@
 </table>
 <script type="text/javascript"><!--
   $(document).on('click', '#button-void', function(){
-		if (confirm('{{ text_confirm_void }}')) {
+		if (confirm('{{ text_confirm_void|escape('js') }}')) {
 			$.ajax({
 				type: 'POST',
 				dataType: 'json',
-				data: {'order_id': {{ order_id }}},
-				url: 'index.php?route=extension/payment/bluepay_hosted/void&user_token={{ user_token }}',
+				data: {'order_id': {{ order_id|escape('js') }}},
+				url: 'index.php?route=extension/payment/bluepay_hosted/void&user_token={{ user_token|escape('js') }}',
 				beforeSend: function() {
 					$('#button-void').hide();
 					$('#img_loading_void').show();
@@ -93,8 +93,8 @@
 						html += '<td class="text-left">' + data.data.total + '</td>';
 						html += '</tr>';
 
-						$('.void_text').text('{{ text_yes }}');
-						$('.rebate_text').text('{{ text_no }}');
+						$('.void_text').text('{{ text_yes|escape('js') }}');
+						$('.rebate_text').text('{{ text_no|escape('js') }}');
 						$('#bluepay_hosted_transactions').append(html);
 						$('#button-release').hide();
 						$('#release_amount').hide();
@@ -116,12 +116,12 @@
 		}
 	});
 	$(document).on('click', '#button-release', function(){
-		if (confirm('{{ text_confirm_release }}')) {
+		if (confirm('{{ text_confirm_release|escape('js') }}')) {
 			$.ajax({
 				type: 'POST',
 				dataType: 'json',
-				data: {'order_id': {{ order_id }}, 'amount': $('#release_amount').val()},
-				url: 'index.php?route=extension/payment/bluepay_hosted/release&user_token={{ user_token }}',
+				data: {'order_id': {{ order_id|escape('js') }}, 'amount': $('#release_amount').val()},
+				url: 'index.php?route=extension/payment/bluepay_hosted/release&user_token={{ user_token|escape('js') }}',
 				beforeSend: function() {
 					$('#button-release').hide();
 					$('#release_amount').hide();
@@ -133,7 +133,7 @@
 						html = '';
 						html += '<tr>';
 						html += '<td class="text-left">' + data.data.date_added + '</td>';
-						html += '<td class="text-left">{{ text_payment }}</td>';
+						html += '<td class="text-left">{{ text_payment|escape('js') }}</td>';
 						html += '<td class="text-left">' + data.data.amount + '</td>';
 						html += '</tr>';
 
@@ -142,8 +142,8 @@
 
 						if (data.data.release_status == 1) {
 							$('.void_text').after('<a style="margin-left: 10px;" id="button-void" class="button btn btn-primary">Void</a>');
-							$('.rebate_text').after('<input style="margin-left: 10px;" width="10" type="text" id="rebate_amount"><a style="margin-left: 5px;" id="button-rebate" class="button btn btn-primary">{{ button_rebate }}</a>');
-							$('.release_text').text('{{ text_yes }}');
+							$('.rebate_text').after('<input style="margin-left: 10px;" width="10" type="text" id="rebate_amount"><a style="margin-left: 5px;" id="button-rebate" class="button btn btn-primary">{{ button_rebate|escape('js') }}</a>');
+							$('.release_text').text('{{ text_yes|escape('js') }}');
 							$('#rebate_amount').val(0.00).show();
 						} else {
 							$('#button-release').show();
@@ -169,12 +169,12 @@
 		}
 	});
 	$(document).on('click', '#button-rebate', function(){
-		if (confirm('{{ text_confirm_rebate }}')) {
+		if (confirm('{{ text_confirm_rebate|escape('js') }}')) {
 			$.ajax({
 				type: 'POST',
 				dataType: 'json',
-				data: {'order_id': {{ order_id }}, 'amount': $('#rebate_amount').val()},
-				url: 'index.php?route=extension/payment/bluepay_hosted/rebate&user_token={{ user_token }}',
+				data: {'order_id': {{ order_id|escape('js') }}, 'amount': $('#rebate_amount').val()},
+				url: 'index.php?route=extension/payment/bluepay_hosted/rebate&user_token={{ user_token|escape('js') }}',
 				beforeSend: function() {
 					$('#button-rebate').hide();
 					$('#rebate_amount').hide();
@@ -186,7 +186,7 @@
 						html = '';
 						html += '<tr>';
 						html += '<td class="text-left">' + data.data.date_added + '</td>';
-						html += '<td class="text-left">{{ text_rebate }}</td>';
+						html += '<td class="text-left">{{ text_rebate|escape('js') }}</td>';
 						html += '<td class="text-left">' + data.data.amount + '</td>';
 						html += '</tr>';
 
@@ -194,7 +194,7 @@
 						$('#bluepay_hosted_total_released').text(data.data.total_released);
 
 						if (data.data.rebate_status == 1) {
-							$('.rebate_text').text('{{ text_yes }}');
+							$('.rebate_text').text('{{ text_yes|escape('js') }}');
 							$('#button-void').hide();
 						} else {
 							$('#button-rebate').show();

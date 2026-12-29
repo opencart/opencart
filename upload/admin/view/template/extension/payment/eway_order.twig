@@ -56,15 +56,15 @@
 
 <script type="text/javascript"><!--
 	$("#btn-refund").bind('click', function () {
-		if ($('#eway-refund-amount').val() != '' && confirm('{{ text_confirm_refund }}')) {
+		if ($('#eway-refund-amount').val() != '' && confirm('{{ text_confirm_refund|escape('js') }}')) {
 			$.ajax({
 				type:'POST',
 				dataType: 'json',
 				data: {
-					'order_id': {{ order_id }},
+					'order_id': {{ order_id|escape('js') }},
 					'refund_amount': $("#eway-refund-amount").val()
 				},
-				url: 'index.php?route=extension/payment/eway/refund&user_token={{ user_token }}',
+				url: 'index.php?route=extension/payment/eway/refund&user_token={{ user_token|escape('js') }}',
 				beforeSend: function(xhr, opts) {
 					$('#btn-refund').hide();
 					$('#img-loading-refund').show();
@@ -77,7 +77,7 @@
 						html += '<tr>';
 						html += '<td class="text-left">' + data.data.transactionid + '</td>';
 						html += '<td class="text-left">' + data.data.created + '</td>';
-						html += '<td class="text-left">{{ text_refund }}</td>';
+						html += '<td class="text-left">{{ text_refund|escape('js') }}</td>';
 						html += '<td class="text-left">' + data.data.amount + '</td>';
 						html += '</tr>';
 						$('#eway-transactions tr:last').after(html);
@@ -109,15 +109,15 @@
 </script>
 <script type="text/javascript"><!--
 	$("#btn-capture").bind('click', function () {
-		if ($('#eway-capture-amount').val() != '' && confirm('{{ text_confirm_capture }}')) {
+		if ($('#eway-capture-amount').val() != '' && confirm('{{ text_confirm_capture|escape('js') }}')) {
 			$.ajax({
 				type:'POST',
 				dataType: 'json',
 				data: {
-					'order_id': {{ order_id }},
+					'order_id': {{ order_id|escape('js') }},
 					'capture_amount': $("#eway-capture-amount").val()
 				},
-				url: 'index.php?route=extension/payment/eway/capture&user_token={{ user_token }}',
+				url: 'index.php?route=extension/payment/eway/capture&user_token={{ user_token|escape('js') }}',
 				beforeSend: function(xhr, opts) {
 					$('#btn-capture').hide();
 					$('#img-loading-capture').show();
@@ -130,7 +130,7 @@
 						html += '<tr>';
 						html += '<td class="text-left">' + data.data.transactionid + '</td>';
 						html += '<td class="text-left">' + data.data.created + '</td>';
-						html += '<td class="text-left">{{ text_payment }}</td>';
+						html += '<td class="text-left">{{ text_payment|escape('js') }}</td>';
 						html += '<td class="text-left">' + data.data.amount + '</td>';
 						html += '</tr>';
 						$('#eway-transactions tr:last').after(html);

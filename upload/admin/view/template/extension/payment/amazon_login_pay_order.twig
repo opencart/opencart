@@ -94,12 +94,12 @@
 </table>
 <script type="text/javascript"><!--
   $("#button-cancel").click(function () {
-      if (confirm('{{ text_confirm_cancel }}')) {
+      if (confirm('{{ text_confirm_cancel|escape('js') }}')) {
         $.ajax({
           type: 'POST',
           dataType: 'json',
-          data: {'order_id': '{{ order_id }}'},
-          url: 'index.php?route=extension/payment/amazon_login_pay/cancel&user_token={{ user_token }}',
+          data: {'order_id': '{{ order_id|escape('js') }}'},
+          url: 'index.php?route=extension/payment/amazon_login_pay/cancel&user_token={{ user_token|escape('js') }}',
           beforeSend: function () {
             $('#button-cancel').hide();
             $('#loading-cancel').show();
@@ -118,7 +118,7 @@
               html += '<td class="text-left">' + data.data.amount + '</td>';
               html += '</tr>';
 
-              $('.cancel_text').text('{{ text_yes }}');
+              $('.cancel_text').text('{{ text_yes|escape('js') }}');
               $('#amazon_login_pay-transactions').append(html);
               $('#button-capture').hide();
               $('#capture-amount').hide();
@@ -138,12 +138,12 @@
       }
     });
     $("#button-capture").click(function () {
-      if (confirm('{{ text_confirm_capture }}')) {
+      if (confirm('{{ text_confirm_capture|escape('js') }}')) {
         $.ajax({
           type: 'POST',
           dataType: 'json',
-          data: {'order_id': '{{ order_id }}', 'amount': $('#capture-amount').val()},
-          url: 'index.php?route=extension/payment/amazon_login_pay/capture&user_token={{ user_token }}',
+          data: {'order_id': '{{ order_id|escape('js') }}', 'amount': $('#capture-amount').val()},
+          url: 'index.php?route=extension/payment/amazon_login_pay/capture&user_token={{ user_token|escape('js') }}',
           beforeSend: function () {
             $('#button-capture').hide();
             $('#capture-amount').hide();
@@ -168,7 +168,7 @@
 
               if (data.data.capture_status == 1) {
                 $('#button-cancel').hide();
-                $('.capture-text').text('{{ text_yes }}');
+                $('.capture-text').text('{{ text_yes|escape('js') }}');
               } else {
                 $('#button-capture, #capture-amount').show();
                 $('#capture-amount').val('0.00');
@@ -193,12 +193,12 @@
       }
     });
     $("#button-refund").click(function () {
-      if (confirm('{{ text_confirm_refund }}')) {
+      if (confirm('{{ text_confirm_refund|escape('js') }}')) {
         $.ajax({
           type: 'POST',
           dataType: 'json',
-          data: {'order_id': '{{ order_id }}', 'amount': $('#refund-amount').val()},
-          url: 'index.php?route=extension/payment/amazon_login_pay/refund&user_token={{ user_token }}',
+          data: {'order_id': '{{ order_id|escape('js') }}', 'amount': $('#refund-amount').val()},
+          url: 'index.php?route=extension/payment/amazon_login_pay/refund&user_token={{ user_token|escape('js') }}',
           beforeSend: function () {
             $('#button-refund').hide();
             $('#refund-amount').hide();
@@ -224,7 +224,7 @@
             $('#amazon_login_pay-total-captured').text(data.total_captured);
 
             if (data.refund_status == 1) {
-              $('.refund_text').text('{{ text_yes }}');
+              $('.refund_text').text('{{ text_yes|escape('js') }}');
             } else {
               $('#button-refund').show();
               $('#refund-amount').val(0.00).show();

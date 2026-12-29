@@ -139,10 +139,10 @@
   <script type="text/javascript"><!--
 $('#button-send').on('click', function() {
 	$.ajax({
-		url: 'index.php?route=sale/voucher/send&user_token={{ user_token }}',
+		url: 'index.php?route=sale/voucher/send&user_token={{ user_token|escape('js') }}',
 		type: 'post',
 		dataType: 'json',
-		data: 'voucher_id={{ voucher_id }}',
+		data: 'voucher_id={{ voucher_id|escape('js') }}',
 		beforeSend: function() {
 			$('#button-send i').replaceWith('<i class="fa fa-circle-o-notch fa-spin"></i>');
 			$('#button-send').prop('disabled', true);
@@ -175,7 +175,7 @@ $('#history').delegate('.pagination a', 'click', function(e) {
 	$('#history').load(this.href);
 });			
 
-$('#history').load('index.php?route=sale/voucher/history&user_token={{ user_token }}&voucher_id={{ voucher_id }}');
+$('#history').load('index.php?route=sale/voucher/history&user_token={{ user_token|escape('js') }}&voucher_id={{ voucher_id|escape('js') }}');
 //--></script>
 {% endif %}
 </div>

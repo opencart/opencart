@@ -223,8 +223,8 @@
 
 $('.payment-paypal .switch').bootstrapSwitch({
     'onColor': 'success',
-    'onText': '{{ text_on }}',
-    'offText': '{{ text_off }}'
+    'onText': '{{ text_on|escape('js') }}',
+    'offText': '{{ text_off|escape('js') }}'
 });
 
 $('.payment-paypal').delegate('.copy-cron-url', 'click', function(event) {
@@ -234,10 +234,10 @@ $('.payment-paypal').delegate('.copy-cron-url', 'click', function(event) {
 });
 
 $('.payment-paypal').on('click', '.button-disconnect', function() {
-	if (confirm('{{ text_confirm }}')) {		
+	if (confirm('{{ text_confirm|escape('js') }}')) {		
 		$.ajax({
 			type: 'post',
-			url: '{{ disconnect_url }}',
+			url: '{{ disconnect_url|escape('js') }}',
 			data: '',
 			dataType: 'json',
 			success: function(json) {
@@ -274,7 +274,7 @@ $('.payment-paypal').on('click', '.button-save', function() {
 $('.payment-paypal').on('click', '.button-agree', function() {	
 	$.ajax({
 		type: 'post',
-		url: '{{ agree_url }}',
+		url: '{{ agree_url|escape('js') }}',
 		data: '',
 		dataType: 'json',
 		success: function(json) {

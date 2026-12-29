@@ -20,19 +20,19 @@
 
 		document.getElementsByTagName('head')[0].appendChild(script);
 
-		amazon.Login.setClientId('{{ client_id }}');
+		amazon.Login.setClientId('{{ client_id|escape('js') }}');
 	});
 
 	$(window).load(function() {
-		OffAmazonPayments.Button("{{ button_id }}", "{{ merchant_id }}", {
-			type: "{{ button_type }}",
-			color: "{{ button_colour }}",
-			size: "{{ button_size }}",
-			language: "{{ language }}",
+		OffAmazonPayments.Button("{{ button_id|escape('js') }}", "{{ merchant_id|escape('js') }}", {
+			type: "{{ button_type|escape('js') }}",
+			color: "{{ button_colour|escape('js') }}",
+			size: "{{ button_size|escape('js') }}",
+			language: "{{ language|escape('js') }}",
 			authorization: function() {
 				amazon.Login.authorize({
 					scope: 'profile postal_code payments:widget payments:shipping_address'
-				}, "{{ return_url }}");
+				}, "{{ return_url|escape('js') }}");
 			},
 			onError: function(error) {
 				{% if sandbox %}

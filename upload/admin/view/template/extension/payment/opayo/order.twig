@@ -97,12 +97,12 @@
 <script type="text/javascript">
 
 $('#button-void').click(function() {
-	if (confirm('{{ text_confirm_void }}')) {
+	if (confirm('{{ text_confirm_void|escape('js') }}')) {
 		$.ajax({
 			type: 'POST',
 			dataType: 'json',
-			data: {'order_id': {{ order_id }}},
-			url: 'index.php?route=extension/payment/opayo/void&user_token={{ user_token }}',
+			data: {'order_id': {{ order_id|escape('js') }}},
+			url: 'index.php?route=extension/payment/opayo/void&user_token={{ user_token|escape('js') }}',
 			beforeSend: function() {
 				$('#button-void').hide();
 				$('#img-loading-void').show();
@@ -117,7 +117,7 @@ $('#button-void').click(function() {
 					html += '<td class="text-left">0.00</td>';
 					html += '</tr>';
 
-					$('.void-text').text('{{ text_yes }}');
+					$('.void-text').text('{{ text_yes|escape('js') }}');
 					$('#opayo-transactions').append(html);
 					$('#button-release').hide();
 					$('#release-amount').hide();
@@ -143,12 +143,12 @@ $('#button-void').click(function() {
 });
 
 $('#button-release').click(function() {
-	if (confirm('{{ text_confirm_release }}')) {
+	if (confirm('{{ text_confirm_release|escape('js') }}')) {
 		$.ajax({
 			type: 'POST',
 			dataType: 'json',
-			data: {'order_id': {{ order_id }}, 'amount': $('#release-amount').val()},
-			url: 'index.php?route=extension/payment/opayo/release&user_token={{ user_token }}',
+			data: {'order_id': {{ order_id|escape('js') }}, 'amount': $('#release-amount').val()},
+			url: 'index.php?route=extension/payment/opayo/release&user_token={{ user_token|escape('js') }}',
 			beforeSend: function() {
 				$('#button-release').hide();
 				$('#release-amount').hide();
@@ -169,7 +169,7 @@ $('#button-release').click(function() {
 
 					if (data.data.release_status == 1) {
 						$('#button-void').hide();
-						$('.release_text').text('{{ text_yes }}');
+						$('.release_text').text('{{ text_yes|escape('js') }}');
 					} else {
 						$('#button-release').show();
 						$('#release-amount').val(0.00);
@@ -204,12 +204,12 @@ $('#button-release').click(function() {
 });
 
 $('#button-rebate').click(function() {
-	if (confirm('{{ text_confirm_rebate }}')) {
+	if (confirm('{{ text_confirm_rebate|escape('js') }}')) {
 		$.ajax({
 			type: 'POST',
 			dataType: 'json',
-			data: {'order_id': {{ order_id }}, 'amount': $('#rebate-amount').val()},
-			url: 'index.php?route=extension/payment/opayo/rebate&user_token={{ user_token }}',
+			data: {'order_id': {{ order_id|escape('js') }}, 'amount': $('#rebate-amount').val()},
+			url: 'index.php?route=extension/payment/opayo/rebate&user_token={{ user_token|escape('js') }}',
 			beforeSend: function() {
 				$('#button-rebate').hide();
 				$('#rebate-amount').hide();
@@ -229,7 +229,7 @@ $('#button-rebate').click(function() {
 					$('#opayo-total-released').text(data.data.total_released);
 
 					if (data.data.rebate_status == 1) {
-						$('.rebate-text').text('{{ text_yes }}');
+						$('.rebate-text').text('{{ text_yes|escape('js') }}');
 					} else {
 						$('#button-rebate').show();
 						$('#rebate-amount').val(0.00).show();

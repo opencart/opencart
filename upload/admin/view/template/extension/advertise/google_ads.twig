@@ -270,17 +270,17 @@
     var makeDestinationStatus = function(status) {
         switch (status) {
             case 'pending' :
-                return '<span class="label label-warning">{{ text_label_pending }}</span>';
+                return '<span class="label label-warning">{{ text_label_pending|escape('js') }}</span>';
             case 'approved' : 
-                return '<span class="label label-success">{{ text_label_approved }}</span>';
+                return '<span class="label label-success">{{ text_label_approved|escape('js') }}</span>';
             case 'disapproved' :
-                return '<span class="label label-danger">{{ text_label_disapproved }}</span>';
+                return '<span class="label label-danger">{{ text_label_disapproved|escape('js') }}</span>';
         }
     }
 
     var makeIssuesButton = function(has_issues, url) {
         if (has_issues) {
-            return '<a data-toggle="tooltip" title="{{ text_view_issues }}" class="btn btn-warning" data-url-popup-issues="' + url + '"><i class="fa fa-exclamation-triangle"></i></a>';
+            return '<a data-toggle="tooltip" title="{{ text_view_issues|escape('js') }}" class="btn btn-warning" data-url-popup-issues="' + url + '"><i class="fa fa-exclamation-triangle"></i></a>';
         }
 
         return '&ndash;';
@@ -297,7 +297,7 @@
             html = result.join('<br />');
         }
 
-        return html != '' ? html : '<span class="label label-default">{{ text_label_unassigned }}</span>';
+        return html != '' ? html : '<span class="label label-default">{{ text_label_unassigned|escape('js') }}</span>';
     }
 
     var getFilterPostData = function() {
@@ -311,7 +311,7 @@
 
     var listProducts = function() {
         $.ajax({
-            url: '{{ list_ads }}',
+            url: '{{ list_ads|escape('js') }}',
             type: 'POST',
             dataType: 'json',
             data: {
@@ -325,7 +325,7 @@
 
                 $('[data-sort="' + $(selector.list).data('sort') + '"]').addClass($(selector.list).data('order') == 'ASC' ? 'asc' : 'desc');
 
-                $(selector.list).html('<tr><td colspan="' + $(selector.head).find('th').length + '"><div class="text-center">{{ text_loading }}</div></td></tr>');
+                $(selector.list).html('<tr><td colspan="' + $(selector.head).find('th').length + '"><div class="text-center">{{ text_loading|escape('js') }}</div></td></tr>');
 
                 $(selector.button_advertise).attr('disabled', true).toggleClass('btn-info', false).toggleClass('btn-default', true);
 
@@ -341,7 +341,7 @@
             },
             error: function(jqXHR, textStatus, errorThrown) {
                 if ($(selector.ad_wrap).height() == 0) {
-                    $(selector.list).html('<tr><td colspan="' + $(selector.head).find('th').length + '"><div class="alert alert-danger">{{ error_adblock }}</div></td></tr>');
+                    $(selector.list).html('<tr><td colspan="' + $(selector.head).find('th').length + '"><div class="alert alert-danger">{{ error_adblock|escape('js') }}</div></td></tr>');
                 } else {
                     $(selector.list).html('<tr><td colspan="' + $(selector.head).find('th').length + '"><div class="alert alert-danger">' + textStatus + ': ' + errorThrown + '</div></td></tr>');
                 }
@@ -371,14 +371,14 @@
                             html += '<td class="highlightable text-left no-wrap">' + makeCampaigns(product.campaigns) + '</td>';
                             html += '<td class="highlightable text-center">' + makeDestinationStatus(product.destination_status) + '</td>';
                             html += '<td class="highlightable text-center">' + makeIssuesButton(product.has_issues, product.url_issues) + '</td>';
-                            html += '<td class="highlightable text-right"><button class="btn ' + (product.is_modified ? "btn-default" : "btn-warning") + '" data-toggle="tooltip" title="' + (product.is_modified ? "{{ button_product_edit }}" : "{{ button_product_set }}") + '" data-product-id="' + product.product_id + '" data-product-advertise-google-id="' + product.product_advertise_google_id + '"><i class="fa fa-cog"></i></button></td>';
+                            html += '<td class="highlightable text-right"><button class="btn ' + (product.is_modified ? "btn-default" : "btn-warning") + '" data-toggle="tooltip" title="' + (product.is_modified ? "{{ button_product_edit|escape('js') }}" : "{{ button_product_set|escape('js') }}") + '" data-product-id="' + product.product_id + '" data-product-advertise-google-id="' + product.product_advertise_google_id + '"><i class="fa fa-cog"></i></button></td>';
 
                             html += '</tr>';
 
                             $(selector.list).append(html);
                         });
                     } else {
-                        $(selector.list).html('<tr><td colspan="' + $(selector.head).find('th').length + '"><div class="text-center">{{ text_no_results }}</div></td></tr>');
+                        $(selector.list).html('<tr><td colspan="' + $(selector.head).find('th').length + '"><div class="text-center">{{ text_no_results|escape('js') }}</div></td></tr>');
                     }
 
                     $(selector.pagination).html(data.pagination);
@@ -427,12 +427,12 @@
         });
 
         $.ajax({
-            url: '{{ advertise }}',
+            url: '{{ advertise|escape('js') }}',
             dataType: 'json',
             type: 'POST',
             data: post_data,
             beforeSend: function() {
-                $(selector.list).html('<tr><td colspan="' + $(selector.head).find('th').length + '"><div class="text-center">{{ text_loading }}</div></td></tr>');
+                $(selector.list).html('<tr><td colspan="' + $(selector.head).find('th').length + '"><div class="text-center">{{ text_loading|escape('js') }}</div></td></tr>');
 
                 $(selector.campaign_dropdown.container).closest('.btn-group').removeClass('open');
 
@@ -470,8 +470,8 @@
 
     var updateSelected = function() {
         var selected = $(selector.checkboxes + ':checked').length;
-        var selection_text = '{{ text_selection_page }}'.replace(/{selected_page}/, selected).replace(/{total}/, total_items);
-        var deselection_text = '{{ text_selection_all }}'.replace(/{total}/, total_items);
+        var selection_text = '{{ text_selection_page|escape('js') }}'.replace(/{selected_page}/, selected).replace(/{total}/, total_items);
+        var deselection_text = '{{ text_selection_all|escape('js') }}'.replace(/{total}/, total_items);
 
         if (selected_all_pages) {
             $(selector.selection_container).html('<div class="alert alert-warning"><i class="fa fa-exclamation-triangle"></i> ' + deselection_text + '</div>');
@@ -486,8 +486,8 @@
 
     var googleFieldsPopup = function(settings) {
         var data = {
-            title: '{{ text_popup_loading_title }}',
-            body: '<p>{{ text_popup_loading_body }}<p>'
+            title: '{{ text_popup_loading_title|escape('js') }}',
+            body: '<p>{{ text_popup_loading_body|escape('js') }}<p>'
         };
 
         var modal = $(getPopupHtml(selector.popup.product.template, data));
@@ -529,8 +529,8 @@
 
         var ajaxError = function(jqXHR, textStatus, errorThrown) {
             var new_html = getPopupHtml(selector.popup.product.template, {
-                title: '{{ text_popup_error_title }}',
-                body: '{{ text_popup_error_body }}'.replace(/{error}/g, errorThrown)
+                title: '{{ text_popup_error_title|escape('js') }}',
+                body: '{{ text_popup_error_body|escape('js') }}'.replace(/{error}/g, errorThrown)
             });
 
             $(modal).find('.modal-body').html($(new_html).find('.modal-body').html());
@@ -546,7 +546,7 @@
                 e.preventDefault();
 
                 $.ajax({
-                    url: '{{ url_popup }}',
+                    url: '{{ url_popup|escape('js') }}',
                     dataType: 'json',
                     type: 'POST',
                     data: {
@@ -570,7 +570,7 @@
         });
 
         $.ajax({
-            url: '{{ url_popup }}',
+            url: '{{ url_popup|escape('js') }}',
             dataType: 'json',
             type: 'POST',
             data: {
@@ -719,8 +719,8 @@
             e.preventDefault();
 
             var data = {
-                title: '{{ text_popup_loading_title }}',
-                body: '<p>{{ text_popup_loading_body }}<p>'
+                title: '{{ text_popup_loading_title|escape('js') }}',
+                body: '<p>{{ text_popup_loading_body|escape('js') }}<p>'
             };
 
             var modal = $(getPopupHtml(selector.popup.issues.template, data));
@@ -740,8 +740,8 @@
 
             var ajaxError = function(jqXHR, textStatus, errorThrown) {
                 var new_html = getPopupHtml(selector.popup.issues.template, {
-                    title: '{{ text_popup_error_title }}',
-                    body: '{{ text_popup_error_body }}'.replace(/{error}/g, errorThrown)
+                    title: '{{ text_popup_error_title|escape('js') }}',
+                    body: '{{ text_popup_error_body|escape('js') }}'.replace(/{error}/g, errorThrown)
                 });
 
                 $(modal).find('.modal-body').html($(new_html).find('.modal-body').html());
@@ -781,7 +781,7 @@
     $(selector.filter.product_name).autocomplete({
         'source': function(request, response) {
             $.ajax({
-                url: 'index.php?route=catalog/product/autocomplete&user_token={{ user_token }}&filter_name=' +  encodeURIComponent(request),
+                url: 'index.php?route=catalog/product/autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' +  encodeURIComponent(request),
                 dataType: 'json',
                 success: function(json) {
                     response($.map(json, function(item) {
@@ -801,7 +801,7 @@
     $(selector.filter.product_model).autocomplete({
         'source': function(request, response) {
             $.ajax({
-                url: 'index.php?route=catalog/product/autocomplete&user_token={{ user_token }}&filter_model=' +  encodeURIComponent(request),
+                url: 'index.php?route=catalog/product/autocomplete&user_token={{ user_token|escape('js') }}&filter_model=' +  encodeURIComponent(request),
                 dataType: 'json',
                 success: function(json) {
                     response($.map(json, function(item) {
@@ -821,7 +821,7 @@
     $(selector.filter.category_autocomplete).autocomplete({
         'source': function(request, response) {
             $.ajax({
-                url: '{{ url_category_autocomplete }}&filter_name=' +  encodeURIComponent(request),
+                url: '{{ url_category_autocomplete|escape('js') }}&filter_name=' +  encodeURIComponent(request),
                 dataType: 'json',
                 success: function(json) {
                     response($.map(json, function(item) {

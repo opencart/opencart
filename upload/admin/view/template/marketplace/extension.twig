@@ -90,7 +90,7 @@ $('#extension').on('click', '.btn-success', function(e) {
 $('#extension').on('click', '.btn-danger, .btn-warning', function(e) {
 	e.preventDefault();
 	
-	if (confirm('{{ text_confirm }}')) {
+	if (confirm('{{ text_confirm|escape('js') }}')) {
 		var element = this;
 	
 		$.ajax({
@@ -105,7 +105,7 @@ $('#extension').on('click', '.btn-danger, .btn-warning', function(e) {
 			success: function(html) {
 				// refresh menu and extension list
 				$.ajax({
-					url: 'index.php?route=marketplace/extension/refreshMenu&user_token={{ user_token }}',
+					url: 'index.php?route=marketplace/extension/refreshMenu&user_token={{ user_token|escape('js') }}',
 					dataType: 'html',
 					success: function(html) {
 						if (html) {

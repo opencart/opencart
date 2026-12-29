@@ -69,12 +69,12 @@
 </table>
 <script type="text/javascript"><!--
   $("#button-void").click(function () {
-    if (confirm('{{ text_confirm_void }}')) {
+    if (confirm('{{ text_confirm_void|escape('js') }}')) {
       $.ajax({
         type:'POST',
         dataType: 'json',
-        data: {'order_id': {{ order_id }} },
-        url: 'index.php?route=extension/payment/globalpay_remote/void&user_token={{ user_token }}',
+        data: {'order_id': {{ order_id|escape('js') }} },
+        url: 'index.php?route=extension/payment/globalpay_remote/void&user_token={{ user_token|escape('js') }}',
         beforeSend: function() {
           $('#button-void').hide();
           $('#img_loading_void').show();
@@ -85,11 +85,11 @@
             html = '';
             html += '<tr>';
             html += '<td class="text-left">' + data.data.date_added + '</td>';
-            html += '<td class="text-left">{{ text_void }}</td>';
+            html += '<td class="text-left">{{ text_void|escape('js') }}</td>';
             html += '<td class="text-left">0.00</td>';
             html += '</tr>';
 
-            $('.void_text').text('{{ text_yes }}');
+            $('.void_text').text('{{ text_yes|escape('js') }}');
             $('#globalpay_transactions').append(html);
             $('#button_capture').hide();
             $('#capture_amount').hide();
@@ -109,12 +109,12 @@
     }
   });
   $("#button_capture").click(function () {
-    if (confirm('{{ text_confirm_capture }}')) {
+    if (confirm('{{ text_confirm_capture|escape('js') }}')) {
       $.ajax({
         type:'POST',
         dataType: 'json',
-        data: {'order_id': {{ order_id }}, 'amount' : $('#capture_amount').val() },
-        url: 'index.php?route=extension/payment/globalpay_remote/capture&user_token={{ user_token }}',
+        data: {'order_id': {{ order_id|escape('js') }}, 'amount' : $('#capture_amount').val() },
+        url: 'index.php?route=extension/payment/globalpay_remote/capture&user_token={{ user_token|escape('js') }}',
         beforeSend: function() {
           $('#button_capture').hide();
           $('#capture_amount').hide();
@@ -126,7 +126,7 @@
             html = '';
             html += '<tr>';
             html += '<td class="text-left">' + data.data.date_added + '</td>';
-            html += '<td class="text-left">{{ text_payment }}</td>';
+            html += '<td class="text-left">{{ text_payment|escape('js') }}</td>';
             html += '<td class="text-left">' + data.data.amount + '</td>';
             html += '</tr>';
 
@@ -135,7 +135,7 @@
 
             if (data.data.capture_status == 1) {
               $('#button-void').hide();
-              $('.capture_text').text('{{ text_yes }}');
+              $('.capture_text').text('{{ text_yes|escape('js') }}');
             } else {
               $('#button_capture').show();
               $('#capture_amount').val(0.00);
@@ -164,12 +164,12 @@
     }
   });
   $("#button-rebate").click(function () {
-    if (confirm('{{ text_confirm_rebate }}')) {
+    if (confirm('{{ text_confirm_rebate|escape('js') }}')) {
       $.ajax({
         type:'POST',
         dataType: 'json',
-        data: {'order_id': {{ order_id }}, 'amount' : $('#rebate_amount').val() },
-        url: 'index.php?route=extension/payment/globalpay_remote/rebate&user_token={{ user_token }}',
+        data: {'order_id': {{ order_id|escape('js') }}, 'amount' : $('#rebate_amount').val() },
+        url: 'index.php?route=extension/payment/globalpay_remote/rebate&user_token={{ user_token|escape('js') }}',
         beforeSend: function() {
           $('#button-rebate').hide();
           $('#rebate_amount').hide();
@@ -181,7 +181,7 @@
             html = '';
             html += '<tr>';
             html += '<td class="text-left">' + data.data.date_added + '</td>';
-            html += '<td class="text-left">{{ text_rebate }}</td>';
+            html += '<td class="text-left">{{ text_rebate|escape('js') }}</td>';
             html += '<td class="text-left">' + data.data.amount + '</td>';
             html += '</tr>';
 
@@ -189,7 +189,7 @@
             $('#globalpay_total_captured').text(data.data.total_captured);
 
             if (data.data.rebate_status == 1) {
-              $('.rebate_text').text('{{ text_yes }}');
+              $('.rebate_text').text('{{ text_yes|escape('js') }}');
             } else {
               $('#button-rebate').show();
               $('#rebate_amount').val(0.00).show();

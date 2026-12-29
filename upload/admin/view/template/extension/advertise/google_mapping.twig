@@ -120,7 +120,7 @@
         $(element).autocomplete({
             'source': function(request, response) {
                 $.ajax({
-                    url: '{{ url_category_autocomplete }}&filter_name=' +  encodeURIComponent(request),
+                    url: '{{ url_category_autocomplete|escape('js') }}&filter_name=' +  encodeURIComponent(request),
                     dataType: 'json',
                     success: function(json) {
                         response($.map(json, function(item) {
@@ -156,10 +156,10 @@
         e.preventDefault();
         e.stopPropagation();
 
-        $(selector.save).text('{{ text_loading }}').attr('disabled', true);
+        $(selector.save).text('{{ text_loading|escape('js') }}').attr('disabled', true);
 
         $.ajax({
-            url: '{{ url_mapping_verify }}',
+            url: '{{ url_mapping_verify|escape('js') }}',
             dataType: 'json',
             success: function(data) {
                 if (data.submit_directly) {
@@ -171,12 +171,12 @@
                     $(modal).on('hidden.bs.modal', function(e) {
                         $(this).remove();
 
-                        $(selector.save).text('{{ button_proceed }}').attr('disabled', false);
+                        $(selector.save).text('{{ button_proceed|escape('js') }}').attr('disabled', false);
                     });
 
                     $(modal).on('shown.bs.modal', function(e) {
                         $(selector.save_proceed).click(function() {
-                            $(selector.save_proceed).text('{{ text_loading }}').attr('disabled', true);
+                            $(selector.save_proceed).text('{{ text_loading|escape('js') }}').attr('disabled', true);
                             $(selector.save_modify).attr('disabled', true);
                             $(selector.modify_existing).val('0');
                             
@@ -184,7 +184,7 @@
                         });
 
                         $(selector.save_modify).click(function() {
-                            $(selector.save_modify).text('{{ text_loading }}').attr('disabled', true);
+                            $(selector.save_modify).text('{{ text_loading|escape('js') }}').attr('disabled', true);
                             $(selector.save_proceed).attr('disabled', true);
                             $(selector.modify_existing).val('1');
                             

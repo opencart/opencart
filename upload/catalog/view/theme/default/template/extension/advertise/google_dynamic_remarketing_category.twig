@@ -1,7 +1,7 @@
 <script type="text/javascript">
     gtag('event', 'page_view', {
-        'send_to': '{{ send_to }}',
+        'send_to': '{{ send_to|escape('js') }}',
         'name': "category",
-        'description': "{{ description }}"
+        'description': "{{ description|escape('js') }}"
     });
 </script>

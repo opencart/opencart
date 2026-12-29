@@ -387,7 +387,7 @@
                             <div class="input-group"><span class="input-group-addon"><img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name }}"/></span> <textarea name="product_attribute[{{ attribute_row }}][product_attribute_description][{{ language.language_id }}][text]" rows="5" placeholder="{{ entry_text }}" class="form-control">{{ product_attribute.product_attribute_description[language.language_id] ? product_attribute.product_attribute_description[language.language_id].text }}</textarea>
                             </div>
                           {% endfor %}</td>
-                        <td class="text-right"><button type="button" onclick="$('#attribute-row{{ attribute_row }}').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
+                        <td class="text-right"><button type="button" onclick="$('#attribute-row{{ attribute_row|escape('js') }}').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
                       </tr>
                       {% set attribute_row = attribute_row + 1 %}
                     {% endfor %}
@@ -407,7 +407,7 @@
                   <ul class="nav nav-pills nav-stacked" id="option">
                     {% set option_row = 0 %}
                     {% for product_option in product_options %}
-                      <li><a href="#tab-option{{ option_row }}" data-toggle="tab"><i class="fa fa-minus-circle" onclick="$('a[href=\'#tab-option{{ option_row }}\']').parent().remove(); $('#tab-option{{ option_row }}').remove(); $('#option a:first').tab('show');"></i> {{ product_option.name }}</a></li>
+                      <li><a href="#tab-option{{ option_row }}" data-toggle="tab"><i class="fa fa-minus-circle" onclick="$('a[href=\'#tab-option{{ option_row|escape('js') }}\']').parent().remove(); $('#tab-option{{ option_row|escape('js') }}').remove(); $('#option a:first').tab('show');"></i> {{ product_option.name }}</a></li>
                       {% set option_row = option_row + 1 %}
                     {% endfor %}
                     <li>
@@ -566,7 +566,7 @@
                                           <option value="-">-</option>
                                         {% endif %}
                                       </select> <input type="text" name="product_option[{{ option_row }}][product_option_value][{{ option_value_row }}][weight]" value="{{ product_option_value.weight }}" placeholder="{{ entry_weight }}" class="form-control"/></td>
-                                    <td class="text-right"><button type="button" onclick="$(this).tooltip('destroy');$('#option-value-row{{ option_value_row }}').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
+                                    <td class="text-right"><button type="button" onclick="$(this).tooltip('destroy');$('#option-value-row{{ option_value_row|escape('js') }}').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
                                   </tr>
                                   {% set option_value_row = option_value_row + 1 %}
                                 {% endfor %}
@@ -574,7 +574,7 @@
                               <tfoot>
                                 <tr>
                                   <td colspan="6"></td>
-                                  <td class="text-left"><button type="button" onclick="addOptionValue('{{ option_row }}');" data-toggle="tooltip" title="{{ button_option_value_add }}" class="btn btn-primary"><i class="fa fa-plus-circle"></i></button></td>
+                                  <td class="text-left"><button type="button" onclick="addOptionValue('{{ option_row|escape('js') }}');" data-toggle="tooltip" title="{{ button_option_value_add }}" class="btn btn-primary"><i class="fa fa-plus-circle"></i></button></td>
                                 </tr>
                               </tfoot>
                             </table>
@@ -624,7 +624,7 @@
                               {% endif %}
                             {% endfor %}
                           </select></td>
-                        <td class="text-left"><button type="button" onclick="$('#recurring-row{{ recurring_row }}').remove()" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
+                        <td class="text-left"><button type="button" onclick="$('#recurring-row{{ recurring_row|escape('js') }}').remove()" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
                       </tr>
                       {% set recurring_row = recurring_row + 1 %}
                     {% endfor %}
@@ -680,7 +680,7 @@
                         <button class="btn btn-default" type="button"><i class="fa fa-calendar"></i></button>
                         </span></div>
                         </td>
-                        <td class="text-left"><button type="button" onclick="$('#discount-row{{ discount_row }}').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
+                        <td class="text-left"><button type="button" onclick="$('#discount-row{{ discount_row|escape('js') }}').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
                       </tr>
                       {% set discount_row = discount_row + 1 %}
                     {% endfor %}
@@ -734,7 +734,7 @@
                         <button class="btn btn-default" type="button"><i class="fa fa-calendar"></i></button>
                         </span></div>
                         </td>
-                        <td class="text-left"><button type="button" onclick="$('#special-row{{ special_row }}').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
+                        <td class="text-left"><button type="button" onclick="$('#special-row{{ special_row|escape('js') }}').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
                       </tr>
                       {% set special_row = special_row + 1 %}
                     {% endfor %}
@@ -778,7 +778,7 @@
                       <tr id="image-row{{ image_row }}">
                         <td class="text-left"><a href="" id="thumb-image{{ image_row }}" data-toggle="image" class="img-thumbnail"><img src="{{ product_image.thumb }}" alt="" title="" data-placeholder="{{ placeholder }}"/></a> <input type="hidden" name="product_image[{{ image_row }}][image]" value="{{ product_image.image }}" id="input-image{{ image_row }}"/></td>
                         <td class="text-right"><input type="text" name="product_image[{{ image_row }}][sort_order]" value="{{ product_image.sort_order }}" placeholder="{{ entry_sort_order }}" class="form-control"/></td>
-                        <td class="text-left"><button type="button" onclick="$('#image-row{{ image_row }}').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
+                        <td class="text-left"><button type="button" onclick="$('#image-row{{ image_row|escape('js') }}').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>
                       </tr>
                       {% set image_row = image_row + 1 %}
                     {% endfor %}
@@ -893,12 +893,12 @@
   $('input[name=\'manufacturer\']').autocomplete({
 	  'source': function(request, response) {
 		  $.ajax({
-			  url: 'index.php?route=catalog/manufacturer/autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+			  url: 'index.php?route=catalog/manufacturer/autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
 			  dataType: 'json',
 			  success: function(json) {
 				  json.unshift({
 					  manufacturer_id: 0,
-					  name: '{{ text_none }}'
+					  name: '{{ text_none|escape('js') }}'
 				  });
 
 				  response($.map(json, function(item) {
@@ -920,7 +920,7 @@
   $('input[name=\'category\']').autocomplete({
 	  'source': function(request, response) {
 		  $.ajax({
-			  url: 'index.php?route=catalog/category/autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+			  url: 'index.php?route=catalog/category/autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
 			  dataType: 'json',
 			  success: function(json) {
 				  response($.map(json, function(item) {
@@ -949,7 +949,7 @@
   $('input[name=\'filter\']').autocomplete({
 	  'source': function(request, response) {
 		  $.ajax({
-			  url: 'index.php?route=catalog/filter/autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+			  url: 'index.php?route=catalog/filter/autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
 			  dataType: 'json',
 			  success: function(json) {
 				  response($.map(json, function(item) {
@@ -978,7 +978,7 @@
   $('input[name=\'download\']').autocomplete({
 	  'source': function(request, response) {
 		  $.ajax({
-			  url: 'index.php?route=catalog/download/autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+			  url: 'index.php?route=catalog/download/autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
 			  dataType: 'json',
 			  success: function(json) {
 				  response($.map(json, function(item) {
@@ -1007,7 +1007,7 @@
   $('input[name=\'related\']').autocomplete({
 	  'source': function(request, response) {
 		  $.ajax({
-			  url: 'index.php?route=catalog/product/autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+			  url: 'index.php?route=catalog/product/autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
 			  dataType: 'json',
 			  success: function(json) {
 				  response($.map(json, function(item) {
@@ -1033,17 +1033,17 @@
   });
   //--></script>
   <script type="text/javascript"><!--
-  var attribute_row = {{ attribute_row }};
+  var attribute_row = {{ attribute_row|escape('js') }};
 
   function addAttribute() {
 	  html = '<tr id="attribute-row' + attribute_row + '">';
-	  html += '  <td class="text-left" style="width: 40%;"><input type="text" name="product_attribute[' + attribute_row + '][name]" value="" placeholder="{{ entry_attribute }}" class="form-control" style="position:relative;" /><input type="hidden" name="product_attribute[' + attribute_row + '][attribute_id]" value="" /></td>';
+	  html += '  <td class="text-left" style="width: 40%;"><input type="text" name="product_attribute[' + attribute_row + '][name]" value="" placeholder="{{ entry_attribute|escape('js') }}" class="form-control" style="position:relative;" /><input type="hidden" name="product_attribute[' + attribute_row + '][attribute_id]" value="" /></td>';
 	  html += '  <td class="text-left">';
     {% for language in languages %}
-	  html += '<div class="input-group"><span class="input-group-addon"><img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name }}" /></span><textarea name="product_attribute[' + attribute_row + '][product_attribute_description][{{ language.language_id }}][text]" rows="5" placeholder="{{ entry_text }}" class="form-control"></textarea></div>';
+	  html += '<div class="input-group"><span class="input-group-addon"><img src="language/{{ language.code|escape('js') }}/{{ language.code|escape('js') }}.png" title="{{ language.name|escape('js') }}" /></span><textarea name="product_attribute[' + attribute_row + '][product_attribute_description][{{ language.language_id|escape('js') }}][text]" rows="5" placeholder="{{ entry_text|escape('js') }}" class="form-control"></textarea></div>';
     {% endfor %}
 	  html += '  </td>';
-	  html += '  <td class="text-right"><button type="button" onclick="$(\'#attribute-row' + attribute_row + '\').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
+	  html += '  <td class="text-right"><button type="button" onclick="$(\'#attribute-row' + attribute_row + '\').remove();" data-toggle="tooltip" title="{{ button_remove|escape('js') }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
 	  html += '</tr>';
 
 	  $('#attribute tbody').append(html);
@@ -1057,7 +1057,7 @@
 	  $('input[name=\'product_attribute[' + attribute_row + '][name]\']').autocomplete({
 		  'source': function(request, response) {
 			  $.ajax({
-				  url: 'index.php?route=catalog/attribute/autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+				  url: 'index.php?route=catalog/attribute/autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
 				  dataType: 'json',
 				  success: function(json) {
 					  response($.map(json, function(item) {
@@ -1082,12 +1082,12 @@
   });
   //--></script>
   <script type="text/javascript"><!--
-  var option_row = {{ option_row }};
+  var option_row = {{ option_row|escape('js') }};
 
   $('input[name=\'option\']').autocomplete({
 	  'source': function(request, response) {
 		  $.ajax({
-			  url: 'index.php?route=catalog/option/autocomplete&user_token={{ user_token }}&filter_name=' + encodeURIComponent(request),
+			  url: 'index.php?route=catalog/option/autocomplete&user_token={{ user_token|escape('js') }}&filter_name=' + encodeURIComponent(request),
 			  dataType: 'json',
 			  success: function(json) {
 				  response($.map(json, function(item) {
@@ -1110,52 +1110,52 @@
 		  html += '	<input type="hidden" name="product_option[' + option_row + '][type]" value="' + item['type'] + '" />';
 
 		  html += '	<div class="form-group">';
-		  html += '	  <label class="col-sm-2 control-label" for="input-required' + option_row + '">{{ entry_required }}</label>';
+		  html += '	  <label class="col-sm-2 control-label" for="input-required' + option_row + '">{{ entry_required|escape('js') }}</label>';
 		  html += '	  <div class="col-sm-10"><select name="product_option[' + option_row + '][required]" id="input-required' + option_row + '" class="form-control">';
-		  html += '	      <option value="1">{{ text_yes }}</option>';
-		  html += '	      <option value="0">{{ text_no }}</option>';
+		  html += '	      <option value="1">{{ text_yes|escape('js') }}</option>';
+		  html += '	      <option value="0">{{ text_no|escape('js') }}</option>';
 		  html += '	  </select></div>';
 		  html += '	</div>';
 
 		  if (item['type'] == 'text') {
 			  html += '	<div class="form-group">';
-			  html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value }}</label>';
-			  html += '	  <div class="col-sm-10"><input type="text" name="product_option[' + option_row + '][value]" value="" placeholder="{{ entry_option_value }}" id="input-value' + option_row + '" class="form-control" /></div>';
+			  html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value|escape('js') }}</label>';
+			  html += '	  <div class="col-sm-10"><input type="text" name="product_option[' + option_row + '][value]" value="" placeholder="{{ entry_option_value|escape('js') }}" id="input-value' + option_row + '" class="form-control" /></div>';
 			  html += '	</div>';
 		  }
 
 		  if (item['type'] == 'textarea') {
 			  html += '	<div class="form-group">';
-			  html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value }}</label>';
-			  html += '	  <div class="col-sm-10"><textarea name="product_option[' + option_row + '][value]" rows="5" placeholder="{{ entry_option_value }}" id="input-value' + option_row + '" class="form-control"></textarea></div>';
+			  html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value|escape('js') }}</label>';
+			  html += '	  <div class="col-sm-10"><textarea name="product_option[' + option_row + '][value]" rows="5" placeholder="{{ entry_option_value|escape('js') }}" id="input-value' + option_row + '" class="form-control"></textarea></div>';
 			  html += '	</div>';
 		  }
 
 		  if (item['type'] == 'file') {
 			  html += '	<div class="form-group" style="display: none;">';
-			  html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value }}</label>';
-			  html += '	  <div class="col-sm-10"><input type="text" name="product_option[' + option_row + '][value]" value="" placeholder="{{ entry_option_value }}" id="input-value' + option_row + '" class="form-control" /></div>';
+			  html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value|escape('js') }}</label>';
+			  html += '	  <div class="col-sm-10"><input type="text" name="product_option[' + option_row + '][value]" value="" placeholder="{{ entry_option_value|escape('js') }}" id="input-value' + option_row + '" class="form-control" /></div>';
 			  html += '	</div>';
 		  }
 
 		  if (item['type'] == 'date') {
 			  html += '	<div class="form-group">';
-			  html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value }}</label>';
-			  html += '	  <div class="col-sm-3"><div class="input-group date"><input type="text" name="product_option[' + option_row + '][value]" value="" placeholder="{{ entry_option_value }}" data-date-format="YYYY-MM-DD" id="input-value' + option_row + '" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></div>';
+			  html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value|escape('js') }}</label>';
+			  html += '	  <div class="col-sm-3"><div class="input-group date"><input type="text" name="product_option[' + option_row + '][value]" value="" placeholder="{{ entry_option_value|escape('js') }}" data-date-format="YYYY-MM-DD" id="input-value' + option_row + '" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></div>';
 			  html += '	</div>';
 		  }
 
 		  if (item['type'] == 'time') {
 			  html += '	<div class="form-group">';
-			  html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value }}</label>';
-			  html += '	  <div class="col-sm-10"><div class="input-group time"><input type="text" name="product_option[' + option_row + '][value]" value="" placeholder="{{ entry_option_value }}" data-date-format="HH:mm" id="input-value' + option_row + '" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></div>';
+			  html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value|escape('js') }}</label>';
+			  html += '	  <div class="col-sm-10"><div class="input-group time"><input type="text" name="product_option[' + option_row + '][value]" value="" placeholder="{{ entry_option_value|escape('js') }}" data-date-format="HH:mm" id="input-value' + option_row + '" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></div>';
 			  html += '	</div>';
 		  }
 
 		  if (item['type'] == 'datetime') {
 			  html += '	<div class="form-group">';
-			  html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value }}</label>';
-			  html += '	  <div class="col-sm-10"><div class="input-group datetime"><input type="text" name="product_option[' + option_row + '][value]" value="" placeholder="{{ entry_option_value }}" data-date-format="YYYY-MM-DD HH:mm" id="input-value' + option_row + '" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></div>';
+			  html += '	  <label class="col-sm-2 control-label" for="input-value' + option_row + '">{{ entry_option_value|escape('js') }}</label>';
+			  html += '	  <div class="col-sm-10"><div class="input-group datetime"><input type="text" name="product_option[' + option_row + '][value]" value="" placeholder="{{ entry_option_value|escape('js') }}" data-date-format="YYYY-MM-DD HH:mm" id="input-value' + option_row + '" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></div>';
 			  html += '	</div>';
 		  }
 
@@ -1164,12 +1164,12 @@
 			  html += '  <table id="option-value' + option_row + '" class="table table-striped table-bordered table-hover">';
 			  html += '  	 <thead>';
 			  html += '      <tr>';
-			  html += '        <td class="text-left">{{ entry_option_value }}</td>';
-			  html += '        <td class="text-right">{{ entry_quantity }}</td>';
-			  html += '        <td class="text-left">{{ entry_subtract }}</td>';
-			  html += '        <td class="text-right">{{ entry_price }}</td>';
-			  html += '        <td class="text-right">{{ entry_option_points }}</td>';
-			  html += '        <td class="text-right">{{ entry_weight }}</td>';
+			  html += '        <td class="text-left">{{ entry_option_value|escape('js') }}</td>';
+			  html += '        <td class="text-right">{{ entry_quantity|escape('js') }}</td>';
+			  html += '        <td class="text-left">{{ entry_subtract|escape('js') }}</td>';
+			  html += '        <td class="text-right">{{ entry_price|escape('js') }}</td>';
+			  html += '        <td class="text-right">{{ entry_option_points|escape('js') }}</td>';
+			  html += '        <td class="text-right">{{ entry_weight|escape('js') }}</td>';
 			  html += '        <td></td>';
 			  html += '      </tr>';
 			  html += '  	 </thead>';
@@ -1178,7 +1178,7 @@
 			  html += '    <tfoot>';
 			  html += '      <tr>';
 			  html += '        <td colspan="6"></td>';
-			  html += '        <td class="text-left"><button type="button" onclick="addOptionValue(' + option_row + ');" data-toggle="tooltip" title="{{ button_option_value_add }}" class="btn btn-primary"><i class="fa fa-plus-circle"></i></button></td>';
+			  html += '        <td class="text-left"><button type="button" onclick="addOptionValue(' + option_row + ');" data-toggle="tooltip" title="{{ button_option_value_add|escape('js') }}" class="btn btn-primary"><i class="fa fa-plus-circle"></i></button></td>';
 			  html += '      </tr>';
 			  html += '    </tfoot>';
 			  html += '  </table>';
@@ -1206,17 +1206,17 @@
 		  });
 
 		  $('.date').datetimepicker({
-			  language: '{{ datepicker }}',
+			  language: '{{ datepicker|escape('js') }}',
 			  pickTime: false
 		  });
 
 		  $('.time').datetimepicker({
-			  language: '{{ datepicker }}',
+			  language: '{{ datepicker|escape('js') }}',
 			  pickDate: false
 		  });
 
 		  $('.datetime').datetimepicker({
-			  language: '{{ datepicker }}',
+			  language: '{{ datepicker|escape('js') }}',
 			  pickDate: true,
 			  pickTime: true
 		  });
@@ -1226,34 +1226,34 @@
   });
   //--></script>
   <script type="text/javascript"><!--
-  var option_value_row = {{ option_value_row }};
+  var option_value_row = {{ option_value_row|escape('js') }};
 
   function addOptionValue(option_row) {
 	  html = '<tr id="option-value-row' + option_value_row + '">';
 	  html += '  <td class="text-left"><select name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][option_value_id]" class="form-control">';
 	  html += $('#option-values' + option_row).html();
 	  html += '  </select><input type="hidden" name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][product_option_value_id]" value="" /></td>';
-	  html += '  <td class="text-right"><input type="text" name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][quantity]" value="" placeholder="{{ entry_quantity }}" class="form-control" /></td>';
+	  html += '  <td class="text-right"><input type="text" name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][quantity]" value="" placeholder="{{ entry_quantity|escape('js') }}" class="form-control" /></td>';
 	  html += '  <td class="text-left"><select name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][subtract]" class="form-control">';
-	  html += '    <option value="1">{{ text_yes }}</option>';
-	  html += '    <option value="0">{{ text_no }}</option>';
+	  html += '    <option value="1">{{ text_yes|escape('js') }}</option>';
+	  html += '    <option value="0">{{ text_no|escape('js') }}</option>';
 	  html += '  </select></td>';
 	  html += '  <td class="text-right"><select name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][price_prefix]" class="form-control">';
 	  html += '    <option value="+">+</option>';
 	  html += '    <option value="-">-</option>';
 	  html += '  </select>';
-	  html += '  <input type="text" name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][price]" value="" placeholder="{{ entry_price }}" class="form-control" /></td>';
+	  html += '  <input type="text" name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][price]" value="" placeholder="{{ entry_price|escape('js') }}" class="form-control" /></td>';
 	  html += '  <td class="text-right"><select name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][points_prefix]" class="form-control">';
 	  html += '    <option value="+">+</option>';
 	  html += '    <option value="-">-</option>';
 	  html += '  </select>';
-	  html += '  <input type="text" name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][points]" value="" placeholder="{{ entry_points }}" class="form-control" /></td>';
+	  html += '  <input type="text" name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][points]" value="" placeholder="{{ entry_points|escape('js') }}" class="form-control" /></td>';
 	  html += '  <td class="text-right"><select name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][weight_prefix]" class="form-control">';
 	  html += '    <option value="+">+</option>';
 	  html += '    <option value="-">-</option>';
 	  html += '  </select>';
-	  html += '  <input type="text" name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][weight]" value="" placeholder="{{ entry_weight }}" class="form-control" /></td>';
-	  html += '  <td class="text-left"><button type="button" onclick="$(this).tooltip(\'destroy\');$(\'#option-value-row' + option_value_row + '\').remove();" data-toggle="tooltip" rel="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
+	  html += '  <input type="text" name="product_option[' + option_row + '][product_option_value][' + option_value_row + '][weight]" value="" placeholder="{{ entry_weight|escape('js') }}" class="form-control" /></td>';
+	  html += '  <td class="text-left"><button type="button" onclick="$(this).tooltip(\'destroy\');$(\'#option-value-row' + option_value_row + '\').remove();" data-toggle="tooltip" rel="tooltip" title="{{ button_remove|escape('js') }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
 	  html += '</tr>';
 
 	  $('#option-value' + option_row + ' tbody').append(html);
@@ -1264,21 +1264,21 @@
 
   //--></script>
   <script type="text/javascript"><!--
-  var discount_row = {{ discount_row }};
+  var discount_row = {{ discount_row|escape('js') }};
 
   function addDiscount() {
 	  html = '<tr id="discount-row' + discount_row + '">';
 	  html += '  <td class="text-left"><select name="product_discount[' + discount_row + '][customer_group_id]" class="form-control">';
     {% for customer_group in customer_groups %}
-	  html += '    <option value="{{ customer_group.customer_group_id }}">{{ customer_group.name|escape('js') }}</option>';
+	  html += '    <option value="{{ customer_group.customer_group_id|escape('js') }}">{{ customer_group.name|escape('js') }}</option>';
     {% endfor %}
 	  html += '  </select></td>';
-	  html += '  <td class="text-right"><input type="text" name="product_discount[' + discount_row + '][quantity]" value="" placeholder="{{ entry_quantity }}" class="form-control" /></td>';
-	  html += '  <td class="text-right"><input type="text" name="product_discount[' + discount_row + '][priority]" value="" placeholder="{{ entry_priority }}" class="form-control" /></td>';
-	  html += '  <td class="text-right"><input type="text" name="product_discount[' + discount_row + '][price]" value="" placeholder="{{ entry_price }}" class="form-control" /></td>';
-	  html += '  <td class="text-left" style="width: 20%;"><div class="input-group date"><input type="text" name="product_discount[' + discount_row + '][date_start]" value="" placeholder="{{ entry_date_start }}" data-date-format="YYYY-MM-DD" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></td>';
-	  html += '  <td class="text-left" style="width: 20%;"><div class="input-group date"><input type="text" name="product_discount[' + discount_row + '][date_end]" value="" placeholder="{{ entry_date_end }}" data-date-format="YYYY-MM-DD" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></td>';
-	  html += '  <td class="text-left"><button type="button" onclick="$(\'#discount-row' + discount_row + '\').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
+	  html += '  <td class="text-right"><input type="text" name="product_discount[' + discount_row + '][quantity]" value="" placeholder="{{ entry_quantity|escape('js') }}" class="form-control" /></td>';
+	  html += '  <td class="text-right"><input type="text" name="product_discount[' + discount_row + '][priority]" value="" placeholder="{{ entry_priority|escape('js') }}" class="form-control" /></td>';
+	  html += '  <td class="text-right"><input type="text" name="product_discount[' + discount_row + '][price]" value="" placeholder="{{ entry_price|escape('js') }}" class="form-control" /></td>';
+	  html += '  <td class="text-left" style="width: 20%;"><div class="input-group date"><input type="text" name="product_discount[' + discount_row + '][date_start]" value="" placeholder="{{ entry_date_start|escape('js') }}" data-date-format="YYYY-MM-DD" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></td>';
+	  html += '  <td class="text-left" style="width: 20%;"><div class="input-group date"><input type="text" name="product_discount[' + discount_row + '][date_end]" value="" placeholder="{{ entry_date_end|escape('js') }}" data-date-format="YYYY-MM-DD" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></td>';
+	  html += '  <td class="text-left"><button type="button" onclick="$(\'#discount-row' + discount_row + '\').remove();" data-toggle="tooltip" title="{{ button_remove|escape('js') }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
 	  html += '</tr>';
 
 	  $('#discount tbody').append(html);
@@ -1292,26 +1292,26 @@
 
   //--></script>
   <script type="text/javascript"><!--
-  var special_row = {{ special_row }};
+  var special_row = {{ special_row|escape('js') }};
 
   function addSpecial() {
 	  html = '<tr id="special-row' + special_row + '">';
 	  html += '  <td class="text-left"><select name="product_special[' + special_row + '][customer_group_id]" class="form-control">';
     {% for customer_group in customer_groups %}
-	  html += '      <option value="{{ customer_group.customer_group_id }}">{{ customer_group.name|escape('js') }}</option>';
+	  html += '      <option value="{{ customer_group.customer_group_id|escape('js') }}">{{ customer_group.name|escape('js') }}</option>';
     {% endfor %}
 	  html += '  </select></td>';
-	  html += '  <td class="text-right"><input type="text" name="product_special[' + special_row + '][priority]" value="" placeholder="{{ entry_priority }}" class="form-control" /></td>';
-	  html += '  <td class="text-right"><input type="text" name="product_special[' + special_row + '][price]" value="" placeholder="{{ entry_price }}" class="form-control" /></td>';
-	  html += '  <td class="text-left" style="width: 20%;"><div class="input-group date"><input type="text" name="product_special[' + special_row + '][date_start]" value="" placeholder="{{ entry_date_start }}" data-date-format="YYYY-MM-DD" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></td>';
-	  html += '  <td class="text-left" style="width: 20%;"><div class="input-group date"><input type="text" name="product_special[' + special_row + '][date_end]" value="" placeholder="{{ entry_date_end }}" data-date-format="YYYY-MM-DD" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></td>';
-	  html += '  <td class="text-left"><button type="button" onclick="$(\'#special-row' + special_row + '\').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
+	  html += '  <td class="text-right"><input type="text" name="product_special[' + special_row + '][priority]" value="" placeholder="{{ entry_priority|escape('js') }}" class="form-control" /></td>';
+	  html += '  <td class="text-right"><input type="text" name="product_special[' + special_row + '][price]" value="" placeholder="{{ entry_price|escape('js') }}" class="form-control" /></td>';
+	  html += '  <td class="text-left" style="width: 20%;"><div class="input-group date"><input type="text" name="product_special[' + special_row + '][date_start]" value="" placeholder="{{ entry_date_start|escape('js') }}" data-date-format="YYYY-MM-DD" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></td>';
+	  html += '  <td class="text-left" style="width: 20%;"><div class="input-group date"><input type="text" name="product_special[' + special_row + '][date_end]" value="" placeholder="{{ entry_date_end|escape('js') }}" data-date-format="YYYY-MM-DD" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-default"><i class="fa fa-calendar"></i></button></span></div></td>';
+	  html += '  <td class="text-left"><button type="button" onclick="$(\'#special-row' + special_row + '\').remove();" data-toggle="tooltip" title="{{ button_remove|escape('js') }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
 	  html += '</tr>';
 
 	  $('#special tbody').append(html);
 
 	  $('.date').datetimepicker({
-		  language: '{{ datepicker }}',
+		  language: '{{ datepicker|escape('js') }}',
 		  pickTime: false
 	  });
 
@@ -1320,13 +1320,13 @@
 
   //--></script>
   <script type="text/javascript"><!--
-  var image_row = {{ image_row }};
+  var image_row = {{ image_row|escape('js') }};
 
   function addImage() {
 	  html = '<tr id="image-row' + image_row + '">';
-	  html += '  <td class="text-left"><a href="" id="thumb-image' + image_row + '"data-toggle="image" class="img-thumbnail"><img src="{{ placeholder }}" alt="" title="" data-placeholder="{{ placeholder }}" /></a><input type="hidden" name="product_image[' + image_row + '][image]" value="" id="input-image' + image_row + '" /></td>';
-	  html += '  <td class="text-right"><input type="text" name="product_image[' + image_row + '][sort_order]" value="" placeholder="{{ entry_sort_order }}" class="form-control" /></td>';
-	  html += '  <td class="text-left"><button type="button" onclick="$(\'#image-row' + image_row + '\').remove();" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
+	  html += '  <td class="text-left"><a href="" id="thumb-image' + image_row + '"data-toggle="image" class="img-thumbnail"><img src="{{ placeholder|escape('js') }}" alt="" title="" data-placeholder="{{ placeholder|escape('js') }}" /></a><input type="hidden" name="product_image[' + image_row + '][image]" value="" id="input-image' + image_row + '" /></td>';
+	  html += '  <td class="text-right"><input type="text" name="product_image[' + image_row + '][sort_order]" value="" placeholder="{{ entry_sort_order|escape('js') }}" class="form-control" /></td>';
+	  html += '  <td class="text-left"><button type="button" onclick="$(\'#image-row' + image_row + '\').remove();" data-toggle="tooltip" title="{{ button_remove|escape('js') }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></button></td>';
 	  html += '</tr>';
 
 	  $('#images tbody').append(html);
@@ -1336,26 +1336,26 @@
 
   //--></script>
   <script type="text/javascript"><!--
-  var recurring_row = {{ recurring_row }};
+  var recurring_row = {{ recurring_row|escape('js') }};
 
   function addRecurring() {
 	  html = '<tr id="recurring-row' + recurring_row + '">';
 	  html += '  <td class="left">';
 	  html += '    <select name="product_recurring[' + recurring_row + '][recurring_id]" class="form-control">>';
     {% for recurring in recurrings %}
-	  html += '      <option value="{{ recurring.recurring_id }}">{{ recurring.name }}</option>';
+	  html += '      <option value="{{ recurring.recurring_id|escape('js') }}">{{ recurring.name|escape('js') }}</option>';
     {% endfor %}
 	  html += '    </select>';
 	  html += '  </td>';
 	  html += '  <td class="left">';
 	  html += '    <select name="product_recurring[' + recurring_row + '][customer_group_id]" class="form-control">>';
     {% for customer_group in customer_groups %}
-	  html += '      <option value="{{ customer_group.customer_group_id }}">{{ customer_group.name }}</option>';
+	  html += '      <option value="{{ customer_group.customer_group_id|escape('js') }}">{{ customer_group.name|escape('js') }}</option>';
     {% endfor %}
 	  html += '    </select>';
 	  html += '  </td>';
 	  html += '  <td class="left">';
-	  html += '    <a onclick="$(\'#recurring-row' + recurring_row + '\').remove()" data-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></a>';
+	  html += '    <a onclick="$(\'#recurring-row' + recurring_row + '\').remove()" data-toggle="tooltip" title="{{ button_remove|escape('js') }}" class="btn btn-danger"><i class="fa fa-minus-circle"></i></a>';
 	  html += '  </td>';
 	  html += '</tr>';
 
@@ -1367,17 +1367,17 @@
   //--></script>
   <script type="text/javascript"><!--
   $('.date').datetimepicker({
-	  language: '{{ datepicker }}',
+	  language: '{{ datepicker|escape('js') }}',
 	  pickTime: false
   });
 
   $('.time').datetimepicker({
-	  language: '{{ datepicker }}',
+	  language: '{{ datepicker|escape('js') }}',
 	  pickDate: false
   });
 
   $('.datetime').datetimepicker({
-	  language: '{{ datepicker }}',
+	  language: '{{ datepicker|escape('js') }}',
 	  pickDate: true,
 	  pickTime: true
   });

@@ -81,7 +81,7 @@ $('#button-confirm').bind('click', function() {
     beforeSend: function() {
       $('#globalpay-message-error').remove();
       $('#button-confirm').attr('disabled', true);
-      $('#payment').before('<div id="globalpay-message-wait" class="alert alert-info"><i class="fa fa-info-circle"></i> {{ text_wait }}</div>');
+      $('#payment').before('<div id="globalpay-message-wait" class="alert alert-info"><i class="fa fa-info-circle"></i> {{ text_wait|escape('js') }}</div>');
     },
     success: function(json) {
       // if 3ds redirect instruction

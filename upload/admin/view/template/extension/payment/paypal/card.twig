@@ -172,14 +172,14 @@
 </div>
 <script type="text/javascript">
 
-var card_width = JSON.parse('{{ setting['card_width']|json_encode() }}');
+var card_width = JSON.parse('{{ setting['card_width']|json_encode()|escape('js') }}');
 
 updatePayPalCard();
 
 $('.payment-paypal .switch').bootstrapSwitch({
     'onColor': 'success',
-    'onText': '{{ text_on }}',
-    'offText': '{{ text_off }}'
+    'onText': '{{ text_on|escape('js') }}',
+    'offText': '{{ text_off|escape('js') }}'
 });
 
 $('.payment-paypal').on('change', '.control-paypal-card', function() {
@@ -210,7 +210,7 @@ $('.payment-paypal').on('click', '.button-save', function() {
 $('.payment-paypal').on('click', '.button-agree', function() {
 	$.ajax({
 		type: 'post',
-		url: '{{ agree_url }}',
+		url: '{{ agree_url|escape('js') }}',
 		data: '',
 		dataType: 'json',
 		success: function(json) {
@@ -229,17 +229,17 @@ $('.payment-paypal').on('click', '.button-agree', function() {
 function updatePayPalCard() {								
 	var paypal_data = {};
 
-	paypal_data['client_id'] = '{{ client_id }}';
-	paypal_data['secret'] = '{{ secret }}';
-	paypal_data['merchant_id'] = '{{ merchant_id }}';
-	paypal_data['environment'] = '{{ environment }}';
-	paypal_data['partner_attribution_id'] = '{{ partner_attribution_id }}';
-	paypal_data['locale'] = '{{ locale }}';
-	paypal_data['currency_code'] = '{{ currency_code }}';
-	paypal_data['currency_value'] = '{{ currency_value }}';
-	paypal_data['decimal_place'] = '{{ decimal_place }}';
-	paypal_data['client_token'] = '{{ client_token }}';
-	paypal_data['transaction_method'] = '{{ setting['general']['transaction_method'] }}';
+	paypal_data['client_id'] = '{{ client_id|escape('js') }}';
+	paypal_data['secret'] = '{{ secret|escape('js') }}';
+	paypal_data['merchant_id'] = '{{ merchant_id|escape('js') }}';
+	paypal_data['environment'] = '{{ environment|escape('js') }}';
+	paypal_data['partner_attribution_id'] = '{{ partner_attribution_id|escape('js') }}';
+	paypal_data['locale'] = '{{ locale|escape('js') }}';
+	paypal_data['currency_code'] = '{{ currency_code|escape('js') }}';
+	paypal_data['currency_value'] = '{{ currency_value|escape('js') }}';
+	paypal_data['decimal_place'] = '{{ decimal_place|escape('js') }}';
+	paypal_data['client_token'] = '{{ client_token|escape('js') }}';
+	paypal_data['transaction_method'] = '{{ setting['general']['transaction_method']|escape('js') }}';
 	paypal_data['components'] = ['card-fields'];
 	paypal_data['card_align'] = $('.payment-paypal #input_card_align').val();
 	paypal_data['card_size'] = $('.payment-paypal #input_card_size').val();

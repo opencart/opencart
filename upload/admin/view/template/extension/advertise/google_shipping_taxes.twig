@@ -222,7 +222,7 @@
         e.preventDefault();
         e.stopPropagation();
 
-        $(selector.save).text('{{ text_loading }}').attr('disabled', true);
+        $(selector.save).text('{{ text_loading|escape('js') }}').attr('disabled', true);
 
         $(selector.form).submit();
     });

@@ -143,18 +143,18 @@
     })();
 
     $(document).ready(function() {
-        amazon.Login.setClientId('{{ client_id }}');
+        amazon.Login.setClientId('{{ client_id|escape('js') }}');
 
         new OffAmazonPayments.Widgets.AddressBook({
-            sellerId: '{{ merchant_id }}',
-            amazonOrderReferenceId: '{{ order_reference_id }}',
+            sellerId: '{{ merchant_id|escape('js') }}',
+            amazonOrderReferenceId: '{{ order_reference_id|escape('js') }}',
             displayMode: "Read",
             design: {
                 designMode: 'responsive'
             },
             onError: function(error) {
                 if (error.getErrorCode() == 'BuyerSessionExpired') {
-                    document.location = '{{ session_expired }}';
+                    document.location = '{{ session_expired|escape('js') }}';
                 }
 
                 {% if sandbox %}
@@ -164,15 +164,15 @@
         }).bind("addressBookWidget");
 
         var walletWidgetC  =  new OffAmazonPayments.Widgets.Wallet({
-            sellerId: '{{ merchant_id }}',
-            amazonOrderReferenceId: '{{ order_reference_id }}',
+            sellerId: '{{ merchant_id|escape('js') }}',
+            amazonOrderReferenceId: '{{ order_reference_id|escape('js') }}',
             displayMode: "Read",
             design: {
                 designMode: 'responsive'
             },
             onError: function(error) {
                 if (error.getErrorCode() == 'BuyerSessionExpired') {
-                    document.location = '{{ session_expired }}';
+                    document.location = '{{ session_expired|escape('js') }}';
                 }
 
                 {% if sandbox %}
@@ -182,7 +182,7 @@
         });
 
         {% if enabled_buyers_multi_currency %}
-            walletWidgetC.setPresentmentCurrency('{{ buyer_currency }}');
+            walletWidgetC.setPresentmentCurrency('{{ buyer_currency|escape('js') }}');
         {% endif %}
 
         walletWidgetC.bind("walletWidget");
@@ -198,7 +198,7 @@
         $('.alert-danger').remove();
 
         $.ajax({
-            url: '{{ coupon_apply }}',
+            url: '{{ coupon_apply|escape('js') }}',
             type: 'post',
             dataType: 'json',
             data: {
@@ -231,7 +231,7 @@
     $(document).on('propertychange input', '#comment', function() {
         typewatch(() => {
             $.ajax({
-                url: '{{ persist_comment }}',
+                url: '{{ persist_comment|escape('js') }}',
                 data: {
                     comment: $('#comment').val()
                 },
@@ -241,20 +241,20 @@
     });
 
     var buyNowBtn = document.getElementById("confirm-button");
-    var psd_enabled = {{ psd_enabled }};
+    var psd_enabled = {{ psd_enabled|escape('js') }};
 
     buyNowBtn.addEventListener('click', function () {
         if(psd_enabled) {
-            OffAmazonPayments.initConfirmationFlow('{{ merchant_id }}', '{{ order_reference_id }}', placeOrder);
+            OffAmazonPayments.initConfirmationFlow('{{ merchant_id|escape('js') }}', '{{ order_reference_id|escape('js') }}', placeOrder);
         } else {
-            buyNowBtn.setAttribute("href", '{{ process_us }}');
+            buyNowBtn.setAttribute("href", '{{ process_us|escape('js') }}');
         }
         $(buyNowBtn).button('loading');
     });
 
     function placeOrder(amazonPayFlow) {
         $.ajax({
-            url: '{{ process }}',
+            url: '{{ process|escape('js') }}',
             type: 'get',
             dataType: 'json',
             success: function (data) {
@@ -269,7 +269,7 @@
             },
             error: function () {
                 amazonPayFlow.error();
-                window.alert('{{ error_unexpected_network_error }}');
+                window.alert('{{ error_unexpected_network_error|escape('js') }}');
             },
         });
     }

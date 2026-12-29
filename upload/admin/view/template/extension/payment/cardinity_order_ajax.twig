@@ -72,17 +72,17 @@ $('.button-command').on('click', function() {
 	var confirm_text = '';
 
 	{% if symbol_left %}
-	confirm_text = '{{ text_confirm_refund }} ' + '{{ symbol_left }}' + $('#refund-amount').val();
+	confirm_text = '{{ text_confirm_refund|escape('js') }} ' + '{{ symbol_left|escape('js') }}' + $('#refund-amount').val();
 	{% elseif symbol_right %}
-	confirm_text = '{{ text_confirm_refund }} ' + $('#refund-amount').val() + '{{ symbol_right }}';
+	confirm_text = '{{ text_confirm_refund|escape('js') }} ' + $('#refund-amount').val() + '{{ symbol_right|escape('js') }}';
 	{% endif %}
 
 	if (confirm(confirm_text)) {
 		$.ajax({
-			url: 'index.php?route=extension/payment/cardinity/refund&user_token={{ user_token }}',
+			url: 'index.php?route=extension/payment/cardinity/refund&user_token={{ user_token|escape('js') }}',
 			type: 'post',
 			data: {
-				payment_id: '{{ payment_id }}',
+				payment_id: '{{ payment_id|escape('js') }}',
 				amount: $('#refund-amount').val(),
 				description: $('#refund-description').val()
 			},

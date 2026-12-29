@@ -126,7 +126,7 @@ $('.payment-paypal').on('click', '.button-save', function() {
 $('.payment-paypal').on('click', '.button-agree', function() {
 	$.ajax({
 		type: 'post',
-		url: '{{ agree_url }}',
+		url: '{{ agree_url|escape('js') }}',
 		data: '',
 		dataType: 'json',
 		success: function(json) {

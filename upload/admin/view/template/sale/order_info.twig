@@ -370,7 +370,7 @@
   <script type="text/javascript"><!--
   $(document).delegate('#button-invoice', 'click', function() {
 	  $.ajax({
-		  url: 'index.php?route=sale/order/createinvoiceno&user_token={{ user_token }}&order_id={{ order_id }}',
+		  url: 'index.php?route=sale/order/createinvoiceno&user_token={{ user_token|escape('js') }}&order_id={{ order_id|escape('js') }}',
 		  dataType: 'json',
 		  beforeSend: function() {
 			  $('#button-invoice').button('loading');
@@ -399,7 +399,7 @@
 
   $(document).delegate('#button-reward-add', 'click', function() {
 	  $.ajax({
-		  url: 'index.php?route=sale/order/addreward&user_token={{ user_token }}&order_id={{ order_id }}',
+		  url: 'index.php?route=sale/order/addreward&user_token={{ user_token|escape('js') }}&order_id={{ order_id|escape('js') }}',
 		  type: 'post',
 		  dataType: 'json',
 		  beforeSend: function() {
@@ -418,7 +418,7 @@
 			  if (json['success']) {
 				  $('#content > .container-fluid').prepend('<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> ' + json['success'] + '</div>');
 
-				  $('#button-reward-add').replaceWith('<button id="button-reward-remove" data-toggle="tooltip" title="{{ button_reward_remove }}" class="btn btn-danger btn-xs"><i class="fa fa-minus-circle"></i></button>');
+				  $('#button-reward-add').replaceWith('<button id="button-reward-remove" data-toggle="tooltip" title="{{ button_reward_remove|escape('js') }}" class="btn btn-danger btn-xs"><i class="fa fa-minus-circle"></i></button>');
 			  }
 		  },
 		  error: function(xhr, ajaxOptions, thrownError) {
@@ -429,7 +429,7 @@
 
   $(document).delegate('#button-reward-remove', 'click', function() {
 	  $.ajax({
-		  url: 'index.php?route=sale/order/removereward&user_token={{ user_token }}&order_id={{ order_id }}',
+		  url: 'index.php?route=sale/order/removereward&user_token={{ user_token|escape('js') }}&order_id={{ order_id|escape('js') }}',
 		  type: 'post',
 		  dataType: 'json',
 		  beforeSend: function() {
@@ -448,7 +448,7 @@
 			  if (json['success']) {
 				  $('#content > .container-fluid').prepend('<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> ' + json['success'] + '</div>');
 
-				  $('#button-reward-remove').replaceWith('<button id="button-reward-add" data-toggle="tooltip" title="{{ button_reward_add }}" class="btn btn-success btn-xs"><i class="fa fa-plus-circle"></i></button>');
+				  $('#button-reward-remove').replaceWith('<button id="button-reward-add" data-toggle="tooltip" title="{{ button_reward_add|escape('js') }}" class="btn btn-success btn-xs"><i class="fa fa-plus-circle"></i></button>');
 			  }
 		  },
 		  error: function(xhr, ajaxOptions, thrownError) {
@@ -459,7 +459,7 @@
 
   $(document).delegate('#button-commission-add', 'click', function() {
 	  $.ajax({
-		  url: 'index.php?route=sale/order/addcommission&user_token={{ user_token }}&order_id={{ order_id }}',
+		  url: 'index.php?route=sale/order/addcommission&user_token={{ user_token|escape('js') }}&order_id={{ order_id|escape('js') }}',
 		  type: 'post',
 		  dataType: 'json',
 		  beforeSend: function() {
@@ -478,7 +478,7 @@
 			  if (json['success']) {
 				  $('#content > .container-fluid').prepend('<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> ' + json['success'] + '</div>');
 
-				  $('#button-commission-add').replaceWith('<button id="button-commission-remove" data-toggle="tooltip" title="{{ button_commission_remove }}" class="btn btn-danger btn-xs"><i class="fa fa-minus-circle"></i></button>');
+				  $('#button-commission-add').replaceWith('<button id="button-commission-remove" data-toggle="tooltip" title="{{ button_commission_remove|escape('js') }}" class="btn btn-danger btn-xs"><i class="fa fa-minus-circle"></i></button>');
 			  }
 		  },
 		  error: function(xhr, ajaxOptions, thrownError) {
@@ -489,7 +489,7 @@
 
   $(document).delegate('#button-commission-remove', 'click', function() {
 	  $.ajax({
-		  url: 'index.php?route=sale/order/removecommission&user_token={{ user_token }}&order_id={{ order_id }}',
+		  url: 'index.php?route=sale/order/removecommission&user_token={{ user_token|escape('js') }}&order_id={{ order_id|escape('js') }}',
 		  type: 'post',
 		  dataType: 'json',
 		  beforeSend: function() {
@@ -508,7 +508,7 @@
 			  if (json['success']) {
 				  $('#content > .container-fluid').prepend('<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> ' + json['success'] + '</div>');
 
-				  $('#button-commission-remove').replaceWith('<button id="button-commission-add" data-toggle="tooltip" title="{{ button_commission_add }}" class="btn btn-success btn-xs"><i class="fa fa-plus-circle"></i></button>');
+				  $('#button-commission-remove').replaceWith('<button id="button-commission-add" data-toggle="tooltip" title="{{ button_commission_add|escape('js') }}" class="btn btn-success btn-xs"><i class="fa fa-plus-circle"></i></button>');
 			  }
 		  },
 		  error: function(xhr, ajaxOptions, thrownError) {
@@ -520,10 +520,10 @@
   var api_token = '';
 
   $.ajax({
-	  url: '{{ catalog }}index.php?route=api/login',
+	  url: '{{ catalog|escape('js') }}index.php?route=api/login',
 	  type: 'post',
 	  dataType: 'json',
-	  data: 'key={{ api_key }}',
+	  data: 'key={{ api_key|escape('js') }}',
 	  crossDomain: true,
 	  success: function(json) {
 		  $('.alert').remove();
@@ -532,7 +532,7 @@
 				  $('#content > .container-fluid').prepend('<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> ' + json['error']['key'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
 			  }
 			  if (json['error']['ip']) {
-				  $('#content > .container-fluid').prepend('<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> ' + json['error']['ip'] + ' <button type="button" id="button-ip-add" data-loading-text="{{ text_loading }}" class="btn btn-danger btn-xs pull-right"><i class="fa fa-plus"></i>{{ button_ip_add }}</button></div>');
+				  $('#content > .container-fluid').prepend('<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> ' + json['error']['ip'] + ' <button type="button" id="button-ip-add" data-loading-text="{{ text_loading|escape('js') }}" class="btn btn-danger btn-xs pull-right"><i class="fa fa-plus"></i>{{ button_ip_add|escape('js') }}</button></div>');
 			  }
 		  }
 		  if (json['token']) {
@@ -550,11 +550,11 @@
 	  $('#history').load(this.href);
   });
 
-  $('#history').load('index.php?route=sale/order/history&user_token={{ user_token }}&order_id={{ order_id }}');
+  $('#history').load('index.php?route=sale/order/history&user_token={{ user_token|escape('js') }}&order_id={{ order_id|escape('js') }}');
 
   $('#button-history').on('click', function() {
 	  $.ajax({
-		  url: '{{ catalog }}index.php?route=api/order/history&api_token={{ api_token }}&store_id={{ store_id }}&order_id={{ order_id }}',
+		  url: '{{ catalog|escape('js') }}index.php?route=api/order/history&api_token={{ api_token|escape('js') }}&store_id={{ store_id|escape('js') }}&order_id={{ order_id|escape('js') }}',
 		  type: 'post',
 		  dataType: 'json',
 		  data: 'order_status_id=' + encodeURIComponent($('select[name=\'order_status_id\']').val()) + '&notify=' + ($('input[name=\'notify\']').prop('checked') ? 1 : 0) + '&override=' + ($('input[name=\'override\']').prop('checked') ? 1 : 0) + '&append=' + ($('input[name=\'append\']').prop('checked') ? 1 : 0) + '&comment=' + encodeURIComponent($('textarea[name=\'comment\']').val()),
@@ -572,7 +572,7 @@
 			  }
 
 			  if (json['success']) {
-				  $('#history').load('index.php?route=sale/order/history&user_token={{ user_token }}&order_id={{ order_id }}');
+				  $('#history').load('index.php?route=sale/order/history&user_token={{ user_token|escape('js') }}&order_id={{ order_id|escape('js') }}');
 
 				  $('#history').before('<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
 

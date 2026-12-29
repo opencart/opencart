@@ -3,7 +3,7 @@ if (!document.querySelector('link[href*="squareup.css"]')) {
     var link = document.createElement('link');
     link.rel = 'stylesheet';
     link.type = 'text/css';
-    link.href = '{{ style_href }}';
+    link.href = '{{ style_href|escape('js') }}';
     document.head.appendChild(link);
 }
 </script>
@@ -54,28 +54,28 @@ if (!document.querySelector('link[href*="squareup.css"]')) {
 
         if (runVerifyBuyer) {
             const verificationDetails = {
-                locationId: '{{ location_id }}',
+                locationId: '{{ location_id|escape('js') }}',
                 {% if intent != 'STORE' %}
-                amount: '{{ amount }}', 
+                amount: '{{ amount|escape('js') }}', 
                 {% endif %}
-                currencyCode: '{{ currency }}',
-                intent: '{{ intent }}',
+                currencyCode: '{{ currency|escape('js') }}',
+                intent: '{{ intent|escape('js') }}',
                 customerInitiated: true,
                 sellerKeyedIn: false,
                 billingContact: {
-                    addressLines: ['{{ address_line_1 }}'{% if address_line_2 %},'{{ address_line_2 }}'{% endif %}],
-                    familyName: '{{ family_name }}',
-                    givenName: '{{ given_name }}',
-                    email: '{{ email }}',
-                    phone: '{{ phone }}',
-                    city: '{{ city }}',
-                    postalCode: '{{ postal_code }}',
-                    countryCode: '{{ country_code|upper }}'
+                    addressLines: ['{{ address_line_1|escape('js') }}'{% if address_line_2 %},'{{ address_line_2|escape('js') }}'{% endif %}],
+                    familyName: '{{ family_name|escape('js') }}',
+                    givenName: '{{ given_name|escape('js') }}',
+                    email: '{{ email|escape('js') }}',
+                    phone: '{{ phone|escape('js') }}',
+                    city: '{{ city|escape('js') }}',
+                    postalCode: '{{ postal_code|escape('js') }}',
+                    countryCode: '{{ country_code|upper|escape('js') }}'
                 }
             };
 
             {% if country_code|upper != "GB" and state %}
-            verificationDetails.billingContact.state = '{{ state }}';
+            verificationDetails.billingContact.state = '{{ state|escape('js') }}';
             {% endif %}
 
             const verificationResult = await payments.verifyBuyer(sourceToken, verificationDetails);
@@ -99,7 +99,7 @@ if (!document.querySelector('link[href*="squareup.css"]')) {
         }
 
         $.ajax({
-            url: '{{ squareup_process_payment }}',
+            url: '{{ squareup_process_payment|escape('js') }}',
             type: 'post',
             data: postData,
             dataType: 'json',
@@ -121,15 +121,15 @@ if (!document.querySelector('link[href*="squareup.css"]')) {
 
     async function initializeSquare() {
         try {
-            const payments = Square.payments('{{ application_id }}', '{{ location_id }}');
+            const payments = Square.payments('{{ application_id|escape('js') }}', '{{ location_id|escape('js') }}');
 
             {% if intent != 'STORE' and (enable_google_pay or enable_apple_pay or enable_afterpay or enable_cash_app_pay) %}
             // 1. Initialize Shared PaymentRequest for Digital Wallets
             const paymentRequest = payments.paymentRequest({
-                countryCode: '{{ country_code|upper }}',
-                currencyCode: '{{ currency|upper }}',
+                countryCode: '{{ country_code|upper|escape('js') }}',
+                currencyCode: '{{ currency|upper|escape('js') }}',
                 total: {
-                    amount: '{{ amount|default("0.00") }}',
+                    amount: '{{ amount|default("0.00")|escape('js') }}',
                     label: '{{ store_name|default("Order Total")|e("js") }}'
                 }
             });
@@ -189,11 +189,11 @@ if (!document.querySelector('link[href*="squareup.css"]')) {
             // 4. Initialize Clearpay / Afterpay
             try {
                 const afterpayPaymentRequest = payments.paymentRequest({
-                    countryCode: '{{ country_code|upper }}',
-                    currencyCode: '{{ currency|upper }}',
+                    countryCode: '{{ country_code|upper|escape('js') }}',
+                    currencyCode: '{{ currency|upper|escape('js') }}',
                     requestShippingContact: true,
                     total: {
-                        amount: '{{ amount|default("0.00") }}',
+                        amount: '{{ amount|default("0.00")|escape('js') }}',
                         label: '{{ store_name|default("Order Total")|e("js") }}'
                     }
                 });
@@ -204,9 +204,9 @@ if (!document.querySelector('link[href*="squareup.css"]')) {
                             {
                                 id: 'opencart-shipping',
                                 label: '{{ shipping_method_title|default("Standard Shipping")|e("js") }}',
-                                amount: '{{ shipping_amount|default("0.00") }}',
+                                amount: '{{ shipping_amount|default("0.00")|escape('js') }}',
                                 total: {
-                                    amount: '{{ amount|default("0.00") }}',
+                                    amount: '{{ amount|default("0.00")|escape('js') }}',
                                     label: '{{ store_name|default("Order Total")|e("js") }}'
                                 }
                             }

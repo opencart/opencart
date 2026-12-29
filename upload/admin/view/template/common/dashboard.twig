@@ -33,7 +33,7 @@
   <script type="text/javascript"><!--
 $('#button-developer').on('click', function() {
 	$.ajax({
-		url: 'index.php?route=common/developer&user_token={{ user_token }}',
+		url: 'index.php?route=common/developer&user_token={{ user_token|escape('js') }}',
 		dataType: 'html',
 		beforeSend: function() {
 			$('#button-developer').button('loading');

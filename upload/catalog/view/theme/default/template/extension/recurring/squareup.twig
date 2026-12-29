@@ -8,12 +8,12 @@
 </div>
 <script type="text/javascript"><!--
 $(document).delegate('#button-cancel', 'click', function() {
-    if (!confirm("{{ text_confirm_cancel }}")) {
+    if (!confirm("{{ text_confirm_cancel|escape('js') }}")) {
         return false;
     }
 
     $.ajax({
-        url: '{{ cancel_url }}',
+        url: '{{ cancel_url|escape('js') }}',
         dataType: 'json',
         beforeSend: function() {
              $('#button-cancel').button('loading');

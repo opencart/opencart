@@ -1,14 +1,14 @@
 <script type="text/javascript">
     gtag('event', 'purchase', {
-        'send_to': '{{ send_to }}',
-        'transaction_id': '{{ transaction_id }}',
-        'currency': '{{ currency }}',
-        'tax': '{{ tax }}',
-        'shipping': '{{ shipping }}',
-        'value': {{ value }},
-        'items': {{ items }},
-        'ecomm_totalvalue': {{ ecomm_totalvalue }},
-        'ecomm_prodid': {{ ecomm_prodid }}
+        'send_to': '{{ send_to|escape('js') }}',
+        'transaction_id': '{{ transaction_id|escape('js') }}',
+        'currency': '{{ currency|escape('js') }}',
+        'tax': '{{ tax|escape('js') }}',
+        'shipping': '{{ shipping|escape('js') }}',
+        'value': {{ value|escape('js') }},
+        'items': {{ items|raw }},
+        'ecomm_totalvalue': {{ ecomm_totalvalue|escape('js') }},
+        'ecomm_prodid': {{ ecomm_prodid|raw }}
     });
 
     if (typeof gtag_report_conversion == 'function') {

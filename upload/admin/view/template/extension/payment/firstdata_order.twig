@@ -84,32 +84,32 @@
 </form>
 <script type="text/javascript"><!--
 $("#button-void").bind('click', function () {
-  if (confirm('{{ text_confirm_void }}')) {
+  if (confirm('{{ text_confirm_void|escape('js') }}')) {
     $('#voidform').submit();
   }
 });
 
 $("#button_capture").bind('click', function () {
-  if (confirm('{{ text_confirm_capture }}')) {
+  if (confirm('{{ text_confirm_capture|escape('js') }}')) {
     $('#captureform').submit();
   }
 });
 
 $(document).ready(function () {
   {% if void_success %}
-    alert('{{ void_success }}');
+    alert('{{ void_success|escape('js') }}');
   {% endif %}
 
   {% if void_error %}
-    alert('{{ void_error }}');
+    alert('{{ void_error|escape('js') }}');
   {% endif %}
 
   {% if capture_success %}
-    alert('{{ capture_success }}');
+    alert('{{ capture_success|escape('js') }}');
   {% endif %}
 
   {% if capture_error %}
-    alert('{{ capture_error }}');
+    alert('{{ capture_error|escape('js') }}');
   {% endif %}
 });
 //--></script>

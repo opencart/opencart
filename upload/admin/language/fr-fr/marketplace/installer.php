@@ -9,6 +9,7 @@ $_['text_progress']          = 'Progression de l\'installation';
 $_['text_installed']         = 'Extensions installées';
 $_['text_info']              = 'Information sur les extensions';
 $_['text_install']           = 'Installation des fichiers à partir de %s envers %s de %s';
+$_['text_current_password']  = 'Téléversement d\'une extension';
 
 // Colonne
 $_['column_image']           = 'Image';
@@ -22,6 +23,9 @@ $_['entry_progress']         = 'Progression';
 $_['entry_name']             = 'Nom de l\'extension';
 $_['entry_description']      = 'Description';
 $_['entry_code']             = 'Code';
+
+// Aide
+$_['help_current_password']  = 'Le mot de passe du compte avec lequel vous êtes connecté. Il est nécessaire pour téléverser une extension.';
 
 // Erreur
 $_['error_permission']       = 'Attention: Vous n\'avez pas la permission de modifier les extensions!';

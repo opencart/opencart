@@ -112,7 +112,7 @@ class Installer extends \Opencart\System\Engine\Controller {
 
 			$install_info = $this->model_setting_extension->getInstallByCode($code);
 
-			if (!$install_info) {
+			if (!$install_info && $this->user->hasPermission('modify', 'marketplace/installer')) {
 				// Unzip the files
 				$zip = new \ZipArchive();
 

@@ -1,0 +1,4 @@
+# Checks that the pages of the admin only change data for users with the modify permission, see ModifyPermissionRule.
+# PHPStan does not notice changes in this class: run it with clear-result-cache after you changed it.
+rules:
+    - \Tools\PHPStan\ModifyPermissionRule

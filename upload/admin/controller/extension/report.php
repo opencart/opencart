@@ -41,7 +41,7 @@ class Report extends \Opencart\System\Engine\Controller {
 		foreach ($extensions as $extension) {
 			if (in_array($extension['code'], $available)) {
 				$installed[] = $extension['code'];
-			} else {
+			} elseif ($this->user->hasPermission('modify', 'extension/report')) {
 				$this->model_setting_extension->uninstall('report', $extension['code']);
 			}
 		}

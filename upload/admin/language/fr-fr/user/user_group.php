@@ -21,5 +21,6 @@ $_['entry_extension']  = 'Extensions';
 
 // Erreur
 $_['error_permission'] = 'Attention: Vous n\'avez pas la permission de modifier les groupes d\'utilisateurs!';
+$_['error_own_group']  = 'Attention: Vous ne pouvez pas retirer les permissions sur les utilisateurs et les groupes d\'utilisateurs de votre propre groupe!';
 $_['error_name']       = 'Le nom du groupe d\'utilisateurs doit contenir entre 3 et 64 caractères!';
 $_['error_user']       = 'Attention: Ce groupe d\'utilisateurs ne peut pas être supprimé car il est actuellement attribué à %s utilisateurs!';

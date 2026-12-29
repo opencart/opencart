@@ -145,5 +145,6 @@ $_['error_upload_7']                = 'Avertissement: Échec de l\'écriture du 
 $_['error_upload_8']                = 'Avertissement: Téléversement de fichier arrêté par extension!';
 $_['error_upload_999']              = 'Avertissement: Aucun code d\'erreur disponible!';
 $_['error_upload_size']             = 'Avertissement: Le fichier téléversé dépasse la taille maximale autorisée de %s Mo!';
+$_['error_grant']                   = 'Avertissement: Le compte ou le groupe d\'utilisateurs a une permission que vous n\'avez pas vous-même: %s. Veuillez vous adresser à un administrateur!';
 $_['error_current_password']        = 'Ce n\'est pas le mot de passe du compte avec lequel vous êtes connecté!';
 $_['error_attempts']                = 'Votre compte a dépassé le nombre autorisé de tentatives de connexion. Veuillez réessayer dans 1 heure.';

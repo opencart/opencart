@@ -38,6 +38,7 @@ if (!preg_match("/if\s*\(\s*\\\$config\['debug'\]\s*\)\s*\{\s*\\\$twig->addExten
 // debug on, the debug extension makes dump() available to templates; with it
 // off, dump() must not work, while a plain template still renders.
 require $root . '/upload/system/storage/vendor/autoload.php';
+require $root . '/upload/system/library/template/escape.php';
 require $root . '/upload/system/library/template/policy.php';
 require $root . '/upload/system/library/template/twig.php';
 

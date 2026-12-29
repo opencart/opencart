@@ -24,7 +24,8 @@ class Log {
 	 * @param string $filename
 	 */
 	public function __construct(string $filename) {
-		$this->file = DIR_LOGS . $filename;
+		// Keep the log file inside DIR_LOGS: drop any directory part so a crafted name cannot escape it
+		$this->file = DIR_LOGS . basename($filename);
 
 		if (!is_file($this->file)) {
 			$handle = fopen($this->file, 'w');

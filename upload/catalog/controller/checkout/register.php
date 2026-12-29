@@ -490,6 +490,11 @@ class Register extends \Opencart\System\Engine\Controller {
 			// Register
 			if ($post_info['account']) {
 				$customer_data['customer_id'] = $this->model_account_customer->addCustomer($customer_data);
+
+				// Clear login attempts made before registration.
+				if (!$this->customer->isLogged()) {
+					$this->model_account_customer->deleteLoginAttempts($post_info['email']);
+				}
 			}
 
 			// Logged in, so edit customer details
@@ -728,9 +733,6 @@ class Register extends \Opencart\System\Engine\Controller {
 			unset($this->session->data['shipping_methods']);
 			unset($this->session->data['payment_method']);
 			unset($this->session->data['payment_methods']);
-
-			// Clear any previous login attempts for unregistered accounts.
-			$this->model_account_customer->deleteLoginAttempts($post_info['email']);
 		}
 
 		$this->response->addHeader('Content-Type: application/json');

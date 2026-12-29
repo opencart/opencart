@@ -828,15 +828,19 @@ class Order extends \Opencart\System\Engine\Model {
 				}
 			}
 
-			// Lock the order row for the rest of the status transition. Two concurrent
+			// Lock the order for the rest of the status transition. Two concurrent
 			// payment callbacks would otherwise both read the previous status and both
 			// subtract stock and redeem coupon, voucher and reward point totals.
-			$this->db->query("START TRANSACTION");
+			// This must not be a transaction: the totals release their own locks in
+			// confirm(), so what they redeem has to be visible to other orders by then.
+			$lock = DB_PREFIX . 'order_' . (int)$order_id;
 
-			$order_query = $this->db->query("SELECT `order_status_id` FROM `" . DB_PREFIX . "order` WHERE `order_id` = '" . (int)$order_id . "' FOR UPDATE");
+			$this->db->query("DO GET_LOCK('" . $this->db->escape($lock) . "', 10)");
+
+			$order_query = $this->db->query("SELECT `order_status_id` FROM `" . DB_PREFIX . "order` WHERE `order_id` = '" . (int)$order_id . "'");
 
 			if (!$order_query->num_rows) {
-				$this->db->query("ROLLBACK");
+				$this->db->query("DO RELEASE_LOCK('" . $this->db->escape($lock) . "')");
 
 				return $order_history_id;
 			}
@@ -1012,7 +1016,7 @@ class Order extends \Opencart\System\Engine\Model {
 
 			$order_history_id = $this->db->getLastId();
 
-			$this->db->query("COMMIT");
+			$this->db->query("DO RELEASE_LOCK('" . $this->db->escape($lock) . "')");
 
 			$this->cache->delete('product');
 		}

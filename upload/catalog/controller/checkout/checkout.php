@@ -34,7 +34,7 @@ class ControllerCheckoutCheckout extends Controller {
 
 		// Required by klarna
 		if ($this->config->get('payment_klarna_account') || $this->config->get('payment_klarna_invoice')) {
-			$this->document->addScript('http://cdn.klarna.com/public/kitt/toc/v1.0/js/klarna.terms.min.js');
+			$this->document->addScript('https://cdn.klarna.com/public/kitt/toc/v1.0/js/klarna.terms.min.js');
 		}
 
 		$data['breadcrumbs'] = array();

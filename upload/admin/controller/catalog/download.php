@@ -20,16 +20,16 @@ class Download extends \Opencart\System\Engine\Controller {
 
 		$url = '';
 
-		if (isset($this->request->get['sort'])) {
-			$url .= '&sort=' . $this->request->get['sort'];
+		if (isset($this->request->get['sort']) && is_string($this->request->get['sort'])) {
+			$url .= '&sort=' . urlencode($this->request->get['sort']);
 		}
 
-		if (isset($this->request->get['order'])) {
-			$url .= '&order=' . $this->request->get['order'];
+		if (isset($this->request->get['order']) && is_string($this->request->get['order'])) {
+			$url .= '&order=' . urlencode($this->request->get['order']);
 		}
 
-		if (isset($this->request->get['page'])) {
-			$url .= '&page=' . $this->request->get['page'];
+		if (isset($this->request->get['page']) && is_scalar($this->request->get['page'])) {
+			$url .= '&page=' . max(1, (int)$this->request->get['page']);
 		}
 
 		$data['breadcrumbs'] = [];
@@ -75,36 +75,36 @@ class Download extends \Opencart\System\Engine\Controller {
 	 * @return string
 	 */
 	public function getList(): string {
-		if (isset($this->request->get['sort'])) {
-			$sort = (string)$this->request->get['sort'];
+		if (isset($this->request->get['sort']) && is_string($this->request->get['sort'])) {
+			$sort = $this->request->get['sort'];
 		} else {
 			$sort = 'dd.name';
 		}
 
-		if (isset($this->request->get['order'])) {
-			$order = (string)$this->request->get['order'];
+		if (isset($this->request->get['order']) && is_string($this->request->get['order'])) {
+			$order = $this->request->get['order'];
 		} else {
 			$order = 'ASC';
 		}
 
-		if (isset($this->request->get['page'])) {
-			$page = (int)$this->request->get['page'];
+		if (isset($this->request->get['page']) && is_scalar($this->request->get['page'])) {
+			$page = max(1, (int)$this->request->get['page']);
 		} else {
 			$page = 1;
 		}
 
 		$url = '';
 
-		if (isset($this->request->get['sort'])) {
-			$url .= '&sort=' . $this->request->get['sort'];
+		if (isset($this->request->get['sort']) && is_string($this->request->get['sort'])) {
+			$url .= '&sort=' . urlencode($this->request->get['sort']);
 		}
 
-		if (isset($this->request->get['order'])) {
-			$url .= '&order=' . $this->request->get['order'];
+		if (isset($this->request->get['order']) && is_string($this->request->get['order'])) {
+			$url .= '&order=' . urlencode($this->request->get['order']);
 		}
 
-		if (isset($this->request->get['page'])) {
-			$url .= '&page=' . $this->request->get['page'];
+		if (isset($this->request->get['page']) && is_scalar($this->request->get['page'])) {
+			$url .= '&page=' . $page;
 		}
 
 		$data['action'] = $this->url->link('catalog/download.list', 'user_token=' . $this->session->data['user_token'] . $url);
@@ -112,11 +112,13 @@ class Download extends \Opencart\System\Engine\Controller {
 		// Download
 		$data['downloads'] = [];
 
+		$limit = max(1, (int)$this->config->get('config_pagination_admin'));
+
 		$filter_data = [
 			'sort'  => $sort,
 			'order' => $order,
-			'start' => ($page - 1) * $this->config->get('config_pagination_admin'),
-			'limit' => $this->config->get('config_pagination_admin')
+			'start' => ($page - 1) * $limit,
+			'limit' => $limit
 		];
 
 		$this->load->model('catalog/download');
@@ -143,12 +145,12 @@ class Download extends \Opencart\System\Engine\Controller {
 
 		$url = '';
 
-		if (isset($this->request->get['sort'])) {
-			$url .= '&sort=' . $this->request->get['sort'];
+		if (isset($this->request->get['sort']) && is_string($this->request->get['sort'])) {
+			$url .= '&sort=' . urlencode($this->request->get['sort']);
 		}
 
-		if (isset($this->request->get['order'])) {
-			$url .= '&order=' . $this->request->get['order'];
+		if (isset($this->request->get['order']) && is_string($this->request->get['order'])) {
+			$url .= '&order=' . urlencode($this->request->get['order']);
 		}
 
 		$download_total = $this->model_catalog_download->getTotalDownloads();
@@ -156,11 +158,11 @@ class Download extends \Opencart\System\Engine\Controller {
 		$data['pagination'] = $this->load->controller('common/pagination', [
 			'total' => $download_total,
 			'page'  => $page,
-			'limit' => $this->config->get('config_pagination_admin'),
+			'limit' => $limit,
 			'url'   => $this->url->link('catalog/download.list', 'user_token=' . $this->session->data['user_token'] . $url . '&page={page}')
 		]);
 
-		$data['results'] = sprintf($this->language->get('text_pagination'), ($download_total) ? (($page - 1) * $this->config->get('config_pagination_admin')) + 1 : 0, ((($page - 1) * $this->config->get('config_pagination_admin')) > ($download_total - $this->config->get('config_pagination_admin'))) ? $download_total : ((($page - 1) * $this->config->get('config_pagination_admin')) + $this->config->get('config_pagination_admin')), $download_total, ceil($download_total / $this->config->get('config_pagination_admin')));
+		$data['results'] = sprintf($this->language->get('text_pagination'), ($download_total) ? (($page - 1) * $limit) + 1 : 0, ((($page - 1) * $limit) > ($download_total - $limit)) ? $download_total : ((($page - 1) * $limit) + $limit), $download_total, ceil($download_total / $limit));
 
 		$data['sort'] = $sort;
 		$data['order'] = $order;
@@ -181,22 +183,26 @@ class Download extends \Opencart\System\Engine\Controller {
 		$data['text_form'] = !isset($this->request->get['download_id']) ? $this->language->get('text_add') : $this->language->get('text_edit');
 
 		// Use the ini_get('upload_max_filesize') for the max file size
-		$data['error_upload_size'] = sprintf($this->language->get('error_upload_size'), ini_get('upload_max_filesize'));
+		$upload_max_filesize = (string)ini_get('upload_max_filesize');
 
-		$data['config_file_max_size'] = ((int)preg_filter('/[^0-9]/', '', ini_get('upload_max_filesize')) * 1024 * 1024);
+		$data['error_upload_size'] = sprintf($this->language->get('error_upload_size'), $upload_max_filesize);
+
+		$max_size = $this->parseIniSize($upload_max_filesize);
+
+		$data['config_file_max_size'] = $max_size > 0 ? $max_size : PHP_INT_MAX;
 
 		$url = '';
 
-		if (isset($this->request->get['sort'])) {
-			$url .= '&sort=' . $this->request->get['sort'];
+		if (isset($this->request->get['sort']) && is_string($this->request->get['sort'])) {
+			$url .= '&sort=' . urlencode($this->request->get['sort']);
 		}
 
-		if (isset($this->request->get['order'])) {
-			$url .= '&order=' . $this->request->get['order'];
+		if (isset($this->request->get['order']) && is_string($this->request->get['order'])) {
+			$url .= '&order=' . urlencode($this->request->get['order']);
 		}
 
-		if (isset($this->request->get['page'])) {
-			$url .= '&page=' . $this->request->get['page'];
+		if (isset($this->request->get['page']) && is_scalar($this->request->get['page'])) {
+			$url .= '&page=' . max(1, (int)$this->request->get['page']);
 		}
 
 		$data['breadcrumbs'] = [];
@@ -217,10 +223,10 @@ class Download extends \Opencart\System\Engine\Controller {
 
 		$download_info = [];
 
-		if (isset($this->request->get['download_id'])) {
+		if (isset($this->request->get['download_id']) && is_scalar($this->request->get['download_id'])) {
 			$this->load->model('catalog/download');
 
-			$download_info = $this->model_catalog_download->getDownload((int)$this->request->get['download_id']);
+			$download_info = $this->model_catalog_download->getDownload(max(0, (int)$this->request->get['download_id']));
 		}
 
 		if (!empty($download_info)) {
@@ -277,45 +283,82 @@ class Download extends \Opencart\System\Engine\Controller {
 			$json['error']['warning'] = $this->language->get('error_permission');
 		}
 
-		$required = [
+		$post_info = [
 			'download_id'          => 0,
 			'download_description' => [],
 			'filename'             => '',
 			'mask'                 => ''
 		];
 
-		$post_info = $this->request->post + $required;
+		if (!$json) {
+			$raw_post = $this->request->post + $post_info;
 
-		foreach ($post_info['download_description'] as $language_id => $value) {
-			if (!oc_validate_length($value['name'], 3, 64)) {
-				$json['error']['name_' . $language_id] = $this->language->get('error_name');
+			$post_info['download_id'] = is_scalar($raw_post['download_id']) ? max(0, (int)$raw_post['download_id']) : 0;
+
+			if (!is_array($raw_post['download_description'])) {
+				$json['error']['warning'] = $this->language->get('error_warning');
+			} else {
+				foreach ($raw_post['download_description'] as $language_id => $value) {
+					if (!is_int($language_id) || $language_id < 1) {
+						$json['error']['warning'] = $this->language->get('error_warning');
+
+						continue;
+					}
+
+					if (!is_array($value) || !isset($value['name']) || !is_string($value['name']) || !oc_validate_length($value['name'], 3, 64)) {
+						$json['error']['name_' . $language_id] = $this->language->get('error_name');
+					} else {
+						$post_info['download_description'][$language_id] = [
+							'name' => $value['name']
+						];
+					}
+				}
 			}
-		}
 
-		if (!oc_validate_length($post_info['filename'], 3, 128)) {
-			$json['error']['filename'] = $this->language->get('error_filename');
-		}
+			$filename = is_string($raw_post['filename']) ? html_entity_decode($raw_post['filename'], ENT_QUOTES, 'UTF-8') : '';
+			$mask = is_string($raw_post['mask']) ? html_entity_decode($raw_post['mask'], ENT_QUOTES, 'UTF-8') : '';
 
-		if (!is_file(DIR_DOWNLOAD . $post_info['filename'])) {
-			$json['error']['filename'] = $this->language->get('error_exists');
-		} elseif (substr(str_replace('\\', '/', realpath(DIR_DOWNLOAD . $post_info['filename'])), 0, strlen(DIR_DOWNLOAD)) != DIR_DOWNLOAD) {
-			$json['error']['filename'] = $this->language->get('error_directory');
-		}
+			if (!oc_validate_length($filename, 3, 128)) {
+				$json['error']['filename'] = $this->language->get('error_filename');
+			} elseif (!$this->isValidDownloadFilename($filename)) {
+				$json['error']['filename'] = $this->language->get('error_filename_character');
+			} else {
+				$base = $this->getDownloadDirectory();
 
-		if (!oc_validate_filename($post_info['filename'])) {
-			$json['error']['filename'] = $this->language->get('error_filename_character');
-		}
+				if ($base === null) {
+					$json['error']['filename'] = $this->language->get('error_directory');
+				} else {
+					$candidate = $base . $filename;
 
-		if (!oc_validate_length($post_info['mask'], 3, 128)) {
-			$json['error']['mask'] = $this->language->get('error_mask');
-		}
+					if (is_link($candidate)) {
+						$json['error']['filename'] = $this->language->get('error_directory');
+					} elseif (!file_exists($candidate)) {
+						$json['error']['filename'] = $this->language->get('error_exists');
+					} else {
+						$real = realpath($candidate);
 
-		if (!oc_validate_filename($post_info['mask'])) {
-			$json['error']['mask'] = $this->language->get('error_mask_character');
-		}
+						if ($real === false || !str_starts_with(str_replace('\\', '/', $real), $base) || is_link($real)) {
+							$json['error']['filename'] = $this->language->get('error_directory');
+						} elseif (!is_file($real)) {
+							$json['error']['filename'] = $this->language->get('error_exists');
+						} else {
+							$post_info['filename'] = $filename;
+						}
+					}
+				}
+			}
 
-		if (isset($json['error']) && !isset($json['error']['warning'])) {
-			$json['error']['warning'] = $this->language->get('error_warning');
+			if (!oc_validate_length($mask, 3, 128)) {
+				$json['error']['mask'] = $this->language->get('error_mask');
+			} elseif (!$this->isValidDownloadFilename($mask)) {
+				$json['error']['mask'] = $this->language->get('error_mask_character');
+			} else {
+				$post_info['mask'] = $mask;
+			}
+
+			if (isset($json['error']) && !isset($json['error']['warning'])) {
+				$json['error']['warning'] = $this->language->get('error_warning');
+			}
 		}
 
 		if (!$json) {
@@ -354,21 +397,32 @@ class Download extends \Opencart\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
-		// Product
-		$this->load->model('catalog/product');
+		$download_ids = [];
 
-		foreach ($selected as $download_id) {
-			$product_total = $this->model_catalog_product->getTotalDownloadsByDownloadId($download_id);
+		if (!$json) {
+			// Product
+			$this->load->model('catalog/product');
 
-			if ($product_total) {
-				$json['error'] = sprintf($this->language->get('error_product'), $product_total);
+			foreach ($selected as $download_id) {
+				if (!is_scalar($download_id)) {
+					continue;
+				}
+
+				$id = (int)$download_id;
+				$download_ids[] = $id;
+
+				$product_total = $this->model_catalog_product->getTotalDownloadsByDownloadId($id);
+
+				if ($product_total) {
+					$json['error'] = sprintf($this->language->get('error_product'), $product_total);
+				}
 			}
 		}
 
 		if (!$json) {
 			$this->load->model('catalog/download');
 
-			foreach ($selected as $download_id) {
+			foreach ($download_ids as $download_id) {
 				$this->model_catalog_download->deleteDownload($download_id);
 			}
 
@@ -396,14 +450,14 @@ class Download extends \Opencart\System\Engine\Controller {
 	 * @return string
 	 */
 	private function getReport(): string {
-		if (isset($this->request->get['download_id'])) {
-			$download_id = (int)$this->request->get['download_id'];
+		if (isset($this->request->get['download_id']) && is_scalar($this->request->get['download_id'])) {
+			$download_id = max(0, (int)$this->request->get['download_id']);
 		} else {
 			$download_id = 0;
 		}
 
-		if (isset($this->request->get['page']) && $this->request->get['route'] == 'catalog/download.report') {
-			$page = (int)$this->request->get['page'];
+		if (isset($this->request->get['page']) && is_scalar($this->request->get['page']) && isset($this->request->get['route']) && $this->request->get['route'] == 'catalog/download.report') {
+			$page = max(1, (int)$this->request->get['page']);
 		} else {
 			$page = 1;
 		}
@@ -440,7 +494,7 @@ class Download extends \Opencart\System\Engine\Controller {
 				'store'      => $store,
 				'country'    => $result['country'],
 				'date_added' => date($this->language->get('datetime_format'), strtotime($result['date_added'])),
-				'filter_ip'  => $this->url->link('customer/customer', 'user_token=' . $this->session->data['user_token'] . '&filter_ip=' . $result['ip'])
+				'filter_ip'  => $this->url->link('customer/customer', 'user_token=' . $this->session->data['user_token'] . '&filter_ip=' . urlencode((string)$result['ip']))
 			];
 		}
 
@@ -473,64 +527,135 @@ class Download extends \Opencart\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
-		if (empty($this->request->files['file']['name']) || !is_file($this->request->files['file']['tmp_name'])) {
-			$json['error'] = $this->language->get('error_upload');
+		$file_info = null;
+
+		if (!$json) {
+			if (!isset($this->request->files['file']) || !is_array($this->request->files['file'])) {
+				$json['error'] = $this->language->get('error_upload_4');
+			} else {
+				$file_info = $this->request->files['file'];
+				$raw_error = $file_info['error'] ?? UPLOAD_ERR_NO_FILE;
+
+				if (is_int($raw_error) || (is_string($raw_error) && preg_match('/\A[0-9]+\z/', $raw_error) === 1)) {
+					$error_code = (int)$raw_error;
+				} else {
+					$error_code = 999;
+				}
+
+				if ($error_code !== UPLOAD_ERR_OK) {
+					$error_key = 'error_upload_' . $error_code;
+					$error_message = $this->language->get($error_key);
+
+					$json['error'] = ($error_message !== $error_key) ? $error_message : $this->language->get('error_upload_999');
+				}
+			}
+		}
+
+		$filename = '';
+		$tmp_name = '';
+		$mime_type = '';
+
+		if (!$json && $file_info !== null) {
+			$raw_name = $file_info['name'] ?? '';
+			$raw_tmp = $file_info['tmp_name'] ?? '';
+			$raw_type = $file_info['type'] ?? '';
+
+			if (!is_string($raw_name) || $raw_name === '' || !is_string($raw_tmp) || $raw_tmp === '' || !is_string($raw_type)) {
+				$json['error'] = $this->language->get('error_upload_4');
+			} elseif (preg_match('/[\x00-\x1f\x7f]/', $raw_tmp) || is_link($raw_tmp) || !is_file($raw_tmp) || !is_readable($raw_tmp) || !is_uploaded_file($raw_tmp)) {
+				$json['error'] = $this->language->get('error_upload_7');
+			} else {
+				$tmp_name = $raw_tmp;
+				$mime_type = strtolower(trim($raw_type));
+				$filename = html_entity_decode($raw_name, ENT_QUOTES, 'UTF-8');
+			}
 		}
 
 		if (!$json) {
-			// Sanitize the filename
-			$filename = basename(html_entity_decode($this->request->files['file']['name'], ENT_QUOTES, 'UTF-8'));
+			$file_size = filesize($tmp_name);
+			$max_size = $this->parseIniSize((string)ini_get('upload_max_filesize'));
 
-			// Validate the filename length
+			if ($file_size === false) {
+				$json['error'] = $this->language->get('error_upload_7');
+			} elseif ($max_size > 0 && $file_size > $max_size) {
+				$json['error'] = $this->language->get('error_upload_1');
+			}
+		}
+
+		if (!$json) {
+			// Validate the filename length and characters
 			if (!oc_validate_length($filename, 3, 128)) {
 				$json['error'] = $this->language->get('error_filename');
+			} elseif (!$this->isValidDownloadFilename($filename)) {
+				$json['error'] = $this->language->get('error_filename_character');
 			}
+		}
 
+		if (!$json) {
 			// Allowed file extension types
 			$allowed = [];
 
-			$extension_allowed = preg_replace('~\r?\n~', "\n", $this->config->get('config_file_ext_allowed'));
+			$extension_allowed = preg_replace('~\r?\n~', "\n", (string)$this->config->get('config_file_ext_allowed'));
 
-			$filetypes = explode("\n", $extension_allowed);
-
-			foreach ($filetypes as $filetype) {
-				$allowed[] = trim($filetype);
-			}
-
-			if (!in_array(strtolower(substr(strrchr($filename, '.'), 1)), $allowed)) {
-				$json['error'] = $this->language->get('error_file_type');
-			}
-
-			// Allowed file mime types
-			$allowed = [];
-
-			$mime_allowed = preg_replace('~\r?\n~', "\n", $this->config->get('config_file_mime_allowed'));
-
-			$filetypes = explode("\n", $mime_allowed);
+			$filetypes = explode("\n", (string)$extension_allowed);
 
 			foreach ($filetypes as $filetype) {
-				$allowed[] = trim($filetype);
+				$filetype = strtolower(trim($filetype));
+
+				if ($filetype !== '') {
+					$allowed[] = $filetype;
+				}
 			}
 
-			if (!in_array($this->request->files['file']['type'], $allowed)) {
+			$dot_pos = strrpos($filename, '.');
+			$extension = ($dot_pos !== false && $dot_pos > 0) ? strtolower(substr($filename, $dot_pos + 1)) : '';
+
+			if ($extension === '' || !in_array($extension, $allowed, true)) {
 				$json['error'] = $this->language->get('error_file_type');
-			}
-
-			// Return any upload error
-			if ($this->request->files['file']['error'] != UPLOAD_ERR_OK) {
-				$json['error'] = $this->language->get('error_upload_' . $this->request->files['file']['error']);
 			}
 		}
 
 		if (!$json) {
-			$file = $filename . '.' . oc_token(32);
+			// Allowed file mime types
+			$allowed = [];
 
-			move_uploaded_file($this->request->files['file']['tmp_name'], DIR_DOWNLOAD . $file);
+			$mime_allowed = preg_replace('~\r?\n~', "\n", (string)$this->config->get('config_file_mime_allowed'));
 
-			$json['filename'] = $file;
-			$json['mask'] = $filename;
+			$filetypes = explode("\n", (string)$mime_allowed);
 
-			$json['success'] = $this->language->get('text_upload');
+			foreach ($filetypes as $filetype) {
+				$filetype = strtolower(trim($filetype));
+
+				if ($filetype !== '') {
+					$allowed[] = $filetype;
+				}
+			}
+
+			if ($mime_type === '' || !in_array($mime_type, $allowed, true)) {
+				$json['error'] = $this->language->get('error_file_type');
+			}
+		}
+
+		if (!$json) {
+			$base = $this->getDownloadDirectory();
+
+			if ($base === null) {
+				$json['error'] = $this->language->get('error_directory');
+			} else {
+				$file = $filename . '.' . oc_token(32);
+				$target = $base . $file;
+
+				if (!is_writable($base) || is_link($target) || file_exists($target)) {
+					$json['error'] = $this->language->get('error_upload_7');
+				} elseif (!move_uploaded_file($tmp_name, $target)) {
+					$json['error'] = $this->language->get('error_upload_7');
+				} else {
+					$json['filename'] = $file;
+					$json['mask'] = $filename;
+
+					$json['success'] = $this->language->get('text_upload');
+				}
+			}
 		}
 
 		$this->response->addHeader('Content-Type: application/json');
@@ -545,53 +670,95 @@ class Download extends \Opencart\System\Engine\Controller {
 	public function download(): void {
 		$this->load->language('catalog/download');
 
-		if (isset($this->request->get['filename'])) {
-			$filename = basename($this->request->get['filename']);
+		if (!$this->user->hasPermission('access', 'catalog/download')) {
+			$this->response->redirect($this->url->link('error/permission', 'user_token=' . $this->session->data['user_token'], true));
+
+			return;
+		}
+
+		if (isset($this->request->get['filename']) && is_string($this->request->get['filename'])) {
+			$filename = html_entity_decode($this->request->get['filename'], ENT_QUOTES, 'UTF-8');
 		} else {
 			$filename = '';
 		}
 
-		$file = DIR_DOWNLOAD . $filename;
+		$file = $this->resolveDownloadFile($filename);
 
-		if (is_file($file)) {
-			if (!headers_sent()) {
-				header('Content-Type: application/octet-stream');
-				header('Content-Description: File Transfer');
-				header('Content-Disposition: attachment; filename="' . $filename . '"');
-				header('Content-Transfer-Encoding: binary');
-				header('Expires: 0');
-				header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
-				header('Pragma: public');
-				header('Content-Length: ' . filesize($file));
+		if ($file !== null && is_readable($file)) {
+			$handle = fopen($file, 'r');
 
-				readfile($file);
-				exit;
-			} else {
-				exit($this->language->get('error_headers_sent'));
+			if ($handle !== false) {
+				$stat = fstat($handle);
+
+				if ($stat !== false && ($stat['mode'] & 0170000) === 0100000) {
+					if (!headers_sent()) {
+						$disposition_name = $this->sanitizeDownloadFilename($filename, basename($file));
+
+						try {
+							header('Content-Type: application/octet-stream');
+							header('Content-Description: File Transfer');
+							header('X-Content-Type-Options: nosniff');
+							header('Content-Disposition: attachment; filename="' . $disposition_name . '"');
+							header('Content-Transfer-Encoding: binary');
+							header('Expires: 0');
+							header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
+							header('Pragma: public');
+							header('Content-Length: ' . $stat['size']);
+
+							while (ob_get_level()) {
+								$status = ob_get_status();
+
+								if (!isset($status['flags']) || !is_int($status['flags']) || !($status['flags'] & PHP_OUTPUT_HANDLER_REMOVABLE) || !ob_end_clean()) {
+									break;
+								}
+							}
+
+							while (!feof($handle)) {
+								$chunk = fread($handle, 65536);
+
+								if ($chunk === false) {
+									break;
+								}
+
+								echo $chunk;
+							}
+						} finally {
+							fclose($handle);
+						}
+
+						exit();
+					}
+
+					fclose($handle);
+
+					return;
+				}
+
+				fclose($handle);
 			}
-		} else {
-			$this->load->language('error/not_found');
-
-			$this->document->setTitle($this->language->get('heading_title'));
-
-			$data['breadcrumbs'] = [];
-
-			$data['breadcrumbs'][] = [
-				'text' => $this->language->get('text_home'),
-				'href' => $this->url->link('common/dashboard', 'user_token=' . $this->session->data['user_token'])
-			];
-
-			$data['breadcrumbs'][] = [
-				'text' => $this->language->get('heading_title'),
-				'href' => $this->url->link('error/not_found', 'user_token=' . $this->session->data['user_token'])
-			];
-
-			$data['header'] = $this->load->controller('common/header');
-			$data['column_left'] = $this->load->controller('common/column_left');
-			$data['footer'] = $this->load->controller('common/footer');
-
-			$this->response->setOutput($this->load->view('error/not_found', $data));
 		}
+
+		$this->load->language('error/not_found');
+
+		$this->document->setTitle($this->language->get('heading_title'));
+
+		$data['breadcrumbs'] = [];
+
+		$data['breadcrumbs'][] = [
+			'text' => $this->language->get('text_home'),
+			'href' => $this->url->link('common/dashboard', 'user_token=' . $this->session->data['user_token'])
+		];
+
+		$data['breadcrumbs'][] = [
+			'text' => $this->language->get('heading_title'),
+			'href' => $this->url->link('error/not_found', 'user_token=' . $this->session->data['user_token'])
+		];
+
+		$data['header'] = $this->load->controller('common/header');
+		$data['column_left'] = $this->load->controller('common/column_left');
+		$data['footer'] = $this->load->controller('common/footer');
+
+		$this->response->setOutput($this->load->view('error/not_found', $data));
 	}
 
 	/**
@@ -602,13 +769,13 @@ class Download extends \Opencart\System\Engine\Controller {
 	public function autocomplete(): void {
 		$json = [];
 
-		if (isset($this->request->get['filter_name'])) {
+		if (isset($this->request->get['filter_name']) && is_string($this->request->get['filter_name'])) {
 			$this->load->model('catalog/download');
 
 			$filter_data = [
 				'filter_name' => $this->request->get['filter_name'],
 				'start'       => 0,
-				'limit'       => $this->config->get('config_autocomplete_limit')
+				'limit'       => max(1, (int)$this->config->get('config_autocomplete_limit'))
 			];
 
 			$results = $this->model_catalog_download->getDownloads($filter_data);
@@ -631,5 +798,158 @@ class Download extends \Opencart\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Get Download Directory
+	 *
+	 * @return ?string
+	 */
+	private function getDownloadDirectory(): ?string {
+		$base = realpath(DIR_DOWNLOAD);
+
+		if ($base === false || !is_dir($base)) {
+			return null;
+		}
+
+		return rtrim(str_replace('\\', '/', $base), '/') . '/';
+	}
+
+	/**
+	 * Is Valid Download Filename
+	 *
+	 * @param string $filename
+	 *
+	 * @return bool
+	 */
+	private function isValidDownloadFilename(string $filename): bool {
+		if ($filename === '' || $filename === '.' || $filename === '..') {
+			return false;
+		}
+
+		if (str_contains($filename, '/') || str_contains($filename, '\\') || preg_match('/[\x00-\x1f\x7f]/', $filename)) {
+			return false;
+		}
+
+		return preg_match('/\A[a-zA-Z\p{Cyrillic}0-9._-]+\z/u', $filename) === 1;
+	}
+
+	/**
+	 * Resolve Download File
+	 *
+	 * @param string $filename
+	 *
+	 * @return ?string
+	 */
+	private function resolveDownloadFile(string $filename): ?string {
+		if ($filename === '' || $filename === '.' || $filename === '..') {
+			return null;
+		}
+
+		if (str_contains($filename, '/') || str_contains($filename, '\\') || preg_match('/[\x00-\x1f\x7f]/', $filename)) {
+			return null;
+		}
+
+		$base = $this->getDownloadDirectory();
+
+		if ($base === null) {
+			return null;
+		}
+
+		$candidate = $base . $filename;
+
+		if (is_link($candidate)) {
+			return null;
+		}
+
+		$real = realpath($candidate);
+
+		if ($real === false) {
+			return null;
+		}
+
+		$normalized = str_replace('\\', '/', $real);
+
+		if (!str_starts_with($normalized, $base)) {
+			return null;
+		}
+
+		if (is_link($real) || !is_file($real)) {
+			return null;
+		}
+
+		return $real;
+	}
+
+	/**
+	 * Sanitize Download Filename
+	 *
+	 * @param string $filename
+	 * @param string $fallback
+	 *
+	 * @return string
+	 */
+	private function sanitizeDownloadFilename(string $filename, string $fallback): string {
+		$candidates = [
+			$filename,
+			$fallback
+		];
+
+		foreach ($candidates as $candidate) {
+			$candidate = basename(str_replace('\\', '/', $candidate));
+			$candidate = str_replace(['"', '\\', ';', '/'], '', $candidate);
+			$sanitized = preg_replace('/[\x00-\x1f\x7f]+/', '', $candidate);
+
+			if ($sanitized === null) {
+				continue;
+			}
+
+			$sanitized = trim($sanitized);
+
+			if ($sanitized !== '' && $sanitized !== '.' && $sanitized !== '..') {
+				return $sanitized;
+			}
+		}
+
+		return 'download';
+	}
+
+	/**
+	 * Parse INI Size
+	 *
+	 * @param string $value
+	 *
+	 * @return int
+	 */
+	private function parseIniSize(string $value): int {
+		$value = trim($value);
+
+		if ($value === '' || !preg_match('/\A([+-]?(?:0[xX][0-9a-fA-F]+|0[0-7]*|[1-9][0-9]*))/', $value, $match)) {
+			return 0;
+		}
+
+		$bytes = intval($match[1], 0);
+
+		if ($bytes <= 0) {
+			return 0;
+		}
+
+		$multipliers = [
+			'k' => 1024,
+			'm' => 1048576,
+			'g' => 1073741824
+		];
+
+		$unit = strtolower(substr($value, -1));
+
+		if (isset($multipliers[$unit])) {
+			if ($bytes > intdiv(PHP_INT_MAX, $multipliers[$unit])) {
+				return PHP_INT_MAX;
+			}
+
+			$bytes *= $multipliers[$unit];
+		}
+
+		return $bytes;
 	}
 }

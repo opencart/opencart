@@ -73,7 +73,19 @@ class Forgotten extends \Opencart\System\Engine\Controller {
 		if (!$json) {
 			$this->session->data['success'] = $this->language->get('text_success');
 
-			$this->model_user_user->addToken($user_info['user_id'], 'password', oc_token(40));
+			// Send one mail for as long as its link is valid
+			if ($this->model_user_user->reserveToken($user_info['user_id'], 'password')) {
+				$code = oc_token(40);
+
+				try {
+					$this->model_user_user->addToken($user_info['user_id'], 'password', $code);
+				} catch (\Throwable $e) {
+					// The mail was not sent, so do not block the next request
+					$this->model_user_user->deleteTokenByCode($code);
+
+					throw $e;
+				}
+			}
 
 			$json['redirect'] = $this->url->link('common/login', '', true);
 		}

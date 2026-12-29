@@ -41,6 +41,7 @@
 		"width": 12.5,
 		"style": "red; background: url(//example.com)",
 		"controller": "<ul><li>Menu</li></ul>",
+		"payment_method": "<img src=\"card.png\"> Card",
 		"text_login": "You must <a href=\"https://example.com/?a=1&b=2\">login</a> as <b title=\"a\" onclick=\"x()\"><i>b</i></b> to save 5%!",
 		"text_script": "You must <a href=\"javascript:x()\">login</a> as <b title=\"a\">b</b> to save 5%!",
 		"text_name": "<i>Store</i> <b>(Default)</b>",

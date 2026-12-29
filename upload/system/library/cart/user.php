@@ -93,6 +93,42 @@ class User {
 		}
 	}
 
+	// Whoever may manage both users and user groups can reach every permission. This needs all four permissions, because the
+	// page can not be used without access. Without a parameter the permissions of the user are checked.
+	public function hasFullAccess($permission = null) {
+		if ($permission === null) {
+			$permission = $this->permission;
+		}
+
+		foreach (array('access', 'modify') as $key) {
+			foreach (array('user/user', 'user/user_permission') as $route) {
+				if (!isset($permission[$key]) || !in_array($route, (array)$permission[$key], true)) {
+					return false;
+				}
+			}
+		}
+
+		return true;
+	}
+
+	// The first of these permissions that the user does not have, and so may not give to others. Empty if there is none.
+	public function getMissingPermission($permission) {
+		// An administrator needs this after an upgrade, to add the permissions of new pages
+		if ($this->hasFullAccess()) {
+			return '';
+		}
+
+		foreach ($permission as $key => $routes) {
+			foreach ((array)$routes as $route) {
+				if (!is_string($route) || !$this->hasPermission($key, $route)) {
+					return (is_string($route) ? $route : '?') . ' (' . $key . ')';
+				}
+			}
+		}
+
+		return '';
+	}
+
 	public function isLogged() {
 		return $this->user_id;
 	}

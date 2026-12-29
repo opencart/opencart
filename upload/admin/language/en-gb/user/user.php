@@ -28,6 +28,9 @@ $_['entry_status']          = 'Status';
 // Error
 $_['error_permission']      = 'Warning: You do not have permission to modify users!';
 $_['error_account']         = 'Warning: You can not delete your own account!';
+$_['error_own_account']     = 'Warning: You cannot disable your own account or move it to a user group without the permissions for users and user groups!';
+$_['error_grant']           = 'Warning: The account or user group has a permission that you do not have yourself: %s. Please ask an administrator!';
+$_['error_user_group']      = 'Warning: User group does not exist!';
 $_['error_exists_username'] = 'Warning: Username is already in use!';
 $_['error_username']        = 'Username must be between 3 and 20 characters!';
 $_['error_password']        = 'Password must be between 4 and 40 characters!';

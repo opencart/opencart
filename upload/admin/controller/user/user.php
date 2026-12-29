@@ -363,7 +363,16 @@ class ControllerUserUser extends Controller {
 
 		$this->load->model('user/user_group');
 
-		$data['user_groups'] = $this->model_user_user_group->getUserGroups();
+		$data['user_groups'] = array();
+
+		$results = $this->model_user_user_group->getUserGroups();
+
+		foreach ($results as $result) {
+			// The current group stays in the list, otherwise the form would show another one
+			if ($result['user_group_id'] == $data['user_group_id'] || !$this->user->getMissingPermission((array)json_decode($result['permission'], true))) {
+				$data['user_groups'][] = $result;
+			}
+		}
 
 		if (isset($this->request->post['password'])) {
 			$data['password'] = $this->request->post['password'];
@@ -491,6 +500,27 @@ class ControllerUserUser extends Controller {
 			}
 		}
 
+		if (!isset($this->error['warning'])) {
+			$this->load->model('user/user_group');
+
+			$user_group_info = $this->model_user_user_group->getUserGroup(isset($this->request->post['user_group_id']) ? $this->request->post['user_group_id'] : 0);
+
+			$status = isset($this->request->post['status']) ? (int)$this->request->post['status'] : 0;
+
+			if ($user_group_info) {
+				$missing = $this->user->getMissingPermission($user_group_info['permission']) ?: $this->getMissingPermission(isset($this->request->get['user_id']) ? $this->request->get['user_id'] : 0);
+
+				if ($missing) {
+					$this->error['warning'] = sprintf($this->language->get('error_grant'), $missing);
+				} elseif (isset($this->request->get['user_id']) && (int)$this->request->get['user_id'] == $this->user->getId() && $this->user->hasFullAccess() && (!$status || !$this->user->hasFullAccess($user_group_info['permission']))) {
+					// Without another administrator nobody could undo it
+					$this->error['warning'] = $this->language->get('error_own_account');
+				}
+			} else {
+				$this->error['warning'] = $this->language->get('error_user_group');
+			}
+		}
+
 		$total_users = $this->model_user_user->getTotalUsers();
 
 		if ($total_users <= 1 && isset($this->request->post['status']) && $this->request->post['status'] == 0) {
@@ -523,6 +553,31 @@ class ControllerUserUser extends Controller {
 			}
 		}
 
+		if (!$this->error) {
+			foreach ($this->request->post['selected'] as $user_id) {
+				$missing = $this->getMissingPermission($user_id);
+
+				if ($missing) {
+					$this->error['warning'] = sprintf($this->language->get('error_grant'), $missing);
+				}
+			}
+		}
+
 		return !$this->error;
+	}
+
+	// The first permission of this account that the user does not have. Empty if there is none.
+	protected function getMissingPermission($user_id) {
+		$user_info = $this->model_user_user->getUser($user_id);
+
+		if (!$user_info) {
+			return '';
+		}
+
+		$this->load->model('user/user_group');
+
+		$user_group_info = $this->model_user_user_group->getUserGroup($user_info['user_group_id']);
+
+		return $user_group_info ? $this->user->getMissingPermission($user_group_info['permission']) : '';
 	}
 }

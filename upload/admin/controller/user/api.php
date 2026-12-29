@@ -329,7 +329,8 @@ class ControllerUserApi extends Controller {
 
 		if (isset($this->request->post['key'])) {
 			$data['key'] = $this->request->post['key'];
-		} elseif (!empty($api_info)) {
+		} elseif (!empty($api_info) && $this->canGrant()) {
+			// Whoever knows the key can change orders with it
 			$data['key'] = $api_info['key'];
 		} else {
 			$data['key'] = '';
@@ -365,7 +366,7 @@ class ControllerUserApi extends Controller {
 			foreach ($results as $result) {
 				$data['api_sessions'][] = array(
 					'api_session_id' => $result['api_session_id'],
-					'session_id'     => $result['session_id'],
+					'session_id'     => $this->canGrant() ? $result['session_id'] : '',
 					'ip'             => $result['ip'],
 					'date_added'     => date($this->language->get('datetime_format'), strtotime($result['date_added'])),
 					'date_modified'  => date($this->language->get('datetime_format'), strtotime($result['date_modified']))
@@ -383,6 +384,8 @@ class ControllerUserApi extends Controller {
 	protected function validateForm() {
 		if (!$this->user->hasPermission('modify', 'user/api')) {
 			$this->error['warning'] = $this->language->get('error_permission');
+		} elseif (!$this->canGrant()) {
+			$this->error['warning'] = $this->language->get('error_grant_api');
 		}
 
 		if ((utf8_strlen($this->request->post['username']) < 3) || (utf8_strlen($this->request->post['username']) > 64)) {
@@ -417,9 +420,16 @@ class ControllerUserApi extends Controller {
 	protected function validateDelete() {
 		if (!$this->user->hasPermission('modify', 'user/api')) {
 			$this->error['warning'] = $this->language->get('error_permission');
+		} elseif (!$this->canGrant()) {
+			$this->error['warning'] = $this->language->get('error_grant_api');
 		}
 
 		return !$this->error;
+	}
+
+	// Whether the user has the permissions that every API key gives
+	protected function canGrant() {
+		return !$this->user->getMissingPermission(array('access' => array('sale/order'), 'modify' => array('sale/order')));
 	}
 
 	public function deleteSession() {

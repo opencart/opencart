@@ -1092,6 +1092,11 @@ class ControllerExtensionPaymentLaybuy extends Controller {
 	}
 
 	private function getApiKey() {
+		// Whoever knows the key can change orders with it
+		if (!$this->user->hasPermission('access', 'sale/order') || !$this->user->hasPermission('modify', 'sale/order')) {
+			return;
+		}
+
 		$this->load->model('extension/payment/laybuy');
 
 		$this->model_extension_payment_laybuy->log('Getting API key');

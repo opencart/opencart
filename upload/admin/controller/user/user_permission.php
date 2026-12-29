@@ -390,6 +390,23 @@ class ControllerUserUserPermission extends Controller {
 			$this->error['warning'] = $this->language->get('error_permission');
 		}
 
+		if (!$this->error) {
+			$user_group_id = isset($this->request->get['user_group_id']) ? (int)$this->request->get['user_group_id'] : 0;
+
+			$user_group_info = $this->model_user_user_group->getUserGroup($user_group_id);
+
+			$permission = isset($this->request->post['permission']) ? (array)$this->request->post['permission'] : array();
+
+			$missing = $this->user->getMissingPermission($user_group_info ? $user_group_info['permission'] : array()) ?: $this->user->getMissingPermission($permission);
+
+			if ($missing) {
+				$this->error['warning'] = sprintf($this->language->get('error_grant'), $missing);
+			} elseif ($user_group_id == $this->user->getGroupId() && $this->user->hasFullAccess() && !$this->user->hasFullAccess($permission)) {
+				// Nobody in this group could undo it
+				$this->error['warning'] = $this->language->get('error_own_group');
+			}
+		}
+
 		if ((utf8_strlen($this->request->post['name']) < 3) || (utf8_strlen($this->request->post['name']) > 64)) {
 			$this->error['name'] = $this->language->get('error_name');
 		}
@@ -414,6 +431,18 @@ class ControllerUserUserPermission extends Controller {
 	protected function validateDelete() {
 		if (!$this->user->hasPermission('modify', 'user/user_permission')) {
 			$this->error['warning'] = $this->language->get('error_permission');
+		}
+
+		if (!$this->error) {
+			foreach ($this->request->post['selected'] as $user_group_id) {
+				$user_group_info = $this->model_user_user_group->getUserGroup($user_group_id);
+
+				$missing = $user_group_info ? $this->user->getMissingPermission($user_group_info['permission']) : '';
+
+				if ($missing) {
+					$this->error['warning'] = sprintf($this->language->get('error_grant'), $missing);
+				}
+			}
 		}
 
 		$this->load->model('user/user');

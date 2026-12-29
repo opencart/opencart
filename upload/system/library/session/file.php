@@ -30,13 +30,20 @@ class File {
 	public function read(string $session_id): array {
 		$file = DIR_SESSION . 'sess_' . basename($session_id);
 
-		if (is_file($file)) {
-			$data = json_decode((string)file_get_contents($file), true);
+		$handle = is_file($file) ? @fopen($file, 'r') : false;
 
-			return is_array($data) ? $data : [];
-		} else {
+		if (!$handle) {
 			return [];
 		}
+
+		// Wait until another request has written the whole file
+		flock($handle, LOCK_SH);
+
+		$data = json_decode((string)stream_get_contents($handle), true);
+
+		fclose($handle);
+
+		return is_array($data) ? $data : [];
 	}
 
 	/**
@@ -48,7 +55,39 @@ class File {
 	 * @return bool
 	 */
 	public function write(string $session_id, array $data): bool {
-		file_put_contents(DIR_SESSION . 'sess_' . basename($session_id), json_encode($data));
+		file_put_contents(DIR_SESSION . 'sess_' . basename($session_id), json_encode($data), LOCK_EX);
+
+		return true;
+	}
+
+	/**
+	 * Update
+	 *
+	 * Changes a session and extends its time, but only if it still exists.
+	 *
+	 * @param string            $session_id
+	 * @param array<mixed>|null $data       null does not change the data
+	 *
+	 * @return bool
+	 */
+	public function update(string $session_id, ?array $data): bool {
+		$file = DIR_SESSION . 'sess_' . basename($session_id);
+
+		// The mode r+ does not create the file
+		$handle = is_file($file) ? @fopen($file, 'r+') : false;
+
+		if (!$handle) {
+			return false;
+		}
+
+		flock($handle, LOCK_EX);
+
+		$json = ($data === null) ? (string)stream_get_contents($handle) : (string)json_encode($data);
+
+		ftruncate($handle, 0);
+		rewind($handle);
+		fwrite($handle, $json);
+		fclose($handle);
 
 		return true;
 	}

@@ -429,7 +429,7 @@ class ModelExtensionPaymentSagePayDirect extends Model {
 		if ($this->config->get('payment_sagepay_direct_debug')) {
 			$log = new Log('sagepay_direct.log');
 			$backtrace = debug_backtrace();
-			$log->write($backtrace[6]['class'] . '::' . $backtrace[6]['function'] . ' - ' . $title . ': ' . print_r($data, 1));
+			$log->write($backtrace[6]['class'] . '::' . $backtrace[6]['function'] . ' - ' . $title . ': ' . Cardmask::mask(print_r($data, 1)));
 		}
 	}
 

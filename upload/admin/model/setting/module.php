@@ -61,7 +61,15 @@ class Module extends \Opencart\System\Engine\Model {
 	 * $this->model_setting_module->editModule($module_id, $module_data);
 	 */
 	public function editModule(int $module_id, array $data): void {
-		$this->db->query("UPDATE `" . DB_PREFIX . "module` SET `name` = '" . $this->db->escape((string)$data['name']) . "', `setting` = '" . $this->db->escape(json_encode($data)) . "' WHERE `module_id` = '" . (int)$module_id . "'");
+		$sql = "UPDATE `" . DB_PREFIX . "module` SET `name` = '" . $this->db->escape((string)$data['name']) . "', `setting` = '" . $this->db->escape(json_encode($data)) . "' WHERE `module_id` = '" . (int)$module_id . "'";
+
+		$code = $this->moduleCode();
+
+		if ($code) {
+			$sql .= " AND `code` = '" . $this->db->escape($code) . "'";
+		}
+
+		$this->db->query($sql);
 	}
 
 	/**
@@ -121,7 +129,15 @@ class Module extends \Opencart\System\Engine\Model {
 	 * $module_info = $this->model_setting_module->getModule($module_id);
 	 */
 	public function getModule(int $module_id): array {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "module` WHERE `module_id` = '" . (int)$module_id . "'");
+		$sql = "SELECT * FROM `" . DB_PREFIX . "module` WHERE `module_id` = '" . (int)$module_id . "'";
+
+		$code = $this->moduleCode();
+
+		if ($code) {
+			$sql .= " AND `code` = '" . $this->db->escape($code) . "'";
+		}
+
+		$query = $this->db->query($sql);
 
 		if ($query->row) {
 			return $query->row['setting'] ? json_decode($query->row['setting'], true) : [];
@@ -166,5 +182,29 @@ class Module extends \Opencart\System\Engine\Model {
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "module` WHERE `code` = '" . $this->db->escape($code) . "' ORDER BY `name`");
 
 		return $query->rows;
+	}
+
+	/**
+	 * Module Code
+	 *
+	 * The code of the module whose page is being used, taken from the route
+	 * (extension/<extension>/module/<code>), or an empty string on any other
+	 * page. Matching it in the queries above stops a module page loading or
+	 * saving an instance that belongs to a different module.
+	 *
+	 * @return string module code
+	 */
+	private function moduleCode(): string {
+		if (!isset($this->request)) {
+			return '';
+		}
+
+		$route = (string)($this->request->get['route'] ?? '');
+
+		if (preg_match('#^extension/([a-z0-9_]+)/module/([a-z0-9_]+)(?:\.|$)#', $route, $match)) {
+			return $match[1] . '.' . $match[2];
+		}
+
+		return '';
 	}
 }

@@ -498,11 +498,7 @@ class Article extends \Opencart\System\Engine\Model {
 	 * $results = $this->model_cms_article->getRatings($article_id, $article_comment_id);
 	 */
 	public function getRatings(int $article_id, int $article_comment_id = 0): array {
-		$sql = "SELECT `rating`, COUNT(*) AS `total` FROM `" . DB_PREFIX . "article_rating` WHERE `article_id` = '" . (int)$article_id . "'";
-
-		if ($article_comment_id) {
-			$sql .= " AND `article_comment_id` = '" . (int)$article_comment_id . "'";
-		}
+		$sql = "SELECT `rating`, COUNT(*) AS `total` FROM `" . DB_PREFIX . "article_rating` WHERE `article_id` = '" . (int)$article_id . "' AND `article_comment_id` = '" . (int)$article_comment_id . "'";
 
 		$sql .= " GROUP BY `rating`";
 

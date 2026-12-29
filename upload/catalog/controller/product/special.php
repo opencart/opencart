@@ -32,10 +32,13 @@ class Special extends \Opencart\System\Engine\Controller {
 			$page = 1;
 		}
 
-		if (isset($this->request->get['limit']) && (int)$this->request->get['limit']) {
+		// Page sizes up to the largest that the page offers, so that one request cannot list the whole catalog
+		$limits = array_unique([(int)$this->config->get('config_pagination'), 25, 50, 75, 100]);
+
+		if (isset($this->request->get['limit']) && (int)$this->request->get['limit'] > 0 && (int)$this->request->get['limit'] <= max($limits)) {
 			$limit = (int)$this->request->get['limit'];
 		} else {
-			$limit = $this->config->get('config_pagination');
+			$limit = (int)$this->config->get('config_pagination');
 		}
 
 		$this->document->setTitle($this->language->get('heading_title'));
@@ -210,8 +213,6 @@ class Special extends \Opencart\System\Engine\Controller {
 		}
 
 		$data['limits'] = [];
-
-		$limits = array_unique([$this->config->get('config_pagination'), 25, 50, 75, 100]);
 
 		sort($limits);
 

@@ -30,15 +30,23 @@ class Session extends \Opencart\System\Engine\Controller {
 			$this->config->set('session_expire', $this->config->get('config_session_expire'));
 		}
 
-		// Require higher security for session cookies
-		$option = [
-			'expires'  => $this->config->get('config_session_expire') ? time() + (int)$this->config->get('config_session_expire') : 0,
-			'path'     => $this->config->get('session_path'),
-			'secure'   => $this->request->server['HTTPS'],
-			'httponly' => true,
-			'samesite' => $this->config->get('config_session_samesite')
-		];
+		$expire = (int)$this->config->get('config_session_expire');
 
-		setcookie($this->config->get('session_name'), $session->getId(), $option);
+		// The login gives the browser a new session ID. A page that is still loading must not replace it with the old one, so
+		// only send the cookie if it is new, or if half of its time is over and the session has not ended.
+		if ($session->getId() != $session_id || ($expire && $session->data && ($session->data['cookie_date'] ?? 0) < time() - $expire / 2)) {
+			$session->data['cookie_date'] = time();
+
+			// Require higher security for session cookies
+			$option = [
+				'expires'  => $expire ? time() + $expire : 0,
+				'path'     => $this->config->get('session_path'),
+				'secure'   => $this->request->server['HTTPS'],
+				'httponly' => true,
+				'samesite' => $this->config->get('config_session_samesite')
+			];
+
+			setcookie($this->config->get('session_name'), $session->getId(), $option);
+		}
 	}
 }

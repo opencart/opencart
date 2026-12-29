@@ -5,6 +5,7 @@ class Customer {
 	private $db;
 	private $request;
 	private $session;
+	private $registry;
 
 	private $customer_id;
 	private $firstname;
@@ -20,6 +21,7 @@ class Customer {
 		$this->db = $registry->get('db');
 		$this->request = $registry->get('request');
 		$this->session = $registry->get('session');
+		$this->registry = $registry;
 
 		if (isset($this->session->data['customer_id'])) {
 			$customer_query = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer WHERE customer_id = '" . (int)$this->session->data['customer_id'] . "' AND status = '1'");
@@ -96,6 +98,12 @@ class Customer {
 			$this->address_id = $customer_query->row['address_id'];
 		
 			$this->db->query("UPDATE " . DB_PREFIX . "customer SET language_id = '" . (int)$this->config->get('config_language_id') . "', ip = '" . $this->db->escape($this->request->server['REMOTE_ADDR']) . "' WHERE customer_id = '" . (int)$this->customer_id . "'");
+
+			// The cart of the guest goes into the cart of the customer now. The next page would do it too, but after a double click on
+			// "Login" it has the session of the second click, and that one does not have the cart of the guest
+			if ($this->registry->get('cart')) {
+				new Cart($this->registry);
+			}
 
 			return true;
 		} else {

@@ -74,3 +74,11 @@ You should always visit this thread immediately after a fresh upgrade to see if 
 If nobody has reported your bug, then please report it.
 
 See also our online documentation at https://docs.opencart.com/
+
+## For extension developers
+
+Changes since version 4.1.0.4 that can need an update of your extension:
+
+* **Templates:** The store escapes the values in the templates of `admin/view/template`, `catalog/view/template` and `extension/opencart`, also in copies that OCMOD, VQMod or the theme editor have changed. HTML code still works in the templates of your extension, in the data of your own controllers, in data from a `view/*/before` event, in values that a modification adds to a template and in the names of payment methods, shipping methods and totals. In other values it is shown as text, for example in data from a `model/*/after` event or in the comment of an order. Print it with `{{ value|raw }}` there, but never what a customer has written.
+* **Modifications of templates:** A few lines are different, for example `{{ description }}` in `product/product.twig` is `{{ description|raw }}` now.
+* **Session ID:** The column `session_id` of the tables `session` and `cart` has a hash. Use `$this->session->getHash()` in a query, `$this->session->getId()` is only for the cookie. For older versions: `method_exists($this->session, 'getHash') ? $this->session->getHash() : $this->session->getId()`

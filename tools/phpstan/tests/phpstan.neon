@@ -1,10 +1,19 @@
 includes:
     - ../safe-sql.neon
+    - ../modify-permission.neon
+services:
+    -
+        class: \Tools\PHPStan\RegistryPropertyReflectionExtension
+        tags:
+            - phpstan.broker.propertiesClassReflectionExtension
 parameters:
     level: 6
     paths:
         - ./
     scanDirectories:
+        - ../../../upload/system/engine/
         - ../../../upload/system/library/
+        - ../../../upload/admin/model/tool/
     ignoreErrors:
         - '#^Constant [A-Z_]+ not found\.$#'
+        - '# is always (true|false)\.$#'

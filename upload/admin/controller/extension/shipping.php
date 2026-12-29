@@ -41,7 +41,7 @@ class Shipping extends \Opencart\System\Engine\Controller {
 		foreach ($extensions as $extension) {
 			if (in_array($extension['code'], $available)) {
 				$installed[] = $extension['code'];
-			} else {
+			} elseif ($this->user->hasPermission('modify', 'extension/shipping')) {
 				$this->model_setting_extension->uninstall('shipping', $extension['code']);
 			}
 		}

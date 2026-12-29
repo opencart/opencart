@@ -527,6 +527,25 @@ class Customer extends \Opencart\System\Engine\Model {
 	}
 
 	/**
+	 * Add Authorize Attempt
+	 *
+	 * Count an attempt to enter the security code. The database adds it, so parallel requests are all counted.
+	 *
+	 * @param int $customer_authorize_id primary key of the customer authorize record
+	 *
+	 * @return void
+	 *
+	 * @example
+	 *
+	 * $this->load->model('account/customer');
+	 *
+	 * $this->model_account_customer->addAuthorizeAttempt($customer_authorize_id);
+	 */
+	public function addAuthorizeAttempt(int $customer_authorize_id): void {
+		$this->db->query("UPDATE `" . DB_PREFIX . "customer_authorize` SET `total` = `total` + 1 WHERE `customer_authorize_id` = '" . (int)$customer_authorize_id . "'");
+	}
+
+	/**
 	 * Edit Authorize Total
 	 *
 	 * @param int $customer_authorize_id primary key of the customer authorize record

@@ -1,6 +1,7 @@
 includes:
     - ../safe-sql.neon
     - ../modify-permission.neon
+    - ../customer-ownership.neon
 services:
     -
         class: \Tools\PHPStan\RegistryPropertyReflectionExtension

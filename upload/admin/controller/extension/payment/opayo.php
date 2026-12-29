@@ -109,7 +109,7 @@ class ControllerExtensionPaymentOpayo extends Controller {
 		}
 		
 		if (!$data['setting']['cron']['token']) {
-			$data['setting']['cron']['token'] = sha1(uniqid(mt_rand(), 1));
+			$data['setting']['cron']['token'] = token(40);
 		}
 
 		if (!$data['setting']['cron']['url']) {

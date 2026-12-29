@@ -174,11 +174,7 @@ class ModelExtensionPaymentAlipayCross extends Model {
 		$prestr = $prestr . $key;
 		$mysgin = md5($prestr);
 
-		if ($mysgin == $sign) {
-			return true;
-		} else {
-			return false;
-		}
+		return hash_equals($mysgin, (string)$sign);
 	}
 }
 

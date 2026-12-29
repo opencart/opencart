@@ -129,7 +129,7 @@ class ControllerExtensionPaymentSagepayDirect extends Controller {
 		} elseif ($this->config->get('payment_sagepay_direct_cron_job_token')) {
 			$data['payment_sagepay_direct_cron_job_token'] = $this->config->get('payment_sagepay_direct_cron_job_token');
 		} else {
-			$data['payment_sagepay_direct_cron_job_token'] = sha1(uniqid(mt_rand(), 1));
+			$data['payment_sagepay_direct_cron_job_token'] = token(40);
 		}
 
 		$data['sagepay_direct_cron_job_url'] = HTTPS_CATALOG . 'index.php?route=extension/payment/sagepay_direct/cron&token=' . $data['payment_sagepay_direct_cron_job_token'];

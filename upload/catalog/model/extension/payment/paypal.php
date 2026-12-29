@@ -821,7 +821,7 @@ class ModelExtensionPaymentPayPal extends Model {
 				$setting = json_decode($query->row['value'], true);
 			}
 						
-			$setting['payment_paypal_setting']['general']['order_history_token'] = sha1(uniqid(mt_rand(), 1));
+			$setting['payment_paypal_setting']['general']['order_history_token'] = token(40);
 			
 			$this->db->query("UPDATE " . DB_PREFIX . "setting SET `value` = '" . $this->db->escape(json_encode($setting)) . "', serialized = '1' WHERE `key` = '" . $this->db->escape('payment_paypal_setting') . "' AND store_id = '0'");
 		}

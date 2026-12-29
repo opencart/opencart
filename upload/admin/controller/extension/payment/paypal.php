@@ -79,10 +79,10 @@ class ControllerExtensionPaymentPayPal extends Controller {
 		
 			$paypal->setAccessToken($token_info);
 			
-			$order_history_token = sha1(uniqid(mt_rand(), 1));
-			$callback_token = sha1(uniqid(mt_rand(), 1));
-			$webhook_token = sha1(uniqid(mt_rand(), 1));
-			$cron_token = sha1(uniqid(mt_rand(), 1));
+			$order_history_token = token(40);
+			$callback_token = token(40);
+			$webhook_token = token(40);
+			$cron_token = token(40);
 			
 			$webhook_info = array(
 				'url' => $catalog . 'index.php?route=extension/payment/paypal&webhook_token=' . $webhook_token,
@@ -1899,10 +1899,10 @@ class ControllerExtensionPaymentPayPal extends Controller {
 			$result = $paypal->setAccessToken($token_info);
 			
 			if ($result) {
-				$order_history_token = sha1(uniqid(mt_rand(), 1));
-				$callback_token = sha1(uniqid(mt_rand(), 1));
-				$webhook_token = sha1(uniqid(mt_rand(), 1));
-				$cron_token = sha1(uniqid(mt_rand(), 1));
+				$order_history_token = token(40);
+				$callback_token = token(40);
+				$webhook_token = token(40);
+				$cron_token = token(40);
 			
 				$webhook_info = array(
 					'url' => $catalog . 'index.php?route=extension/payment/paypal&webhook_token=' . $webhook_token,
@@ -2309,7 +2309,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 			
 			$setting = $this->model_setting_setting->getSetting('payment_paypal');
 		
-			$setting['payment_paypal_setting']['general']['order_history_token'] = sha1(uniqid(mt_rand(), 1));
+			$setting['payment_paypal_setting']['general']['order_history_token'] = token(40);
 						
 			$this->model_setting_setting->editSetting('payment_paypal', $setting);
 		}
@@ -3539,7 +3539,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 		$token = '';
 	
 		for ($i = 0; $i < $length; $i++) {
-			$token .= $string[mt_rand(0, $max)];
+			$token .= $string[random_int(0, $max)];
 		}	
 	
 		return $token;

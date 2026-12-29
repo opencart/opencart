@@ -109,7 +109,7 @@ class ControllerExtensionPaymentWorldpay extends Controller {
 		} elseif ($this->config->get('payment_worldpay_secret_token')) {
 			$data['payment_worldpay_secret_token'] = $this->config->get('payment_worldpay_secret_token');
 		} else {
-			$data['payment_worldpay_secret_token'] = sha1(uniqid(mt_rand(), 1));
+			$data['payment_worldpay_secret_token'] = token(40);
 		}
 
 		$data['payment_worldpay_webhook_url'] = HTTPS_CATALOG . 'index.php?route=extension/payment/worldpay/webhook&token=' . $data['payment_worldpay_secret_token'];

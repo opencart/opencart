@@ -98,7 +98,7 @@ class ModelExtensionPaymentWechatPay extends Model {
 		$chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
 		$str = '';
 		for ($i = 0; $i < $length; $i++) {
-			$str .= substr($chars, mt_rand(0, strlen($chars) - 1), 1);
+			$str .= substr($chars, random_int(0, strlen($chars) - 1), 1);
 		}
 		return $str;
 	}

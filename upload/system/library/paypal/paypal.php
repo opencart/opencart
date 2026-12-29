@@ -672,7 +672,7 @@ class PayPal {
 		$token = '';
 	
 		for ($i = 0; $i < $length; $i++) {
-			$token .= $string[mt_rand(0, $max)];
+			$token .= $string[random_int(0, $max)];
 		}	
 	
 		return $token;

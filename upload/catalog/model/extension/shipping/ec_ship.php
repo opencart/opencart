@@ -432,7 +432,7 @@ class ModelExtensionShippingECShip extends Model {
 
 
 			// Generating, packing and encoding a random number
-			$simple_nonce = mt_rand();
+			$simple_nonce = bin2hex(random_bytes(16));
 			$encoded_nonce = base64_encode(pack('H*', $simple_nonce));
 
 

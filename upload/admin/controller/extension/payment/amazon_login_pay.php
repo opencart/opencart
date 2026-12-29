@@ -231,7 +231,7 @@ class ControllerExtensionPaymentAmazonLoginPay extends Controller {
 		} elseif ($this->config->get('payment_amazon_login_pay_ipn_token')) {
 			$data['payment_amazon_login_pay_ipn_token'] = $this->config->get('payment_amazon_login_pay_ipn_token');
 		} else {
-			$data['payment_amazon_login_pay_ipn_token'] = sha1(uniqid(mt_rand(), 1));
+			$data['payment_amazon_login_pay_ipn_token'] = token(40);
 		}
 
 		$data['ipn_url'] = HTTPS_CATALOG . 'index.php?route=extension/payment/amazon_login_pay/ipn&token=' . $data['payment_amazon_login_pay_ipn_token'];

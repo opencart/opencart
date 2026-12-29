@@ -291,7 +291,7 @@ class ControllerExtensionPaymentSquareup extends Controller {
 		$data['payment_squareup_cron_command'] = PHP_BINDIR . '/php -d session.save_path=' . session_save_path() . ' ' . DIR_SYSTEM . 'library/squareup/cron.php ' . parse_url($server, PHP_URL_HOST) . ' 443 > /dev/null 2> /dev/null';
 		
 		if (!$this->config->get('payment_squareup_cron_token')) {
-			$data['payment_squareup_cron_token'] = md5(mt_rand());
+			$data['payment_squareup_cron_token'] = token(32);
 		}
 
 		$data['payment_squareup_cron_url'] = 'https://' . parse_url($server, PHP_URL_HOST) . dirname(parse_url($server, PHP_URL_PATH)) . '/index.php?route=extension/recurring/squareup/recurring&cron_token={CRON_TOKEN}';

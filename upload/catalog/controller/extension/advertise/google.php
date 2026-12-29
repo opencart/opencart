@@ -367,7 +367,7 @@ class ControllerExtensionAdvertiseGoogle extends Controller {
             return false;
         }
 
-        if (isset($this->request->get['cron_token']) && $this->request->get['cron_token'] == $this->config->get('advertise_google_cron_token')) {
+        if (!empty($this->request->get['cron_token']) && hash_equals((string)$this->config->get('advertise_google_cron_token'), (string)$this->request->get['cron_token'])) {
             return true;
         }
 

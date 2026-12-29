@@ -61,6 +61,28 @@ class DB {
 	}
 
 	/**
+	 * Update
+	 *
+	 * Changes a session and extends its time, but only if it still exists.
+	 *
+	 * @param string            $session_id
+	 * @param array<mixed>|null $data       null does not change the data
+	 *
+	 * @return bool
+	 */
+	public function update(string $session_id, ?array $data): bool {
+		$sql = "UPDATE `" . DB_PREFIX . "session` SET `expire` = '" . $this->db->escape(gmdate('Y-m-d H:i:s', time() + $this->config->get('session_expire'))) . "'";
+
+		if ($data !== null) {
+			$sql .= ", `data` = '" . $this->db->escape($data ? json_encode($data) : '') . "'";
+		}
+
+		$this->db->query($sql . " WHERE `session_id` = '" . $this->db->escape($session_id) . "'");
+
+		return true;
+	}
+
+	/**
 	 * Destroy
 	 *
 	 * @param string $session_id

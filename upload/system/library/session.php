@@ -25,6 +25,10 @@ class Session {
 	 * @var array<mixed>
 	 */
 	public array $data = [];
+	/**
+	 * @var array<mixed> the data in the storage when this request has started the session
+	 */
+	protected array $stored = [];
 
 	/**
 	 * Constructor
@@ -92,6 +96,8 @@ class Session {
 		// The adaptor only gets the hash, so the session ID is not in the storage
 		$this->data = $this->adaptor->read($this->getHash());
 
+		$this->stored = $this->data;
+
 		return $session_id;
 	}
 
@@ -120,10 +126,31 @@ class Session {
 	 *
 	 * Writes the session data to storage
 	 *
+	 * The requests of a visitor can run at the same time. So a request does not write data that it has not changed, and it can
+	 * not bring back a session that another request has ended. Otherwise a page that is still loading could undo a logout.
+	 *
 	 * @return void
 	 */
 	public function close(): void {
-		$this->adaptor->write($this->getHash(), $this->data);
+		$session_id = $this->getHash();
+
+		if (!$this->stored) {
+			// A new session, it does not have to be in the storage as long as it is empty
+			if ($this->data) {
+				$this->adaptor->write($session_id, $this->data);
+			}
+		} elseif (method_exists($this->adaptor, 'update')) {
+			$this->adaptor->update($session_id, ($this->data !== $this->stored) ? $this->data : null);
+		} else {
+			// The adaptor of an extension does not have to have the method update()
+			$data = $this->adaptor->read($session_id);
+
+			if ($data) {
+				$this->adaptor->write($session_id, ($this->data !== $this->stored) ? $this->data : $data);
+			}
+		}
+
+		$this->stored = $this->data;
 	}
 
 	/**
@@ -135,6 +162,7 @@ class Session {
 	 */
 	public function destroy(): void {
 		$this->data = [];
+		$this->stored = [];
 
 		$this->adaptor->destroy($this->getHash());
 	}

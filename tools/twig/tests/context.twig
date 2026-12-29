@@ -1,0 +1,19 @@
+{# Examples for tools/twig/check.php. A line with a "report" comment has to be reported, every other line must not be. #}
+<input type="text" value="{{ name }}" {{ name }}/> {# report #}
+<input type="text" value={{ name }}/> {# report #}
+<input type="text" value='{{ name }}'{% if status %} disabled{% endif %}/>
+<h{{ name }}> {# report #}
+<{{ name }}> {# report #}
+<{% if status %}h1{% else %}h2{% endif %} title="{{ name }}" {{ name }}>{{ name }}</{% if status %}h1{% else %}h2{% endif %}> {# report #}
+<a href="{% if href %}{{ href }}{% else %}#{% endif %}" class="btn{% if status %} active{% endif %} {{ name }}">{{ name }}</a>
+<a href="{% if status %}https://example.com{% endif %}{{ href }}">{{ name }}</a> {# report #}
+<a href="{{ href }}{{ name }}">{{ name }}</a> {# report #}
+<a href="{{ href }}&name={{ name }}{{ name }}" title="{{ name }}{{ name }}">{{ name }}{{ name }}</a>
+{% if status %}<a href="{{ href }}">{% endif %}{{ name }}{% if status %}</a>{% endif %}
+{% if status %}<a title="{% endif %}{{ name }}">{{ name }}</a> {# report #}
+{% for row in rows %}<b title="{{ row.name }}">{{ row.name }}</b>{% else %}<b title="{{ name }}">{{ name }}</b>{% endfor %}
+<!-- {% for row in rows %}{{ row.name }}{% if status %}-->{% else %}-->{% endif %}{% endfor %} --> {# report #}
+{% if status %}<textarea>{% elseif name %}<textarea rows="2">{% else %}<textarea rows="3">{% endif %}{{ name }}</textarea>
+{% if status %}<textarea>{% elseif name %}<textarea rows="2">{% else %}<div>{% endif %}{{ name }}</textarea> {# report #}
+<b>{% set html %}<i title="{{ name }}">{{ name }}</i>{% endset %}</b>
+{{ html }}

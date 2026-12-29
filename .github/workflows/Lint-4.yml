@@ -44,7 +44,7 @@ jobs:
       - name: Test the template check
         run: php tools/twig/check.php --test
 
-      - name: Check that values in scripts are escaped
+      - name: Check that the values in the templates are escaped
         run: php tools/twig/check.php
 
       - name: Test the PHPStan rules

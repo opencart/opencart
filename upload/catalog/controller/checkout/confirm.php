@@ -297,6 +297,11 @@ class Confirm extends \Opencart\System\Engine\Controller {
 				] + $product;
 			}
 
+			// A payment for the unconfirmed order can still be open, so if the total changes then create a new order
+			if ($order_info && !$order_info['order_status_id'] && round((float)$order_info['total'], 4) != round((float)$order_data['total'], 4)) {
+				$order_id = 0;
+			}
+
 			if (!$order_id) {
 				$this->session->data['order_id'] = $this->model_checkout_order->addOrder($order_data);
 			} elseif ($order_info && !$order_info['order_status_id']) {

@@ -198,7 +198,11 @@ class Loader {
 
 		if (!$output) {
 			$this->template->setLanguage($language);
-			$this->template->setArgs($args);
+
+			// Views of other classes, such as the pages of a theme without namespace or a loader that extends this one, print their values like before
+			if (($class[2] ?? '') == 'Controller') {
+				$this->template->setArgs($args);
+			}
 
 			// Make sure it's only the last event that returns an output if required.
 			$output = $this->template->render($route, $data, $code);

@@ -307,13 +307,18 @@ class Cart {
 
 					// Use with order editor and subscriptions
 					if ($cart['override']) {
-						$override = json_decode($cart['override']);
+						$override = (array)json_decode($cart['override']);
 					} else {
 						$override = [];
 					}
 
 					foreach ($override as $key => $value) {
 						$this->data[$cart['cart_id']][$key] = $value;
+					}
+
+					// The line total has to follow the new price
+					if (isset($override['price']) && !isset($override['total'])) {
+						$this->data[$cart['cart_id']]['total'] = $override['price'] * $cart['quantity'];
 					}
 				} else {
 					$this->remove($cart['cart_id']);

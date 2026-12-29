@@ -8,3 +8,12 @@
     <div id="error-captcha" class="invalid-feedback"></div>
   </div>
 </fieldset>
+<script type="text/javascript"><!--
+// A code can only be used once
+$(document).off('ajaxComplete.captcha').on('ajaxComplete.captcha', function(e, xhr, settings) {
+    if (typeof settings.data == 'string' && settings.data.match(/(^|&)captcha=/)) {
+        $('#input-captcha').val('');
+        $('#captcha img').attr('src', 'index.php?route=extension/opencart/captcha/basic.captcha&time=' + Date.now());
+    }
+});
+//--></script>

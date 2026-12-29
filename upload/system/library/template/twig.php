@@ -27,6 +27,10 @@ class Twig {
 	 */
 	protected string $nonce = '';
 	/**
+	 * @var string
+	 */
+	protected string $script = '';
+	/**
 	 * @var Escape
 	 */
 	protected Escape $escape;
@@ -70,11 +74,13 @@ class Twig {
 	 * Set Nonce
 	 *
 	 * @param string $nonce
+	 * @param string $script URL of csp.js, which adds the inline event handlers of the templates
 	 *
 	 * @return void
 	 */
-	public function setNonce(string $nonce): void {
+	public function setNonce(string $nonce, string $script = ''): void {
 		$this->nonce = $nonce;
+		$this->script = $script;
 	}
 
 	/**
@@ -163,7 +169,7 @@ class Twig {
 			$twig->addExtension(new \Twig\Extension\SandboxExtension(new Policy((bool)$code), true));
 
 			if ($this->nonce) {
-				$twig->addExtension(new Nonce($this->nonce));
+				$twig->addExtension(new Nonce($this->nonce, $this->script));
 			}
 
 			// The templates of themes and of other extensions print their values like before

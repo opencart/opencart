@@ -49,12 +49,13 @@ class Template {
 	 * Set Nonce
 	 *
 	 * @param string $nonce
+	 * @param string $script URL of csp.js, which adds the inline event handlers of the templates
 	 *
 	 * @return void
 	 */
-	public function setNonce(string $nonce): void {
+	public function setNonce(string $nonce, string $script = ''): void {
 		if (method_exists($this->adaptor, 'setNonce')) {
-			$this->adaptor->setNonce($nonce);
+			$this->adaptor->setNonce($nonce, $script);
 		}
 	}
 

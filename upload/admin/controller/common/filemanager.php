@@ -349,6 +349,11 @@ class FileManager extends \Opencart\System\Engine\Controller {
 						$json['error'] = $this->language->get('error_file_type');
 					}
 
+					// Allowed file size
+					if ($file['size'] > ((int)$this->config->get('config_file_max_size') * 1024 * 1024)) {
+						$json['error'] = $this->language->get('error_filesize');
+					}
+
 					// Return any upload error
 					if ($file['error'] != UPLOAD_ERR_OK) {
 						$json['error'] = $this->language->get('error_upload_' . $file['error']);

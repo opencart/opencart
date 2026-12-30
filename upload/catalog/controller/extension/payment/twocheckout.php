@@ -108,7 +108,10 @@ class ControllerExtensionPaymentTwoCheckout extends Controller {
 					$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('config_order_status_id'), 'The payment could not be verified, because its order number is not the one of a real sale. Check the payment in your 2Checkout account.');
 				}
 			} elseif ($this->currency->format($order_info['total'], $order_info['currency_code'], $order_info['currency_value'], false) == (float)$this->request->post['total'] && (empty($this->request->post['currency_code']) || $this->request->post['currency_code'] == $order_info['currency_code'])) {
-				$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_twocheckout_order_status_id'));
+				// The customer can send this message again, for example after a refund. The payment only counts once.
+				if (!$order_info['order_status_id']) {
+					$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_twocheckout_order_status_id'));
+				}
 			} elseif (!$order_info['order_status_id']) {
 				$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('config_order_status_id'), 'The amount or the currency of the payment is not the one of the order. Check the payment in your 2Checkout account.');
 			}

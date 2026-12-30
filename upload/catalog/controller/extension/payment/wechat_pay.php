@@ -143,7 +143,9 @@ class ControllerExtensionPaymentWechatPay extends Controller {
 			$this->load->model('checkout/order');
 			$order_info = $this->model_checkout_order->getOrder($orderId);
 
-			if (!$order_info) {
+			// The signature only proves that the message is from WeChat Pay. It has to be about this order, too.
+			if (!$order_info || $order_info['payment_code'] != 'wechat_pay' || !isset($notifyInfo['mchid']) || $notifyInfo['mchid'] !== (string)$this->config->get('payment_wechat_pay_mch_id')) {
+				$this->log->write('WechatPay callback: the message does not belong to an order that is paid with WeChat Pay');
 				$this->responseCallback(true);
 				return;
 			}
@@ -155,7 +157,14 @@ class ControllerExtensionPaymentWechatPay extends Controller {
 			}
 
 			if ($tradeState === 'SUCCESS') {
-				$this->model_checkout_order->addOrderHistory($order_info['order_id'], $completedStatusId);
+				// The same calculation as for the code that the customer scans
+				$total = (int)($this->currency->format($order_info['total'], $this->config->get('payment_wechat_pay_currency'), '', false) * 100);
+
+				if (isset($notifyInfo['amount']['total']) && (int)$notifyInfo['amount']['total'] === $total && isset($notifyInfo['amount']['currency']) && $notifyInfo['amount']['currency'] === 'CNY') {
+					$this->model_checkout_order->addOrderHistory($order_info['order_id'], $completedStatusId);
+				} elseif (!$order_info['order_status_id']) {
+					$this->model_checkout_order->addOrderHistory($order_info['order_id'], $this->config->get('config_order_status_id'), 'The amount or the currency of the payment is not the one of the order. Check the payment in your WeChat Pay account.');
+				}
 			}
 
 			$this->responseCallback(true);

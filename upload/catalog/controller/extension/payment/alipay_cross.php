@@ -69,15 +69,39 @@ class ControllerExtensionPaymentAlipayCross extends Controller {
 			'cacert'               => getcwd().'/cacert.pem'
 		);
 		$this->load->model('extension/payment/alipay_cross');
-		$this->log->write('config: ' . var_export($alipay_config,true));
-		$verify_result = $this->model_extension_payment_alipay_cross->verifyNotify($alipay_config);
+
+		// Without the partner and the key of the store, everybody can make a signature that fits
+		$verify_result = $alipay_config['partner'] && $alipay_config['key'] && $this->model_extension_payment_alipay_cross->verifyNotify($alipay_config);
 
 		if($verify_result) {//check successed
 			$this->log->write('Alipay cross check successed');
 			$order_id = $_POST['out_trade_no'];
 			if($_POST['trade_status'] == 'TRADE_FINISHED') {
 				$this->load->model('checkout/order');
-				$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_alipay_cross_order_status_id'));
+
+				$order_info = $this->model_checkout_order->getOrder($order_id);
+
+				$verified = false;
+
+				if ($order_info) {
+					$currency = $this->config->get('payment_alipay_cross_currency');
+
+					// The price in the form was total_fee in the currency of the extension, or rmb_fee in CNY
+					if (isset($_POST['total_fee']) && isset($_POST['currency']) && $_POST['currency'] === $currency && (float)$_POST['total_fee'] == $this->currency->format($order_info['total'], $currency, '', false)) {
+						$verified = true;
+					} elseif (isset($_POST['rmb_fee']) && (float)$_POST['rmb_fee'] == $this->currency->format($order_info['total'], 'CNY', '', false)) {
+						$verified = true;
+					}
+				}
+
+				// The signature only proves that the message is from Alipay. It has to be about this order, too.
+				if (!$order_info || $order_info['payment_code'] != 'alipay_cross') {
+					$this->log->write('Alipay Cross-border: the message does not belong to an order that is paid with Alipay Cross-border');
+				} elseif ($verified) {
+					$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_alipay_cross_order_status_id'));
+				} elseif (!$order_info['order_status_id']) {
+					$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('config_order_status_id'), 'The amount or the currency of the payment is not the one of the order. Check the payment in your Alipay account.');
+				}
 			} else if ($_POST['trade_status'] == 'TRADE_SUCCESS') {
 			}
 			echo "success"; //Do not modified or deleted

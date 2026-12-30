@@ -100,7 +100,7 @@ class ModelExtensionPaymentOpayo extends Model {
 	}
 
 	public function deleteOrder($vendor_tx_code) {
-		$this->db->query("DELETE FROM `" . DB_PREFIX . "opayo_order` WHERE `order_id` = '" . $vendor_tx_code . "'");
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "opayo_order` WHERE `order_id` = '" . $this->db->escape($vendor_tx_code) . "'");
 	}
 
 	public function addOrderTransaction($opayo_order_id, $type, $order_info) {

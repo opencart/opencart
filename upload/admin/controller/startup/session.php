@@ -17,6 +17,11 @@ class Session extends \Opencart\System\Engine\Controller {
 		$session = new \Opencart\System\Library\Session($this->config->get('session_engine'), $this->registry);
 		$this->registry->set('session', $session);
 
+		// Update the session lifetime
+		if ($this->config->get('config_session_expire')) {
+			$this->config->set('session_expire', $this->config->get('config_session_expire'));
+		}
+
 		if (isset($this->request->cookie[$this->config->get('session_name')])) {
 			$session_id = $this->request->cookie[$this->config->get('session_name')];
 		} else {
@@ -24,11 +29,6 @@ class Session extends \Opencart\System\Engine\Controller {
 		}
 
 		$session->start($session_id);
-
-		// Update the session lifetime
-		if ($this->config->get('config_session_expire')) {
-			$this->config->set('session_expire', $this->config->get('config_session_expire'));
-		}
 
 		$expire = (int)$this->config->get('config_session_expire');
 

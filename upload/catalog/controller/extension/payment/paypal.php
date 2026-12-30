@@ -1923,39 +1923,14 @@ class ControllerExtensionPaymentPayPal extends Controller {
 							$this->error['warning'] = $this->language->get($setting['card_secure_scenario']['system_bypassed']['error']);
 						}
 					}
-
-					if (!$this->error) {
-						$this->load->model('checkout/order');
-
-						$order_info = $this->model_checkout_order->getOrder($this->session->data['order_id']);
-
-						$amount_info = $this->getPaymentAmount($setting, $payment_type, $order_info);
-
-						if (empty($paypal_order_info['purchase_units'][0])) {
-							$this->error['warning'] = $this->language->get('error_timeout');
-						} elseif (!$this->validatePayment($paypal_order_info['purchase_units'][0], $amount_info, $this->session->data['order_id'])) {
-							$this->error['warning'] = $this->language->get('error_order_amount');
-						}
-					}
 		
 					if (!empty($this->error['warning'])) {
 						$this->error['warning'] .= ' ' . sprintf($this->language->get('error_payment'), $this->url->link('information/contact', '', true));
 					}
 				}
 
-				// The button, Google Pay and Apple Pay do not read the PayPal order above: read it, to know which OpenCart order it was created for
-				if (!empty($paypal_order_id) && empty($paypal_order_info) && !$this->error) {
-					$paypal_order_info = $paypal->getOrder($paypal_order_id);
-				
-					if ($paypal->hasErrors()) {
-						$this->model_extension_payment_paypal->log($paypal->getErrors(), 'Get Order');
-				
-						$this->error['warning'] = sprintf($this->language->get('error_payment'), $this->url->link('information/contact', '', true));
-					}
-				}
-				
 				// The PayPal order must be the one created for this OpenCart order: the customer may have started another order in another tab since
-				if (!empty($paypal_order_id) && !$this->error) {
+				if (!empty($paypal_order_info['purchase_units'][0]) && !$this->error) {
 					$invoice_id = (isset($paypal_order_info['purchase_units'][0]['invoice_id']) ? explode('_', $paypal_order_info['purchase_units'][0]['invoice_id']) : array());
 					$invoice_order_id = (int)reset($invoice_id);
 				
@@ -1966,6 +1941,21 @@ class ControllerExtensionPaymentPayPal extends Controller {
 					}
 				}
 				
+				// The amount, the currency and the account of the payment must be the ones of the order
+				if (!empty($paypal_order_id) && !$this->error) {
+					$this->load->model('checkout/order');
+
+					$order_info = $this->model_checkout_order->getOrder($this->session->data['order_id']);
+
+					$amount_info = $this->getPaymentAmount($setting, $payment_type, $order_info);
+
+					if (empty($paypal_order_info['purchase_units'][0])) {
+						$this->error['warning'] = $this->language->get('error_timeout') . ' ' . sprintf($this->language->get('error_payment'), $this->url->link('information/contact', '', true));
+					} elseif (!$this->validatePayment($paypal_order_info['purchase_units'][0], $amount_info, $this->session->data['order_id'])) {
+						$this->error['warning'] = $this->language->get('error_order_amount') . ' ' . sprintf($this->language->get('error_payment'), $this->url->link('information/contact', '', true));
+					}
+				}
+
 				if (!empty($paypal_order_id) && !$this->error) {				
 					if ($transaction_method == 'authorize') {
 						$result = $paypal->setOrderAuthorize($paypal_order_id);
@@ -4930,7 +4920,24 @@ class ControllerExtensionPaymentPayPal extends Controller {
 							$this->error['warning'] = $this->language->get($setting['card_secure_scenario']['system_bypassed']['error']);
 						}
 					}
+		
+					if (!empty($this->error['warning'])) {
+						$this->error['warning'] .= ' ' . sprintf($this->language->get('error_payment'), $this->url->link('information/contact', '', true));
+					}
+				
+					// The PayPal order must be the one created for this OpenCart order: the customer may have started another order in another tab since
+					if (!empty($paypal_order_info['purchase_units'][0]) && !$this->error) {
+						$invoice_id = (isset($paypal_order_info['purchase_units'][0]['invoice_id']) ? explode('_', $paypal_order_info['purchase_units'][0]['invoice_id']) : array());
+						$invoice_order_id = (int)reset($invoice_id);
+					
+						if (!$invoice_order_id || ($invoice_order_id != (int)$order_id)) {
+							$this->model_extension_payment_paypal->log(array('paypal_order_id' => $paypal_order_id, 'invoice_order_id' => $invoice_order_id, 'session_order_id' => (int)$order_id), 'Order Changed');
+					
+							$this->error['warning'] = sprintf($this->language->get('error_order_changed'), $this->url->link('checkout/checkout', '', true));
+						}
+					}
 
+					// The amount, the currency and the account of the payment must be the ones of the order
 					if (!$this->error) {
 						$this->load->model('checkout/order');
 
@@ -4939,25 +4946,9 @@ class ControllerExtensionPaymentPayPal extends Controller {
 						$amount_info = $this->getPaymentAmount($setting, 'card', $order_info);
 
 						if (empty($paypal_order_info['purchase_units'][0])) {
-							$this->error['warning'] = $this->language->get('error_timeout');
+							$this->error['warning'] = $this->language->get('error_timeout') . ' ' . sprintf($this->language->get('error_payment'), $this->url->link('information/contact', '', true));
 						} elseif (!$this->validatePayment($paypal_order_info['purchase_units'][0], $amount_info, $order_id)) {
-							$this->error['warning'] = $this->language->get('error_order_amount');
-						}
-					}
-		
-					if (!empty($this->error['warning'])) {
-						$this->error['warning'] .= ' ' . sprintf($this->language->get('error_payment'), $this->url->link('information/contact', '', true));
-					}
-				
-					// The PayPal order must be the one created for this OpenCart order: the customer may have started another order in another tab since
-					if (!$this->error) {
-						$invoice_id = (isset($paypal_order_info['purchase_units'][0]['invoice_id']) ? explode('_', $paypal_order_info['purchase_units'][0]['invoice_id']) : array());
-						$invoice_order_id = (int)reset($invoice_id);
-					
-						if (!$invoice_order_id || ($invoice_order_id != (int)$order_id)) {
-							$this->model_extension_payment_paypal->log(array('paypal_order_id' => $paypal_order_id, 'invoice_order_id' => $invoice_order_id, 'session_order_id' => (int)$order_id), 'Order Changed');
-					
-							$this->error['warning'] = sprintf($this->language->get('error_order_changed'), $this->url->link('checkout/checkout', '', true));
+							$this->error['warning'] = $this->language->get('error_order_amount') . ' ' . sprintf($this->language->get('error_payment'), $this->url->link('information/contact', '', true));
 						}
 					}
 					

@@ -120,6 +120,7 @@ $_['error_name']                       = 'Le nom de la boutique doit comporter e
 $_['error_owner']                      = 'Le propriétaire de la boutique doit comporter entre 3 et 64 caractères!';
 $_['error_address']                    = 'L\'adresse de la boutique doit comporter entre 10 et 256 caractères!';
 $_['error_email']                      = 'L\'adresse e-mail semble invalide!';
+$_['error_mail_smtp_password']         = 'Attention: Veuillez saisir aussi le mot de passe SMTP si cette boutique a son propre nom d\'hôte ou nom d\'utilisateur SMTP!';
 $_['error_product_description_length'] = 'La longueur de la description du produit est requise!';
 $_['error_pagination']                 = 'La pagination est requise!';
 $_['error_customer_group_display']     = 'Vous devez inclure le groupe de clients par défaut si vous utilisez cette fonctionnalité!';

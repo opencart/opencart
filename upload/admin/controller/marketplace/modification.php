@@ -18,16 +18,16 @@ class Modification extends \Opencart\System\Engine\Controller {
 
 		$url = '';
 
-		if (isset($this->request->get['sort'])) {
-			$url .= '&sort=' . $this->request->get['sort'];
+		if (isset($this->request->get['sort']) && is_string($this->request->get['sort'])) {
+			$url .= '&sort=' . urlencode($this->request->get['sort']);
 		}
 
-		if (isset($this->request->get['order'])) {
-			$url .= '&order=' . $this->request->get['order'];
+		if (isset($this->request->get['order']) && is_string($this->request->get['order'])) {
+			$url .= '&order=' . urlencode($this->request->get['order']);
 		}
 
-		if (isset($this->request->get['page'])) {
-			$url .= '&page=' . $this->request->get['page'];
+		if (isset($this->request->get['page']) && is_scalar($this->request->get['page'])) {
+			$url .= '&page=' . max(1, (int)$this->request->get['page']);
 		}
 
 		$data['breadcrumbs'] = [];
@@ -77,36 +77,36 @@ class Modification extends \Opencart\System\Engine\Controller {
 	 * @return string
 	 */
 	public function getList(): string {
-		if (isset($this->request->get['sort'])) {
-			$sort = (string)$this->request->get['sort'];
+		if (isset($this->request->get['sort']) && is_string($this->request->get['sort'])) {
+			$sort = $this->request->get['sort'];
 		} else {
 			$sort = 'name';
 		}
 
-		if (isset($this->request->get['order'])) {
-			$order = (string)$this->request->get['order'];
+		if (isset($this->request->get['order']) && is_string($this->request->get['order'])) {
+			$order = $this->request->get['order'];
 		} else {
 			$order = 'ASC';
 		}
 
-		if (isset($this->request->get['page'])) {
-			$page = (int)$this->request->get['page'];
+		if (isset($this->request->get['page']) && is_scalar($this->request->get['page'])) {
+			$page = max(1, (int)$this->request->get['page']);
 		} else {
 			$page = 1;
 		}
 
 		$url = '';
 
-		if (isset($this->request->get['sort'])) {
-			$url .= '&sort=' . $this->request->get['sort'];
+		if (isset($this->request->get['sort']) && is_string($this->request->get['sort'])) {
+			$url .= '&sort=' . urlencode($this->request->get['sort']);
 		}
 
-		if (isset($this->request->get['order'])) {
-			$url .= '&order=' . $this->request->get['order'];
+		if (isset($this->request->get['order']) && is_string($this->request->get['order'])) {
+			$url .= '&order=' . urlencode($this->request->get['order']);
 		}
 
-		if (isset($this->request->get['page'])) {
-			$url .= '&page=' . $this->request->get['page'];
+		if (isset($this->request->get['page']) && is_scalar($this->request->get['page'])) {
+			$url .= '&page=' . $page;
 		}
 
 		$data['action'] = $this->url->link('marketplace/modification.list', 'user_token=' . $this->session->data['user_token'] . $url);
@@ -148,12 +148,12 @@ class Modification extends \Opencart\System\Engine\Controller {
 
 		$url = '';
 
-		if (isset($this->request->get['sort'])) {
-			$url .= '&sort=' . $this->request->get['sort'];
+		if (isset($this->request->get['sort']) && is_string($this->request->get['sort'])) {
+			$url .= '&sort=' . urlencode($this->request->get['sort']);
 		}
 
-		if (isset($this->request->get['order'])) {
-			$url .= '&order=' . $this->request->get['order'];
+		if (isset($this->request->get['order']) && is_string($this->request->get['order'])) {
+			$url .= '&order=' . urlencode($this->request->get['order']);
 		}
 
 		$modification_total = $this->model_setting_modification->getTotalModifications();
@@ -198,331 +198,383 @@ class Modification extends \Opencart\System\Engine\Controller {
 
 			$this->model_setting_setting->editValue('config', 'config_maintenance', '1');
 
-			// Clear all modification files
-			$files = [];
+			try {
+				// Clear all modification files safely without following symlinks
+				$this->clearModifications();
 
-			// Make path into an array
-			$path = [DIR_EXTENSION . 'ocmod/*'];
+				// Begin
+				$xmls = [];
 
-			// While the path array is still populated keep looping through
-			while (count($path) != 0) {
-				$next = array_shift($path);
+				// This is purely so developers can run mods directly and have them run without upload after each change.
+				$system_base = realpath(DIR_SYSTEM);
 
-				foreach (glob($next) as $file) {
-					// If directory add to path array
-					if (is_dir($file)) {
-						$path[] = $file . '/*';
-					}
+				if ($system_base !== false) {
+					$system_base = rtrim(str_replace('\\', '/', $system_base), '/') . '/';
 
-					// Add the file to the files to be deleted array
-					$files[] = $file;
-				}
-			}
+					$dev_files = glob(DIR_SYSTEM . '*.ocmod.xml');
 
-			// Reverse sort the file array
-			rsort($files);
+					if (is_array($dev_files)) {
+						foreach ($dev_files as $dev_file) {
+							$real_dev_file = realpath($dev_file);
 
-			// Clear all modification files
-			foreach ($files as $file) {
-				if ($file != DIR_EXTENSION . 'ocmod/index.html') {
-					// If file just delete
-					if (is_file($file)) {
-						unlink($file);
+							if ($real_dev_file !== false && is_file($real_dev_file) && str_starts_with(str_replace('\\', '/', $real_dev_file), $system_base)) {
+								$dev_content = file_get_contents($real_dev_file);
 
-						// If directory use the remove directory function
-					} elseif (is_dir($file)) {
-						rmdir($file);
+								if ($dev_content !== false) {
+									$xmls[] = $dev_content;
+								}
+							}
+						}
 					}
 				}
-			}
 
-			// Begin
-			$xml = [];
+				$this->load->model('setting/modification');
 
-			// This is purely so developers they can run mods directly and have them run without upload after each change.
-			$files = glob(DIR_SYSTEM . '*.ocmod.xml');
+				$results = $this->model_setting_modification->getModifications();
 
-			if ($files) {
-				foreach ($files as $file) {
-					$xml[] = file_get_contents($file);
+				foreach ($results as $result) {
+					if (!empty($result['status']) && isset($result['xml']) && is_string($result['xml'])) {
+						$xmls[] = $result['xml'];
+					}
 				}
-			}
-
-			$this->load->model('setting/modification');
-
-			$results = $this->model_setting_modification->getModifications();
-
-			foreach ($results as $result) {
-				if ($result['status']) {
-					$xml[] = $result['xml'];
-				}
-			}
-
-			// Log
-			$log = [];
-
-			$original = [];
-			$modification = [];
-
-			foreach ($xml as $xml) {
-				if (empty($xml)) {
-					continue;
-				}
-
-				$dom = new \DOMDocument('1.0', 'UTF-8');
-				$dom->preserveWhiteSpace = false;
-				$dom->loadXml($xml);
 
 				// Log
-				$log[] = 'MOD: ' . $dom->getElementsByTagName('name')->item(0)->textContent;
+				$log = [];
 
-				// Store a backup recovery of the modification code in case we need to use it if an abort attribute is used.
-				$recovery = $modification;
+				$original = [];
+				$modification = [];
 
-				$files = $dom->getElementsByTagName('modification')->item(0)->getElementsByTagName('file');
+				foreach ($xmls as $xml) {
+					if (trim($xml) === '') {
+						continue;
+					}
 
-				foreach ($files as $file) {
-					$operations = $file->getElementsByTagName('operation');
+					$dom = new \DOMDocument('1.0', 'UTF-8');
+					$dom->preserveWhiteSpace = false;
 
-					$files = explode('|', str_replace('\\', '/', $file->getAttribute('path')));
+					$previous_errors = libxml_use_internal_errors(true);
 
-					foreach ($files as $file) {
-						if (in_array('..', explode('/', $file), true)) {
-							continue;
-						}
+					try {
+						$loaded = $dom->loadXML($xml, LIBXML_NONET);
+					} finally {
+						libxml_clear_errors();
+						libxml_use_internal_errors($previous_errors);
+					}
 
-						$path = '';
-						$base_dir = '';
-						$prefix_key = '';
+					if (!$loaded || $dom->doctype !== null) {
+						$log[] = 'ERROR: Invalid or disallowed XML modification document (skipped)';
+						$log[] = '----------------------------------------------------------------';
 
-						// Get the full path of the files that are going to be used for modification
-						if (str_starts_with($file, 'catalog/')) {
-							$path = DIR_CATALOG . substr($file, 8);
-							$base_dir = DIR_CATALOG;
-							$prefix_key = 'catalog/';
-						} elseif (str_starts_with($file, 'admin/')) {
-							$path = DIR_APPLICATION . substr($file, 6);
-							$base_dir = DIR_APPLICATION;
-							$prefix_key = 'admin/';
-						} elseif (str_starts_with($file, 'extension/')) {
-							$path = DIR_EXTENSION . substr($file, 10);
-							$base_dir = DIR_EXTENSION;
-							$prefix_key = 'extension/';
-						} elseif (str_starts_with($file, 'system/')) {
-							$path = DIR_SYSTEM . substr($file, 7);
-							$base_dir = DIR_SYSTEM;
-							$prefix_key = 'system/';
-						}
+						continue;
+					}
 
-						if ($path) {
-							$real_base = realpath($base_dir);
+					$modification_node = $dom->getElementsByTagName('modification')->item(0);
 
-							if ($real_base === false) {
+					if (!$modification_node instanceof \DOMElement) {
+						$log[] = 'ERROR: Missing <modification> root element (skipped)';
+						$log[] = '----------------------------------------------------------------';
+
+						continue;
+					}
+
+					$name_node = $dom->getElementsByTagName('name')->item(0);
+
+					// Log
+					$log[] = 'MOD: ' . ($name_node ? $name_node->textContent : '');
+
+					// Store a backup recovery of the modification code in case we need to use it if an abort attribute is used.
+					$recovery = $modification;
+
+					$file_nodes = $modification_node->getElementsByTagName('file');
+
+					foreach ($file_nodes as $file_node) {
+						$operations = $file_node->getElementsByTagName('operation');
+
+						$paths = explode('|', str_replace('\\', '/', $file_node->getAttribute('path')));
+
+						foreach ($paths as $entry_path) {
+							if ($entry_path === '' || str_contains($entry_path, "\0") || str_starts_with($entry_path, '/') || in_array('..', explode('/', $entry_path), true)) {
 								continue;
 							}
 
-							$real_base = rtrim(str_replace('\\', '/', $real_base), '/') . '/';
+							// Never allow OCMOD rules to target the generated OCMOD cache directory itself.
+							if ($entry_path === 'extension/ocmod' || str_starts_with($entry_path, 'extension/ocmod/')) {
+								continue;
+							}
 
-							$files = oc_glob($path);
+							$path = '';
+							$base_dir = '';
+							$prefix_key = '';
 
-							if ($files) {
-								foreach ($files as $file) {
-									$real_file = realpath($file);
+							// Get the full path of the files that are going to be used for modification
+							if (str_starts_with($entry_path, 'catalog/')) {
+								$path = DIR_CATALOG . substr($entry_path, 8);
+								$base_dir = DIR_CATALOG;
+								$prefix_key = 'catalog/';
+							} elseif (str_starts_with($entry_path, 'admin/')) {
+								$path = DIR_APPLICATION . substr($entry_path, 6);
+								$base_dir = DIR_APPLICATION;
+								$prefix_key = 'admin/';
+							} elseif (str_starts_with($entry_path, 'extension/')) {
+								$path = DIR_EXTENSION . substr($entry_path, 10);
+								$base_dir = DIR_EXTENSION;
+								$prefix_key = 'extension/';
+							} elseif (str_starts_with($entry_path, 'system/')) {
+								$path = DIR_SYSTEM . substr($entry_path, 7);
+								$base_dir = DIR_SYSTEM;
+								$prefix_key = 'system/';
+							}
 
-									if ($real_file === false) {
-										continue;
-									}
+							if ($path) {
+								$real_base = realpath($base_dir);
 
-									$real_file = str_replace('\\', '/', $real_file);
+								if ($real_base === false) {
+									continue;
+								}
 
-									if (!str_starts_with($real_file, $real_base)) {
-										continue;
-									}
+								$real_base = rtrim(str_replace('\\', '/', $real_base), '/') . '/';
 
-									$key = $prefix_key . substr($real_file, strlen($real_base));
+								$matched_files = oc_glob($path);
 
-									// If file contents is not already in the modification array we need to load it.
-									if (!isset($modification[$key])) {
-										$content = file_get_contents($file);
-
-										$modification[$key] = preg_replace('~\r?\n~', "\n", $content);
-										$original[$key] = preg_replace('~\r?\n~', "\n", $content);
-
-										// Log
-										$log[] = PHP_EOL . 'FILE: ' . $key;
-									} else {
-										// Log
-										$log[] = PHP_EOL . 'FILE: (sub modification) ' . $key;
-									}
-
-									foreach ($operations as $operation) {
-										$error = $operation->getAttribute('error');
-
-										// Ignoreif
-										$ignoreif = $operation->getElementsByTagName('ignoreif')->item(0);
-
-										if ($ignoreif) {
-											if ($ignoreif->getAttribute('regex') != 'true') {
-												if (strpos($modification[$key], $ignoreif->textContent) !== false) {
-													continue;
-												}
-											} else {
-												if (preg_match($ignoreif->textContent, $modification[$key])) {
-													continue;
-												}
-											}
+								if ($matched_files) {
+									foreach ($matched_files as $matched_file) {
+										if (is_link($matched_file)) {
+											continue;
 										}
 
-										$status = false;
+										$real_file = realpath($matched_file);
 
-										// Search and replace
-										if ($operation->getElementsByTagName('search')->item(0)->getAttribute('regex') != 'true') {
-											// Search
-											$search = $operation->getElementsByTagName('search')->item(0)->textContent;
-											$trim = $operation->getElementsByTagName('search')->item(0)->getAttribute('trim');
-											$index = $operation->getElementsByTagName('search')->item(0)->getAttribute('index');
-
-											// Trim line if no trim attribute is set or is set to true.
-											if (!$trim || $trim == 'true') {
-												$search = trim($search);
-											}
-
-											// Add
-											$add = $operation->getElementsByTagName('add')->item(0)->textContent;
-											$trim = $operation->getElementsByTagName('add')->item(0)->getAttribute('trim');
-											$position = $operation->getElementsByTagName('add')->item(0)->getAttribute('position');
-											$offset = (int)$operation->getElementsByTagName('add')->item(0)->getAttribute('offset');
-
-											// Trim line if is set to true.
-											if ($trim == 'true') {
-												$add = trim($add);
-											}
-
-											// Log
-											$log[] = 'CODE: ' . $search;
-
-											// Check if using indexes
-											if ($index !== '') {
-												$indexes = explode(',', $index);
-											} else {
-												$indexes = '';
-											}
-
-											// Get all the matches
-											$i = 0;
-
-											$lines = explode("\n", $modification[$key]);
-
-											for ($line_id = 0; $line_id < count($lines); $line_id++) {
-												$line = $lines[$line_id];
-
-												// Status
-												$match = false;
-
-												// Check to see if the line matches the search code.
-												if (stripos($line, $search) !== false) {
-													// If indexes are not used then just set the found status to true.
-													if (!$indexes) {
-														$match = true;
-													} elseif (in_array($i, $indexes)) {
-														$match = true;
-													}
-
-													$i++;
-												}
-
-												// Now for replacing or adding to the matched elements
-												if ($match) {
-													switch ($position) {
-														default:
-														case 'replace':
-															$new_lines = explode("\n", $add);
-
-															if ($offset < 0) {
-																array_splice($lines, $line_id + $offset, abs($offset) + 1, [str_replace($search, $add, $line)]);
-
-																$line_id -= $offset;
-															} else {
-																array_splice($lines, $line_id, $offset + 1, [str_replace($search, $add, $line)]);
-															}
-															break;
-														case 'before':
-															$new_lines = explode("\n", $add);
-
-															array_splice($lines, $line_id - $offset, 0, $new_lines);
-
-															$line_id += count($new_lines);
-															break;
-														case 'after':
-															$new_lines = explode("\n", $add);
-
-															array_splice($lines, ($line_id + 1) + $offset, 0, $new_lines);
-
-															$line_id += count($new_lines);
-															break;
-													}
-
-													// Log
-													$log[] = 'LINE: ' . $line_id;
-
-													$status = true;
-												}
-											}
-
-											$modification[$key] = implode("\n", $lines);
-										} else {
-											$search = trim($operation->getElementsByTagName('search')->item(0)->textContent);
-											$limit = (int)$operation->getElementsByTagName('search')->item(0)->getAttribute('limit');
-											$replace = trim($operation->getElementsByTagName('add')->item(0)->textContent);
-
-											// Limit
-											if (!$limit) {
-												$limit = -1;
-											}
-
-											// Log
-											$match = [];
-
-											preg_match_all($search, $modification[$key], $match, PREG_OFFSET_CAPTURE);
-
-											// Remove part of the result if a limit is set.
-											if ($limit > 0) {
-												$match[0] = array_slice($match[0], 0, $limit);
-											}
-
-											if ($match[0]) {
-												$log[] = 'REGEX: ' . $search;
-
-												for ($i = 0; $i < count($match[0]); $i++) {
-													$log[] = 'LINE: ' . (substr_count(substr($modification[$key], 0, $match[0][$i][1]), "\n") + 1);
-												}
-
-												$status = true;
-											}
-
-											// Make the modification
-											$modification[$key] = preg_replace($search, $replace, $modification[$key], $limit);
+										if ($real_file === false || !is_file($real_file)) {
+											continue;
 										}
 
-										if (!$status) {
-											// Abort applying this modification completely.
-											if ($error == 'abort') {
-												$modification = $recovery;
-												// Log
-												$log[] = 'NOT FOUND - ABORTING!';
-												break 4;
-											}
-											// Skip current operation or break
-											elseif ($error == 'skip') {
-												// Log
-												$log[] = 'NOT FOUND - OPERATION SKIPPED!';
+										$real_file_norm = str_replace('\\', '/', $real_file);
+
+										if (!str_starts_with($real_file_norm, $real_base)) {
+											continue;
+										}
+
+										$relative_path = substr($real_file_norm, strlen($real_base));
+
+										if ($prefix_key === 'extension/' && ($relative_path === 'ocmod' || str_starts_with($relative_path, 'ocmod/'))) {
+											continue;
+										}
+
+										$key = $prefix_key . $relative_path;
+
+										// If file contents is not already in the modification array we need to load it.
+										if (!isset($modification[$key])) {
+											$content = file_get_contents($real_file);
+
+											if ($content === false) {
 												continue;
 											}
-											// Break current operations
-											else {
+
+											$normalized = preg_replace('~\r?\n~', "\n", $content);
+
+											if ($normalized === null) {
+												$normalized = $content;
+											}
+
+											$modification[$key] = $normalized;
+											$original[$key] = $normalized;
+
+											// Log
+											$log[] = PHP_EOL . 'FILE: ' . $key;
+										} else {
+											// Log
+											$log[] = PHP_EOL . 'FILE: (sub modification) ' . $key;
+										}
+
+										foreach ($operations as $operation) {
+											$error = $operation->getAttribute('error');
+
+											// Ignoreif
+											$ignoreif = $operation->getElementsByTagName('ignoreif')->item(0);
+
+											if ($ignoreif instanceof \DOMElement) {
+												if ($ignoreif->getAttribute('regex') != 'true') {
+													if (strpos($modification[$key], $ignoreif->textContent) !== false) {
+														continue;
+													}
+												} else {
+													$ignore_matched = @preg_match($ignoreif->textContent, $modification[$key]);
+
+													if ($ignore_matched === 1) {
+														continue;
+													}
+												}
+											}
+
+											$search_node = $operation->getElementsByTagName('search')->item(0);
+											$add_node = $operation->getElementsByTagName('add')->item(0);
+
+											if (!$search_node instanceof \DOMElement || !$add_node instanceof \DOMElement) {
+												$log[] = 'ERROR: Missing <search> or <add> element in operation (skipped)';
+
+												continue;
+											}
+
+											$status = false;
+
+											// Search and replace
+											if ($search_node->getAttribute('regex') != 'true') {
+												// Search
+												$search = $search_node->textContent;
+												$trim = $search_node->getAttribute('trim');
+												$index = $search_node->getAttribute('index');
+
+												// Trim line if no trim attribute is set or is set to true.
+												if (!$trim || $trim == 'true') {
+													$search = trim($search);
+												}
+
+												// Add
+												$add = $add_node->textContent;
+												$trim = $add_node->getAttribute('trim');
+												$position = $add_node->getAttribute('position');
+												$offset = (int)$add_node->getAttribute('offset');
+
+												// Trim line if is set to true.
+												if ($trim == 'true') {
+													$add = trim($add);
+												}
+
 												// Log
-												$log[] = 'NOT FOUND - OPERATIONS ABORTED!';
-												break;
+												$log[] = 'CODE: ' . $search;
+
+												// Check if using indexes
+												if ($index !== '') {
+													$indexes = explode(',', $index);
+												} else {
+													$indexes = '';
+												}
+
+												// Get all the matches
+												$i = 0;
+
+												$lines = explode("\n", $modification[$key]);
+
+												for ($line_id = 0; $line_id < count($lines); $line_id++) {
+													$line = $lines[$line_id];
+
+													// Status
+													$match = false;
+
+													// Check to see if the line matches the search code.
+													if (stripos($line, $search) !== false) {
+														// If indexes are not used then just set the found status to true.
+														if (!$indexes) {
+															$match = true;
+														} elseif (in_array($i, $indexes)) {
+															$match = true;
+														}
+
+														$i++;
+													}
+
+													// Now for replacing or adding to the matched elements
+													if ($match) {
+														switch ($position) {
+															default:
+															case 'replace':
+																$new_lines = explode("\n", $add);
+
+																if ($offset < 0) {
+																	array_splice($lines, $line_id + $offset, abs($offset) + 1, [str_replace($search, $add, $line)]);
+
+																	$line_id -= $offset;
+																} else {
+																	array_splice($lines, $line_id, $offset + 1, [str_replace($search, $add, $line)]);
+																}
+																break;
+															case 'before':
+																$new_lines = explode("\n", $add);
+
+																array_splice($lines, $line_id - $offset, 0, $new_lines);
+
+																$line_id += count($new_lines);
+																break;
+															case 'after':
+																$new_lines = explode("\n", $add);
+
+																array_splice($lines, ($line_id + 1) + $offset, 0, $new_lines);
+
+																$line_id += count($new_lines);
+																break;
+														}
+
+														// Log
+														$log[] = 'LINE: ' . $line_id;
+
+														$status = true;
+													}
+												}
+
+												$modification[$key] = implode("\n", $lines);
+											} else {
+												$search = trim($search_node->textContent);
+												$limit = (int)$search_node->getAttribute('limit');
+												$replace = trim($add_node->textContent);
+
+												// Limit
+												if (!$limit) {
+													$limit = -1;
+												}
+
+												// Log
+												$match = [];
+
+												$matched = @preg_match_all($search, $modification[$key], $match, PREG_OFFSET_CAPTURE);
+
+												if ($matched === false) {
+													$log[] = 'REGEX ERROR: ' . $search;
+												} else {
+													// Remove part of the result if a limit is set.
+													if ($limit > 0) {
+														$match[0] = array_slice($match[0], 0, $limit);
+													}
+
+													if ($match[0]) {
+														$log[] = 'REGEX: ' . $search;
+
+														for ($i = 0; $i < count($match[0]); $i++) {
+															$log[] = 'LINE: ' . (substr_count(substr($modification[$key], 0, $match[0][$i][1]), "\n") + 1);
+														}
+
+														// Make the modification
+														$replaced = @preg_replace($search, $replace, $modification[$key], $limit);
+
+														if ($replaced !== null) {
+															$modification[$key] = $replaced;
+															$status = true;
+														} else {
+															$log[] = 'REGEX ERROR: ' . $search;
+														}
+													}
+												}
+											}
+
+											if (!$status) {
+												// Abort applying this modification completely.
+												if ($error == 'abort') {
+													$modification = $recovery;
+													// Log
+													$log[] = 'NOT FOUND - ABORTING!';
+													break 4;
+												}
+												// Skip current operation or break
+												elseif ($error == 'skip') {
+													// Log
+													$log[] = 'NOT FOUND - OPERATION SKIPPED!';
+													continue;
+												}
+												// Break current operations
+												else {
+													// Log
+													$log[] = 'NOT FOUND - OPERATIONS ABORTED!';
+													break;
+												}
 											}
 										}
 									}
@@ -530,54 +582,34 @@ class Modification extends \Opencart\System\Engine\Controller {
 							}
 						}
 					}
+
+					// Log
+					$log[] = '----------------------------------------------------------------';
 				}
 
 				// Log
-				$log[] = '----------------------------------------------------------------';
-			}
+				if (!is_link(DIR_LOGS . 'ocmod.log')) {
+					$ocmod = new \Opencart\System\Library\Log('ocmod.log');
+					$ocmod->write(implode("\n", $log));
+				}
 
-			// Log
-			$ocmod = new \Opencart\System\Library\Log('ocmod.log');
-			$ocmod->write(implode("\n", $log));
+				// Write all modification files safely inside the canonical OCMOD cache root
+				$ocmod_base = realpath(DIR_EXTENSION . 'ocmod');
 
-			// Write all modification files
-			$ocmod_base = realpath(DIR_EXTENSION . 'ocmod');
+				if ($ocmod_base !== false) {
+					$ocmod_base = rtrim(str_replace('\\', '/', $ocmod_base), '/') . '/';
 
-			if ($ocmod_base !== false) {
-				$ocmod_base = rtrim(str_replace('\\', '/', $ocmod_base), '/') . '/';
-
-				foreach ($modification as $key => $value) {
-					// Only create a file if there are changes and path stays inside ocmod directory
-					if ($original[$key] != $value && !in_array('..', explode('/', str_replace('\\', '/', $key)), true)) {
-						$path = '';
-
-						$directories = explode('/', dirname($key));
-
-						foreach ($directories as $directory) {
-							$path = $path . '/' . $directory;
-
-							if (!is_dir(DIR_EXTENSION . 'ocmod/' . $path)) {
-								@mkdir(DIR_EXTENSION . 'ocmod/' . $path, 0777);
-							}
-						}
-
-						$target_dir = realpath(dirname(DIR_EXTENSION . 'ocmod/' . $key));
-
-						if ($target_dir !== false && str_starts_with(rtrim(str_replace('\\', '/', $target_dir), '/') . '/', $ocmod_base)) {
-							$handle = fopen(DIR_EXTENSION . 'ocmod/' . $key, 'w');
-
-							if ($handle) {
-								fwrite($handle, $value);
-
-								fclose($handle);
-							}
+					foreach ($modification as $key => $value) {
+						// Only create a file if there are changes and path stays inside ocmod directory
+						if ($original[$key] != $value) {
+							$this->writeModificationFile($ocmod_base, $key, $value);
 						}
 					}
 				}
+			} finally {
+				// Maintenance mode back to original settings
+				$this->model_setting_setting->editValue('config', 'config_maintenance', $maintenance);
 			}
-
-			// Maintance mode back to original settings
-			$this->model_setting_setting->editValue('config', 'config_maintenance', $maintenance);
 
 			// Do not return success message if refresh() was called with $data
 			$json['success'] = $this->language->get('text_success');
@@ -603,12 +635,32 @@ class Modification extends \Opencart\System\Engine\Controller {
 	 */
 	public function getLog(): string {
 		$file = DIR_LOGS . 'ocmod.log';
+		$real_logs = realpath(DIR_LOGS);
 
-		if (is_file($file)) {
-			return htmlentities(file_get_contents($file, true, null));
-		} else {
+		if ($real_logs === false || is_link($file) || !is_file($file)) {
 			return '';
 		}
+
+		$real_file = realpath($file);
+
+		if ($real_file === false) {
+			return '';
+		}
+
+		$real_logs_norm = rtrim(str_replace('\\', '/', $real_logs), '/') . '/';
+		$real_file_norm = str_replace('\\', '/', $real_file);
+
+		if (!str_starts_with($real_file_norm, $real_logs_norm)) {
+			return '';
+		}
+
+		$content = file_get_contents($real_file, false, null, 0, 3145728);
+
+		if ($content === false) {
+			return '';
+		}
+
+		return htmlentities($content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 	}
 
 	/**
@@ -626,42 +678,7 @@ class Modification extends \Opencart\System\Engine\Controller {
 		}
 
 		if (!$json) {
-			$files = [];
-
-			// Make path into an array
-			$path = [DIR_EXTENSION . 'ocmod/*'];
-
-			// While the path array is still populated keep looping through
-			while (count($path) != 0) {
-				$next = array_shift($path);
-
-				foreach (glob($next) as $file) {
-					// If directory add to path array
-					if (is_dir($file)) {
-						$path[] = $file . '/*';
-					}
-
-					// Add the file to the files to be deleted array
-					$files[] = $file;
-				}
-			}
-
-			// Reverse sort the file array
-			rsort($files);
-
-			// Clear all modification files
-			foreach ($files as $file) {
-				if ($file != DIR_EXTENSION . 'ocmod/index.html') {
-					// If file just delete
-					if (is_file($file)) {
-						unlink($file);
-
-						// If directory use the remove directory function
-					} elseif (is_dir($file)) {
-						rmdir($file);
-					}
-				}
-			}
+			$this->clearModifications();
 
 			$json['success'] = $this->language->get('text_success');
 		}
@@ -680,7 +697,7 @@ class Modification extends \Opencart\System\Engine\Controller {
 
 		$json = [];
 
-		if (isset($this->request->get['modification_id'])) {
+		if (isset($this->request->get['modification_id']) && is_scalar($this->request->get['modification_id'])) {
 			$modification_id = (int)$this->request->get['modification_id'];
 		} else {
 			$modification_id = 0;
@@ -712,7 +729,7 @@ class Modification extends \Opencart\System\Engine\Controller {
 
 		$json = [];
 
-		if (isset($this->request->get['modification_id'])) {
+		if (isset($this->request->get['modification_id']) && is_scalar($this->request->get['modification_id'])) {
 			$modification_id = (int)$this->request->get['modification_id'];
 		} else {
 			$modification_id = 0;
@@ -744,8 +761,8 @@ class Modification extends \Opencart\System\Engine\Controller {
 
 		$json = [];
 
-		if (isset($this->request->post['selected'])) {
-			$selected = (array)$this->request->post['selected'];
+		if (isset($this->request->post['selected']) && is_array($this->request->post['selected'])) {
+			$selected = $this->request->post['selected'];
 		} else {
 			$selected = [];
 		}
@@ -758,7 +775,9 @@ class Modification extends \Opencart\System\Engine\Controller {
 			$this->load->model('setting/modification');
 
 			foreach ($selected as $modification_id) {
-				$this->model_setting_modification->deleteModification($modification_id);
+				if (is_scalar($modification_id)) {
+					$this->model_setting_modification->deleteModification((int)$modification_id);
+				}
 			}
 
 			$json['success'] = $this->language->get('text_success');
@@ -766,5 +785,156 @@ class Modification extends \Opencart\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Clear all generated OCMOD files inside DIR_EXTENSION . 'ocmod/' without following symlinks
+	 *
+	 * @return void
+	 */
+	private function clearModifications(): void {
+		$ocmod_dir = realpath(DIR_EXTENSION . 'ocmod');
+
+		if ($ocmod_dir === false || !is_dir($ocmod_dir)) {
+			return;
+		}
+
+		$ocmod_dir = rtrim(str_replace('\\', '/', $ocmod_dir), '/');
+		$ocmod_base = $ocmod_dir . '/';
+
+		$this->removeDirectoryContents($ocmod_dir, $ocmod_base, true);
+	}
+
+	/**
+	 * Recursively remove contents of a directory within the OCMOD cache root without following symlinks
+	 *
+	 * @param string $dir
+	 * @param string $ocmod_base
+	 * @param bool   $is_root
+	 *
+	 * @return void
+	 */
+	private function removeDirectoryContents(string $dir, string $ocmod_base, bool $is_root = false): void {
+		$entries = @scandir($dir);
+
+		if ($entries === false) {
+			return;
+		}
+
+		foreach ($entries as $entry) {
+			if ($entry === '.' || $entry === '..') {
+				continue;
+			}
+
+			$full_path = $dir . '/' . $entry;
+
+			// Preserve the root index.html placeholder unless it has been replaced by a symlink.
+			if ($is_root && $entry === 'index.html' && !is_link($full_path)) {
+				continue;
+			}
+
+			if (is_link($full_path)) {
+				// Remove the symlink itself without recursing into or modifying its target.
+				if (!@unlink($full_path) && is_dir($full_path)) {
+					@rmdir($full_path);
+				}
+
+				continue;
+			}
+
+			$real_path = realpath($full_path);
+
+			if ($real_path === false) {
+				continue;
+			}
+
+			$real_path = str_replace('\\', '/', $real_path);
+
+			if (!str_starts_with($real_path, $ocmod_base)) {
+				continue;
+			}
+
+			if (is_dir($real_path)) {
+				$this->removeDirectoryContents(rtrim($real_path, '/'), $ocmod_base);
+				@rmdir($real_path);
+			} elseif (is_file($real_path)) {
+				@unlink($real_path);
+			}
+		}
+	}
+
+	/**
+	 * Safely write a modified file inside the canonical OCMOD cache root without following symlinks
+	 *
+	 * @param string $ocmod_base
+	 * @param string $key
+	 * @param string $content
+	 *
+	 * @return bool
+	 */
+	private function writeModificationFile(string $ocmod_base, string $key, string $content): bool {
+		$normalized = str_replace('\\', '/', $key);
+
+		if ($normalized === '' || str_contains($normalized, "\0") || str_starts_with($normalized, '/') || str_ends_with($normalized, '/')) {
+			return false;
+		}
+
+		$segments = explode('/', $normalized);
+
+		foreach ($segments as $segment) {
+			if ($segment === '' || $segment === '.' || $segment === '..') {
+				return false;
+			}
+		}
+
+		$filename = array_pop($segments);
+		$current = rtrim($ocmod_base, '/');
+
+		foreach ($segments as $segment) {
+			$next = $current . '/' . $segment;
+
+			if (is_link($next)) {
+				return false;
+			}
+
+			if (!is_dir($next) && !@mkdir($next, 0777)) {
+				return false;
+			}
+
+			$real_next = realpath($next);
+
+			if ($real_next === false) {
+				return false;
+			}
+
+			$real_next_norm = rtrim(str_replace('\\', '/', $real_next), '/');
+
+			if (!str_starts_with($real_next_norm . '/', $ocmod_base)) {
+				return false;
+			}
+
+			$current = $real_next_norm;
+		}
+
+		$target_file = $current . '/' . $filename;
+
+		if (is_link($target_file) || is_dir($target_file)) {
+			return false;
+		}
+
+		if (!str_starts_with($current . '/', $ocmod_base)) {
+			return false;
+		}
+
+		$handle = @fopen($target_file, 'w');
+
+		if ($handle === false) {
+			return false;
+		}
+
+		$written = fwrite($handle, $content);
+		fclose($handle);
+
+		return $written !== false;
 	}
 }

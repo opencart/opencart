@@ -41,7 +41,8 @@ $_['action_pre_action']  = [
 	'startup/sass',
 	'startup/api',
 	'startup/maintenance',
-	'startup/authorize'
+	'startup/authorize',
+	'startup/account'
 ];
 
 // Action Events

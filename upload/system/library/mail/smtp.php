@@ -151,10 +151,14 @@ class Smtp {
 
 		$message .= '--' . $boundary . '--' . PHP_EOL;
 
-		if (substr($this->option['smtp_hostname'], 0, 3) == 'tls') {
-			$hostname = substr($this->option['smtp_hostname'], 6);
-		} else {
-			$hostname = $this->option['smtp_hostname'];
+		$hostname = $this->option['smtp_hostname'];
+
+		// tls:// always requires STARTTLS, without a prefix it is used if the server offers it and tcp:// never uses it
+		$tls_required = str_starts_with($hostname, 'tls://');
+		$tls_if_offered = !str_contains($hostname, '://');
+
+		if ($tls_required) {
+			$hostname = substr($hostname, 6);
 		}
 
 		$handle = fsockopen($hostname, $this->option['smtp_port'], $errno, $errstr, $this->option['smtp_timeout']);
@@ -195,10 +199,18 @@ class Smtp {
 				throw new TransportException('Error: EHLO not accepted from server!');
 			}
 
-			if (substr($this->option['smtp_hostname'], 0, 3) == 'tls') {
+			// The first line of the reply is the name of the server, the extensions start on the second one
+			if ($tls_required || ($tls_if_offered && preg_match('/\n250[ -]STARTTLS\s*$/im', $reply))) {
 				fwrite($handle, 'STARTTLS' . "\r\n");
 
 				$this->handleReply($handle, 220, 'Error: STARTTLS not accepted from server!');
+
+				if (!$tls_required) {
+					// The admin has not asked for a secure connection, so a certificate that is not valid must not stop the
+					// mail. The password was sent unencrypted before, this still hides it from anyone who only listens.
+					stream_context_set_option($handle, 'ssl', 'verify_peer', false);
+					stream_context_set_option($handle, 'ssl', 'verify_peer_name', false);
+				}
 
 				if (stream_socket_enable_crypto($handle, true, STREAM_CRYPTO_METHOD_TLS_CLIENT) !== true) {
 					throw new TransportException('Error: TLS could not be established!');

@@ -71,4 +71,6 @@ $_['error_zone']                     	= 'Please select a region / state!';
 $_['error_agree']                    	= 'Warning: You must agree to the %s!';
 $_['error_address']                  	= 'Warning: You must select address!';
 $_['error_custom_field']             	= '%s required!';
+$_['error_order_amount'] 				= 'We could not process your payment. The payment does not match your order.';
+$_['error_payment_declined'] 			= 'We could not process your payment. The funds could not be captured. Please try a different funding source.';
 $_['error_timeout'] 	  				= 'Sorry, PayPal is currently busy. Please try again later!';

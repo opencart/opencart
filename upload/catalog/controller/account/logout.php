@@ -16,6 +16,9 @@ class ControllerAccountLogout extends Controller {
 			unset($this->session->data['reward']);
 			unset($this->session->data['voucher']);
 			unset($this->session->data['vouchers']);
+			unset($this->session->data['guest']);
+			unset($this->session->data['paypal_order_id']);
+			unset($this->session->data['paypal_payment_token']);
 
 			// A new session ID, so that a page that is still loading can not bring back the old session
 			$this->session->regenerate();

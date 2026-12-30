@@ -171,10 +171,11 @@ class ControllerAccountLogin extends Controller {
 		}
 
 		if (!$this->error) {
+			// Count before the password is checked, which takes longer, so that parallel requests are counted too
+			$this->model_account_customer->addLoginAttempt($this->request->post['email']);
+
 			if (!$this->customer->login($this->request->post['email'], $this->request->post['password'])) {
 				$this->error['warning'] = $this->language->get('error_login');
-
-				$this->model_account_customer->addLoginAttempt($this->request->post['email']);
 			} else {
 				$this->model_account_customer->deleteLoginAttempts($this->request->post['email']);
 			}

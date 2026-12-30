@@ -266,7 +266,7 @@ $_['help_return_status']                  = 'Set the default return status when 
 $_['help_captcha']                        = 'Captcha to use for registration, login, contact and reviews.';
 $_['help_mail_engine']                    = 'Only choose \'Mail\' unless your host has disabled the php mail function.';
 $_['help_mail_parameter']                 = 'When using \'Mail\', additional mail parameters can be added here (e.g. -f email@storeaddress.com).';
-$_['help_mail_smtp_hostname']             = 'Add \'tls://\' or \'ssl://\' prefix if security connection is required. (e.g. tls://smtp.gmail.com, ssl://smtp.gmail.com).';
+$_['help_mail_smtp_hostname']             = 'Add the \'tls://\' or \'ssl://\' prefix to require a secure connection (e.g. tls://smtp.gmail.com, ssl://smtp.gmail.com). Without a prefix, the connection is encrypted only if the server offers STARTTLS and its certificate is not checked; if the server does not offer it, the password is sent unencrypted. Add \'tcp://\' to never encrypt it.';
 $_['help_mail_smtp_password']             = 'For Gmail you might need to setup an application specific password here: <a href="https://security.google.com/settings/security/apppasswords" target="_blank">https://security.google.com/settings/security/apppasswords</a>.';
 $_['help_mail_alert']                     = 'Select which features you would like to receive an alert email on when a customer uses them.';
 $_['help_mail_alert_email']               = 'Any additional emails you want to receive the alert email, in addition to the main store email. (comma separated).';

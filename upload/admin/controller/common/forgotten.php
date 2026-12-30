@@ -247,6 +247,10 @@ class Forgotten extends \Opencart\System\Engine\Controller {
 			$this->session->data['success'] = $this->language->get('text_reset');
 
 			$this->model_user_user->editPassword($user_info['user_id'], $post_info['password']);
+
+			// All devices need a new code
+			$this->model_user_user->deleteOtherAuthorizes($user_info['user_id']);
+
 			$this->model_user_user->deleteLoginAttempts($user_info['username']);
 
 			// Remove for token

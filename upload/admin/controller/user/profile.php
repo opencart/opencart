@@ -195,8 +195,10 @@ class Profile extends \Opencart\System\Engine\Controller {
 
 			$this->model_user_user->editUser($this->user->getId(), $user_data);
 
-			// Keep this session, all others end with the old password
+			// Keep this session, all others end with the old password. Only this device does not need a new code
 			if ($post_info['password']) {
+				$this->model_user_user->deleteOtherAuthorizes($this->user->getId(), (string)($this->request->cookie['admin_authorize'] ?? ''));
+
 				$this->user->login($post_info['username'], html_entity_decode($post_info['password'], ENT_QUOTES, 'UTF-8'));
 			}
 

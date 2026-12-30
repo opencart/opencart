@@ -48,6 +48,7 @@ If you have __1.5.x__ and want to upgrade __to 3.0.x__, You may try to [contact 
     * Even if you do not see any new fields, click save anyway to update the database with any new field names.
 
 13. Other Adjustments that may need to be made, depending on which version you are upgrading from and to. These are broken down by which version they were added in. So if you are not currently at that version, you may need to make changes
+    * Since 3.0.5.2 the store does not carry out forms that another site sends to it, for example a login form on your company website. The error log has a line for each refused form. If you need such a form, add the address of the other site to `site_trusted` in `system/config/catalog.php`, for example `array('https://www.example.com')`. An upgrade replaces this file, so add the address again after it.
 
 14. Load the store front and again press CTRL+F5 3x times to refresh your browser cache. That will prevent oddly shifted elements due to stylesheet. (If you skip step 11, you will get the error message.)
 

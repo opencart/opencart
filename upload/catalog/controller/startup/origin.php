@@ -96,6 +96,10 @@ class ControllerStartupOrigin extends Controller {
 			}
 		}
 
+		$route = preg_replace('/[^a-zA-Z0-9_\/]/', '', (string)$this->request->get['route']);
+
+		$this->log->write('Refused a request for ' . $route . ' from ' . ($origin ? $origin : 'outside of the store') . '. Forms of other sites need an entry in site_trusted, see system/config/catalog.php');
+
 		return true;
 	}
 

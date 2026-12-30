@@ -60,6 +60,7 @@
         </div>
     </div>
 </div>
+{% autoescape 'js' %}
 <script type="text/javascript">
 $(document).ready(function() {
     var listPayments = function(page) {
@@ -303,3 +304,4 @@ $(document).ready(function() {
     listPayments();
 });
 </script>
+{% endautoescape %}

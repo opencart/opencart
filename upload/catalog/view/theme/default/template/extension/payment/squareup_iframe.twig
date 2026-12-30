@@ -1,3 +1,4 @@
+{% autoescape 'js' %}
 <script>
 if (!document.querySelector('link[href*="squareup.css"]')) {
     var link = document.createElement('link');
@@ -7,6 +8,7 @@ if (!document.querySelector('link[href*="squareup.css"]')) {
     document.head.appendChild(link);
 }
 </script>
+{% endautoescape %}
 
 {% if sandbox_message %}
 <div class="alert alert-warning">
@@ -46,6 +48,7 @@ if (!document.querySelector('link[href*="squareup.css"]')) {
 <script type="text/javascript" src="https://web.squarecdn.com/v1/square.js"></script>
 {% endif %}
 
+{% autoescape 'js' %}
 <script type="text/javascript">
 (function() {
     // Shared handler for Card, Google Pay, Apple Pay, Afterpay and Cash App Pay tokens
@@ -70,11 +73,11 @@ if (!document.querySelector('link[href*="squareup.css"]')) {
                     phone: '{{ phone }}',
                     city: '{{ city }}',
                     postalCode: '{{ postal_code }}',
-                    countryCode: '{{ country_code|upper }}'
+                    countryCode: '{{ billing_country_code|upper }}'
                 }
             };
 
-            {% if country_code|upper != "GB" and state %}
+            {% if billing_country_code|upper != "GB" and state %}
             verificationDetails.billingContact.state = '{{ state }}';
             {% endif %}
 
@@ -130,7 +133,7 @@ if (!document.querySelector('link[href*="squareup.css"]')) {
                 currencyCode: '{{ currency|upper }}',
                 total: {
                     amount: '{{ amount|default("0.00") }}',
-                    label: '{{ store_name|default("Order Total")|e("js") }}'
+                    label: '{{ store_name|default("Order Total") }}'
                 }
             });
 
@@ -194,7 +197,7 @@ if (!document.querySelector('link[href*="squareup.css"]')) {
                     requestShippingContact: true,
                     total: {
                         amount: '{{ amount|default("0.00") }}',
-                        label: '{{ store_name|default("Order Total")|e("js") }}'
+                        label: '{{ store_name|default("Order Total") }}'
                     }
                 });
 
@@ -203,11 +206,11 @@ if (!document.querySelector('link[href*="squareup.css"]')) {
                         shippingOptions: [
                             {
                                 id: 'opencart-shipping',
-                                label: '{{ shipping_method_title|default("Standard Shipping")|e("js") }}',
+                                label: '{{ shipping_method_title|default("Standard Shipping") }}',
                                 amount: '{{ shipping_amount|default("0.00") }}',
                                 total: {
                                     amount: '{{ amount|default("0.00") }}',
-                                    label: '{{ store_name|default("Order Total")|e("js") }}'
+                                    label: '{{ store_name|default("Order Total") }}'
                                 }
                             }
                         ]
@@ -243,7 +246,7 @@ if (!document.querySelector('link[href*="squareup.css"]')) {
             try {
                 const cashAppPay = await payments.cashAppPay(paymentRequest, {
                     redirectURL: window.location.href,
-                    referenceId: '{{ order_id|default("")|e("js") }}'
+                    referenceId: '{{ order_id|default("") }}'
                 });
 
                 cashAppPay.addEventListener('ontokenization', async (event) => {
@@ -322,3 +325,4 @@ function handleScriptLoadError() {
     alert("Payment temporarily unavailable. Please try again later.");
 }
 </script>
+{% endautoescape %}

@@ -55,11 +55,19 @@ class ControllerExtensionPaymentSquareup extends Controller {
 		$data['city'] = $order_info['payment_city'];
 		$data['state'] = $order_info['payment_zone'];
 		$data['postal_code'] = $order_info['payment_postcode'];
-		$data['country_code'] = $order_info['payment_iso_code_2'];
+		$data['billing_country_code'] = $order_info['payment_iso_code_2'];
 		$data['is_sandbox'] = $this->config->get('payment_squareup_enable_sandbox');
 		$data['currency'] = $currency;
 		$data['amount'] = $this->currency->format($amount, $currency, 1, false);
 		$data['store_name'] = html_entity_decode($this->config->get('config_name'), ENT_QUOTES, 'UTF-8');
+
+		$data['country_code'] = $this->model_extension_payment_squareup->getMerchantCountryCode();
+		if ($data['country_code']=='') {
+			$this->load->model('localisation/country');
+			$country = $this->model_localisation_country->getCountry($this->config->get('config_country_id'));
+			$data['country_code'] = $country['iso_code_2'];
+		}
+
 		$data['enable_google_pay'] = (bool)$this->config->get('payment_squareup_enable_google_pay');
 		$data['enable_apple_pay'] = (bool)$this->config->get('payment_squareup_enable_apple_pay');
 		$data['enable_afterpay'] = (bool)$this->config->get('payment_squareup_enable_afterpay');
@@ -685,6 +693,8 @@ class ControllerExtensionPaymentSquareup extends Controller {
 	}
 
 	public function webhook() {
+		// see https://developer.squareup.com/reference/square/payments-api/webhooks/payment.updated
+
 		$raw_body = file_get_contents('php://input');
 		$signature_header = isset($this->request->server['HTTP_X_SQUARE_HMACSHA256_SIGNATURE'])
 			? $this->request->server['HTTP_X_SQUARE_HMACSHA256_SIGNATURE']
@@ -695,7 +705,9 @@ class ControllerExtensionPaymentSquareup extends Controller {
 			? (string)$this->config->get('payment_squareup_sandbox_webhook_signature_key')
 			: (string)$this->config->get('payment_squareup_webhook_signature_key');
 
-		$notification_url = HTTPS_SERVER . 'index.php?route=extension/payment/squareup/webhook';
+		$notification_url = $this->config->get('payment_squareup_webhook_url')
+			? (string)$this->config->get('payment_squareup_webhook_url')
+			: (HTTPS_SERVER . 'index.php?route=extension/payment/squareup/webhook');
 
 		$this->load->library('squareup');
 
@@ -731,7 +743,8 @@ class ControllerExtensionPaymentSquareup extends Controller {
 		$reference_id   = isset($payment['reference_id']) ? (string)$payment['reference_id'] : '';
 
 		// Only process payments matching the active environment prefix (sbx_<id> or live_<id>)
-		$expected_prefix = ($is_sandbox ? 'sbx_' : 'live_');
+		$env = $is_sandbox ? 'sbx' : 'live';
+		$expected_prefix = $env . '_';
 		if (strpos($reference_id, $expected_prefix) !== 0) {
 			$this->squareup->debug('SQUAREUP WEBHOOK: Skipping reference_id "' . $reference_id . '" (expected prefix ' . $expected_prefix . ').');
 			$this->response->addHeader('HTTP/1.1 200 OK');
@@ -765,9 +778,9 @@ class ControllerExtensionPaymentSquareup extends Controller {
 		$this->load->model('checkout/order');
 		$this->load->model('extension/payment/squareup');
 
-		// Acquire the same per-order lock used by checkout() so simultaneous calls serialize cleanly
-		$lock_name = $this->db->escape('squareup_order_' . $order_id);
-		$this->db->query("SELECT GET_LOCK('" . $lock_name . "', 10) AS locked");
+		// Acquire the same per-order lock used by processPayment() so simultaneous calls serialize cleanly
+		$lock_name = sprintf('oc3_sq_%s_%d', $env, $order_id);
+		$this->db->query("SELECT GET_LOCK('" . $this->db->escape($lock_name) . "', 10) AS locked");
 
 		try {
 			$order_info = $this->model_checkout_order->getOrder($order_id);
@@ -791,11 +804,17 @@ class ControllerExtensionPaymentSquareup extends Controller {
 					return;
 				}
 
-				// Update transaction_status in oc_squareup_payment
+				// Update status in oc_squareup_payment
 				$this->db->query("UPDATE `" . DB_PREFIX . "squareup_payment` SET `status` = '" . $this->db->escape($payment_status) . "' WHERE `squareup_payment_id` = '" . (int)$existing['squareup_payment_id'] . "'");
 			} else {
 				// Closed-tab / dropped-connection recovery: insert missing oc_squareup_payment row
-				$this->model_extension_payment_squareup->addPayment(array('payment' => $payment), $order_id);
+				$this->model_extension_payment_squareup->addPayment(
+					array('payment' => $payment),
+					(string)$this->config->get('payment_squareup_merchant_id'),
+					$order_id,
+					'',
+					''
+				);
 			}
 
 			// Only call addOrderHistory if the OpenCart order status actually needs to change
@@ -807,7 +826,7 @@ class ControllerExtensionPaymentSquareup extends Controller {
 
 			$this->squareup->debug('SQUAREUP WEBHOOK: Reconciled Order #' . $order_id . ' -> payment ' . $payment_id . ' (' . $payment_status . ').');
 		} finally {
-			$this->db->query("SELECT RELEASE_LOCK('" . $lock_name . "')");
+			$this->db->query("SELECT RELEASE_LOCK('" . $this->db->escape($lock_name) . "')");
 		}
 
 		$this->response->addHeader('HTTP/1.1 200 OK');

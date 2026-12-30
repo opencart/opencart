@@ -282,6 +282,7 @@
         </div>
     </div>
 </div>
+{% autoescape 'js' %}
 <script type="text/javascript">
 $(document).ready(function() {
     var paymentLoading = function() {
@@ -458,4 +459,5 @@ $(document).ready(function() {
     });
 });
 </script>
+{% endautoescape %}
 {{ footer }}

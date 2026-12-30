@@ -1,5 +1,6 @@
 <?php
 class ControllerExtensionRecurringSquareup extends Controller {
+
 	public function index() {
 		$this->load->language('extension/recurring/squareup');
 		

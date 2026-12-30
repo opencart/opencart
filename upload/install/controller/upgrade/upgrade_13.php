@@ -7,6 +7,7 @@ class Upgrade13 extends \Opencart\System\Engine\Controller {
 	public function index(): void {
 		$this->load->language('upgrade/upgrade');
 		$json = [];
+
 		try {
 			$svc = new \Opencart\System\Library\Gdpr($this->db, $this->config);
 			$svc->ensureSchema();

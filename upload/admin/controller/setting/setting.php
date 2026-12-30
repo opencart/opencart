@@ -733,7 +733,9 @@ class Setting extends \Opencart\System\Engine\Controller {
 		// Trusted proxies must be valid IPs or CIDR ranges.
 		if (isset($this->request->post['config_gdpr_trusted_proxies']) && trim((string)$this->request->post['config_gdpr_trusted_proxies']) !== '' && strtolower(trim((string)$this->request->post['config_gdpr_trusted_proxies'])) !== 'none') {
 			foreach (preg_split('/[\s,;]+/', trim((string)$this->request->post['config_gdpr_trusted_proxies'])) as $cidr) {
-				if ($cidr === '') continue;
+				if ($cidr === '') {
+					continue;
+				}
 				$parts = explode('/', $cidr, 2);
 				$ok = filter_var($parts[0], FILTER_VALIDATE_IP) !== false;
 				if ($ok && isset($parts[1])) {
@@ -747,22 +749,21 @@ class Setting extends \Opencart\System\Engine\Controller {
 			}
 		}
 
-
 		if (isset($json['error']) && !isset($json['error']['warning'])) {
 			$json['error']['warning'] = $this->language->get('error_warning');
 		}
 
-if (!$json) {
+		if (!$json) {
 			$this->load->model('setting/setting');
 
 			// Keep GDPR retention/proxy settings that this form did not submit (editSetting rewrites all config keys).
 			// Unset settings whose displayed default was submitted unchanged stay unset.
 			$gdprStored = $this->model_setting_setting->getSetting('config', 0);
 			$gdprDefaults = [
-				'config_gdpr_fiscal_value'      => '10',
-				'config_gdpr_warranty_value'    => '2',
-				'config_gdpr_warranty_unit'     => 'years',
-				'config_gdpr_trusted_proxies'   => implode("\n", \Opencart\System\Library\Gdpr::CLOUDFLARE_RANGES),
+				'config_gdpr_fiscal_value'    => '10',
+				'config_gdpr_warranty_value'  => '2',
+				'config_gdpr_warranty_unit'   => 'years',
+				'config_gdpr_trusted_proxies' => implode("\n", \Opencart\System\Library\Gdpr::CLOUDFLARE_RANGES),
 			];
 			foreach (['config_gdpr_fiscal_value', 'config_gdpr_fiscal_unit', 'config_gdpr_fiscal_fy_end_month', 'config_gdpr_fiscal_legal_basis', 'config_gdpr_warranty_value', 'config_gdpr_warranty_unit', 'config_gdpr_trusted_proxies', 'config_gdpr_rate_email', 'config_gdpr_rate_ip'] as $gk) {
 				$storedExists = array_key_exists($gk, $gdprStored);

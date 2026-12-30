@@ -231,7 +231,9 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			$dlToken = $svc->issueExportToken((int)$gdpr_info['gdpr_id']);
 			if ($dlToken !== '') {
 				$base = rtrim((string)$store_url, '/');
-				if (stripos($base, 'http://') === 0) $base = 'https://' . substr($base, 7);
+				if (stripos($base, 'http://') === 0) {
+					$base = 'https://' . substr($base, 7);
+				}
 				$dlUrl = $base . '/index.php?route=information/gdpr.download&token=' . $dlToken;
 				$linkHtml = '<div style="width: 570px; margin: 15px auto; padding: 15px 25px; border: 1px solid #e1e1e1; border-radius: 4px; font-size: 15px;">'
 					. '<p><strong>Download your complete data export (JSON):</strong></p>'

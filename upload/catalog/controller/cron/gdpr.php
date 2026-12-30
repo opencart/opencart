@@ -12,7 +12,7 @@ namespace Opencart\Catalog\Controller\Cron;
 class Gdpr extends \Opencart\System\Engine\Controller {
 	public function index(int $cron_id, string $code, string $cycle, string $date_added, string $date_modified): void {
 		$svc = new \Opencart\System\Library\Gdpr($this->db, $this->config);
-		$svc->runCronSweep(function (int $gdpr_id, int $status, bool $first): void {
+		$svc->runCronSweep(function(int $gdpr_id, int $status, bool $first): void {
 			try {
 				$mail = new \Opencart\Catalog\Controller\Mail\Gdpr($this->registry);
 				$mail->cronNotice($gdpr_id, $status, $first);

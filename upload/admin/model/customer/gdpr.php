@@ -27,6 +27,7 @@ class Gdpr extends \Opencart\System\Engine\Model {
 
 	public function getGdpr(int $gdpr_id): array {
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `gdpr_id` = '" . (int)$gdpr_id . "'");
+
 		return $query->row;
 	}
 
@@ -53,11 +54,16 @@ class Gdpr extends \Opencart\System\Engine\Model {
 		}
 		$sql .= " ORDER BY `date_added` DESC";
 		if (isset($data['start']) || isset($data['limit'])) {
-			if (($data['start'] ?? 0) < 0) $data['start'] = 0;
-			if (($data['limit'] ?? 20) < 1) $data['limit'] = 20;
+			if (($data['start'] ?? 0) < 0) {
+				$data['start'] = 0;
+			}
+			if (($data['limit'] ?? 20) < 1) {
+				$data['limit'] = 20;
+			}
 			$sql .= " LIMIT " . (int)$data['start'] . "," . (int)$data['limit'];
 		}
 		$query = $this->db->query($sql);
+
 		return $query->rows;
 	}
 
@@ -83,6 +89,7 @@ class Gdpr extends \Opencart\System\Engine\Model {
 			$sql .= " WHERE " . implode(" AND ", $implode);
 		}
 		$query = $this->db->query($sql);
+
 		return (int)$query->row['total'];
 	}
 
@@ -96,6 +103,7 @@ class Gdpr extends \Opencart\System\Engine\Model {
 	public function getTotalRetainedRecords(string $email, int $customer_id = 0): int {
 		$this->service()->ensureSchema();
 		$q = $this->db->query("SELECT COUNT(*) AS total FROM `" . DB_PREFIX . "gdpr_retained_record` r INNER JOIN `" . DB_PREFIX . "gdpr` g ON (g.`gdpr_id` = r.`gdpr_id`) WHERE g.`email` <> '' AND LOWER(g.`email`) = '" . $this->db->escape(strtolower($email)) . "' AND (r.`legal_hold` = 1 OR r.`retention_until` > NOW())");
+
 		return (int)($q->row['total'] ?? 0);
 	}
 }

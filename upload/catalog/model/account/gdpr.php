@@ -12,6 +12,11 @@ class Gdpr extends \Opencart\System\Engine\Model {
 
 	/**
 	 * Add Gdpr (stores only SHA-256 hash of single-use verification token + 24h expiry + 30d deadline).
+	 *
+	 * @param string $code
+	 * @param string $email
+	 * @param string $action
+	 * @param string $order_ref
 	 */
 	public function addGdpr(string $code, string $email, string $action, string $order_ref = ''): int {
 		$svc = $this->service();
@@ -36,6 +41,9 @@ class Gdpr extends \Opencart\System\Engine\Model {
 
 	/**
 	 * Refresh verification code hash & 24h expiry for an existing unverified request (without resetting deadline_at).
+	 *
+	 * @param int    $gdpr_id
+	 * @param string $newCode
 	 */
 	public function refreshVerificationCode(int $gdpr_id, string $newCode): void {
 		$svc = $this->service();
@@ -50,20 +58,26 @@ class Gdpr extends \Opencart\System\Engine\Model {
 
 	/**
 	 * Confirm a GDPR request via POST: marks status=1, invalidates single-use code, binds immutable IDs.
+	 *
+	 * @param int $gdpr_id
 	 */
 	public function confirmGdpr(int $gdpr_id): array {
 		$svc = $this->service();
 		$this->db->query("UPDATE `" . DB_PREFIX . "gdpr` SET `status` = 1, `code` = '', `code_hash` = '', `verified_at` = NOW() WHERE `gdpr_id` = '" . (int)$gdpr_id . "' AND `status` = 0");
+
 		return $svc->bindSubjectAndRecords($gdpr_id);
 	}
 
 	public function getGdpr(int $gdpr_id): array {
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `gdpr_id` = '" . (int)$gdpr_id . "'");
+
 		return $query->row;
 	}
 
 	/**
 	 * Lookup unverified request by hashed token (verifying 24h expiry). Supports legacy plaintext code fallback.
+	 *
+	 * @param string $code
 	 */
 	/**
 	 * Lookup unverified request by verification code.
@@ -72,27 +86,33 @@ class Gdpr extends \Opencart\System\Engine\Model {
 	 * only until 24 hours after the request was made (date_added). Older codes are refused.
 	 */
 	public function getGdprByCode(string $code): array {
-		if ($code === '') return [];
+		if ($code === '') {
+			return [];
+		}
 		$svc = $this->service();
 		$svc->ensureSchema();
 		$hash = $svc->hashToken($code);
 		$fresh = "(`code_expires_at` >= NOW() OR (`code_expires_at` IS NULL AND `date_added` >= DATE_SUB(NOW(), INTERVAL 24 HOUR)))";
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `status` = 0 AND " . $fresh . " AND ((`code_hash` != '' AND `code_hash` = '" . $this->db->escape($hash) . "') OR (`code` != '' AND `code` = '" . $this->db->escape($code) . "')) LIMIT 1");
+
 		return $query->row;
 	}
 
 	public function getGdprsByEmail(string $email): array {
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `email` <> '' AND LOWER(`email`) = '" . $this->db->escape(strtolower(trim($email))) . "'");
+
 		return $query->rows;
 	}
 
 	public function getExpires(): array {
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `status` = '2' AND `action` = 'remove' AND DATE_ADD(`date_added`, INTERVAL " . (int)$this->config->get('config_gdpr_limit') . " DAY) <= NOW()");
+
 		return $query->rows;
 	}
 
 	public function getRemovals(): array {
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `status` = '2' AND `action` = 'remove'");
+
 		return $query->rows;
 	}
 
@@ -106,6 +126,7 @@ class Gdpr extends \Opencart\System\Engine\Model {
 
 	public function getTotalRetainedRecords(string $email, int $customer_id = 0): int {
 		$q = $this->db->query("SELECT COUNT(*) AS total FROM `" . DB_PREFIX . "gdpr_retained_record` r INNER JOIN `" . DB_PREFIX . "gdpr` g ON (g.`gdpr_id` = r.`gdpr_id`) WHERE g.`email` <> '' AND LOWER(g.`email`) = '" . $this->db->escape(strtolower($email)) . "' AND (r.`legal_hold` = 1 OR r.`retention_until` > NOW())");
+
 		return (int)($q->row['total'] ?? 0);
 	}
 }

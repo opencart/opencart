@@ -54,8 +54,10 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			$data['header'] = $this->load->controller('common/header');
 
 			$this->response->setOutput($this->load->view('information/gdpr', $data));
+
 			return null;
 		}
+
 		return new \Opencart\System\Engine\Action('error/not_found');
 	}
 
@@ -115,7 +117,9 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			$pending = [];
 			$unverified = [];
 			foreach ($results as $result) {
-				if ($result['action'] !== $action) continue;
+				if ($result['action'] !== $action) {
+					continue;
+				}
 				if (in_array((int)$result['status'], [1, 2], true)) {
 					// An earlier removal that already has a gdpr_erasure_ledger entry was already executed
 					// and is only staying at status 2 while statutory retained records age out — do NOT block
@@ -188,6 +192,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			$data['header'] = $this->load->controller('common/header');
 
 			$this->response->setOutput($this->load->view('information/gdpr_confirm', $data));
+
 			return null;
 		}
 
@@ -250,6 +255,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			$data['header'] = $this->load->controller('common/header');
 
 			$this->response->setOutput($this->load->view('common/success', $data));
+
 			return null;
 		}
 
@@ -276,6 +282,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			$this->response->addHeader('Content-Disposition: attachment; filename="gdpr-export-' . (int)$res['gdpr_id'] . '.json"');
 			$this->response->addHeader('X-Content-Type-Options: nosniff');
 			$this->response->setOutput((string)$res['json']);
+
 			return null;
 		}
 
@@ -285,6 +292,9 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 	/**
 	 * Polite page for expired / used / invalid confirmation or download links,
 	 * with a link to submit a new request (fresh verification link).
+	 *
+	 * @param string $kind
+	 * @param string $why
 	 */
 	private function linkProblem(string $kind, string $why = ''): ?\Opencart\System\Engine\Action {
 		$this->load->model('catalog/information');
@@ -328,6 +338,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		$this->response->addHeader('X-Robots-Tag: noindex, nofollow');
 		$this->response->addHeader('Cache-Control: no-store');
 		$this->response->setOutput($this->load->view('information/gdpr_link_problem', $data));
+
 		return null;
 	}
 }

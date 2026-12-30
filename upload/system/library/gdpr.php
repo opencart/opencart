@@ -121,6 +121,8 @@ class Gdpr {
 
 	/**
 	 * Hash a verification token (SHA-256). Plaintext tokens are never persisted.
+	 *
+	 * @param string $token
 	 */
 	public function hashToken(string $token): string {
 		return hash('sha256', $token);
@@ -128,6 +130,11 @@ class Gdpr {
 
 	/**
 	 * Keyed-hash rate limit check & increment. Returns true if allowed, false if rate-limited.
+	 *
+	 * @param string $bucket
+	 * @param string $value
+	 * @param int    $maxHits
+	 * @param int    $windowSeconds
 	 */
 	public function checkRateLimit(string $bucket, string $value, int $maxHits, int $windowSeconds = 3600): bool {
 		$p = $this->prefix;
@@ -144,10 +151,12 @@ class Gdpr {
 				return false;
 			}
 			$this->db->query("UPDATE `{$p}gdpr_rate_limit` SET `hits` = `hits` + 1 WHERE `rate_id` = '" . (int)$row['rate_id'] . "'");
+
 			return true;
 		}
 		$exp = date('Y-m-d H:i:s', time() + $windowSeconds);
 		$this->db->query("INSERT INTO `{$p}gdpr_rate_limit` SET `key_hash` = '" . $this->db->escape($keyHash) . "', `bucket` = '" . $this->db->escape($bucket) . "', `hits` = 1, `window_start` = NOW(), `expires_at` = '" . $this->db->escape($exp) . "'");
+
 		return true;
 	}
 
@@ -156,6 +165,8 @@ class Gdpr {
 	 * Loads settings for the given store_id from the setting table (falling back to store 0
 	 * and then the loaded config), so multi-store orders and cron sweeps always apply
 	 * each order's own store retention rules.
+	 *
+	 * @param int $store_id
 	 */
 	public function getRetentionConfig(int $store_id = 0): array {
 		$p = $this->prefix;
@@ -179,19 +190,28 @@ class Gdpr {
 				$defaultVals[$r['key']] = $r['value'];
 			}
 		}
-		$get = function (string $key) use ($storeVals, $defaultVals) {
-			if (array_key_exists($key, $storeVals) && $storeVals[$key] !== '') return $storeVals[$key];
-			if (array_key_exists($key, $defaultVals) && $defaultVals[$key] !== '') return $defaultVals[$key];
+		$get = function(string $key) use ($storeVals, $defaultVals) {
+			if (array_key_exists($key, $storeVals) && $storeVals[$key] !== '') {
+				return $storeVals[$key];
+			}
+			if (array_key_exists($key, $defaultVals) && $defaultVals[$key] !== '') {
+				return $defaultVals[$key];
+			}
+
 			return $this->config->get($key);
 		};
 
 		// 0, negatives, empty and non-numeric stored values fall back to 10 years (never to immediate deletion).
 		$fiscalRaw = $get('config_gdpr_fiscal_value');
 		$fiscalVal = self::validFiscalValue(is_int($fiscalRaw) ? $fiscalRaw : (is_string($fiscalRaw) ? $fiscalRaw : ($fiscalRaw === null ? null : (string)$fiscalRaw))) ? (int)$fiscalRaw : 10;
-		if ($fiscalRaw === null) $fiscalVal = 10;
+		if ($fiscalRaw === null) {
+			$fiscalVal = 10;
+		}
 		$fiscalUnit = (string)($get('config_gdpr_fiscal_unit') ?: 'years');
 		$fyEndMonth = (int)($get('config_gdpr_fiscal_fy_end_month') ?: 12);
-		if ($fyEndMonth < 1 || $fyEndMonth > 12) $fyEndMonth = 12;
+		if ($fyEndMonth < 1 || $fyEndMonth > 12) {
+			$fyEndMonth = 12;
+		}
 
 		$warrantyRaw = $get('config_gdpr_warranty_value');
 		if ($warrantyRaw !== null && $warrantyRaw !== '' && ctype_digit(trim((string)$warrantyRaw))) {
@@ -218,11 +238,15 @@ class Gdpr {
 
 	/**
 	 * Compute fiscal retention expiry from the end of the invoice's financial year.
+	 *
+	 * @param string $unit
+	 * @param string $language
 	 */
 	public static function formatUnit(string $unit, string $language): string {
 		if ($language === 'fr-fr' || str_starts_with($language, 'fr')) {
 			return ['days' => 'jours', 'months' => 'mois', 'years' => 'ans'][$unit] ?? $unit;
 		}
+
 		return $unit;
 	}
 
@@ -234,12 +258,17 @@ class Gdpr {
 		$fyYear = ($m <= $fyMonth) ? $y : ($y + 1);
 		$fyEndDay = (int)date('t', mktime(0, 0, 0, $fyMonth, 1, $fyYear));
 		$fyEnd = new \DateTimeImmutable(sprintf('%04d-%02d-%02d 23:59:59', $fyYear, $fyMonth, $fyEndDay));
+
 		return $this->addPeriodClamped($fyEnd, (int)$cfg['fiscal_value'], (string)$cfg['fiscal_unit'])->format('Y-m-d H:i:s');
 	}
 
 	/**
 	 * Add years or months without PHP's end-of-month overflow (Feb 29 + 10 years must stay
 	 * Feb 28, Dec 31 + 6 months must stay Jun 30). Other units use DateTime::modify.
+	 *
+	 * @param \DateTimeImmutable $dt
+	 * @param int                $value
+	 * @param string             $unit
 	 */
 	private function addPeriodClamped(\DateTimeImmutable $dt, int $value, string $unit): \DateTimeImmutable {
 		$unit = strtolower($unit);
@@ -255,30 +284,45 @@ class Gdpr {
 				$m = ($total % 12) + 1;
 			}
 			$last = (int)(new \DateTimeImmutable(sprintf('%04d-%02d-01 00:00:00', $y, $m)))->format('t');
+
 			return $dt->setDate($y, $m, min($d, $last));
 		}
+
 		return $dt->modify('+' . $value . ' ' . $unit);
 	}
 
 	/**
 	 * Compute warranty/recall retention expiry from order/delivery date.
+	 *
+	 * @param string $dateStr
+	 * @param array  $cfg
 	 */
 	public function computeWarrantyExpiry(string $dateStr, array $cfg): string {
 		$dt = new \DateTimeImmutable(date('Y-m-d H:i:s', strtotime($dateStr) ?: time()));
+
 		return $dt->modify('+' . (int)$cfg['warranty_value'] . ' ' . $cfg['warranty_unit'])->format('Y-m-d H:i:s');
 	}
 
 	/**
 	 * Filter a JSON-encoded custom_field map by allowed retention categories (e.g. ['fiscal']).
+	 *
+	 * @param ?string $jsonStr
+	 * @param array   $allowedCategories
 	 */
 	public function filterCustomFields(?string $jsonStr, array $allowedCategories): array {
-		if (!$jsonStr) return [];
+		if (!$jsonStr) {
+			return [];
+		}
 		$decoded = json_decode($jsonStr, true);
-		if (!is_array($decoded) || !$decoded) return [];
+		if (!is_array($decoded) || !$decoded) {
+			return [];
+		}
 
 		$p = $this->prefix;
-		$ids = array_values(array_filter(array_map('intval', array_keys($decoded)), fn($x) => $x > 0));
-		if (!$ids) return [];
+		$ids = array_values(array_filter(array_map('intval', array_keys($decoded)), fn ($x) => $x > 0));
+		if (!$ids) {
+			return [];
+		}
 
 		$q = $this->db->query("SELECT `custom_field_id`, `gdpr_retention` FROM `{$p}custom_field` WHERE `custom_field_id` IN (" . implode(',', $ids) . ")");
 		$catMap = [];
@@ -292,6 +336,7 @@ class Gdpr {
 				$kept[$k] = $v;
 			}
 		}
+
 		return $kept;
 	}
 
@@ -303,11 +348,15 @@ class Gdpr {
 	 * GDPR erasure applies to the data controller as a whole and OpenCart shares one customer
 	 * table across stores. Each bound order's retention period is computed from that order's
 	 * own store_id settings.
+	 *
+	 * @param int $gdpr_id
 	 */
 	public function bindSubjectAndRecords(int $gdpr_id): array {
 		$p = $this->prefix;
 		$q = $this->db->query("SELECT * FROM `{$p}gdpr` WHERE `gdpr_id` = '" . (int)$gdpr_id . "' LIMIT 1");
-		if (!$q->num_rows) return ['customer_id' => 0, 'order_ids' => [], 'return_ids' => []];
+		if (!$q->num_rows) {
+			return ['customer_id' => 0, 'order_ids' => [], 'return_ids' => []];
+		}
 		$g = $q->row;
 
 		// If already bound, return the existing immutable binding!
@@ -355,8 +404,12 @@ class Gdpr {
 		// Collect fixed return IDs
 		$returnIds = [];
 		$rConds = [];
-		if ($customerId > 0) $rConds[] = "`customer_id` = '" . (int)$customerId . "'";
-		if ($orderIds) $rConds[] = "`order_id` IN (" . implode(',', $orderIds) . ")";
+		if ($customerId > 0) {
+			$rConds[] = "`customer_id` = '" . (int)$customerId . "'";
+		}
+		if ($orderIds) {
+			$rConds[] = "`order_id` IN (" . implode(',', $orderIds) . ")";
+		}
 		if (trim($email) !== '') {
 			$rConds[] = "(`customer_id` = 0 AND LOWER(`email`) = '" . $this->db->escape(strtolower($email)) . "' AND `date_added` <= '" . $this->db->escape($cutoffDate) . "')";
 		}
@@ -376,11 +429,18 @@ class Gdpr {
 
 	/**
 	 * Create immutable fiscal invoice snapshot and minimal warranty/recall contact record for an order.
+	 *
+	 * @param int   $order_id
+	 * @param int   $gdpr_id
+	 * @param int   $customer_id
+	 * @param array $cfg
 	 */
 	public function preserveOrderRetentions(int $order_id, int $gdpr_id, int $customer_id, array $cfg): array {
 		$p = $this->prefix;
 		$oq = $this->db->query("SELECT * FROM `{$p}order` WHERE `order_id` = '" . (int)$order_id . "' LIMIT 1");
-		if (!$oq->num_rows) return ['fiscal_until' => null, 'warranty_until' => null];
+		if (!$oq->num_rows) {
+			return ['fiscal_until' => null, 'warranty_until' => null];
+		}
 		$o = $oq->row;
 
 		// Incomplete orders (status 0) with no invoice_no do not get fiscal retention
@@ -431,30 +491,30 @@ class Gdpr {
 		$chk = $this->db->query("SELECT `retained_id`, `retention_until` FROM `{$p}gdpr_retained_record` WHERE `record_type` = 'invoice_snapshot' AND `record_id` = '" . (int)$order_id . "' LIMIT 1");
 		if (!$chk->num_rows) {
 			$snapshot = [
-				'order_id'               => (int)$o['order_id'],
-				'invoice_no'             => (int)$o['invoice_no'],
-				'invoice_prefix'         => (string)$o['invoice_prefix'],
-				'date_added'             => (string)$o['date_added'],
-				'currency_code'          => (string)$o['currency_code'],
-				'total'                  => (string)$o['total'],
-				'buyer_firstname'        => (string)$o['payment_firstname'],
-				'buyer_lastname'         => (string)$o['payment_lastname'],
-				'buyer_company'          => (string)$o['payment_company'],
-				'billing_address_1'      => (string)$o['payment_address_1'],
-				'billing_address_2'      => (string)$o['payment_address_2'],
-				'billing_city'           => (string)$o['payment_city'],
-				'billing_postcode'       => (string)$o['payment_postcode'],
-				'billing_country'        => (string)$o['payment_country'],
-				'billing_zone'           => (string)$o['payment_zone'],
-				'fiscal_custom_fields'   => [
+				'order_id'             => (int)$o['order_id'],
+				'invoice_no'           => (int)$o['invoice_no'],
+				'invoice_prefix'       => (string)$o['invoice_prefix'],
+				'date_added'           => (string)$o['date_added'],
+				'currency_code'        => (string)$o['currency_code'],
+				'total'                => (string)$o['total'],
+				'buyer_firstname'      => (string)$o['payment_firstname'],
+				'buyer_lastname'       => (string)$o['payment_lastname'],
+				'buyer_company'        => (string)$o['payment_company'],
+				'billing_address_1'    => (string)$o['payment_address_1'],
+				'billing_address_2'    => (string)$o['payment_address_2'],
+				'billing_city'         => (string)$o['payment_city'],
+				'billing_postcode'     => (string)$o['payment_postcode'],
+				'billing_country'      => (string)$o['payment_country'],
+				'billing_zone'         => (string)$o['payment_zone'],
+				'fiscal_custom_fields' => [
 					'customer' => $custFiscalCf,
 					'address'  => $addrFiscalCf,
 					'order'    => $orderFiscalCf,
 					'payment'  => $payFiscalCf,
 					'shipping' => $shipFiscalCf,
 				],
-				'products'               => $prods,
-				'totals'                 => $totals,
+				'products' => $prods,
+				'totals'   => $totals,
 			];
 			$this->db->query("INSERT INTO `{$p}gdpr_retained_record` SET `gdpr_id` = '" . (int)$gdpr_id . "', `store_id` = '" . (int)$o['store_id'] . "', `record_type` = 'invoice_snapshot', `record_id` = '" . (int)$order_id . "', `category` = 'fiscal', `retention_until` = '" . $this->db->escape($fiscalUntil) . "', `legal_basis` = '" . $this->db->escape($cfg['fiscal_legal_basis']) . "', `snapshot_json` = '" . $this->db->escape(json_encode($snapshot)) . "', `date_added` = NOW()");
 		} else {
@@ -473,11 +533,11 @@ class Gdpr {
 					$contactName = trim((string)$o['firstname'] . ' ' . (string)$o['lastname']);
 				}
 				$wSnap = [
-					'order_id'      => (int)$o['order_id'],
-					'date_added'    => (string)$o['date_added'],
-					'contact_name'  => $contactName,
-					'contact_email' => (string)$o['email'],
-					'contact_phone' => (string)($o['telephone'] ?? ''),
+					'order_id'               => (int)$o['order_id'],
+					'date_added'             => (string)$o['date_added'],
+					'contact_name'           => $contactName,
+					'contact_email'          => (string)$o['email'],
+					'contact_phone'          => (string)($o['telephone'] ?? ''),
 					'warranty_custom_fields' => [
 						'customer' => $custWarrantyCf,
 						'address'  => $addrWarrantyCf,
@@ -485,7 +545,7 @@ class Gdpr {
 						'payment'  => $this->filterCustomFields((string)$o['payment_custom_field'], ['warranty_recall']),
 						'shipping' => $this->filterCustomFields((string)$o['shipping_custom_field'], ['warranty_recall']),
 					],
-					'products'  => array_map(fn($pr) => ['product_id' => (int)$pr['product_id'], 'name' => $pr['name'], 'model' => $pr['model']], $prods),
+					'products' => array_map(fn ($pr) => ['product_id' => (int)$pr['product_id'], 'name' => $pr['name'], 'model' => $pr['model']], $prods),
 				];
 				$this->db->query("INSERT INTO `{$p}gdpr_retained_record` SET `gdpr_id` = '" . (int)$gdpr_id . "', `store_id` = '" . (int)$o['store_id'] . "', `record_type` = 'warranty_contact', `record_id` = '" . (int)$order_id . "', `category` = 'warranty_recall', `retention_until` = '" . $this->db->escape($warrantyUntil) . "', `legal_basis` = 'Statutory warranty and product safety recall', `snapshot_json` = '" . $this->db->escape(json_encode($wSnap)) . "', `date_added` = NOW()");
 			} else {
@@ -499,12 +559,17 @@ class Gdpr {
 	/**
 	 * Unified erasure execution for a bound GDPR request (used by BOTH admin approval and cron).
 	 * Operates STRICTLY on fixed customer_id and fixed order/return IDs.
+	 *
+	 * @param int  $gdpr_id
+	 * @param bool $clearEmailOnComplete
 	 */
 	public function processErasure(int $gdpr_id, bool $clearEmailOnComplete = true): array {
 		$p = $this->prefix;
 		$this->ensureSchema();
 		$q = $this->db->query("SELECT * FROM `{$p}gdpr` WHERE `gdpr_id` = '" . (int)$gdpr_id . "' LIMIT 1");
-		if (!$q->num_rows) return ['status' => 0, 'retained_count' => 0];
+		if (!$q->num_rows) {
+			return ['status' => 0, 'retained_count' => 0];
+		}
 		$g = $q->row;
 
 		$binding = $this->bindSubjectAndRecords($gdpr_id);
@@ -534,8 +599,12 @@ class Gdpr {
 			$ret = $this->preserveOrderRetentions($oid, $gdpr_id, $cid, $orderCfgCache[$oStoreId]);
 			if ($ret['fiscal_until'] || $ret['warranty_until']) {
 				$entry = [];
-				if ($ret['fiscal_until']) $entry['fiscal_until_utc'] = gmdate('Y-m-d\TH:i:s\Z', strtotime($ret['fiscal_until']));
-				if ($ret['warranty_until']) $entry['warranty_until_utc'] = gmdate('Y-m-d\TH:i:s\Z', strtotime($ret['warranty_until']));
+				if ($ret['fiscal_until']) {
+					$entry['fiscal_until_utc'] = gmdate('Y-m-d\TH:i:s\Z', strtotime($ret['fiscal_until']));
+				}
+				if ($ret['warranty_until']) {
+					$entry['warranty_until_utc'] = gmdate('Y-m-d\TH:i:s\Z', strtotime($ret['warranty_until']));
+				}
 				$retainedOrdersMeta[(string)$oid] = $entry;
 			}
 		}
@@ -583,7 +652,9 @@ class Gdpr {
 		$stillRetained = 0;
 		foreach ($orderIds as $oid) {
 			$oq = $this->db->query("SELECT `order_id`, `store_id`, `date_added`, `order_status_id`, `invoice_no`, `custom_field`, `payment_custom_field`, `shipping_custom_field` FROM `{$p}order` WHERE `order_id` = '" . (int)$oid . "' LIMIT 1");
-			if (!$oq->num_rows) continue;
+			if (!$oq->num_rows) {
+				continue;
+			}
 			$o = $oq->row;
 			$oStoreId = (int)$o['store_id'];
 			if (!isset($orderCfgCache[$oStoreId])) {
@@ -596,8 +667,12 @@ class Gdpr {
 			$warrantyActive = false;
 			foreach ($rq->rows as $rr) {
 				$active = ((int)$rr['legal_hold'] === 1) || (strtotime((string)$rr['retention_until']) > $now);
-				if ($active && $rr['category'] === 'fiscal') $fiscalActive = true;
-				if ($active && $rr['category'] === 'warranty_recall') $warrantyActive = true;
+				if ($active && $rr['category'] === 'fiscal') {
+					$fiscalActive = true;
+				}
+				if ($active && $rr['category'] === 'warranty_recall') {
+					$warrantyActive = true;
+				}
 			}
 			$fraudActive = ((strtotime((string)$o['date_added']) + ((int)$oCfg['fraud_days'] * 86400)) > $now) && ((int)$o['order_status_id'] > 0);
 
@@ -613,7 +688,9 @@ class Gdpr {
 				// All fiscal periods expired (or incomplete order): fully anonymize order
 				$this->db->query("UPDATE `{$p}order` SET `customer_id` = 0, `firstname` = '[erased]', `lastname` = '[erased]', `email` = '', `telephone` = '', `custom_field` = '[]', `payment_firstname` = '[erased]', `payment_lastname` = '[erased]', `payment_company` = '', `payment_address_1` = '', `payment_address_2` = '', `payment_city` = '', `payment_postcode` = '', `payment_custom_field` = '[]', `shipping_firstname` = '[erased]', `shipping_lastname` = '[erased]', `shipping_company` = '', `shipping_address_1` = '', `shipping_address_2` = '', `shipping_city` = '', `shipping_postcode` = '', `shipping_custom_field` = '[]', `comment` = '', `ip` = '', `forwarded_ip` = '', `user_agent` = '', `accept_language` = '' WHERE `order_id` = '" . (int)$oid . "'");
 			}
-			if ($warrantyActive) $stillRetained++;
+			if ($warrantyActive) {
+				$stillRetained++;
+			}
 		}
 
 		// 3b. Clear free-text comments on bound orders (order history) which can hold personal data
@@ -629,7 +706,9 @@ class Gdpr {
 		if ($returnIds) {
 			foreach ($returnIds as $rid) {
 				$retQ = $this->db->query("SELECT * FROM `{$p}return` WHERE `return_id` = '" . (int)$rid . "' LIMIT 1");
-				if (!$retQ->num_rows) continue;
+				if (!$retQ->num_rows) {
+					continue;
+				}
 				$retRow = $retQ->row;
 				$linkedOrderId = (int)($retRow['order_id'] ?? 0);
 				$keepComment = false;
@@ -643,7 +722,9 @@ class Gdpr {
 						$loq = $this->db->query("SELECT `store_id`, `date_added` FROM `{$p}order` WHERE `order_id` = '" . (int)$linkedOrderId . "' LIMIT 1");
 						if ($loq->num_rows) {
 							$loStore = (int)$loq->row['store_id'];
-							if (!isset($orderCfgCache[$loStore])) $orderCfgCache[$loStore] = $this->getRetentionConfig($loStore);
+							if (!isset($orderCfgCache[$loStore])) {
+								$orderCfgCache[$loStore] = $this->getRetentionConfig($loStore);
+							}
 							$loCfg = $orderCfgCache[$loStore];
 							if ((int)$loCfg['warranty_value'] > 0) {
 								$wExp = $this->computeWarrantyExpiry((string)$loq->row['date_added'], $loCfg);
@@ -709,11 +790,19 @@ class Gdpr {
 
 	/**
 	 * Append an ID-only, HMAC-chained entry to oc_gdpr_erasure_ledger (zero personal data).
+	 *
+	 * @param int   $gdpr_id
+	 * @param int   $customer_id
+	 * @param array $orderIds
+	 * @param array $returnIds
+	 * @param array $retainedOrders
 	 */
 	public function appendLedgerEntry(int $gdpr_id, int $customer_id, array $orderIds, array $returnIds, array $retainedOrders): void {
 		$p = $this->prefix;
 		$chk = $this->db->query("SELECT `seq` FROM `{$p}gdpr_erasure_ledger` WHERE `gdpr_id` = '" . (int)$gdpr_id . "' LIMIT 1");
-		if ($chk->num_rows) return;
+		if ($chk->num_rows) {
+			return;
+		}
 
 		$prevQ = $this->db->query("SELECT `entry_hash` FROM `{$p}gdpr_erasure_ledger` ORDER BY `seq` DESC LIMIT 1");
 		$prevHash = $prevQ->num_rows ? (string)$prevQ->row['entry_hash'] : str_repeat('0', 64);
@@ -751,6 +840,8 @@ class Gdpr {
 
 	/**
 	 * Unified cron sweep for BOTH immediate and delayed modes + cleanup of expired unverified requests.
+	 *
+	 * @param ?callable $notify
 	 */
 	public function runCronSweep(?callable $notify = null): array {
 		$p = $this->prefix;
@@ -778,6 +869,7 @@ class Gdpr {
 				$first = !$this->hasLedgerEntry($gid);
 				// Keep the requester's address until the notification has been sent.
 				$res = $this->processErasure($gid, false);
+
 				try {
 					// Notify once when the erasure is carried out, and once more when retention ends.
 					if ($first || (int)$res['status'] === 3) {
@@ -791,17 +883,22 @@ class Gdpr {
 			}
 			$processed++;
 		}
+
 		return ['processed' => $processed, 'immediate' => $immediate];
 	}
 
 	/**
 	 * Build a complete Art. 15/20 access & portability export for a GDPR request (bound by customer_id or guest email).
+	 *
+	 * @param int $gdpr_id
 	 */
 	public function buildExportData(int $gdpr_id): array {
 		$p = $this->prefix;
 		$this->ensureSchema();
 		$q = $this->db->query("SELECT * FROM `{$p}gdpr` WHERE `gdpr_id` = '" . (int)$gdpr_id . "' LIMIT 1");
-		if (!$q->num_rows) return [];
+		if (!$q->num_rows) {
+			return [];
+		}
 		$g = $q->row;
 
 		$binding = $this->bindSubjectAndRecords($gdpr_id);
@@ -811,13 +908,13 @@ class Gdpr {
 
 		$export = [
 			'export_generated_utc' => gmdate('Y-m-d\TH:i:s\Z'),
-			'gdpr_request' => [
-				'gdpr_id'     => (int)$g['gdpr_id'],
-				'action'      => (string)$g['action'],
-				'email'       => (string)$g['email'],
-				'subject_type'=> (string)$g['subject_type'],
-				'date_added'  => (string)$g['date_added'],
-				'deadline_at' => (string)($g['deadline_at'] ?? ''),
+			'gdpr_request'         => [
+				'gdpr_id'      => (int)$g['gdpr_id'],
+				'action'       => (string)$g['action'],
+				'email'        => (string)$g['email'],
+				'subject_type' => (string)$g['subject_type'],
+				'date_added'   => (string)$g['date_added'],
+				'deadline_at'  => (string)($g['deadline_at'] ?? ''),
 			],
 			'customer_profile' => null,
 			'addresses'        => [],
@@ -834,7 +931,9 @@ class Gdpr {
 
 		if ($cid > 0) {
 			$cq = $this->db->query("SELECT `customer_id`, `customer_group_id`, `store_id`, `firstname`, `lastname`, `email`, `telephone`, `custom_field`, `newsletter`, `status`, `date_added` FROM `{$p}customer` WHERE `customer_id` = '" . (int)$cid . "' LIMIT 1");
-			if ($cq->num_rows) $export['customer_profile'] = $cq->row;
+			if ($cq->num_rows) {
+				$export['customer_profile'] = $cq->row;
+			}
 
 			$export['addresses'] = $this->db->query("SELECT `address_id`, `firstname`, `lastname`, `company`, `address_1`, `address_2`, `city`, `postcode`, `country_id`, `zone_id`, `custom_field` FROM `{$p}address` WHERE `customer_id` = '" . (int)$cid . "'")->rows;
 			$export['reviews'] = $this->db->query("SELECT `review_id`, `product_id`, `author`, `text`, `rating`, `date_added` FROM `{$p}review` WHERE `customer_id` = '" . (int)$cid . "'")->rows;
@@ -844,12 +943,12 @@ class Gdpr {
 			$export['ips'] = $this->db->query("SELECT `ip`, `date_added` FROM `{$p}customer_ip` WHERE `customer_id` = '" . (int)$cid . "'")->rows;
 
 			$optional = [
-				'activity'        => ['customer_activity', "SELECT `key`, `data`, `ip`, `date_added` FROM `{$p}customer_activity` WHERE `customer_id` = '" . (int)$cid . "'"],
-				'account_history' => ['customer_history', "SELECT `comment`, `date_added` FROM `{$p}customer_history` WHERE `customer_id` = '" . (int)$cid . "'"],
-				'affiliate'       => ['customer_affiliate', "SELECT `company`, `website`, `tracking`, `payment_method`, `paypal`, `bank_name`, `bank_account_name`, `status`, `date_added` FROM `{$p}customer_affiliate` WHERE `customer_id` = '" . (int)$cid . "'"],
-				'cart'            => ['cart', "SELECT `product_id`, `quantity`, `date_added` FROM `{$p}cart` WHERE `customer_id` = '" . (int)$cid . "'"],
-				'searches'        => ['customer_search', "SELECT `keyword`, `ip`, `date_added` FROM `{$p}customer_search` WHERE `customer_id` = '" . (int)$cid . "'"],
-				'article_comments'=> ['article_comment', "SELECT `article_id`, `author`, `comment`, `rating`, `date_added` FROM `{$p}article_comment` WHERE `customer_id` = '" . (int)$cid . "'"],
+				'activity'         => ['customer_activity', "SELECT `key`, `data`, `ip`, `date_added` FROM `{$p}customer_activity` WHERE `customer_id` = '" . (int)$cid . "'"],
+				'account_history'  => ['customer_history', "SELECT `comment`, `date_added` FROM `{$p}customer_history` WHERE `customer_id` = '" . (int)$cid . "'"],
+				'affiliate'        => ['customer_affiliate', "SELECT `company`, `website`, `tracking`, `payment_method`, `paypal`, `bank_name`, `bank_account_name`, `status`, `date_added` FROM `{$p}customer_affiliate` WHERE `customer_id` = '" . (int)$cid . "'"],
+				'cart'             => ['cart', "SELECT `product_id`, `quantity`, `date_added` FROM `{$p}cart` WHERE `customer_id` = '" . (int)$cid . "'"],
+				'searches'         => ['customer_search', "SELECT `keyword`, `ip`, `date_added` FROM `{$p}customer_search` WHERE `customer_id` = '" . (int)$cid . "'"],
+				'article_comments' => ['article_comment', "SELECT `article_id`, `author`, `comment`, `rating`, `date_added` FROM `{$p}article_comment` WHERE `customer_id` = '" . (int)$cid . "'"],
 			];
 			foreach ($optional as $key => [$tbl, $sql]) {
 				$chk = $this->db->query("SHOW TABLES LIKE '" . $this->db->escape($p . $tbl) . "'");
@@ -901,7 +1000,9 @@ class Gdpr {
 		'2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32',
 	];
 
-	/** Schema additions for export links and verification overrides (idempotent). */
+	/**
+	 * Schema additions for export links and verification overrides (idempotent).
+	 */
 	private function ensureDecisionSchema(): void {
 		$p = $this->prefix;
 		$this->db->query("CREATE TABLE IF NOT EXISTS `{$p}gdpr_export_token` (
@@ -943,32 +1044,53 @@ class Gdpr {
 	 * (verified_at set) or an admin recorded a "verified by other means" override.
 	 * Rows confirmed before verified_at existed (status 1/2/3 with verified_at empty) count as verified
 	 * only when their status shows they passed confirmation.
+	 *
+	 * @param array $g
 	 */
 	public function isVerified(array $g): bool {
-		if (!$g) return false;
-		if (!empty($g['verified_at']) && $g['verified_at'] !== '0000-00-00 00:00:00') return true;
-		if (in_array((int)$g['status'], [1, 2, 3], true)) return true;
+		if (!$g) {
+			return false;
+		}
+		if (!empty($g['verified_at']) && $g['verified_at'] !== '0000-00-00 00:00:00') {
+			return true;
+		}
+		if (in_array((int)$g['status'], [1, 2, 3], true)) {
+			return true;
+		}
 		$p = $this->prefix;
 		$o = $this->db->query("SELECT `log_id` FROM `{$p}gdpr_audit_log` WHERE `gdpr_id` = '" . (int)$g['gdpr_id'] . "' AND `event` = 'verified_by_other_means' LIMIT 1");
+
 		return (bool)$o->num_rows;
 	}
 
 	/**
 	 * Admin override "verified by other means". Requires a reason; logs who/when/reason.
 	 * Moves an unverified (status 0) request to pending (status 1) and binds subject IDs.
+	 *
+	 * @param int    $gdpr_id
+	 * @param string $reason
+	 * @param int    $admin_user_id
+	 * @param string $admin_username
 	 */
 	public function verifyByOtherMeans(int $gdpr_id, string $reason, int $admin_user_id, string $admin_username): array {
 		$p = $this->prefix;
 		$this->ensureSchema();
 		$reason = trim($reason);
-		if ($reason === '') return ['ok' => false, 'error' => 'A reason is required to mark a request as verified by other means.'];
+		if ($reason === '') {
+			return ['ok' => false, 'error' => 'A reason is required to mark a request as verified by other means.'];
+		}
 		$q = $this->db->query("SELECT * FROM `{$p}gdpr` WHERE `gdpr_id` = '" . (int)$gdpr_id . "' LIMIT 1");
-		if (!$q->num_rows) return ['ok' => false, 'error' => 'GDPR request not found.'];
+		if (!$q->num_rows) {
+			return ['ok' => false, 'error' => 'GDPR request not found.'];
+		}
 		$g = $q->row;
-		if ((int)$g['status'] !== 0) return ['ok' => false, 'error' => 'Only unverified requests can be marked as verified by other means.'];
+		if ((int)$g['status'] !== 0) {
+			return ['ok' => false, 'error' => 'Only unverified requests can be marked as verified by other means.'];
+		}
 		$this->db->query("UPDATE `{$p}gdpr` SET `status` = 1, `verified_at` = NOW(), `code` = '', `code_hash` = '' WHERE `gdpr_id` = '" . (int)$gdpr_id . "' AND `status` = 0");
 		$this->bindSubjectAndRecords($gdpr_id);
 		$this->audit($gdpr_id, 'verified_by_other_means', $admin_user_id, $admin_username, $reason, 'status 0 -> 1');
+
 		return ['ok' => true];
 	}
 
@@ -976,24 +1098,34 @@ class Gdpr {
 	 * Create a download token for a completed, verified export/portability request.
 	 * Returns the plaintext token (only ever placed in the email) or '' if not eligible.
 	 * The export JSON is snapshotted at issue time and stored in the database.
+	 *
+	 * @param int $gdpr_id
 	 */
 	public function issueExportToken(int $gdpr_id): string {
 		$p = $this->prefix;
 		$this->ensureSchema();
 		$q = $this->db->query("SELECT * FROM `{$p}gdpr` WHERE `gdpr_id` = '" . (int)$gdpr_id . "' LIMIT 1");
-		if (!$q->num_rows) return '';
+		if (!$q->num_rows) {
+			return '';
+		}
 		$g = $q->row;
-		if (!in_array((string)$g['action'], ['export', 'portability'], true)) return '';
+		if (!in_array((string)$g['action'], ['export', 'portability'], true)) {
+			return '';
+		}
 		if (!empty($g['export_invalidated'])) {
 			$this->audit($gdpr_id, 'export_link_not_issued', 0, '', '', 'export invalidated by erasure');
+
 			return '';
 		}
 		if (!$this->isVerified($g)) {
 			$this->audit($gdpr_id, 'export_link_not_issued', 0, '', '', 'request not verified');
+
 			return '';
 		}
 		$data = $this->buildExportData($gdpr_id);
-		if (!$data) return '';
+		if (!$data) {
+			return '';
+		}
 		$json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 		$token = bin2hex(random_bytes(32));
 		$hash = $this->hashToken($token);
@@ -1001,37 +1133,48 @@ class Gdpr {
 		$this->db->query("UPDATE `{$p}gdpr_export_token` SET `revoked` = 1 WHERE `gdpr_id` = '" . (int)$gdpr_id . "' AND `revoked` = 0");
 		$this->db->query("INSERT INTO `{$p}gdpr_export_token` SET `gdpr_id` = '" . (int)$gdpr_id . "', `token_hash` = '" . $this->db->escape($hash) . "', `export_json` = '" . $this->db->escape((string)$json) . "', `created_at` = NOW(), `expires_at` = DATE_ADD(NOW(), INTERVAL 7 DAY), `revoked` = 0");
 		$this->audit($gdpr_id, 'export_link_issued', 0, '', '', 'expires in 7 days');
+
 		return $token;
 	}
 
 	/**
 	 * Resolve a download token.
 	 * Returns ['ok'=>true, 'json'=>..., 'gdpr_id'=>...] or ['ok'=>false, 'why'=>...].
+	 *
+	 * @param string $token
 	 */
 	public function resolveExportToken(string $token): array {
 		$p = $this->prefix;
 		$this->ensureSchema();
-		if (!preg_match('/^[a-f0-9]{64}$/', $token)) return ['ok' => false, 'why' => 'invalid'];
+		if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
+			return ['ok' => false, 'why' => 'invalid'];
+		}
 		$hash = $this->hashToken($token);
 		$q = $this->db->query("SELECT t.*, g.`email`, g.`customer_id`, g.`status`, g.`action` FROM `{$p}gdpr_export_token` t LEFT JOIN `{$p}gdpr` g ON (g.`gdpr_id` = t.`gdpr_id`) WHERE t.`token_hash` = '" . $this->db->escape($hash) . "' LIMIT 1");
-		if (!$q->num_rows) return ['ok' => false, 'why' => 'invalid'];
+		if (!$q->num_rows) {
+			return ['ok' => false, 'why' => 'invalid'];
+		}
 		$t = $q->row;
 		$gid = (int)$t['gdpr_id'];
 		if ((int)$t['revoked'] === 1) {
 			$this->audit($gid, 'export_download_refused', 0, '', '', 'link replaced or revoked');
+
 			return ['ok' => false, 'why' => 'revoked'];
 		}
 		$inv = $this->db->query("SELECT `export_invalidated` FROM `{$p}gdpr` WHERE `gdpr_id` = '" . $gid . "' LIMIT 1");
 		if ($inv->num_rows && (int)$inv->row['export_invalidated'] === 1) {
 			$this->audit($gid, 'export_download_refused', 0, '', '', 'export invalidated by erasure');
+
 			return ['ok' => false, 'why' => 'revoked'];
 		}
 		if (strtotime((string)$t['expires_at']) < time()) {
 			$this->audit($gid, 'export_download_refused', 0, '', '', 'link expired');
+
 			return ['ok' => false, 'why' => 'expired'];
 		}
 		if ($t['action'] === null || (int)$t['status'] === -1) {
 			$this->audit($gid, 'export_download_refused', 0, '', '', 'request missing or denied');
+
 			return ['ok' => false, 'why' => 'revoked'];
 		}
 		// Disabled if the subject was erased after the link was issued.
@@ -1041,54 +1184,85 @@ class Gdpr {
 		$er = $this->db->query("SELECT `gdpr_id` FROM `{$p}gdpr` WHERE `action` = 'remove' AND `status` IN (2, 3) AND ((`customer_id` > 0 AND `customer_id` = '" . $cid . "')" . $emailCond . ") AND `gdpr_id` <> '" . $gid . "' LIMIT 1");
 		if ($er->num_rows) {
 			$this->audit($gid, 'export_download_refused', 0, '', '', 'subject erased');
+
 			return ['ok' => false, 'why' => 'revoked'];
 		}
 		$this->db->query("UPDATE `{$p}gdpr_export_token` SET `download_count` = `download_count` + 1, `last_download_at` = NOW() WHERE `token_id` = '" . (int)$t['token_id'] . "'");
 		$this->audit($gid, 'export_downloaded', 0, '', '', 'download #' . ((int)$t['download_count'] + 1));
+
 		return ['ok' => true, 'json' => (string)$t['export_json'], 'gdpr_id' => $gid];
 	}
 
-	/** Trusted proxy list: config_gdpr_trusted_proxies (comma/space/newline separated CIDRs or IPs); default Cloudflare ranges. */
+	/**
+	 * Trusted proxy list: config_gdpr_trusted_proxies (comma/space/newline separated CIDRs or IPs); default Cloudflare ranges.
+	 */
 	public function getTrustedProxies(): array {
 		$cfg = $this->config->get('config_gdpr_trusted_proxies');
 		// OpenCart Config::get() returns '' for a missing key, so unset and blank both mean the default list.
 		// The explicit value "none" trusts no proxy (forwarded headers are then always ignored).
-		if ($cfg === null) return self::CLOUDFLARE_RANGES;
-		if (is_array($cfg)) return array_values(array_filter(array_map('trim', $cfg)));
+		if ($cfg === null) {
+			return self::CLOUDFLARE_RANGES;
+		}
+		if (is_array($cfg)) {
+			return array_values(array_filter(array_map('trim', $cfg)));
+		}
 		$cfg = trim((string)$cfg);
-		if ($cfg === '') return self::CLOUDFLARE_RANGES;
-		if (strtolower($cfg) === 'none') return [];
+		if ($cfg === '') {
+			return self::CLOUDFLARE_RANGES;
+		}
+		if (strtolower($cfg) === 'none') {
+			return [];
+		}
+
 		return array_values(array_filter(array_map('trim', preg_split('/[\s,;]+/', $cfg) ?: [])));
 	}
 
 	public function ipInRanges(string $ip, array $ranges): bool {
 		$bin = @inet_pton($ip);
-		if ($bin === false) return false;
+		if ($bin === false) {
+			return false;
+		}
 		foreach ($ranges as $r) {
 			$r = trim((string)$r);
-			if ($r === '') continue;
+			if ($r === '') {
+				continue;
+			}
 			$bits = null;
 			if (strpos($r, '/') !== false) {
 				[$net, $bitsStr] = explode('/', $r, 2);
-				if (!ctype_digit($bitsStr)) continue;
+				if (!ctype_digit($bitsStr)) {
+					continue;
+				}
 				$bits = (int)$bitsStr;
 			} else {
 				$net = $r;
 			}
 			$nb = @inet_pton($net);
-			if ($nb === false || strlen($nb) !== strlen($bin)) continue;
+			if ($nb === false || strlen($nb) !== strlen($bin)) {
+				continue;
+			}
 			$max = strlen($bin) * 8;
-			if ($bits === null) $bits = $max;
-			if ($bits < 0 || $bits > $max) continue;
+			if ($bits === null) {
+				$bits = $max;
+			}
+			if ($bits < 0 || $bits > $max) {
+				continue;
+			}
 			$bytes = intdiv($bits, 8);
 			$rem = $bits % 8;
-			if ($bytes > 0 && substr($bin, 0, $bytes) !== substr($nb, 0, $bytes)) continue;
+			if ($bytes > 0 && substr($bin, 0, $bytes) !== substr($nb, 0, $bytes)) {
+				continue;
+			}
 			if ($rem > 0) {
 				$mask = (0xFF << (8 - $rem)) & 0xFF;
-				if ((ord($bin[$bytes]) & $mask) !== (ord($nb[$bytes]) & $mask)) continue;
+				if ((ord($bin[$bytes]) & $mask) !== (ord($nb[$bytes]) & $mask)) {
+					continue;
+				}
 			}
+
 			return true;
 		}
+
 		return false;
 	}
 
@@ -1098,6 +1272,8 @@ class Gdpr {
 	 * Forwarded headers are used ONLY when the peer is inside the trusted-proxy list.
 	 * Through a trusted proxy: CF-Connecting-IP if valid; otherwise walk X-Forwarded-For from the
 	 * right, skipping trusted proxies, and take the first untrusted address.
+	 *
+	 * @param array $server
 	 */
 	public function resolveClientIp(array $server): string {
 		$peer = trim((string)($server['PROXY_REMOTE_ADDR'] ?? ''));
@@ -1117,29 +1293,47 @@ class Gdpr {
 			$parts = array_map('trim', explode(',', $xff));
 			for ($i = count($parts) - 1; $i >= 0; $i--) {
 				$cand = $parts[$i];
-				if (filter_var($cand, FILTER_VALIDATE_IP) === false) continue;
-				if ($this->ipInRanges($cand, $trusted)) continue;
+				if (filter_var($cand, FILTER_VALIDATE_IP) === false) {
+					continue;
+				}
+				if ($this->ipInRanges($cand, $trusted)) {
+					continue;
+				}
+
 				return $cand;
 			}
 		}
+
 		return $peer;
 	}
 
-	/** Fiscal retention value is valid only as a whole number >= 1. */
+	/**
+	 * Fiscal retention value is valid only as a whole number >= 1.
+	 *
+	 * @param mixed $v
+	 */
 	public static function validFiscalValue($v): bool {
-		if (is_int($v)) return $v >= 1;
-		if (!is_string($v)) return false;
+		if (is_int($v)) {
+			return $v >= 1;
+		}
+		if (!is_string($v)) {
+			return false;
+		}
 		$v = trim($v);
+
 		return preg_match('/^[0-9]+$/', $v) === 1 && (int)$v >= 1;
 	}
 
 	/**
 	 * Check whether an erasure ledger entry already exists for a given gdpr_id.
 	 * Used to distinguish an already-executed removal waiting on retention expiry from a pending request.
+	 *
+	 * @param int $gdpr_id
 	 */
 	public function hasLedgerEntry(int $gdpr_id): bool {
 		$p = $this->prefix;
 		$q = $this->db->query("SELECT `seq` FROM `{$p}gdpr_erasure_ledger` WHERE `gdpr_id` = '" . (int)$gdpr_id . "' LIMIT 1");
+
 		return $q->num_rows > 0;
 	}
 
@@ -1149,12 +1343,18 @@ class Gdpr {
 	public function hasAnyErasureLedgerEntry(): bool {
 		$p = $this->prefix;
 		$q = $this->db->query("SELECT `seq` FROM `{$p}gdpr_erasure_ledger` LIMIT 1");
+
 		return $q->num_rows > 0;
 	}
 
 	/**
 	 * Permanently invalidate export/portability requests that already existed for this subject.
 	 * Must run before the removal row's email is cleared. Empty emails are never used as a match.
+	 *
+	 * @param int    $removal_id
+	 * @param int    $customer_id
+	 * @param string $email
+	 * @param string $removal_date
 	 */
 	public function invalidateEarlierExports(int $removal_id, int $customer_id, string $email, string $removal_date): void {
 		$p = $this->prefix;
@@ -1181,6 +1381,8 @@ class Gdpr {
 	/**
 	 * Clear the requester's email from a completed GDPR removal row after retention ends
 	 * (and after any completion email has been sent).
+	 *
+	 * @param int $gdpr_id
 	 */
 	public function clearRequestEmail(int $gdpr_id): void {
 		$p = $this->prefix;
@@ -1189,16 +1391,21 @@ class Gdpr {
 
 	/**
 	 * Return custom fields still set to 'erase' (used to warn admins before the first erasure).
+	 *
+	 * @param int $language_id
 	 */
 	public function getUnclassifiedCustomFields(int $language_id): array {
 		$p = $this->prefix;
 		$this->ensureSchema();
 		$q = $this->db->query("SELECT cf.`custom_field_id`, cf.`location`, cfd.`name` FROM `{$p}custom_field` cf LEFT JOIN `{$p}custom_field_description` cfd ON (cf.`custom_field_id` = cfd.`custom_field_id` AND cfd.`language_id` = '" . (int)$language_id . "') WHERE (cf.`gdpr_retention` = 'erase' OR cf.`gdpr_retention` = '') ORDER BY cf.`sort_order` ASC, cf.`custom_field_id` ASC");
+
 		return $q->rows;
 	}
 
 	/**
 	 * Query retained records for the admin retained-records view.
+	 *
+	 * @param array $filter
 	 */
 	public function getRetainedRecords(array $filter = []): array {
 		$p = $this->prefix;
@@ -1209,6 +1416,7 @@ class Gdpr {
 		$start = max(0, (int)($filter['start'] ?? 0));
 		$limit = max(1, min(100, (int)($filter['limit'] ?? 20)));
 		$sql .= " LIMIT " . $start . "," . $limit;
+
 		return $this->db->query($sql)->rows;
 	}
 
@@ -1218,6 +1426,7 @@ class Gdpr {
 		$sql = "SELECT COUNT(*) AS total FROM `{$p}gdpr_retained_record` WHERE 1 = 1";
 		$sql .= $this->buildRetainedWhere($filter);
 		$q = $this->db->query($sql);
+
 		return (int)($q->row['total'] ?? 0);
 	}
 
@@ -1225,6 +1434,7 @@ class Gdpr {
 		$p = $this->prefix;
 		$this->ensureSchema();
 		$q = $this->db->query("SELECT * FROM `{$p}gdpr_retained_record` WHERE `retained_id` = '" . (int)$retained_id . "' LIMIT 1");
+
 		return $q->num_rows ? $q->row : [];
 	}
 
@@ -1247,6 +1457,7 @@ class Gdpr {
 		if (isset($filter['filter_store_id']) && $filter['filter_store_id'] !== '') {
 			$where .= " AND `store_id` = '" . (int)$filter['filter_store_id'] . "'";
 		}
+
 		return $where;
 	}
 }

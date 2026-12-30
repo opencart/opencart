@@ -150,8 +150,12 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		$json = [];
 		$gdprs = [];
 
-		if (isset($this->request->post['selected'])) $gdprs = (array)$this->request->post['selected'];
-		if (isset($this->request->get['gdpr_id'])) $gdprs[] = (int)$this->request->get['gdpr_id'];
+		if (isset($this->request->post['selected'])) {
+			$gdprs = (array)$this->request->post['selected'];
+		}
+		if (isset($this->request->get['gdpr_id'])) {
+			$gdprs[] = (int)$this->request->get['gdpr_id'];
+		}
 
 		if (!$this->user->hasPermission('modify', 'customer/gdpr')) {
 			$json['error'] = $this->language->get('error_permission');
@@ -165,7 +169,9 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			$skippedUnverified = 0;
 			foreach ($gdprs as $gdpr_id) {
 				$gdpr_info = $this->model_customer_gdpr->getGdpr((int)$gdpr_id);
-				if (!$gdpr_info) continue;
+				if (!$gdpr_info) {
+					continue;
+				}
 
 				// Confirmation gate: NEVER approve an unverified (status=0) request
 				if ((int)$gdpr_info['status'] === 0) {
@@ -219,8 +225,12 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		$json = [];
 		$gdprs = [];
 
-		if (isset($this->request->post['selected'])) $gdprs = (array)$this->request->post['selected'];
-		if (isset($this->request->get['gdpr_id'])) $gdprs[] = (int)$this->request->get['gdpr_id'];
+		if (isset($this->request->post['selected'])) {
+			$gdprs = (array)$this->request->post['selected'];
+		}
+		if (isset($this->request->get['gdpr_id'])) {
+			$gdprs[] = (int)$this->request->get['gdpr_id'];
+		}
 
 		$reason = trim((string)($this->request->post['reason'] ?? $this->request->get['reason'] ?? ''));
 
@@ -250,6 +260,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		if (!$this->user->hasPermission('access', 'customer/gdpr')) {
 			$this->response->addHeader('HTTP/1.1 403 Forbidden');
 			$this->response->setOutput('Forbidden');
+
 			return;
 		}
 		$gdpr_id = (int)($this->request->get['gdpr_id'] ?? 0);
@@ -262,6 +273,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			$this->response->addHeader('HTTP/1.1 403 Forbidden');
 			$this->response->addHeader('Content-Type: text/plain; charset=utf-8');
 			$this->response->setOutput('This export is no longer available because the subject was erased.');
+
 			return;
 		}
 		// No admin download until the request is verified (email link or recorded override).
@@ -270,6 +282,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			$this->response->addHeader('HTTP/1.1 403 Forbidden');
 			$this->response->addHeader('Content-Type: text/plain; charset=utf-8');
 			$this->response->setOutput('This GDPR request has not been verified yet. The requester must confirm it from their email, or an administrator must record "verified by other means" with a reason, before the export can be downloaded.');
+
 			return;
 		}
 		$data = $svc->buildExportData($gdpr_id);
@@ -279,6 +292,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		if (!$data) {
 			$this->response->addHeader('HTTP/1.1 404 Not Found');
 			$this->response->setOutput('Not Found');
+
 			return;
 		}
 		$this->response->addHeader('Content-Type: application/json; charset=utf-8');
@@ -291,8 +305,12 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		$json = [];
 		$gdprs = [];
 
-		if (isset($this->request->post['selected'])) $gdprs = (array)$this->request->post['selected'];
-		if (isset($this->request->get['gdpr_id'])) $gdprs[] = (int)$this->request->get['gdpr_id'];
+		if (isset($this->request->post['selected'])) {
+			$gdprs = (array)$this->request->post['selected'];
+		}
+		if (isset($this->request->get['gdpr_id'])) {
+			$gdprs[] = (int)$this->request->get['gdpr_id'];
+		}
 
 		if (!$this->user->hasPermission('modify', 'customer/gdpr')) {
 			$json['error'] = $this->language->get('error_permission');
@@ -347,6 +365,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		if (!$this->user->hasPermission('access', 'customer/gdpr')) {
 			$this->response->addHeader('HTTP/1.1 403 Forbidden');
 			$this->response->setOutput('Forbidden');
+
 			return;
 		}
 		$this->load->language('customer/gdpr');
@@ -387,7 +406,9 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		$data['records'] = [];
 		foreach ($rows as $row) {
 			$snap = json_decode((string)($row['snapshot_json'] ?? ''), true);
-			if (!is_array($snap)) $snap = [];
+			if (!is_array($snap)) {
+				$snap = [];
+			}
 			$summary = '';
 			$productsSummary = '';
 			if ($row['record_type'] === 'invoice_snapshot') {
@@ -403,7 +424,9 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 				$summary = trim((string)($snap['contact_name'] ?? '')) . ' | ' . (string)($snap['contact_email'] ?? '') . (!empty($snap['contact_phone']) ? ' | ' . $snap['contact_phone'] : '');
 				$warrantyBits = [];
 				foreach ((array)($snap['warranty_custom_fields'] ?? []) as $scope => $map) {
-					if (!is_array($map)) continue;
+					if (!is_array($map)) {
+						continue;
+					}
 					foreach ($map as $fid => $fval) {
 						$valStr = is_array($fval) ? implode(', ', $fval) : (string)$fval;
 						if ($valStr !== '') {
@@ -467,6 +490,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		if (!$this->user->hasPermission('access', 'customer/gdpr')) {
 			$this->response->addHeader('HTTP/1.1 403 Forbidden');
 			$this->response->setOutput('Forbidden');
+
 			return;
 		}
 		$retained_id = (int)($this->request->get['retained_id'] ?? 0);
@@ -476,12 +500,15 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		if (!$rec || $rec['record_type'] !== 'invoice_snapshot') {
 			$this->response->addHeader('HTTP/1.1 404 Not Found');
 			$this->response->setOutput('Retained invoice snapshot not found.');
+
 			return;
 		}
 		$svc->audit((int)$rec['gdpr_id'], 'retained_invoice_printed', (int)$this->user->getId(), (string)$this->user->getUserName(), 'retained_id=' . $retained_id);
 
 		$snap = json_decode((string)$rec['snapshot_json'], true);
-		if (!is_array($snap)) $snap = [];
+		if (!is_array($snap)) {
+			$snap = [];
+		}
 
 		$cfNames = [];
 		$q = $this->db->query("SELECT `custom_field_id`, `name` FROM `" . DB_PREFIX . "custom_field_description` WHERE `language_id` = '" . (int)$this->config->get('config_language_id') . "'");
@@ -491,7 +518,9 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 
 		$fiscalFields = [];
 		foreach ((array)($snap['fiscal_custom_fields'] ?? []) as $scope => $map) {
-			if (!is_array($map)) continue;
+			if (!is_array($map)) {
+				continue;
+			}
 			foreach ($map as $fid => $fval) {
 				$valStr = is_array($fval) ? implode(', ', $fval) : (string)$fval;
 				if ($valStr !== '') {

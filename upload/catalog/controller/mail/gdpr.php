@@ -290,6 +290,10 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 
 	/**
 	 * Notify the requester that a scheduled cron run carried out or finished a removal.
+	 *
+	 * @param int  $gdpr_id
+	 * @param int  $status
+	 * @param bool $first
 	 */
 	public function cronNotice(int $gdpr_id, int $status, bool $first): void {
 		$this->load->model('account/gdpr');

@@ -103,6 +103,7 @@ $_['error_fastlane_billing_address']        = 'Billing address does not appear t
 $_['error_order_voided']					= 'We could not process your payment. All purchase units in the order are voided. Please <a href="%s" target="_blank">contact us</a>.';
 $_['error_order_completed']					= 'We could not process your payment. The payment was authorized or the authorized payment was captured for the order. Please <a href="%s" target="_blank">contact us</a>.';
 $_['error_order_amount']					= 'We could not process your payment. The payment does not match your order.';
+$_['error_order_changed']					= 'We did not take the payment: the order was changed in another tab or window. Please <a href="%s">return to the checkout</a> and pay again.';
 $_['error_authorization_captured']			= 'We could not process your payment. The authorized payment has one or more captures against it. The sum of these captured payments is greater than the amount of the original authorized payment. Please <a href="%s" target="_blank">contact us</a>.';
 $_['error_authorization_denied']			= 'We could not process the transaction with this card. The funds could not be captured. Please try a different funding source.';
 $_['error_authorization_expired']			= 'We could not process your payment. The authorized payment has expired. Please <a href="%s" target="_blank">contact us</a>.';

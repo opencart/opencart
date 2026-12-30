@@ -39,6 +39,13 @@ class File {
 		// Wait until another request has written the whole file
 		flock($handle, LOCK_SH);
 
+		// gc() does not run in every request, and only at its end, so a session whose time is over can still have its file
+		if (fstat($handle)['mtime'] < time() - $this->config->get('session_expire')) {
+			fclose($handle);
+
+			return [];
+		}
+
 		$data = json_decode((string)stream_get_contents($handle), true);
 
 		fclose($handle);

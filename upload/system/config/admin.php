@@ -32,6 +32,7 @@ $_['response_header']   = array(
 // Actions
 $_['action_pre_action'] = array(
 	'startup/startup',
+	'startup/csp',
 	'startup/error',
 	'startup/event',
 	'startup/sass',

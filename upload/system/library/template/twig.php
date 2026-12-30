@@ -31,9 +31,9 @@ class Twig {
 	 */
 	protected Escape $escape;
 	/**
-	 * @var array<string, mixed>
+	 * @var array<string, mixed>|null null, if the next template prints its values without escaping them
 	 */
-	protected array $args = [];
+	protected ?array $args = null;
 
 	/**
 	 * Constructor
@@ -130,10 +130,10 @@ class Twig {
 		 * The fact that this system cache is just compiling php into more php code instead of html, is a disgrace!
 		 */
 
-		$path = $this->getPath($filename);
+		$file = $this->getPath($filename);
 
-		// We have to remove the root web directory.
-		$file = substr($path, strlen($this->root) + 1);
+		// We have to remove the root web directory. VQMod searches for this line, to use its own copy of the template.
+		$file = substr($file, strlen($this->root) + 1);
 
 		if ($code) {
 			// render from modified template code
@@ -169,12 +169,14 @@ class Twig {
 			// The templates of themes and of other extensions print their values like before
 			$original = $this->getPath(preg_replace('/^extension\/ocmod\//', '', $filename));
 
-			if ((str_starts_with($original, $this->directory) || str_starts_with($original, DIR_EXTENSION . 'opencart/')) && is_file($original)) {
-				$this->escape->setOriginal(($code || $path != $original) ? $original : '');
+			if ($this->args !== null && (str_starts_with($original, $this->directory) || str_starts_with($original, DIR_EXTENSION . 'opencart/')) && is_file($original)) {
+				$this->escape->setOriginal(($code || $this->root . '/' . $file != $original) ? $original : '');
 				$this->escape->setData($data, $this->args);
 
 				$twig->addExtension($this->escape);
 			}
+
+			$this->args = null;
 
 			return $twig->render($file, $data);
 		} catch (\Twig\Error\SyntaxError $e) {

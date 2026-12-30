@@ -147,8 +147,8 @@ $('.payment-paypal').on('click', '.button-connect', function() {
 			
 			$('.payment-paypal .alert').remove();
 						
-			if (json['error'] && json['error']['warning']) {
-				$('.payment-paypal > .container-fluid').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> ' + json['error']['warning'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
+			if (json['error'] && (json['error']['warning'] || typeof json['error'] == 'string')) {
+				$('.payment-paypal > .container-fluid').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> ' + (json['error']['warning'] || json['error']) + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
 				
 				$('html, body').animate({scrollTop: $('#content > .container-fluid .alert-danger').offset().top}, 'slow');
 			} else {

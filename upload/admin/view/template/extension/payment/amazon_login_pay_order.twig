@@ -127,7 +127,7 @@
                 $('#amazon_login_pay-transaction-msg').empty().html('<i class="fa fa-check-circle"></i> ' + data.msg).fadeIn();
               }
             }
-            if (data.error == true) {
+            if (data.error) {
               alert(data.msg);
               $('#button-cancel').show();
             }
@@ -181,7 +181,7 @@
               $('#button-refund').show();
               $('#refund-amount').val(0.00).show();
             }
-            if (data.error == true) {
+            if (data.error) {
               alert(data.msg);
               $('#button-capture').show();
               $('#capture-amount').show();
@@ -232,7 +232,7 @@
             if (data.msg != '' && data.msg != undefined) {
               $('#amazon_login_pay-transaction-msg').empty().html('<i class="fa fa-check-circle"></i> ' + data.msg).fadeIn();
             }
-            if (data.error == true) {
+            if (data.error) {
               var msg = '';
               $.each(data.error_msg, function (index, value) {
                 msg += value + "\n";

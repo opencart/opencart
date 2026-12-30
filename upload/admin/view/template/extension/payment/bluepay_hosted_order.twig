@@ -105,7 +105,7 @@
 							$('#bluepay_hosted_transaction_msg').empty().html('<i class="fa fa-check-circle"></i> ' + data.msg).fadeIn();
 						}
 					}
-					if (data.error == true) {
+					if (data.error) {
 						alert(data.msg);
 						$('#button-void').show();
 					}
@@ -157,7 +157,7 @@
 						$('#button-rebate').show();
 						$('#rebate_amount').val(0.00).show();
 					}
-					if (data.error == true) {
+					if (data.error) {
 						alert(data.msg);
 						$('#button-release').show();
 						$('#release_amount').show();
@@ -205,7 +205,7 @@
 							$('#bluepay_hosted_transaction_msg').empty().html('<i class="fa fa-check-circle"></i> ' + data.msg).fadeIn();
 						}
 					}
-					if (data.error == true) {
+					if (data.error) {
 						alert(data.msg);
 						$('#button-rebate').show();
 						$('#rebate_amount').show();

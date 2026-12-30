@@ -90,7 +90,7 @@
                 $('#worldpay_transaction_msg').empty().html('<i class="fa fa-check-circle"></i> ' + data.msg).fadeIn();
               }
             }
-            if (data.error == true) {
+            if (data.error) {
               alert(data.msg);
               $('#btn_refund').show();
             }

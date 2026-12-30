@@ -50,6 +50,21 @@ class ControllerStartupPermission extends Controller {
 			if (!in_array($route, $ignore) && !$this->user->hasPermission('access', $route)) {
 				return new Action('error/permission');
 			}
+
+			// These send data, but they only print or show something.
+			$exclude = array(
+				'extension/advertise/google/list_ads',
+				'extension/payment/cardinity/getTransactions',
+				'extension/payment/securetrading_ws/downloadTransactions',
+				'extension/payment/securetrading_ws/showTransactions',
+				'sale/order/invoice',
+				'sale/order/shipping'
+			);
+
+			// Any other request that sends data needs the modify permission, also when the method does not ask for it.
+			if (!in_array($route, $ignore) && !in_array($this->request->get['route'], $exclude) && !in_array($this->request->server['REQUEST_METHOD'], array('GET', 'HEAD')) && !$this->user->hasPermission('modify', $route)) {
+				return new Action('error/permission/modify');
+			}
 		}
 	}
 }

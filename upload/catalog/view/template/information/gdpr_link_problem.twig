@@ -1,0 +1,20 @@
+{{ header }}
+<div id="information-gdpr-link-problem" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <h1>{{ heading }}</h1>
+      <div class="alert alert-warning"><p>{{ message }}</p><p>{{ hint }}</p></div>
+      <p><a href="{{ request_url }}" class="btn btn-primary">Submit a GDPR request / get a fresh link</a>
+         <a href="{{ contact_url }}" class="btn btn-light">Contact us</a></p>
+      {% if store_email %}<p>You can also email us at <a href="mailto:{{ store_email }}">{{ store_email }}</a>.</p>{% endif %}
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
+</div>
+{{ footer }}

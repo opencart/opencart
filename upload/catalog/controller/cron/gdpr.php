@@ -3,59 +3,22 @@ namespace Opencart\Catalog\Controller\Cron;
 /**
  * Class Gdpr
  *
+ * Delegates both immediate and delayed erasure sweeps to the unified GDPR service,
+ * operating strictly on fixed customer_id and record IDs (never matching by email).
+ * Sends the requester a notice before a completed request's email address is cleared.
+ *
  * @package Opencart\Catalog\Controller\Cron
  */
 class Gdpr extends \Opencart\System\Engine\Controller {
-	/**
-	 * Index
-	 *
-	 * @param int    $cron_id
-	 * @param string $code
-	 * @param string $cycle
-	 * @param string $date_added
-	 * @param string $date_modified
-	 *
-	 * @return void
-	 */
 	public function index(int $cron_id, string $code, string $cycle, string $date_added, string $date_modified): void {
-		// GDPR
-		$this->load->model('account/gdpr');
-
-		// Customer
-		$this->load->model('account/customer');
-
-		if ($this->config->get('config_gdpr_remove_immediate')) {
-			// Accounts are deleted when the request is approved. Finish the requests
-			// that still have orders or returns inside the GDPR limit.
-			foreach ($this->model_account_gdpr->getRemovals() as $result) {
-				$customer_info = $this->model_account_customer->getCustomerByEmail($result['email']);
-
-				$customer_id = $customer_info ? (int)$customer_info['customer_id'] : 0;
-
-				if ($customer_id) {
-					$this->model_account_customer->deleteCustomer($customer_id);
-				}
-
-				$this->model_account_gdpr->eraseCustomerData($result['email'], $customer_id);
-
-				if (!$this->model_account_gdpr->getTotalRetainedRecords($result['email'])) {
-					$this->model_account_gdpr->editStatus($result['gdpr_id'], 3);
-				}
+		$svc = new \Opencart\System\Library\Gdpr($this->db, $this->config);
+		$svc->runCronSweep(function(int $gdpr_id, int $status, bool $first): void {
+			try {
+				$mail = new \Opencart\Catalog\Controller\Mail\Gdpr($this->registry);
+				$mail->cronNotice($gdpr_id, $status, $first);
+			} catch (\Throwable $e) {
+				$this->log->write('GDPR cron notification failed for request #' . $gdpr_id . ': ' . $e->getMessage());
 			}
-
-			return;
-		}
-
-		$results = $this->model_account_gdpr->getExpires();
-
-		foreach ($results as $result) {
-			$this->model_account_gdpr->editStatus($result['gdpr_id'], 3);
-
-			$customer_info = $this->model_account_customer->getCustomerByEmail($result['email']);
-
-			if ($customer_info) {
-				$this->model_account_customer->deleteCustomer($customer_info['customer_id']);
-			}
-		}
+		});
 	}
 }

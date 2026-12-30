@@ -23,6 +23,10 @@
             </div>
             <div id="error-email" class="invalid-feedback"></div>
           </div>
+          <div class="mb-3">
+            <label for="input-order-ref" class="form-label">Order Number (optional — not required for guest requests)</label>
+            <input type="text" name="order_ref" value="" placeholder="Optional order reference" id="input-order-ref" class="form-control"/>
+          </div>
         </fieldset>
         <fieldset>
           <legend id="action">{{ text_action }}</legend>
@@ -32,7 +36,19 @@
               <input type="radio" name="action" value="export" id="input-export" checked class="form-check-input"/> <label for="input-export" class="form-check-label"><strong>{{ text_export }}</strong></label>
             </div>
             <div class="form-check">
+              <input type="radio" name="action" value="portability" id="input-portability" class="form-check-input"/> <label for="input-portability" class="form-check-label"><strong>Data Portability (Machine-Readable JSON Export)</strong></label>
+            </div>
+            <div class="form-check">
               <input type="radio" name="action" value="remove" id="input-remove" class="form-check-input"/> <label for="input-remove" class="form-check-label"><strong>{{ text_remove }}</strong></label>
+            </div>
+            <div class="form-check">
+              <input type="radio" name="action" value="rectify" id="input-rectify" class="form-check-input"/> <label for="input-rectify" class="form-check-label"><strong>Request Correction (Rectification)</strong></label>
+            </div>
+            <div class="form-check">
+              <input type="radio" name="action" value="restrict" id="input-restrict" class="form-check-input"/> <label for="input-restrict" class="form-check-label"><strong>Restrict Processing</strong></label>
+            </div>
+            <div class="form-check">
+              <input type="radio" name="action" value="object" id="input-object" class="form-check-input"/> <label for="input-object" class="form-check-label"><strong>Object to Processing / Direct Marketing</strong></label>
             </div>
           </div>
 
@@ -42,6 +58,9 @@
               <li>{{ text_access|format(store) }}</li>
               <li>{{ text_history }}</li>
               <li>{{ text_limit|format(limit) }}</li>
+              {% if text_retention_fiscal %}<li>{{ text_retention_fiscal }}</li>{% endif %}
+              {% if text_retention_warranty %}<li>{{ text_retention_warranty }}</li>{% endif %}
+              {% if text_retention_reregister %}<li>{{ text_retention_reregister }}</li>{% endif %}
             </ul>
           </div>
         </fieldset>

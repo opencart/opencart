@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Retained Invoice Snapshot #{{ snapshot.order_id }}</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; color: #222; margin: 24px; }
+    h1 { font-size: 20px; margin: 0 0 8px 0; }
+    .meta { color: #555; font-size: 13px; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; margin-bottom: 16px; }
+    th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; font-size: 13px; }
+    th { background: #f5f5f5; }
+    .num { text-align: right; }
+    @media print { .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="margin-bottom: 12px;">
+    <button onclick="window.print()">Print Invoice</button>
+  </div>
+  <h1>{{ store_name }} — Retained Statutory Invoice Snapshot</h1>
+  <div class="meta">
+    Order ID: <strong>#{{ snapshot.order_id }}</strong>
+    {% if snapshot.invoice_no %} | Invoice: <strong>{{ snapshot.invoice_prefix }}{{ snapshot.invoice_no }}</strong>{% endif %}
+    | Order Date: {{ snapshot.date_added }}
+    | Retained Until: {{ record.retention_until }}
+    | Legal Basis: {{ record.legal_basis }}
+  </div>
+  <table>
+    <thead><tr><th>Buyer / Billing Address</th><th>Tax / Fiscal Custom Fields</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>
+          {{ snapshot.buyer_firstname }} {{ snapshot.buyer_lastname }}<br/>
+          {% if snapshot.buyer_company %}{{ snapshot.buyer_company }}<br/>{% endif %}
+          {{ snapshot.billing_address_1 }}<br/>
+          {% if snapshot.billing_address_2 %}{{ snapshot.billing_address_2 }}<br/>{% endif %}
+          {{ snapshot.billing_city }} {{ snapshot.billing_postcode }}<br/>
+          {{ snapshot.billing_zone }} {{ snapshot.billing_country }}
+        </td>
+        <td>
+          {% if fiscal_fields %}
+            {% for ff in fiscal_fields %}
+              <div><strong>{{ ff.name }}</strong> ({{ ff.scope }}): {{ ff.value }}</div>
+            {% endfor %}
+          {% else %}
+            <em>None</em>
+          {% endif %}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <table>
+    <thead>
+      <tr><th>Product</th><th>Model</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Tax</th><th class="num">Total</th></tr>
+    </thead>
+    <tbody>
+      {% for product in snapshot.products %}
+        <tr>
+          <td>{{ product.name }}</td>
+          <td>{{ product.model }}</td>
+          <td class="num">{{ product.quantity }}</td>
+          <td class="num">{{ product.price }}</td>
+          <td class="num">{{ product.tax }}</td>
+          <td class="num">{{ product.total }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <table>
+    <tbody>
+      {% for total in snapshot.totals %}
+        <tr>
+          <td class="num"><strong>{{ total.title }}</strong></td>
+          <td class="num" style="width: 140px;">{{ total.value }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

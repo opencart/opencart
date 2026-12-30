@@ -27,7 +27,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			// Choose which mail to send
 
 			// Export plus complete
-			if ($gdpr_info['action'] == 'export' && (int)$args[1] == 3) {
+			if (in_array($gdpr_info['action'], ['export', 'portability'], true) && (int)$args[1] == 3) {
 				$this->export($gdpr_info);
 			}
 
@@ -224,7 +224,26 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			$mail->setFrom($this->config->get('config_email'));
 			$mail->setSender($store_name);
 			$mail->setSubject($subject);
-			$mail->setHtml($this->load->view('mail/gdpr_export', $data));
+			// Include a secure HTTPS download link (random token stored hashed, valid 7 days)
+			// for verified export/portability requests. Admin manual download stays available as a fallback.
+			$exportHtml = $this->load->view('mail/gdpr_export', $data);
+			$svc = new \Opencart\System\Library\Gdpr($this->db, $this->config);
+			$dlToken = $svc->issueExportToken((int)$gdpr_info['gdpr_id']);
+			if ($dlToken !== '') {
+				$base = rtrim((string)$store_url, '/');
+				if (stripos($base, 'http://') === 0) {
+					$base = 'https://' . substr($base, 7);
+				}
+				$dlUrl = $base . '/index.php?route=information/gdpr.download&token=' . $dlToken;
+				$linkHtml = '<div style="width: 570px; margin: 15px auto; padding: 15px 25px; border: 1px solid #e1e1e1; border-radius: 4px; font-size: 15px;">'
+					. '<p><strong>Download your complete data export (JSON):</strong></p>'
+					. '<p><a href="' . htmlspecialchars($dlUrl, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($dlUrl, ENT_QUOTES, 'UTF-8') . '</a></p>'
+					. '<p>This link is personal to you, works over HTTPS only, and expires 7 days after this email was sent. '
+					. 'If it expires, submit a new request on our GDPR page or contact us and we will send a new link. '
+					. 'The file is JSON, a structured, machine-readable format that opens in any text editor or browser.</p></div>';
+				$exportHtml .= $linkHtml;
+			}
+			$mail->setHtml($exportHtml);
 			$mail->send();
 		}
 	}
@@ -300,14 +319,21 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			$data['text_hello'] = sprintf($this->language->get('mail_text_hello'), $this->language->get('mail_text_user'));
 		}
 
+		$gdprSvc = new \Opencart\System\Library\Gdpr($this->db, $this->config);
+		$retCfg = $gdprSvc->getRetentionConfig((int)$gdpr_info['store_id']);
+		$contactUrl = $store_url . 'index.php?route=information/contact';
+		$warrantyClause = ((int)$retCfg['warranty_value'] > 0)
+			? sprintf($this->language->get('mail_text_warranty_clause'), (int)$retCfg['warranty_value'], \Opencart\System\Library\Gdpr::formatUnit($retCfg['warranty_unit'], (string)$language_code))
+			: '';
+
 		if ($this->config->get('config_gdpr_remove_immediate')) {
-			$data['text_gdpr'] = sprintf($this->language->get('mail_text_gdpr_immediate'), $this->config->get('config_gdpr_limit'));
+			$data['text_gdpr'] = $this->language->get('mail_text_gdpr_immediate');
 			$data['text_q'] = $this->language->get('mail_text_q_immediate');
-			$data['text_a'] = sprintf($this->language->get('mail_text_a_immediate'), $this->config->get('config_gdpr_limit'));
+			$data['text_a'] = sprintf($this->language->get('mail_text_a_immediate'), (int)$retCfg['fiscal_value'], \Opencart\System\Library\Gdpr::formatUnit($retCfg['fiscal_unit'], (string)$language_code), $warrantyClause, (int)$retCfg['fraud_days'], $contactUrl);
 			$data['text_delete'] = $this->language->get('mail_text_delete_immediate');
 		} else {
-			$data['text_gdpr'] = sprintf($this->language->get('mail_text_gdpr'), $this->config->get('config_gdpr_limit'));
-			$data['text_a'] = sprintf($this->language->get('mail_text_a'), $this->config->get('config_gdpr_limit'));
+			$data['text_gdpr'] = sprintf($this->language->get('mail_text_gdpr'), (int)$retCfg['fraud_days']);
+			$data['text_a'] = sprintf($this->language->get('mail_text_a'), (int)$retCfg['fraud_days'], (int)$retCfg['fiscal_value'], \Opencart\System\Library\Gdpr::formatUnit($retCfg['fiscal_unit'], (string)$language_code), $warrantyClause, $contactUrl);
 		}
 
 		$data['store_name'] = $store_name;
@@ -425,7 +451,12 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			$mail->setFrom($this->config->get('config_email'));
 			$mail->setSender($store_name);
 			$mail->setSubject($subject);
-			$mail->setHtml($this->load->view('mail/gdpr_deny', $data));
+			$denyHtml = $this->load->view('mail/gdpr_deny', $data);
+			if (!empty($gdpr_info['decision_reason'])) {
+				$denyHtml .= '<p><strong>Refusal Reason (GDPR Art. 12(4)):</strong> ' . htmlspecialchars((string)$gdpr_info['decision_reason'], ENT_QUOTES, 'UTF-8') . '</p>';
+			}
+			$denyHtml .= '<p>You have the right to lodge a complaint with a supervisory authority and to seek a judicial remedy under GDPR Articles 77 and 79.</p>';
+			$mail->setHtml($denyHtml);
 			$mail->send();
 		}
 	}

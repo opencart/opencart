@@ -1,0 +1,28 @@
+{{ header }}
+<div id="information-gdpr-confirm" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <h1>{{ heading_title }}</h1>
+      <p>Please click the button below to confirm your GDPR <strong>{{ action_label }}</strong> request. This verification link is single-use and valid for 24 hours.</p>
+      <form action="{{ confirm_url }}" method="post">
+        <input type="hidden" name="code" value="{{ code }}"/>
+        <div class="row">
+          <div class="col">
+            <a href="{{ cancel }}" class="btn btn-light">Cancel</a>
+          </div>
+          <div class="col text-end">
+            <button type="submit" id="button-confirm-gdpr" class="btn btn-primary">Confirm GDPR Request</button>
+          </div>
+        </div>
+      </form>
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
+</div>
+{{ footer }}

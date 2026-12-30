@@ -12,3 +12,13 @@ $_['text_ignore']   = 'If you did not created this request, please ignore this e
 // Buttons
 $_['button_export'] = 'I confirm export my data';
 $_['button_remove'] = 'I confirm delete my account';
+
+// New request types
+$_['text_portability']   = 'Data Portability Request';
+$_['text_rectify']       = 'Data Correction Request';
+$_['text_restrict']      = 'Restriction of Processing Request';
+$_['text_object']        = 'Objection to Processing Request';
+$_['button_portability'] = 'I confirm my data portability request';
+$_['button_rectify']     = 'I confirm my data correction request';
+$_['button_restrict']    = 'I confirm my restriction request';
+$_['button_object']      = 'I confirm my objection';

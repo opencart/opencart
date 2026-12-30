@@ -1,3 +1,14 @@
+{% if unclassified_custom_fields %}
+<div class="alert alert-warning">
+  <i class="fa-solid fa-triangle-exclamation"></i>
+  <strong>Before your first GDPR erasure:</strong> the following custom fields are still set to <strong>Erase</strong> and will not be kept in tax/invoice or warranty/recall records:
+  {% for cf in unclassified_custom_fields %}<code>{{ cf.name ?: ('#' ~ cf.custom_field_id) }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.
+  <a href="{{ custom_field_url }}" class="alert-link">Review Custom Fields</a> to mark any VAT/tax ID fields as <em>Keep for tax / invoice records</em>.
+</div>
+{% endif %}
+<div class="mb-2 text-end">
+  <a href="{{ retained_url }}" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-file-invoice"></i> View Retained Invoices &amp; Recall Contacts</a>
+</div>
 <form id="form-gdpr" method="post" data-oc-toggle="ajax" data-oc-load="{{ action }}" data-oc-target="#gdpr">
   <div class="table-responsive">
     <table class="table table-bordered table-hover">
@@ -5,8 +16,10 @@
         <tr>
           <th class="text-center" style="width: 1px;"><input type="checkbox" onclick="$('input[name*=\'selected\']').prop('checked', $(this).prop('checked'));" class="form-check-input"/></th>
           <th>{{ column_email }}</th>
+          <th>Subject</th>
           <th>{{ column_request }}</th>
           <th>{{ column_status }}</th>
+          <th>Deadline (30d)</th>
           <th class="d-none d-lg-table-cell">{{ column_date_added }}</th>
           <th class="text-end">{{ column_action }}</th>
         </tr>
@@ -21,7 +34,12 @@
                   <a href="{{ gdpr.edit }}">{{ gdpr.email }}</a>
                 {% else %}
                   {{ gdpr.email }}
-                {% endif %}</td>
+                {% endif %}
+                {% if gdpr.decision_reason %}
+                  <div class="small text-muted">Reason: {{ gdpr.decision_reason }}</div>
+                {% endif %}
+              </td>
+              <td><span class="badge bg-light text-dark border">{{ gdpr.subject_label }}</span></td>
               <td>{{ gdpr.action }}</td>
               <td>
                 {% if gdpr.status == '-1' %}
@@ -35,15 +53,33 @@
                 {% elseif gdpr.status == '3' %}
                   <span class="badge bg-success">{{ text_complete }}</span>
                 {% endif %}</td>
+              <td>
+                {% if gdpr.deadline_state == 'overdue' %}
+                  <span class="badge bg-danger">OVERDUE {{ gdpr.deadline_at }}</span>
+                {% elseif gdpr.deadline_state == 'due_soon' %}
+                  <span class="badge bg-warning text-dark">DUE {{ gdpr.deadline_at }}</span>
+                {% else %}
+                  {{ gdpr.deadline_at }}
+                {% endif %}
+              </td>
               <td class="d-none d-lg-table-cell">{{ gdpr.date_added }}</td>
-              <td class="text-end text-nowrap"><button type="button" value="{{ gdpr.approve }}" data-bs-toggle="tooltip" title="{{ text_approve }}" class="btn btn-success"><i class="fa-solid fa-check"></i></button>
-                <button type="button" value="{{ gdpr.deny }}" data-bs-toggle="tooltip" title="{{ text_deny }}" class="btn btn-warning"><i class="fa-solid fa-circle-xmark"></i></button>
+              <td class="text-end text-nowrap">
+                {% if gdpr.verified %}
+                <a href="{{ gdpr.download }}" data-bs-toggle="tooltip" title="Download Complete JSON Export" class="btn btn-info"><i class="fa-solid fa-download"></i></a>
+                {% else %}
+                <a href="{{ gdpr.download }}" data-bs-toggle="tooltip" title="Export locked until the request is verified" class="btn btn-secondary"><i class="fa-solid fa-lock"></i></a>
+                {% if gdpr.status == '0' %}
+                <button type="button" data-gdpr-verify="{{ gdpr.verify_other }}" data-bs-toggle="tooltip" title="Verified by other means (reason required)" class="btn btn-outline-secondary btn-gdpr-verify"><i class="fa-solid fa-user-check"></i></button>
+                {% endif %}
+                {% endif %}
+                <button type="button" value="{{ gdpr.approve }}" data-bs-toggle="tooltip" title="{{ text_approve }}" class="btn btn-success"><i class="fa-solid fa-check"></i></button>
+                <button type="button" data-gdpr-deny="{{ gdpr.deny }}" data-bs-toggle="tooltip" title="{{ text_deny }}" class="btn btn-warning btn-gdpr-deny"><i class="fa-solid fa-circle-xmark"></i></button>
                 <button type="button" value="{{ gdpr.delete }}" data-bs-toggle="tooltip" title="{{ text_delete }}" class="btn btn-danger"><i class="fa-regular fa-trash-can"></i></button></td>
             </tr>
           {% endfor %}
         {% else %}
           <tr>
-            <td class="text-center" colspan="6">{{ text_no_results }}</td>
+            <td class="text-center" colspan="8">{{ text_no_results }}</td>
           </tr>
         {% endif %}
       </tbody>
@@ -54,3 +90,47 @@
     <div class="col-sm-6 text-end">{{ results }}</div>
   </div>
 </form>
+<script type="text/javascript">
+$('.btn-gdpr-deny').on('click', function() {
+  var url = $(this).attr('data-gdpr-deny');
+  var reason = window.prompt('Enter refusal reason (required under GDPR Art. 12(4)):');
+  if (!reason || !reason.trim()) return;
+  $.ajax({
+    url: url,
+    type: 'post',
+    data: { reason: reason.trim() },
+    dataType: 'json',
+    success: function(json) {
+      if (json['error']) {
+        $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      }
+      if (json['success']) {
+        $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+        $('#gdpr').load($('#form-gdpr').attr('data-oc-load'));
+      }
+    }
+  });
+});
+</script>
+<script type="text/javascript">
+$('.btn-gdpr-verify').on('click', function() {
+  var url = $(this).attr('data-gdpr-verify');
+  var reason = window.prompt('Verified by other means: record how the requester's identity was checked (required). Do not ask for ID documents routinely.');
+  if (!reason || !reason.trim()) return;
+  $.ajax({
+    url: url,
+    type: 'post',
+    data: { reason: reason.trim() },
+    dataType: 'json',
+    success: function(json) {
+      if (json['error']) {
+        $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      }
+      if (json['success']) {
+        $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+        $('#gdpr').load($('#form-gdpr').attr('data-oc-load'));
+      }
+    }
+  });
+});
+</script>

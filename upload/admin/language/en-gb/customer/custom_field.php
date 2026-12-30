@@ -54,3 +54,10 @@ $_['error_permission']     = 'Warning: You do not have permission to modify cust
 $_['error_name']           = 'Custom Field Name must be between 1 and 128 characters!';
 $_['error_type']           = 'Warning: Custom Field Values required!';
 $_['error_custom_value']   = 'Custom Value Name must be between 1 and 128 characters!';
+
+// GDPR retention
+$_['entry_gdpr_retention'] = 'GDPR Retention';
+$_['help_gdpr_retention']  = 'Choose whether this field is erased on GDPR removal (default) or kept in statutory tax/invoice or warranty/recall records.';
+$_['text_gdpr_erase']      = 'Erase on GDPR removal (default)';
+$_['text_gdpr_fiscal']     = 'Keep for tax / invoice records';
+$_['text_gdpr_warranty']   = 'Keep for warranty / product recall';

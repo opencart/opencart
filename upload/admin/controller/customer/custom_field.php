@@ -305,6 +305,12 @@ class CustomField extends \Opencart\System\Engine\Controller {
 			$data['sort_order'] = '';
 		}
 
+		if (!empty($custom_field_info) && isset($custom_field_info['gdpr_retention'])) {
+			$data['gdpr_retention'] = $custom_field_info['gdpr_retention'];
+		} else {
+			$data['gdpr_retention'] = 'erase';
+		}
+
 		if (!empty($custom_field_info)) {
 			$custom_field_values = $this->model_customer_custom_field->getValueDescriptions($custom_field_info['custom_field_id']);
 		} else {

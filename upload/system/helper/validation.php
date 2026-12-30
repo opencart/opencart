@@ -60,6 +60,10 @@ function oc_validate_ip(string $ip): bool {
  * @return bool
  */
 function oc_validate_filename(string $filename): bool {
+	if ($filename === '' || $filename === '.' || $filename === '..') {
+		return false;
+	}
+
 	return !preg_match('/[^a-zA-Z\p{Cyrillic}0-9\.\-\_]+/u', $filename);
 }
 
@@ -71,7 +75,13 @@ function oc_validate_filename(string $filename): bool {
  * @return bool
  */
 function oc_validate_url(string $url): bool {
-	return (bool)filter_var($url, FILTER_VALIDATE_URL);
+	if (filter_var($url, FILTER_VALIDATE_URL) === false) {
+		return false;
+	}
+
+	$scheme = strtolower((string)parse_url($url, PHP_URL_SCHEME));
+
+	return in_array($scheme, ['http', 'https'], true);
 }
 
 /**

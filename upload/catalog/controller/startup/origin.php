@@ -67,8 +67,46 @@ class Origin extends \Opencart\System\Engine\Controller {
 			return true;
 		}
 
-		$host = parse_url($origin, PHP_URL_HOST);
+		$normalized_origin = $this->normalizeOrigin($origin);
 
-		return $host && in_array($host, [parse_url('http://' . $this->request->server['HTTP_HOST'], PHP_URL_HOST), parse_url($this->config->get('config_url'), PHP_URL_HOST)], true);
+		if ($normalized_origin === '') {
+			return false;
+		}
+
+		$https = !empty($this->request->server['HTTPS']) && strtolower((string)$this->request->server['HTTPS']) !== 'off';
+		$request_origin = $this->normalizeOrigin(($https ? 'https://' : 'http://') . (string)($this->request->server['HTTP_HOST'] ?? ''));
+		$config_origin = $this->normalizeOrigin((string)$this->config->get('config_url'));
+
+		return in_array($normalized_origin, array_filter([$request_origin, $config_origin]), true);
+	}
+
+	/**
+	 * Normalize Origin
+	 *
+	 * @param string $url
+	 *
+	 * @return string
+	 */
+	private function normalizeOrigin(string $url): string {
+		$parts = parse_url($url);
+
+		if (!is_array($parts) || empty($parts['scheme']) || empty($parts['host'])) {
+			return '';
+		}
+
+		$scheme = strtolower($parts['scheme']);
+
+		if (!in_array($scheme, ['http', 'https'], true)) {
+			return '';
+		}
+
+		$host = strtolower($parts['host']);
+		$port = isset($parts['port']) ? (int)$parts['port'] : null;
+
+		if (($scheme === 'http' && $port === 80) || ($scheme === 'https' && $port === 443)) {
+			$port = null;
+		}
+
+		return $scheme . '://' . $host . ($port !== null ? ':' . $port : '');
 	}
 }

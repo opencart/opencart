@@ -654,6 +654,11 @@ class ControllerSettingStore extends Controller {
 			$this->error['warning'] = $this->language->get('error_permission');
 		}
 
+		// Without its own SMTP password a store uses the one of the default store, which must not be sent to the hostname of this request
+		if (!isset($this->request->post['config_mail_smtp_password']) && (isset($this->request->post['config_mail_smtp_hostname']) || isset($this->request->post['config_mail_smtp_username']))) {
+			$this->error['warning'] = $this->language->get('error_mail_smtp_password');
+		}
+
 		if (!$this->request->post['config_url']) {
 			$this->error['url'] = $this->language->get('error_url');
 		}

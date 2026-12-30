@@ -685,17 +685,17 @@ $('button[id^=\'button-custom-field\']').on('click', function() {
 //--></script> 
 <script type="text/javascript"><!--
 $('.date').datetimepicker({
-	language: '{{ datepicker|escape('js') }}',
+	language: '{{ datepicker }}',
 	pickTime: false
 });
 
 $('.time').datetimepicker({
-	language: '{{ datepicker|escape('js') }}',
+	language: '{{ datepicker }}',
 	pickDate: false
 });
 
 $('.datetime').datetimepicker({
-	language: '{{ datepicker|escape('js') }}',
+	language: '{{ datepicker }}',
 	pickDate: true,
 	pickTime: true
 });

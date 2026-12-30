@@ -1,0 +1,22 @@
+{{ text_greeting }}<br/>
+<br/>
+{% for change in changes %}
+  {{ change }}<br/>
+{% endfor %}
+<br/>
+{{ text_ip }}<br/>
+<br/>
+{{ ip }}<br/>
+<br/>
+{{ text_warning }}<br/>
+<br/>
+{% if reset %}
+  {{ text_reset }}<br/>
+  <br/>
+  <a href="{{ reset }}">{{ reset }}</a><br/>
+  <br/>
+{% endif %}
+{{ text_contact }}<br/>
+<br/>
+{{ store }}<br/>
+<a href="{{ store_url }}">{{ store_url }}</a>

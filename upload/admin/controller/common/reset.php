@@ -81,6 +81,10 @@ class ControllerCommonReset extends Controller {
 
 			$this->response->setOutput($this->load->view('common/reset', $data));
 		} else {
+			$this->load->language('common/reset');
+
+			$this->session->data['error'] = $this->language->get('error_code');
+
 			return new Action('common/login');
 		}
 	}

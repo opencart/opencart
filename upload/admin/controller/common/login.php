@@ -29,6 +29,10 @@ class ControllerCommonLogin extends Controller {
 			$data['error_warning'] = $this->error['error_attempts'];
 		} elseif (isset($this->error['warning'])) {
 			$data['error_warning'] = $this->error['warning'];
+		} elseif (isset($this->session->data['error'])) {
+			$data['error_warning'] = $this->session->data['error'];
+
+			unset($this->session->data['error']);
 		} else {
 			$data['error_warning'] = '';
 		}

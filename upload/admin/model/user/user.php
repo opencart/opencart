@@ -45,6 +45,10 @@ class ModelUserUser extends Model {
 	}
 
 	public function getUserByCode($code) {
+		if (!token_time_valid($code)) {
+			return array();
+		}
+
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "user` WHERE code = '" . $this->db->escape(token_hash($code)) . "' AND code != ''");
 
 		return $query->row;

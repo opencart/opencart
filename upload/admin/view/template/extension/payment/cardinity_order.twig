@@ -5,10 +5,10 @@
 <script type="text/javascript"><!--
 function getPayment() {
 	$.ajax({
-		url: 'index.php?route=extension/payment/cardinity/getPayment&user_token={{ user_token|escape('js') }}',
+		url: 'index.php?route=extension/payment/cardinity/getPayment&user_token={{ user_token }}',
 		dataType: 'html',
 		data: {
-			order_id: '{{ order_id|escape('js') }}'
+			order_id: '{{ order_id }}'
 		},
 		beforeSend: function() {
 			$('#button-filter').button('loading');

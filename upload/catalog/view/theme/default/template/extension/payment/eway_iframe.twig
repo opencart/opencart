@@ -19,7 +19,7 @@
 	 * eWAY Rapid IFrame config object.
 	 */
 	var eWAYConfig = {
-		sharedPaymentUrl: "{{ SharedPaymentUrl|escape('js') }}"
+		sharedPaymentUrl: "{{ SharedPaymentUrl }}"
 	};
 
 	/**
@@ -27,10 +27,10 @@
 	 */
 	function resultCallback(result, transactionID, errors) {
 		if (result == "Complete") {
-			window.location.href = "{{ callback|escape('js') }}";
+			window.location.href = "{{ callback }}";
 		} else if (result == "Error") {
 			$('#button-confirm').button('reset');
-			alert("{{ error_payment_text|escape('js') }}: " + result);
+			alert("{{ error_payment_text }}: " + result);
 		} else {
 			$('#button-confirm').button('reset');
 		}

@@ -288,17 +288,17 @@ $('#collapse-shipping-address button[id^=\'button-shipping-custom-field\']').on(
 //--></script>
 <script type="text/javascript"><!--
 $('.date').datetimepicker({
-	language: '{{ datepicker|escape('js') }}',
+	language: '{{ datepicker }}',
 	pickTime: false
 });
 
 $('.time').datetimepicker({
-	language: '{{ datepicker|escape('js') }}',
+	language: '{{ datepicker }}',
 	pickDate: false
 });
 
 $('.datetime').datetimepicker({
-	language: '{{ datepicker|escape('js') }}',
+	language: '{{ datepicker }}',
 	pickDate: true,
 	pickTime: true
 });
@@ -321,20 +321,20 @@ $('#collapse-shipping-address select[name=\'country_id\']').on('change', functio
 				$('#collapse-shipping-address input[name=\'postcode\']').parent().parent().removeClass('required');
 			}
 
-			html = '<option value="">{{ text_select|escape('js') }}</option>';
+			html = '<option value="">{{ text_select }}</option>';
 
 			if (json['zone'] && json['zone'] != '') {
 				for (i = 0; i < json['zone'].length; i++) {
 					html += '<option value="' + json['zone'][i]['zone_id'] + '"';
 
-					if (json['zone'][i]['zone_id'] == '{{ zone_id|escape('js') }}') {
+					if (json['zone'][i]['zone_id'] == '{{ zone_id }}') {
 						html += ' selected="selected"';
 					}
 
 					html += '>' + json['zone'][i]['name'] + '</option>';
 				}
 			} else {
-				html += '<option value="0" selected="selected">{{ text_none|escape('js') }}</option>';
+				html += '<option value="0" selected="selected">{{ text_none }}</option>';
 			}
 
 			$('#collapse-shipping-address select[name=\'zone_id\']').html(html);

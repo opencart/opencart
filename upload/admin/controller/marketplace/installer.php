@@ -1,6 +1,7 @@
 <?php
 class ControllerMarketplaceInstaller extends Controller {
 	public function index() {
+		$this->load->language('user/current_password');
 		$this->load->language('marketplace/installer');
 
 		$this->document->setTitle($this->language->get('heading_title'));
@@ -65,6 +66,7 @@ class ControllerMarketplaceInstaller extends Controller {
 	}	
 		
 	public function upload() {
+		$this->load->language('user/current_password');
 		$this->load->language('marketplace/installer');
 
 		$json = array();
@@ -144,6 +146,17 @@ class ControllerMarketplaceInstaller extends Controller {
 			}
 		} else {
 			$json['error'] = $this->language->get('error_upload');
+		}
+
+		// The session alone is not enough to put code in the store
+		if (!$json) {
+			$this->load->model('user/user');
+
+			$error = $this->model_user_user->confirmPassword($this->user->getId(), $this->request->post['current_password'] ?? '');
+
+			if ($error) {
+				$json['error'] = $this->language->get($error);
+			}
 		}
 
 		if (!$json) {

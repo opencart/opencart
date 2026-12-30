@@ -657,6 +657,11 @@ class Store extends \Opencart\System\Engine\Controller {
 			$json['error']['warning'] = $this->language->get('error_permission');
 		}
 
+		// Without its own SMTP password a store uses the one of the default store, which must not be sent to the hostname of this request
+		if (!isset($this->request->post['config_mail_smtp_password']) && (isset($this->request->post['config_mail_smtp_hostname']) || isset($this->request->post['config_mail_smtp_username']))) {
+			$json['error']['warning'] = $this->language->get('error_mail_smtp_password');
+		}
+
 		if (!$this->request->post['config_url']) {
 			$json['error']['url'] = $this->language->get('error_url');
 		}
@@ -771,8 +776,8 @@ class Store extends \Opencart\System\Engine\Controller {
 			];
 
 			foreach ($keys as $key) {
-				// Without its own value a store uses the one of the default store
-				if (isset($this->request->post[$key]) && (string)($this->request->post[$key] ?: '') !== (string)(($setting_info[$key] ?? $this->config->get($key)) ?: '')) {
+				// Without its own value a store uses the one of the default store. A typed SMTP password always counts, or the saved one could be guessed
+				if (isset($this->request->post[$key]) && (($key == 'config_mail_smtp_password' && $this->request->post[$key] !== '') || (string)($this->request->post[$key] ?: '') !== (string)(($setting_info[$key] ?? $this->config->get($key)) ?: ''))) {
 					$this->load->model('user/user');
 
 					$error = $this->model_user_user->confirmPassword($this->user->getId(), html_entity_decode((string)($this->request->post['current_password'] ?? ''), ENT_QUOTES, 'UTF-8'));

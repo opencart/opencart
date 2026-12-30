@@ -1351,8 +1351,10 @@
                 <div class="row mb-3">
                   <label for="input-mail-smtp-password" class="col-sm-2 col-form-label">{{ entry_mail_smtp_password }}</label>
                   <div class="col-sm-10">
-                    <input type="text" name="config_mail_smtp_password" value="{{ config_mail_smtp_password }}" placeholder="{{ entry_mail_smtp_password }}" id="input-mail-smtp-password" class="form-control"/>
+                    <input type="password" name="config_mail_smtp_password" value="" placeholder="{{ entry_mail_smtp_password }}" id="input-mail-smtp-password" class="form-control" autocomplete="new-password"/>
+                    <div class="form-text">{{ help_mail_smtp_password_saved }}</div>
                     <div class="form-text">{{ help_mail_smtp_password }}</div>
+                    <div id="error-mail-smtp-password" class="invalid-feedback"></div>
                   </div>
                 </div>
                 <div class="row mb-3">

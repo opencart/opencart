@@ -1112,6 +1112,8 @@ VALUES ('activity_customer_add', 'Adds new customer entry in the activity log.',
        ('mail_customer_forgotten', 'Sends mail to customers who have forgotten their password.', 'catalog/model/account/customer.addToken/after', 'mail/forgotten', 1),
        ('mail_customer_authorize', 'Sends mail login code to customers email to authorize login from a new device.', 'catalog/controller/account/authorize.send/after', 'mail/authorize', 1),
        ('mail_customer_authorize_reset', 'Sends reset link to user who`s account is locked out after 3 wrong authorize code login attempts.', 'catalog/model/account/customer.addToken/after', 'mail/authorize.reset', 1),
+       ('mail_customer_password', 'Sends mail to customers when their password is changed.', 'catalog/model/account/customer.editPassword/after', 'mail/account.password', 1),
+       ('mail_customer_email', 'Sends mail to the old address of customers when their e-mail address is changed.', 'catalog/model/account/customer.editCustomer/before', 'mail/account.email', 1),
        ('mail_affiliate_add', 'Sends mail to newly registered affiliates.', 'catalog/model/account/affiliate.addAffiliate/after', 'mail/affiliate', 1),
        ('mail_affiliate_alert', 'Sends mail to new customers.', 'catalog/model/account/affiliate.addAffiliate/after', 'mail/affiliate.alert', 1),
        ('mail_order', 'Sends mail to customer when they make an order.', 'catalog/model/checkout/order.addHistory/before', 'mail/order', 1),
@@ -1138,7 +1140,9 @@ VALUES ('activity_customer_add', 'Adds new customer entry in the activity log.',
        ('admin_mail_return', 'Sends mail to customer when their return status is changed.', 'admin/model/sale/returns.addHistory/after', 'mail/returns', 1),
        ('admin_mail_user_forgotten', 'Sends mail to users who have forgotten their password.', 'admin/model/user/user.addToken/after', 'mail/forgotten', 1),
        ('admin_mail_user_authorize', 'Sends mail login code to users email to authorize login from a new device.', 'admin/controller/common/authorize.send/after', 'mail/authorize', 1),
-       ('admin_mail_user_authorize_reset', 'Sends reset link to user who`s account is locked out after 3 wrong authorize code login attempts.', 'admin/model/user/user.addToken/after', 'mail/authorize.reset', 1);
+       ('admin_mail_user_authorize_reset', 'Sends reset link to user who`s account is locked out after 3 wrong authorize code login attempts.', 'admin/model/user/user.addToken/after', 'mail/authorize.reset', 1),
+       ('admin_mail_user_password', 'Sends mail to users when their password is reset.', 'admin/model/user/user.editPassword/after', 'mail/user.password', 1),
+       ('admin_mail_user_edit', 'Sends mail to users when their password or e-mail address is changed.', 'admin/model/user/user.editUser/before', 'mail/user.edit', 1);
 
 -----------------------------------------------------------
 

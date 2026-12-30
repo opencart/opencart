@@ -112,6 +112,18 @@ class Upgrade5 extends \Opencart\System\Engine\Controller {
 			];
 
 			$events[] = [
+				'code'    => 'mail_customer_password',
+				'trigger' => 'catalog/model/account/customer.editPassword/after',
+				'action'  => 'mail/account.password'
+			];
+
+			$events[] = [
+				'code'    => 'mail_customer_email',
+				'trigger' => 'catalog/model/account/customer.editCustomer/before',
+				'action'  => 'mail/account.email'
+			];
+
+			$events[] = [
 				'code'    => 'mail_customer_add',
 				'trigger' => 'catalog/model/account/customer.addCustomer/after',
 				'action'  => 'mail/register'
@@ -217,6 +229,18 @@ class Upgrade5 extends \Opencart\System\Engine\Controller {
 				'code'    => 'admin_mail_forgotten',
 				'trigger' => 'admin/model/user/user.addToken/after',
 				'action'  => 'mail/forgotten'
+			];
+
+			$events[] = [
+				'code'    => 'admin_mail_user_password',
+				'trigger' => 'admin/model/user/user.editPassword/after',
+				'action'  => 'mail/user.password'
+			];
+
+			$events[] = [
+				'code'    => 'admin_mail_user_edit',
+				'trigger' => 'admin/model/user/user.editUser/before',
+				'action'  => 'mail/user.edit'
 			];
 
 			$events[] = [

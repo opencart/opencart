@@ -190,12 +190,19 @@ class Loader {
 
 		$args = (count($class) > 5 && $class[3] == 'Extension' && $class[4] != 'Opencart') ? [] : $data;
 
+		// The event handlers can load other strings with the same keys
+		$language = $this->language->all();
+
 		// Trigger the pre events
 		$this->event->trigger('view/' . $trigger . '/before', [&$route, &$data, &$code, &$output]);
 
 		if (!$output) {
-			$this->template->setLanguage($this->language->all());
-			$this->template->setArgs($args);
+			$this->template->setLanguage($language);
+
+			// Views of other classes, such as the pages of a theme without namespace or a loader that extends this one, print their values like before
+			if (($class[2] ?? '') == 'Controller') {
+				$this->template->setArgs($args);
+			}
 
 			// Make sure it's only the last event that returns an output if required.
 			$output = $this->template->render($route, $data, $code);

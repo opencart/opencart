@@ -147,13 +147,13 @@ class ControllerExtensionFraudFraudLabsPro extends Controller {
 			$fraud_fraudlabspro_key = $this->config->get('fraud_fraudlabspro_key');
 
 			for($i=0; $i<3; $i++){
-				$result = @file_get_contents('https://api.fraudlabspro.com/v1/order/feedback?key=' . $fraud_fraudlabspro_key . '&format=json&id=' . $_POST['flp_id'] . '&action=' . $flp_status);
+				$result = @file_get_contents('https://api.fraudlabspro.com/v1/order/feedback?key=' . $fraud_fraudlabspro_key . '&format=json&id=' . urlencode($_POST['flp_id']) . '&action=' . urlencode($flp_status));
 
 				if($result) break;
 			}
 
 			// Update fraud status into table
-			$this->db->query("UPDATE `" . DB_PREFIX . "fraudlabspro` SET fraudlabspro_status = '" . $this->db->escape($flp_status) . "' WHERE order_id = " . $this->db->escape($this->request->get['order_id']));
+			$this->db->query("UPDATE `" . DB_PREFIX . "fraudlabspro` SET fraudlabspro_status = '" . $this->db->escape($flp_status) . "' WHERE order_id = '" . (int)$this->request->get['order_id'] . "'");
 
 			//Update history record
 			if (strtolower($flp_status) == 'approve'){
@@ -163,7 +163,7 @@ class ControllerExtensionFraudFraudLabsPro extends Controller {
 					'comment'=>'Approved using FraudLabs Pro.'
 				);
 
-				$this->model_extension_fraud_fraudlabspro->addOrderHistory($this->request->get['order_id'], $data_temp);
+				$this->model_extension_fraud_fraudlabspro->addOrderHistory((int)$this->request->get['order_id'], $data_temp);
 			}
 			else if (strtolower($flp_status) == "reject"){
 				$data_temp = array(
@@ -172,7 +172,7 @@ class ControllerExtensionFraudFraudLabsPro extends Controller {
 					'comment'=>'Rejected using FraudLabs Pro.'
 				);
 
-				$this->model_extension_fraud_fraudlabspro->addOrderHistory($this->request->get['order_id'], $data_temp);
+				$this->model_extension_fraud_fraudlabspro->addOrderHistory((int)$this->request->get['order_id'], $data_temp);
 			}
 		}
 

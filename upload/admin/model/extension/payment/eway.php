@@ -106,7 +106,7 @@ class ModelExtensionPaymentEway extends Model {
 	}
 
 	public function updateTransactionId($eway_order_id, $transaction_id) {
-		$this->db->query("UPDATE `" . DB_PREFIX . "eway_order` SET `transaction_id` = '" . $transaction_id . "' WHERE `eway_order_id` = '" . (int)$eway_order_id . "'");
+		$this->db->query("UPDATE `" . DB_PREFIX . "eway_order` SET `transaction_id` = '" . $this->db->escape($transaction_id) . "' WHERE `eway_order_id` = '" . (int)$eway_order_id . "'");
 	}
 
 	public function void($order_id) {

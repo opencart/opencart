@@ -85,7 +85,10 @@ class ControllerProductManufacturer extends Controller {
 			$page = 1;
 		}
 
-		if (isset($this->request->get['limit']) && (int)$this->request->get['limit'] > 0) {
+		// Page sizes up to the largest that the page offers, so that one request cannot list the whole catalog
+		$limits = array_unique(array((int)$this->config->get('theme_' . $this->config->get('config_theme') . '_product_limit'), 25, 50, 75, 100));
+
+		if (isset($this->request->get['limit']) && (int)$this->request->get['limit'] > 0 && (int)$this->request->get['limit'] <= max($limits)) {
 			$limit = (int)$this->request->get['limit'];
 		} else {
 			$limit = (int)$this->config->get('theme_' . $this->config->get('config_theme') . '_product_limit');
@@ -273,8 +276,6 @@ class ControllerProductManufacturer extends Controller {
 			}
 
 			$data['limits'] = array();
-
-			$limits = array_unique(array($this->config->get('theme_' . $this->config->get('config_theme') . '_product_limit'), 25, 50, 75, 100));
 
 			sort($limits);
 

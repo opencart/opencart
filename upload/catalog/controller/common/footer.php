@@ -41,6 +41,12 @@ class Footer extends \Opencart\System\Engine\Controller {
 		$data['contact'] = $this->url->link('information/contact', 'language=' . $this->config->get('config_language'));
 		$data['return'] = $this->url->link('account/returns.add', 'language=' . $this->config->get('config_language'));
 
+		if ($this->config->get('config_withdrawal_status')) {
+			$data['withdrawal'] = $this->url->link('information/withdrawal', 'language=' . $this->config->get('config_language'));
+		} else {
+			$data['withdrawal'] = '';
+		}
+
 		if ($this->config->get('config_gdpr_id')) {
 			$data['gdpr'] = $this->url->link('information/gdpr', 'language=' . $this->config->get('config_language'));
 		} else {

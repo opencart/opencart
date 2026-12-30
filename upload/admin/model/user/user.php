@@ -136,23 +136,36 @@ class ModelUserUser extends Model {
 		return '';
 	}
 
+	/**
+	 * The attempts are in the same table as those of the customers, so they are stored under a name that a login in the
+	 * storefront cannot use.
+	 */
+	private function getLoginName($username) {
+		// The database also finds a user by other spellings of the username, these must count as one
+		$user_info = $this->getUserByUsername((string)$username);
+
+		return 'user:' . hash_hmac('sha256', utf8_strtolower($user_info ? $user_info['username'] : (string)$username), (string)$this->config->get('config_encryption'));
+	}
+
 	public function addLoginAttempt($username) {
-		$query = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer_login WHERE email = '" . $this->db->escape(utf8_strtolower((string)$username)) . "'");
+		$name = $this->getLoginName($username);
+
+		$query = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer_login WHERE email = '" . $this->db->escape($name) . "'");
 
 		if (!$query->num_rows) {
-			$this->db->query("INSERT INTO " . DB_PREFIX . "customer_login SET email = '" . $this->db->escape(utf8_strtolower((string)$username)) . "', ip = '" . $this->db->escape($this->request->server['REMOTE_ADDR']) . "', total = 1, date_added = '" . $this->db->escape(date('Y-m-d H:i:s')) . "', date_modified = '" . $this->db->escape(date('Y-m-d H:i:s')) . "'");
+			$this->db->query("INSERT INTO " . DB_PREFIX . "customer_login SET email = '" . $this->db->escape($name) . "', ip = '" . $this->db->escape($this->request->server['REMOTE_ADDR']) . "', total = 1, date_added = '" . $this->db->escape(date('Y-m-d H:i:s')) . "', date_modified = '" . $this->db->escape(date('Y-m-d H:i:s')) . "'");
 		} else {
 			$this->db->query("UPDATE " . DB_PREFIX . "customer_login SET total = (total + 1), date_modified = '" . $this->db->escape(date('Y-m-d H:i:s')) . "' WHERE customer_login_id = '" . (int)$query->row['customer_login_id'] . "'");
 		}
 	}
 
 	public function getLoginAttempts($username) {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "customer_login` WHERE email = '" . $this->db->escape(utf8_strtolower($username)) . "'");
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "customer_login` WHERE email = '" . $this->db->escape($this->getLoginName($username)) . "'");
 
 		return $query->row;
 	}
 
 	public function deleteLoginAttempts($username) {
-		$this->db->query("DELETE FROM `" . DB_PREFIX . "customer_login` WHERE email = '" . $this->db->escape(utf8_strtolower($username)) . "'");
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "customer_login` WHERE email = '" . $this->db->escape($this->getLoginName($username)) . "'");
 	}
 }

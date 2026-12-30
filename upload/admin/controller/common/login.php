@@ -99,10 +99,11 @@ class ControllerCommonLogin extends Controller {
 		}
 
 		if (!$this->error) {
+			// Count before the password is checked, which takes longer, so that parallel requests are counted too
+			$this->model_user_user->addLoginAttempt($this->request->post['username']);
+
 			if (!$this->user->login($this->request->post['username'], $this->request->post['password'])) {
 				$this->error['warning'] = $this->language->get('error_login');
-
-				$this->model_user_user->addLoginAttempt($this->request->post['username']);
 
 				unset($this->session->data['user_token']);
 			} else {

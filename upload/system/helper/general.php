@@ -23,6 +23,27 @@ function token_hash($token) {
 }
 
 /**
+ * Makes a token for a link that only works for some time. The first 8 characters are the time when it was made. The
+ * stored hash is the one of the whole token, so it does not fit anymore if somebody changes the time.
+ */
+function token_time($length = 40) {
+	return sprintf('%08x', time()) . token($length);
+}
+
+/**
+ * Checks if a token from token_time() is not older than the given number of seconds.
+ */
+function token_time_valid($token, $seconds = 3600) {
+	if (!is_string($token) || !preg_match('/^[0-9a-f]{8}/', $token)) {
+		return false;
+	}
+
+	$age = time() - hexdec(substr($token, 0, 8));
+
+	return $age >= 0 && $age <= $seconds;
+}
+
+/**
  * Backwards support for timing safe hash string comparisons
  * 
  * http://php.net/manual/en/function.hash-equals.php

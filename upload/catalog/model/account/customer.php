@@ -55,6 +55,10 @@ class ModelAccountCustomer extends Model {
 	}
 
 	public function getCustomerByCode($code) {
+		if (!token_time_valid($code)) {
+			return array();
+		}
+
 		$query = $this->db->query("SELECT customer_id, firstname, lastname, email FROM `" . DB_PREFIX . "customer` WHERE code = '" . $this->db->escape(token_hash($code)) . "' AND code != ''");
 
 		return $query->row;

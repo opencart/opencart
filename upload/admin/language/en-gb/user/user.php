@@ -40,6 +40,10 @@ $_['entry_name']               = 'Name';
 $_['entry_ip']                 = 'IP';
 $_['entry_date_from']          = 'Date From';
 $_['entry_date_to']            = 'Date To';
+$_['entry_totp_delete']        = 'Turn Off the Authenticator App';
+
+// Help
+$_['help_totp_delete']         = 'For a user who has lost the phone and the recovery codes.';
 
 // Tabs
 $_['tab_authorize']            = 'Authorize';

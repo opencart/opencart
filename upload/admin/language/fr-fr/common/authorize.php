@@ -5,6 +5,7 @@ $_['heading_title'] = 'Protégez votre compte';
 // Texte
 $_['text_security'] = 'Vous devez répondre à une question de sécurité chaque fois que vous vous connectez depuis un appareil ou un ordinateur inconnu.';
 $_['text_code']     = 'Un e-mail a été envoyé à votre compte e-mail avec un code de sécurité. Entrez le code ci-dessous pour continuer.';
+$_['text_totp']     = 'Entrez le code de votre application d\'authentification, ou l\'un de vos codes de récupération, pour continuer.';
 $_['text_sent']     = 'Succès: Un e-mail a été envoyé à votre adresse e-mail contenant un code de sécurité!';
 $_['text_locked']   = 'Votre compte a été verrouillé!';
 $_['text_unlock']   = 'Votre compte a été verrouillé en raison de trop nombreuses tentatives incorrectes pour entrer le code de sécurité. Cliquez sur le bouton de réinitialisation pour recevoir un lien de réinitialisation via votre compte e-mail.';
@@ -17,3 +18,4 @@ $_['entry_code']    = 'Code de Sécurité';
 
 // Erreur
 $_['error_code']    = 'Le code de sécurité ne correspond pas!';
+$_['error_code_attempts'] = 'Trop de codes incorrects! Veuillez réessayer dans 1 heure.';

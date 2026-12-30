@@ -32,7 +32,11 @@ class Authorize extends \Opencart\System\Engine\Controller {
 			$attempts = $this->model_user_user->getAuthorizeAttempts($this->user->getId());
 		}
 
-		if ($attempts > 2) {
+		$this->load->model('user/totp');
+
+		$data['totp'] = (bool)$this->model_user_totp->getTotp($this->user->getId());
+
+		if ($attempts > 2 && !$data['totp']) {
 			$this->response->redirect($this->url->link('common/authorize.reset', 'user_token=' . $this->session->data['user_token'], true));
 		}
 
@@ -65,7 +69,11 @@ class Authorize extends \Opencart\System\Engine\Controller {
 		}
 
 		// Set the code to be emailed
-		$this->session->data['code'] = oc_token(6);
+		if ($data['totp']) {
+			unset($this->session->data['code']);
+		} else {
+			$this->session->data['code'] = oc_token(6);
+		}
 
 		if ($this->request->get['route'] != 'common/login' && $this->request->get['route'] != 'common/authorize') {
 			$args = $this->request->get;
@@ -115,7 +123,9 @@ class Authorize extends \Opencart\System\Engine\Controller {
 
 		$token_info = $this->model_user_user->getAuthorizeByToken($this->user->getId(), $token);
 
-		if (!$token_info) {
+		$this->load->model('user/totp');
+
+		if (!$token_info || $this->model_user_totp->getTotp($this->user->getId())) {
 			$json['redirect'] = $this->url->link('common/authorize', 'user_token=' . $this->session->data['user_token'], true);
 			// If token is valid and total attempts are more than 2, redirect to unlock page.
 		} elseif ($token_info['attempts'] > 2) {
@@ -161,8 +171,16 @@ class Authorize extends \Opencart\System\Engine\Controller {
 
 		$token_info = $this->model_user_user->getAuthorizeByToken($this->user->getId(), $token);
 
+		$this->load->model('user/totp');
+
 		if (!$token_info) {
 			$json['redirect'] = $this->url->link('common/authorize', 'user_token=' . $this->session->data['user_token'], true);
+		} elseif ($this->model_user_totp->getTotp($this->user->getId())) {
+			$error = $this->model_user_totp->confirmCode($this->user->getId(), (string)$post_info['code']);
+
+			if ($error) {
+				$json['error'] = $this->language->get($error);
+			}
 		} elseif ($token_info['attempts'] > 2) {
 			$json['redirect'] = $this->url->link('common/authorize.reset', 'user_token=' . $this->session->data['user_token'], true);
 		} else {

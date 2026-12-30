@@ -7667,6 +7667,55 @@ function oc_db_schema() {
 	];
 
 	$tables[] = [
+		'name'  => 'user_totp',
+		'field' => [
+			[
+				'name' => 'user_id',
+				'type' => 'int(11)'
+			],
+			[
+				'name' => 'secret',
+				'type' => 'varchar(64)'
+			],
+			[
+				'name'    => 'step',
+				'type'    => 'int(11)',
+				'default' => '0'
+			],
+			[
+				'name' => 'recovery',
+				'type' => 'text'
+			],
+			[
+				'name'    => 'attempts',
+				'type'    => 'int(1)',
+				'default' => '0'
+			],
+			[
+				'name' => 'date_attempt',
+				'type' => 'datetime'
+			],
+			[
+				'name' => 'date_added',
+				'type' => 'datetime'
+			]
+		],
+		'primary' => [
+			'user_id'
+		],
+		'foreign' => [
+			[
+				'key'   => 'user_id',
+				'table' => 'user',
+				'field' => 'user_id'
+			]
+		],
+		'engine'  => 'InnoDB',
+		'charset' => 'utf8mb4',
+		'collate' => 'utf8mb4_unicode_ci'
+	];
+
+	$tables[] = [
 		'name'  => 'user_group',
 		'field' => [
 			[

@@ -500,6 +500,11 @@ class User extends \Opencart\System\Engine\Controller {
 			$data['status'] = 0;
 		}
 
+		// Authenticator app
+		$this->load->model('user/totp');
+
+		$data['totp'] = !empty($user_info) && $this->model_user_totp->getTotp($user_info['user_id']);
+
 		$data['authorize'] = $this->getAuthorize();
 		$data['login'] = $this->getLogin();
 
@@ -638,6 +643,12 @@ class User extends \Opencart\System\Engine\Controller {
 			if (!$post_info['user_id']) {
 				$json['user_id'] = $this->model_user_user->addUser($post_info);
 			} else {
+				if (!empty($post_info['totp_delete'])) {
+					$this->load->model('user/totp');
+
+					$this->model_user_totp->deleteTotp($post_info['user_id']);
+				}
+
 				$this->model_user_user->editUser($post_info['user_id'], $post_info);
 
 				// Keep this session, all others end with the old password

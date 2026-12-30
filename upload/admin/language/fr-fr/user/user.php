@@ -40,6 +40,10 @@ $_['entry_name']            = 'Nom';
 $_['entry_ip']              = 'IP';
 $_['entry_date_from']       = 'Date de Début';
 $_['entry_date_to']         = 'Date de Fin';
+$_['entry_totp_delete']     = 'Désactiver l\'application d\'authentification';
+
+// Aide
+$_['help_totp_delete']      = 'Pour un utilisateur qui a perdu son téléphone et ses codes de récupération.';
 
 // Onglets
 $_['tab_authorize']         = 'Autoriser';

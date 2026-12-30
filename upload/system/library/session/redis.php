@@ -30,6 +30,11 @@ class Redis {
 		try {
 			$this->redis = new \Redis();
 			$this->redis->pconnect(CACHE_HOSTNAME, CACHE_PORT);
+
+			if (defined('CACHE_PASSWORD') && CACHE_PASSWORD) {
+				$this->redis->auth(CACHE_PASSWORD);
+			}
+
 			$this->prefix = CACHE_PREFIX . '.session.'; // session prefix to identify session keys
 		} catch (\RedisException $e) {
 			throw new \Exception('Error: Could not connect to Redis session backend! Message: ' . $e->getMessage());

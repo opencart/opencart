@@ -11,7 +11,7 @@ class ControllerExtensionCaptchaBasic extends Controller {
 
 		$data['route'] = $this->request->get['route'];
 
-		$this->session->data['captcha'] = bin2hex(random_bytes(3)); 
+		$this->session->data['captcha'] = $this->getCode();
 
 		return $this->load->view('extension/captcha/basic', $data);
 	}
@@ -19,14 +19,19 @@ class ControllerExtensionCaptchaBasic extends Controller {
 	public function validate() {
 		$this->load->language('extension/captcha/basic');
 
-		if (empty($this->session->data['captcha']) || ($this->session->data['captcha'] != $this->request->post['captcha'])) {
+		$code = !empty($this->session->data['captcha']) ? $this->session->data['captcha'] : '';
+
+		// Each code can only be used once, the page loads a new image after every attempt
+		unset($this->session->data['captcha']);
+
+		if (!$code || !isset($this->request->post['captcha']) || ($code !== $this->request->post['captcha'])) {
 			return $this->language->get('error_captcha');
 		}
 	}
 
 	public function captcha() {
 		if (!isset($this->session->data['captcha'])) {
-			exit();
+			$this->session->data['captcha'] = $this->getCode();
 		}
 
 		$image = imagecreatetruecolor(150, 35);
@@ -56,5 +61,9 @@ class ControllerExtensionCaptchaBasic extends Controller {
 		imagejpeg($image);
 
 		exit();
+	}
+
+	private function getCode() {
+		return bin2hex(random_bytes(3));
 	}
 }

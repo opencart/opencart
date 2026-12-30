@@ -4,6 +4,9 @@ class ControllerStartupError extends Controller {
 		$this->registry->set('log', new Log($this->config->get('config_error_filename')));
 		
 		set_error_handler(array($this, 'handler'));	
+
+		// Errors that PHP shows by itself
+		ini_set('display_errors', $this->config->get('config_error_display') ? '1' : '0');
 	}
 	
 	public function handler($code, $message, $file, $line) {

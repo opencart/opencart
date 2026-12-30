@@ -15,12 +15,18 @@ namespace Opencart\System\Library;
 class Gdpr {
 	private object $db;
 	private object $config;
+	/**
+	 * @var literal-string
+	 */
 	private string $prefix;
 
 	public function __construct(object $db, object $config) {
 		$this->db = $db;
 		$this->config = $config;
-		$this->prefix = defined('DB_PREFIX') ? DB_PREFIX : 'oc_';
+		$this->prefix = 'oc_';
+		if (defined('DB_PREFIX')) {
+			$this->prefix = '' . DB_PREFIX;
+		}
 	}
 
 	/**
@@ -167,6 +173,8 @@ class Gdpr {
 	 * each order's own store retention rules.
 	 *
 	 * @param int $store_id
+	 *
+	 * @return array<array-key, mixed>
 	 */
 	public function getRetentionConfig(int $store_id = 0): array {
 		$p = $this->prefix;
@@ -250,6 +258,10 @@ class Gdpr {
 		return $unit;
 	}
 
+	/**
+	 * @param string                  $dateStr
+	 * @param array<array-key, mixed> $cfg
+	 */
 	public function computeFiscalExpiry(string $dateStr, array $cfg): string {
 		$ts = strtotime($dateStr) ?: time();
 		$y = (int)date('Y', $ts);
@@ -294,8 +306,8 @@ class Gdpr {
 	/**
 	 * Compute warranty/recall retention expiry from order/delivery date.
 	 *
-	 * @param string $dateStr
-	 * @param array  $cfg
+	 * @param string                  $dateStr
+	 * @param array<array-key, mixed> $cfg
 	 */
 	public function computeWarrantyExpiry(string $dateStr, array $cfg): string {
 		$dt = new \DateTimeImmutable(date('Y-m-d H:i:s', strtotime($dateStr) ?: time()));
@@ -306,8 +318,10 @@ class Gdpr {
 	/**
 	 * Filter a JSON-encoded custom_field map by allowed retention categories (e.g. ['fiscal']).
 	 *
-	 * @param ?string $jsonStr
-	 * @param array   $allowedCategories
+	 * @param ?string                 $jsonStr
+	 * @param array<array-key, mixed> $allowedCategories
+	 *
+	 * @return array<array-key, mixed>
 	 */
 	public function filterCustomFields(?string $jsonStr, array $allowedCategories): array {
 		if (!$jsonStr) {
@@ -350,6 +364,8 @@ class Gdpr {
 	 * own store_id settings.
 	 *
 	 * @param int $gdpr_id
+	 *
+	 * @return array<array-key, mixed>
 	 */
 	public function bindSubjectAndRecords(int $gdpr_id): array {
 		$p = $this->prefix;
@@ -430,10 +446,12 @@ class Gdpr {
 	/**
 	 * Create immutable fiscal invoice snapshot and minimal warranty/recall contact record for an order.
 	 *
-	 * @param int   $order_id
-	 * @param int   $gdpr_id
-	 * @param int   $customer_id
-	 * @param array $cfg
+	 * @param int                     $order_id
+	 * @param int                     $gdpr_id
+	 * @param int                     $customer_id
+	 * @param array<array-key, mixed> $cfg
+	 *
+	 * @return array<array-key, mixed>
 	 */
 	public function preserveOrderRetentions(int $order_id, int $gdpr_id, int $customer_id, array $cfg): array {
 		$p = $this->prefix;
@@ -562,6 +580,8 @@ class Gdpr {
 	 *
 	 * @param int  $gdpr_id
 	 * @param bool $clearEmailOnComplete
+	 *
+	 * @return array<array-key, mixed>
 	 */
 	public function processErasure(int $gdpr_id, bool $clearEmailOnComplete = true): array {
 		$p = $this->prefix;
@@ -791,11 +811,11 @@ class Gdpr {
 	/**
 	 * Append an ID-only, HMAC-chained entry to oc_gdpr_erasure_ledger (zero personal data).
 	 *
-	 * @param int   $gdpr_id
-	 * @param int   $customer_id
-	 * @param array $orderIds
-	 * @param array $returnIds
-	 * @param array $retainedOrders
+	 * @param int                     $gdpr_id
+	 * @param int                     $customer_id
+	 * @param array<array-key, mixed> $orderIds
+	 * @param array<array-key, mixed> $returnIds
+	 * @param array<array-key, mixed> $retainedOrders
 	 */
 	public function appendLedgerEntry(int $gdpr_id, int $customer_id, array $orderIds, array $returnIds, array $retainedOrders): void {
 		$p = $this->prefix;
@@ -842,6 +862,8 @@ class Gdpr {
 	 * Unified cron sweep for BOTH immediate and delayed modes + cleanup of expired unverified requests.
 	 *
 	 * @param ?callable $notify
+	 *
+	 * @return array<array-key, mixed>
 	 */
 	public function runCronSweep(?callable $notify = null): array {
 		$p = $this->prefix;
@@ -891,6 +913,8 @@ class Gdpr {
 	 * Build a complete Art. 15/20 access & portability export for a GDPR request (bound by customer_id or guest email).
 	 *
 	 * @param int $gdpr_id
+	 *
+	 * @return array<array-key, mixed>
 	 */
 	public function buildExportData(int $gdpr_id): array {
 		$p = $this->prefix;
@@ -968,7 +992,7 @@ class Gdpr {
 		}
 
 		if ($returnIds) {
-			$export['returns'] = $this->db->query("SELECT `return_id`, `order_id`, `product`, `model`, `quantity`, `comment`, `date_added` FROM `{$p}return` WHERE `return_id` IN (" . implode(',', $returnIds) . ")")->rows;
+			$export['returns'] = $this->db->query("SELECT `return_id`, `order_id`, `product`, `model`, `quantity`, `comment`, `date_added` FROM `{$p}return` WHERE `return_id` IN (" . implode(',', array_map('intval', $returnIds)) . ")")->rows;
 		}
 
 		$export['retained_records'] = $this->db->query("SELECT `retained_id`, `record_type`, `record_id`, `category`, `retention_until`, `legal_basis`, `legal_hold`, `date_added` FROM `{$p}gdpr_retained_record` WHERE `gdpr_id` = '" . (int)$gdpr_id . "'")->rows;
@@ -1045,7 +1069,7 @@ class Gdpr {
 	 * Rows confirmed before verified_at existed (status 1/2/3 with verified_at empty) count as verified
 	 * only when their status shows they passed confirmation.
 	 *
-	 * @param array $g
+	 * @param array<array-key, mixed> $g
 	 */
 	public function isVerified(array $g): bool {
 		if (!$g) {
@@ -1071,6 +1095,8 @@ class Gdpr {
 	 * @param string $reason
 	 * @param int    $admin_user_id
 	 * @param string $admin_username
+	 *
+	 * @return array<array-key, mixed>
 	 */
 	public function verifyByOtherMeans(int $gdpr_id, string $reason, int $admin_user_id, string $admin_username): array {
 		$p = $this->prefix;
@@ -1142,6 +1168,8 @@ class Gdpr {
 	 * Returns ['ok'=>true, 'json'=>..., 'gdpr_id'=>...] or ['ok'=>false, 'why'=>...].
 	 *
 	 * @param string $token
+	 *
+	 * @return array<array-key, mixed>
 	 */
 	public function resolveExportToken(string $token): array {
 		$p = $this->prefix;
@@ -1195,6 +1223,8 @@ class Gdpr {
 
 	/**
 	 * Trusted proxy list: config_gdpr_trusted_proxies (comma/space/newline separated CIDRs or IPs); default Cloudflare ranges.
+	 *
+	 * @return array<array-key, mixed>
 	 */
 	public function getTrustedProxies(): array {
 		$cfg = $this->config->get('config_gdpr_trusted_proxies');
@@ -1217,6 +1247,10 @@ class Gdpr {
 		return array_values(array_filter(array_map('trim', preg_split('/[\s,;]+/', $cfg) ?: [])));
 	}
 
+	/**
+	 * @param string                  $ip
+	 * @param array<array-key, mixed> $ranges
+	 */
 	public function ipInRanges(string $ip, array $ranges): bool {
 		$bin = @inet_pton($ip);
 		if ($bin === false) {
@@ -1273,7 +1307,7 @@ class Gdpr {
 	 * Through a trusted proxy: CF-Connecting-IP if valid; otherwise walk X-Forwarded-For from the
 	 * right, skipping trusted proxies, and take the first untrusted address.
 	 *
-	 * @param array $server
+	 * @param array<array-key, mixed> $server
 	 */
 	public function resolveClientIp(array $server): string {
 		$peer = trim((string)($server['PROXY_REMOTE_ADDR'] ?? ''));
@@ -1393,6 +1427,8 @@ class Gdpr {
 	 * Return custom fields still set to 'erase' (used to warn admins before the first erasure).
 	 *
 	 * @param int $language_id
+	 *
+	 * @return array<array-key, mixed>
 	 */
 	public function getUnclassifiedCustomFields(int $language_id): array {
 		$p = $this->prefix;
@@ -1405,7 +1441,9 @@ class Gdpr {
 	/**
 	 * Query retained records for the admin retained-records view.
 	 *
-	 * @param array $filter
+	 * @param array<array-key, mixed> $filter
+	 *
+	 * @return array<array-key, mixed>
 	 */
 	public function getRetainedRecords(array $filter = []): array {
 		$p = $this->prefix;
@@ -1420,6 +1458,9 @@ class Gdpr {
 		return $this->db->query($sql)->rows;
 	}
 
+	/**
+	 * @param array<array-key, mixed> $filter
+	 */
 	public function getTotalRetainedRecordsFiltered(array $filter = []): int {
 		$p = $this->prefix;
 		$this->ensureSchema();
@@ -1430,6 +1471,11 @@ class Gdpr {
 		return (int)($q->row['total'] ?? 0);
 	}
 
+	/**
+	 * @param int $retained_id
+	 *
+	 * @return array<array-key, mixed>
+	 */
 	public function getRetainedRecord(int $retained_id): array {
 		$p = $this->prefix;
 		$this->ensureSchema();
@@ -1438,6 +1484,11 @@ class Gdpr {
 		return $q->num_rows ? $q->row : [];
 	}
 
+	/**
+	 * @param array<array-key, mixed> $filter
+	 *
+	 * @return literal-string
+	 */
 	private function buildRetainedWhere(array $filter): string {
 		$where = '';
 		if (!empty($filter['filter_record_type'])) {
@@ -1451,8 +1502,7 @@ class Gdpr {
 			$where .= " AND (`record_id` = '" . $oid . "' OR `snapshot_json` LIKE '%\"order_id\":" . $oid . "%')";
 		}
 		if (!empty($filter['filter_product'])) {
-			$prod = $this->db->escape(trim((string)$filter['filter_product']));
-			$where .= " AND `snapshot_json` LIKE '%" . $prod . "%'";
+			$where .= " AND `snapshot_json` LIKE '%" . $this->db->escape(trim((string)$filter['filter_product'])) . "%'";
 		}
 		if (isset($filter['filter_store_id']) && $filter['filter_store_id'] !== '') {
 			$where .= " AND `store_id` = '" . (int)$filter['filter_store_id'] . "'";

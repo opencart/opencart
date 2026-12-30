@@ -60,6 +60,8 @@ class Gdpr extends \Opencart\System\Engine\Model {
 	 * Confirm a GDPR request via POST: marks status=1, invalidates single-use code, binds immutable IDs.
 	 *
 	 * @param int $gdpr_id
+	 *
+	 * @return array<array-key, mixed>
 	 */
 	public function confirmGdpr(int $gdpr_id): array {
 		$svc = $this->service();
@@ -68,6 +70,11 @@ class Gdpr extends \Opencart\System\Engine\Model {
 		return $svc->bindSubjectAndRecords($gdpr_id);
 	}
 
+	/**
+	 * @param int $gdpr_id
+	 *
+	 * @return array<array-key, mixed>
+	 */
 	public function getGdpr(int $gdpr_id): array {
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `gdpr_id` = '" . (int)$gdpr_id . "'");
 
@@ -84,6 +91,8 @@ class Gdpr extends \Opencart\System\Engine\Model {
 	 * Hashed codes AND legacy plaintext codes follow the same rules:
 	 * single-use, and valid for 24 hours only. A code with no stored expiry is valid
 	 * only until 24 hours after the request was made (date_added). Older codes are refused.
+	 *
+	 * @return array<array-key, mixed>
 	 */
 	public function getGdprByCode(string $code): array {
 		if ($code === '') {
@@ -98,18 +107,29 @@ class Gdpr extends \Opencart\System\Engine\Model {
 		return $query->row;
 	}
 
+	/**
+	 * @param string $email
+	 *
+	 * @return array<array-key, mixed>
+	 */
 	public function getGdprsByEmail(string $email): array {
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `email` <> '' AND LOWER(`email`) = '" . $this->db->escape(strtolower(trim($email))) . "'");
 
 		return $query->rows;
 	}
 
+	/**
+	 * @return array<array-key, mixed>
+	 */
 	public function getExpires(): array {
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `status` = '2' AND `action` = 'remove' AND DATE_ADD(`date_added`, INTERVAL " . (int)$this->config->get('config_gdpr_limit') . " DAY) <= NOW()");
 
 		return $query->rows;
 	}
 
+	/**
+	 * @return array<array-key, mixed>
+	 */
 	public function getRemovals(): array {
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "gdpr` WHERE `status` = '2' AND `action` = 'remove'");
 

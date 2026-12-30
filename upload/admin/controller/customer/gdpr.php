@@ -70,7 +70,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		];
 
 		$this->load->model('customer/gdpr');
-		$this->model_customer_gdpr->service()->ensureSchema();
+		$this->model_customer_gdpr->getService()->ensureSchema();
 		$this->load->model('customer/customer');
 
 		$results = $this->model_customer_gdpr->getGdprs($filter_data);
@@ -116,7 +116,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 				'deny'            => $this->url->link('customer/gdpr.deny', 'user_token=' . $this->session->data['user_token'] . '&gdpr_id=' . $result['gdpr_id'], true),
 				'delete'          => $this->url->link('customer/gdpr.delete', 'user_token=' . $this->session->data['user_token'] . '&gdpr_id=' . $result['gdpr_id'], true),
 				'download'        => $this->url->link('customer/gdpr.downloadExport', 'user_token=' . $this->session->data['user_token'] . '&gdpr_id=' . $result['gdpr_id'], true),
-				'verified'        => $this->model_customer_gdpr->service()->isVerified($result),
+				'verified'        => $this->model_customer_gdpr->getService()->isVerified($result),
 				'verify_other'    => $this->url->link('customer/gdpr.verifyOther', 'user_token=' . $this->session->data['user_token'] . '&gdpr_id=' . $result['gdpr_id'], true),
 				'edit'            => $edit
 			];
@@ -131,7 +131,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		]);
 		$data['results'] = sprintf($this->language->get('text_pagination'), ($gdpr_total) ? (($page - 1) * $this->config->get('config_pagination_admin')) + 1 : 0, ((($page - 1) * $this->config->get('config_pagination_admin')) > ($gdpr_total - $this->config->get('config_pagination_admin'))) ? $gdpr_total : ((($page - 1) * $this->config->get('config_pagination_admin')) + $this->config->get('config_pagination_admin')), $gdpr_total, ceil($gdpr_total / $this->config->get('config_pagination_admin')));
 
-		$svc = $this->model_customer_gdpr->service();
+		$svc = $this->model_customer_gdpr->getService();
 		$data['unclassified_custom_fields'] = [];
 		if (!$svc->hasAnyErasureLedgerEntry()) {
 			$data['unclassified_custom_fields'] = $svc->getUnclassifiedCustomFields((int)$this->config->get('config_language_id'));
@@ -265,7 +265,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		}
 		$gdpr_id = (int)($this->request->get['gdpr_id'] ?? 0);
 		$this->load->model('customer/gdpr');
-		$svc = $this->model_customer_gdpr->service();
+		$svc = $this->model_customer_gdpr->getService();
 		$svc->ensureSchema();
 		$gdpr_info = $this->model_customer_gdpr->getGdpr($gdpr_id);
 		if ($gdpr_info && !empty($gdpr_info['export_invalidated'])) {
@@ -379,7 +379,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		$limit = 25;
 
 		$this->load->model('customer/gdpr');
-		$svc = $this->model_customer_gdpr->service();
+		$svc = $this->model_customer_gdpr->getService();
 		$svc->ensureSchema();
 		$svc->audit(0, 'retained_records_viewed', (int)$this->user->getId(), (string)$this->user->getUserName(), trim($filter_record_type . ' ' . $filter_order_id . ' ' . $filter_product));
 
@@ -495,7 +495,7 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 		}
 		$retained_id = (int)($this->request->get['retained_id'] ?? 0);
 		$this->load->model('customer/gdpr');
-		$svc = $this->model_customer_gdpr->service();
+		$svc = $this->model_customer_gdpr->getService();
 		$rec = $svc->getRetainedRecord($retained_id);
 		if (!$rec || $rec['record_type'] !== 'invoice_snapshot') {
 			$this->response->addHeader('HTTP/1.1 404 Not Found');

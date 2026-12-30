@@ -193,6 +193,7 @@ $_['help_password']                  = 'Allow forgotten password to be used for 
 $_['help_csp']                       = 'Protects customers from injected scripts (XSS). Their browser only runs the scripts in the templates of the store, the analytics code and the HTML Content modules. Before you enable it, use Report Only to list the scripts that the policy would block in the console of your browser.';
 $_['help_encryption']                = 'Please provide a secret key that will be used to encrypt private information when processing orders.';
 $_['help_compression']               = 'GZIP for more efficient transfer to requesting clients. Compression level must be between 0 - 9.';
+$_['help_current_password']          = 'The password of the account you are logged in with. It is only needed to change the mail settings or the login attempts.';
 
 // Error
 $_['error_warning']                  = 'Warning: Please check the form carefully for errors!';

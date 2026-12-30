@@ -163,6 +163,7 @@ class Marketplace extends \Opencart\System\Engine\Controller {
 
 		curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
 		curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true);
+		curl_setopt($curl, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS);
 		curl_setopt($curl, CURLOPT_FORBID_REUSE, true);
 		curl_setopt($curl, CURLOPT_FRESH_CONNECT, true);
 		curl_setopt($curl, CURLOPT_POST, true);
@@ -552,6 +553,7 @@ class Marketplace extends \Opencart\System\Engine\Controller {
 
 		curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
 		curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true);
+		curl_setopt($curl, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS);
 		curl_setopt($curl, CURLOPT_FORBID_REUSE, true);
 		curl_setopt($curl, CURLOPT_FRESH_CONNECT, true);
 		curl_setopt($curl, CURLOPT_POST, true);
@@ -818,6 +820,7 @@ class Marketplace extends \Opencart\System\Engine\Controller {
 			curl_setopt($curl, CURLOPT_FORBID_REUSE, true);
 			curl_setopt($curl, CURLOPT_FRESH_CONNECT, true);
 			curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true);
+			curl_setopt($curl, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS);
 
 			$response = curl_exec($curl);
 
@@ -918,6 +921,7 @@ class Marketplace extends \Opencart\System\Engine\Controller {
 			curl_setopt($curl, CURLOPT_FORBID_REUSE, true);
 			curl_setopt($curl, CURLOPT_FRESH_CONNECT, true);
 			curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true);
+			curl_setopt($curl, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS);
 
 			$response = curl_exec($curl);
 
@@ -940,9 +944,9 @@ class Marketplace extends \Opencart\System\Engine\Controller {
 					if (parse_url($download_url, PHP_URL_SCHEME) !== 'https') {
 						$json['error'] = $this->language->get('error_download');
 					} else {
-						$download = file_get_contents($download_url);
+						$download = $this->getPackage($download_url);
 
-						if ($download !== false) {
+						if ($download) {
 							$handle = fopen(DIR_STORAGE . 'marketplace/' . $filename, 'w');
 
 							fwrite($handle, $download);
@@ -982,6 +986,35 @@ class Marketplace extends \Opencart\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Get Package
+	 *
+	 * The package has PHP code that the store will run, so it must come over https all the way, also after a redirect.
+	 *
+	 * @param string $url
+	 *
+	 * @return string empty if the package could not be downloaded
+	 */
+	private function getPackage(string $url): string {
+		$curl = curl_init($url);
+
+		curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($curl, CURLOPT_PROTOCOLS, CURLPROTO_HTTPS);
+		curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true);
+		curl_setopt($curl, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS);
+		curl_setopt($curl, CURLOPT_MAXREDIRS, 20);
+		curl_setopt($curl, CURLOPT_CONNECTTIMEOUT, 30);
+		curl_setopt($curl, CURLOPT_TIMEOUT, 300);
+
+		$response = curl_exec($curl);
+
+		$status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+
+		unset($curl);
+
+		return ($status == 200) ? (string)$response : '';
 	}
 
 	/**
@@ -1043,6 +1076,7 @@ class Marketplace extends \Opencart\System\Engine\Controller {
 			curl_setopt($curl, CURLOPT_FORBID_REUSE, true);
 			curl_setopt($curl, CURLOPT_FRESH_CONNECT, true);
 			curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true);
+			curl_setopt($curl, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS);
 			curl_setopt($curl, CURLOPT_POST, true);
 			curl_setopt($curl, CURLOPT_POSTFIELDS, ['comment' => $this->request->post['comment']]);
 
@@ -1100,6 +1134,7 @@ class Marketplace extends \Opencart\System\Engine\Controller {
 		curl_setopt($curl, CURLOPT_FORBID_REUSE, true);
 		curl_setopt($curl, CURLOPT_FRESH_CONNECT, true);
 		curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true);
+		curl_setopt($curl, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS);
 
 		$response = curl_exec($curl);
 
@@ -1185,6 +1220,7 @@ class Marketplace extends \Opencart\System\Engine\Controller {
 		curl_setopt($curl, CURLOPT_FORBID_REUSE, true);
 		curl_setopt($curl, CURLOPT_FRESH_CONNECT, true);
 		curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true);
+		curl_setopt($curl, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS);
 
 		$response = curl_exec($curl);
 

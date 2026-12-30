@@ -932,6 +932,11 @@ class ControllerExtensionModulePayPalSmartButton extends Controller {
 
 		$this->load->model('extension/module/paypal_smart_button');
 
+		// Validate if the module is switched on.
+		if (!$this->config->get('module_paypal_smart_button_status')) {
+			$this->response->redirect($this->url->link('checkout/cart', '', true));
+		}
+
 		// Validate if payment address has been set.
 		if (empty($this->session->data['payment_address'])) {
 			$this->response->redirect($this->url->link('checkout/checkout', '', true));
@@ -1021,7 +1026,7 @@ class ControllerExtensionModulePayPalSmartButton extends Controller {
 				}
 			}
 
-			$order_data['customer_id'] = $this->session->data['guest']['customer_id'];
+			$order_data['customer_id'] = ($this->customer->isLogged() ? $this->customer->getId() : 0);
 			$order_data['customer_group_id'] = $this->session->data['guest']['customer_group_id'];
 			$order_data['firstname'] = $this->session->data['guest']['firstname'];
 			$order_data['lastname'] = $this->session->data['guest']['lastname'];
@@ -1369,7 +1374,20 @@ class ControllerExtensionModulePayPalSmartButton extends Controller {
 
 			$result = $paypal->updateOrder($order_id, $order_info);
 			
-			if ($transaction_method == 'authorize') {
+			if (!$paypal->hasErrors()) {
+				$result = $paypal->getOrder($order_id);
+
+				if (empty($result['purchase_units'][0])) {
+					$this->error['warning'] = $this->language->get('error_timeout');
+				} elseif (!$this->validatePayment($result['purchase_units'][0], $amount_info, $this->session->data['order_id'])) {
+					$this->error['warning'] = $this->language->get('error_order_amount');
+				}
+			}
+
+			// The payment is only taken with the number and the amount of the order and for the shop
+			if ($paypal->hasErrors() || $this->error) {
+				$result = array();
+			} elseif ($transaction_method == 'authorize') {
 				$result = $paypal->setOrderAuthorize($order_id);
 
 				if (isset($result['purchase_units'][0]['payments']['authorizations'][0]['seller_protection'])) {
@@ -1383,8 +1401,30 @@ class ControllerExtensionModulePayPalSmartButton extends Controller {
 				}
 			}
 
-			if (!$this->cart->hasShipping()) {
+			if (!$this->cart->hasShipping() || !isset($seller_protection_status)) {
 				$seller_protection_status = 'NOT_ELIGIBLE';
+			}
+
+			// PayPal can answer the request and still refuse the payment
+			if (!$paypal->hasErrors() && !$this->error) {
+				$payment_type = ($transaction_method == 'authorize') ? 'authorizations' : 'captures';
+
+				// An empty answer does not say whether PayPal has taken the payment
+				if (!$result) {
+					$result = $paypal->getOrder($order_id);
+
+					if (isset($result['purchase_units'][0]['payments'][$payment_type][0]['seller_protection']['status']) && $this->cart->hasShipping()) {
+						$seller_protection_status = $result['purchase_units'][0]['payments'][$payment_type][0]['seller_protection']['status'];
+					}
+
+					if (empty($result['purchase_units'][0]['payments'][$payment_type])) {
+						$this->error['warning'] = $this->language->get('error_timeout');
+					}
+				}
+
+				if (isset($result['purchase_units'][0]['payments'][$payment_type][0]['status']) && in_array($result['purchase_units'][0]['payments'][$payment_type][0]['status'], array('DENIED', 'DECLINED', 'FAILED'))) {
+					$this->error['warning'] = $this->language->get('error_payment_declined');
+				}
 			}
 
 			if ($paypal->hasErrors()) {
@@ -1615,6 +1655,25 @@ class ControllerExtensionModulePayPalSmartButton extends Controller {
 				return true;
 			}
 		}
+	}
+
+	// Compares a purchase unit of PayPal with the number and the amount of the order and with the account of the shop
+	private function validatePayment($payment, $amount_info, $order_id) {
+		if (!isset($payment['amount']['currency_code']) || !isset($payment['amount']['value']) || ($payment['amount']['currency_code'] != $amount_info['currency_code']) || ((float)$payment['amount']['value'] != (float)$amount_info['value'])) {
+			return false;
+		}
+
+		if (!empty($payment['invoice_id']) && ((string)$payment['invoice_id'] !== (string)$order_id)) {
+			return false;
+		}
+
+		$merchant_id = $this->config->get('payment_paypal_merchant_id');
+
+		if (!$merchant_id || empty($payment['payee'])) {
+			return true;
+		}
+
+		return (isset($payment['payee']['merchant_id']) && (strtoupper($payment['payee']['merchant_id']) == strtoupper($merchant_id)));
 	}
 
 	private function validatePaymentAddress() {

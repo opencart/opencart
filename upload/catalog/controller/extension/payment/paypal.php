@@ -935,20 +935,19 @@ class ControllerExtensionPaymentPayPal extends Controller {
 				$vault_status = $setting['general']['vault_status'];
 				$transaction_method = $setting['general']['transaction_method'];		
 										
-				$currency_code = $this->session->data['currency'];
-				$currency_value = $this->currency->getValue($this->session->data['currency']);
-				
-				if ((($payment_type == 'button') || ($payment_type == 'googlepay_button') || ($payment_type == 'applepay_button')) && empty($setting['currency'][$currency_code]['status'])) {
-					$currency_code = $setting['general']['currency_code'];
-					$currency_value = $setting['general']['currency_value'];
+				if ($page_code == 'checkout') {
+					$currency_code = $order_info['currency_code'];
+					$currency_value = $order_info['currency_value'];
+				} else {
+					$currency_code = $this->session->data['currency'];
+					$currency_value = $this->currency->getValue($this->session->data['currency']);
 				}
 
-				if (($payment_type == 'card') && empty($setting['currency'][$currency_code]['card_status'])) {
-					$currency_code = $setting['general']['card_currency_code'];
-					$currency_value = $setting['general']['card_currency_value'];
-				}
-				
-				$decimal_place = $setting['currency'][$currency_code]['decimal_place'];
+				$payment_currency = $this->getPaymentCurrency($setting, $payment_type, $currency_code, $currency_value);
+
+				$currency_code = $payment_currency['code'];
+				$currency_value = $payment_currency['value'];
+				$decimal_place = $payment_currency['decimal_place'];
 				
 				require_once DIR_SYSTEM . 'library/paypal/paypal.php';
 		
@@ -1037,7 +1036,9 @@ class ControllerExtensionPaymentPayPal extends Controller {
 						$shipping_total = number_format($shipping_total * $currency_value, $decimal_place, '.', '');
 					}
 		
-					$order_total = number_format($order_info['total'] * $currency_value, $decimal_place, '.', '');
+					$payment_amount = $this->getPaymentAmount($setting, $payment_type, $order_info);
+
+					$order_total = $payment_amount['value'];
 		
 					$rebate = number_format($item_total + $tax_total + $shipping_total - $order_total, $decimal_place, '.', '');
 		
@@ -1128,7 +1129,8 @@ class ControllerExtensionPaymentPayPal extends Controller {
 					}
 					
 					if ($payment_method == 'card') {
-						if (isset($this->request->post['index'])) {
+						// PayPal takes the payment at once, so there must be an order for it
+						if (isset($this->request->post['index']) && ($page_code == 'checkout')) {
 							$card_token_index = $this->request->post['index'];
 							
 							$card_customer_tokens = $this->model_extension_payment_paypal->getPayPalCustomerTokens($this->customer->getId(), $payment_method);
@@ -1373,7 +1375,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 									if ($order_status_id) {
 										$message = sprintf($this->language->get('text_order_message'), $seller_protection_status);
 								
-										$this->model_checkout_order->addOrderHistory($this->session->data['order_id'], $order_status_id, $message);
+										$this->addPaymentHistory($setting, $this->session->data['order_id'], $order_status_id, $message, $result['purchase_units'][0]['payments']['authorizations'][0], $amount_info);
 									}
 								
 									if (($authorization_status == 'CREATED') || ($authorization_status == 'PENDING')) {
@@ -1473,7 +1475,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 									if ($order_status_id) {
 										$message = sprintf($this->language->get('text_order_message'), $seller_protection_status);
 								
-										$this->model_checkout_order->addOrderHistory($this->session->data['order_id'], $order_status_id, $message);
+										$this->addPaymentHistory($setting, $this->session->data['order_id'], $order_status_id, $message, $result['purchase_units'][0]['payments']['captures'][0], $amount_info);
 									}
 								
 									if (($capture_status == 'COMPLETED') || ($capture_status == 'PENDING')) {
@@ -1855,7 +1857,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 					$paypal_order_id = $this->request->post['paypal_order_id'];
 				}
 		
-				if (($payment_type == 'card') && !empty($paypal_order_id)) {
+				if (!empty($paypal_order_id)) {
 					$paypal_order_info = $paypal->getOrder($paypal_order_id);
 					
 					if ($paypal->hasErrors()) {
@@ -1880,7 +1882,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 						$this->error['warning'] = implode(' ', $error_messages);
 					}
 							
-					if (isset($paypal_order_info['payment_source']['card']) && !$this->error) {
+					if (($payment_type == 'card') && isset($paypal_order_info['payment_source']['card']) && !$this->error) {
 						$this->model_extension_payment_paypal->log($paypal_order_info['payment_source']['card'], 'Card');
 						
 						$liability_shift = (isset($paypal_order_info['payment_source']['card']['authentication_result']['liability_shift']) ? $paypal_order_info['payment_source']['card']['authentication_result']['liability_shift'] : '');
@@ -1919,6 +1921,20 @@ class ControllerExtensionPaymentPayPal extends Controller {
 					
 						if (($enrollment_status == 'B') && !$setting['card']['secure_scenario']['system_bypassed']) {
 							$this->error['warning'] = $this->language->get($setting['card_secure_scenario']['system_bypassed']['error']);
+						}
+					}
+
+					if (!$this->error) {
+						$this->load->model('checkout/order');
+
+						$order_info = $this->model_checkout_order->getOrder($this->session->data['order_id']);
+
+						$amount_info = $this->getPaymentAmount($setting, $payment_type, $order_info);
+
+						if (empty($paypal_order_info['purchase_units'][0])) {
+							$this->error['warning'] = $this->language->get('error_timeout');
+						} elseif (!$this->validatePayment($paypal_order_info['purchase_units'][0], $amount_info, $this->session->data['order_id'])) {
+							$this->error['warning'] = $this->language->get('error_order_amount');
 						}
 					}
 		
@@ -1965,10 +1981,6 @@ class ControllerExtensionPaymentPayPal extends Controller {
 					}
 			
 					if (!$this->error) {	
-						$this->load->model('checkout/order');
-				
-						$order_info = $this->model_checkout_order->getOrder($this->session->data['order_id']);
-						
 						if ($transaction_method == 'authorize') {
 							$this->model_extension_payment_paypal->log($result, 'Authorize Order');
 					
@@ -2086,7 +2098,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 								if ($order_status_id) {
 									$message = sprintf($this->language->get('text_order_message'), $seller_protection_status);
 								
-									$this->model_checkout_order->addOrderHistory($this->session->data['order_id'], $order_status_id, $message);
+									$this->addPaymentHistory($setting, $this->session->data['order_id'], $order_status_id, $message, $result['purchase_units'][0]['payments']['authorizations'][0], $amount_info);
 								}
 								
 								if (($authorization_status == 'CREATED') || ($authorization_status == 'PENDING')) {
@@ -2214,7 +2226,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 								if ($order_status_id) {
 									$message = sprintf($this->language->get('text_order_message'), $seller_protection_status);
 								
-									$this->model_checkout_order->addOrderHistory($this->session->data['order_id'], $order_status_id, $message);
+									$this->addPaymentHistory($setting, $this->session->data['order_id'], $order_status_id, $message, $result['purchase_units'][0]['payments']['captures'][0], $amount_info);
 								}
 								
 								if (($capture_status == 'COMPLETED') || ($capture_status == 'PENDING')) {
@@ -2791,7 +2803,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 				}
 			}
 										
-			$order_data['customer_id'] = $this->session->data['guest']['customer_id'];
+			$order_data['customer_id'] = ($this->customer->isLogged() ? $this->customer->getId() : 0);
 			$order_data['customer_group_id'] = $this->session->data['guest']['customer_group_id'];
 			$order_data['firstname'] = $this->session->data['guest']['firstname'];
 			$order_data['lastname'] = $this->session->data['guest']['lastname'];
@@ -3010,15 +3022,13 @@ class ControllerExtensionPaymentPayPal extends Controller {
 			$vault_status = $setting['general']['vault_status'];
 			$transaction_method = $setting['general']['transaction_method'];
 			
-			$currency_code = $this->session->data['currency'];
-			$currency_value = $this->currency->getValue($this->session->data['currency']);
-				
-			if (empty($setting['currency'][$currency_code]['status'])) {
-				$currency_code = $setting['general']['currency_code'];
-				$currency_value = $setting['general']['currency_value'];
-			}
-			
-			$decimal_place = $setting['currency'][$currency_code]['decimal_place'];
+			$payment_currency = $this->getPaymentCurrency($setting, 'button', $order_data['currency_code'], $order_data['currency_value']);
+
+			$currency_code = $payment_currency['code'];
+			$currency_value = $payment_currency['value'];
+			$decimal_place = $payment_currency['decimal_place'];
+
+			$payment_amount = $this->getPaymentAmount($setting, 'button', $this->model_checkout_order->getOrder($this->session->data['order_id']));
 			
 			require_once DIR_SYSTEM . 'library/paypal/paypal.php';
 		
@@ -3188,7 +3198,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 					$shipping_total = number_format($shipping_total * $currency_value, $decimal_place, '.', '');
 				}
 		
-				$order_total = number_format($order_data['total'] * $currency_value, $decimal_place, '.', '');
+				$order_total = $payment_amount['value'];
 		
 				$rebate = number_format($item_total + $tax_total + $shipping_total - $order_total, $decimal_place, '.', '');
 		
@@ -3258,6 +3268,17 @@ class ControllerExtensionPaymentPayPal extends Controller {
 					$this->error['warning'] = implode(' ', $error_messages);
 				}
 			
+				// The payment is only taken with the number and the amount of the order and for the shop
+				if (!$this->error) {
+					$result = $paypal->getOrder($paypal_order_id);
+
+					if (empty($result['purchase_units'][0])) {
+						$this->error['warning'] = $this->language->get('error_timeout');
+					} elseif (!$this->validatePayment($result['purchase_units'][0], $amount_info, $this->session->data['order_id'])) {
+						$this->error['warning'] = $this->language->get('error_order_amount');
+					}
+				}
+
 				if (!empty($this->error['warning'])) {
 					$this->error['warning'] .= ' ' . sprintf($this->language->get('error_payment'), $this->url->link('information/contact', '', true));
 				}
@@ -3417,7 +3438,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 								if ($order_status_id) {
 									$message = sprintf($this->language->get('text_order_message'), $seller_protection_status);
 								
-									$this->model_checkout_order->addOrderHistory($this->session->data['order_id'], $order_status_id, $message);
+									$this->addPaymentHistory($setting, $this->session->data['order_id'], $order_status_id, $message, $result['purchase_units'][0]['payments']['authorizations'][0], $amount_info);
 								}
 								
 								if (($authorization_status == 'CREATED') || ($authorization_status == 'PENDING')) {
@@ -3545,7 +3566,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 								if ($order_status_id) {
 									$message = sprintf($this->language->get('text_order_message'), $seller_protection_status);
 								
-									$this->model_checkout_order->addOrderHistory($this->session->data['order_id'], $order_status_id, $message);
+									$this->addPaymentHistory($setting, $this->session->data['order_id'], $order_status_id, $message, $result['purchase_units'][0]['payments']['captures'][0], $amount_info);
 								}
 								
 								if (($capture_status == 'COMPLETED') || ($capture_status == 'PENDING')) {
@@ -3655,7 +3676,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 					$shipping_total = number_format($shipping_total * $currency_value, $decimal_place, '.', '');
 				}
 		
-				$order_total = number_format($order_data['total'] * $currency_value, $decimal_place, '.', '');
+				$order_total = $payment_amount['value'];
 		
 				$rebate = number_format($item_total + $tax_total + $shipping_total - $order_total, $decimal_place, '.', '');
 		
@@ -3946,7 +3967,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 									if ($order_status_id) {
 										$message = sprintf($this->language->get('text_order_message'), $seller_protection_status);
 								
-										$this->model_checkout_order->addOrderHistory($this->session->data['order_id'], $order_status_id, $message);
+										$this->addPaymentHistory($setting, $this->session->data['order_id'], $order_status_id, $message, $result['purchase_units'][0]['payments']['authorizations'][0], $amount_info);
 									}
 								
 									if (($authorization_status == 'CREATED') || ($authorization_status == 'PENDING')) {
@@ -4056,7 +4077,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 									if ($order_status_id) {
 										$message = sprintf($this->language->get('text_order_message'), $seller_protection_status);
 								
-										$this->model_checkout_order->addOrderHistory($this->session->data['order_id'], $order_status_id, $message);
+										$this->addPaymentHistory($setting, $this->session->data['order_id'], $order_status_id, $message, $result['purchase_units'][0]['payments']['captures'][0], $amount_info);
 									}
 								
 									if (($capture_status == 'COMPLETED') || ($capture_status == 'PENDING')) {
@@ -4886,6 +4907,20 @@ class ControllerExtensionPaymentPayPal extends Controller {
 							$this->error['warning'] = $this->language->get($setting['card_secure_scenario']['system_bypassed']['error']);
 						}
 					}
+
+					if (!$this->error) {
+						$this->load->model('checkout/order');
+
+						$order_info = $this->model_checkout_order->getOrder($order_id);
+
+						$amount_info = $this->getPaymentAmount($setting, 'card', $order_info);
+
+						if (empty($paypal_order_info['purchase_units'][0])) {
+							$this->error['warning'] = $this->language->get('error_timeout');
+						} elseif (!$this->validatePayment($paypal_order_info['purchase_units'][0], $amount_info, $order_id)) {
+							$this->error['warning'] = $this->language->get('error_order_amount');
+						}
+					}
 		
 					if (!empty($this->error['warning'])) {
 						$this->error['warning'] .= ' ' . sprintf($this->language->get('error_payment'), $this->url->link('information/contact', '', true));
@@ -4929,10 +4964,6 @@ class ControllerExtensionPaymentPayPal extends Controller {
 						}
 			
 						if (!$this->error) {	
-							$this->load->model('checkout/order');
-				
-							$order_info = $this->model_checkout_order->getOrder($this->session->data['order_id']);
-						
 							if ($transaction_method == 'authorize') {
 								$this->model_extension_payment_paypal->log($result, 'Authorize Order');
 					
@@ -5021,7 +5052,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 									if ($order_status_id) {
 										$message = sprintf($this->language->get('text_order_message'), $seller_protection_status);
 								
-										$this->model_checkout_order->addOrderHistory($this->session->data['order_id'], $order_status_id, $message);
+										$this->addPaymentHistory($setting, $this->session->data['order_id'], $order_status_id, $message, $result['purchase_units'][0]['payments']['authorizations'][0], $amount_info);
 									}
 								
 									if (($authorization_status == 'CREATED') || ($authorization_status == 'PENDING')) {
@@ -5121,7 +5152,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 									if ($order_status_id) {
 										$message = sprintf($this->language->get('text_order_message'), $seller_protection_status);
 								
-										$this->model_checkout_order->addOrderHistory($this->session->data['order_id'], $order_status_id, $message);
+										$this->addPaymentHistory($setting, $this->session->data['order_id'], $order_status_id, $message, $result['purchase_units'][0]['payments']['captures'][0], $amount_info);
 									}
 								
 									if (($capture_status == 'COMPLETED') || ($capture_status == 'PENDING')) {
@@ -5235,13 +5266,15 @@ class ControllerExtensionPaymentPayPal extends Controller {
 				$paypal->setAccessToken($token_info);
 			
 				$webhook_repeat = 1;
+				$webhook_count = 0;
 								
-				while ($webhook_repeat) {
+				while ($webhook_repeat && ($webhook_count < 3)) {
 					$webhook_event = $paypal->getWebhookEvent($webhook_event_id);
 
 					$errors = array();
 				
 					$webhook_repeat = 0;
+					$webhook_count++;
 			
 					if ($paypal->hasErrors()) {
 						$error_messages = array();
@@ -5268,6 +5301,12 @@ class ControllerExtensionPaymentPayPal extends Controller {
 						$order_status_id = 0;
 						$transaction_id = $paypal_order_info['transaction_id'];
 						$transaction_status = $paypal_order_info['transaction_status'];
+						$paypal_order_id = $paypal_order_info['paypal_order_id'];
+
+						// The order of PayPal that the event belongs to, if the event names it
+						if (!empty($webhook_event['resource']['supplementary_data']['related_ids']['order_id'])) {
+							$paypal_order_id = $webhook_event['resource']['supplementary_data']['related_ids']['order_id'];
+						}
 
 						if ($webhook_event['event_type'] == 'PAYMENT.AUTHORIZATION.CREATED') {
 							$order_status_id = $setting['order_status']['pending']['id'];
@@ -5308,7 +5347,9 @@ class ControllerExtensionPaymentPayPal extends Controller {
 						if ($webhook_event['event_type'] == 'PAYMENT.CAPTURE.REFUNDED') {
 							$result = $paypal->getPaymentCapture($transaction_id);
 							
-							if (!empty($result['status'] == 'REFUNDED')) {
+							if (!$result) {
+								$this->error['webhook'] = true;
+							} elseif (!empty($result['status'] == 'REFUNDED')) {
 								if ($order_info['order_status_id'] != 0) {
 									$order_status_id = $setting['order_status']['refunded']['id'];
 								}
@@ -5334,6 +5375,11 @@ class ControllerExtensionPaymentPayPal extends Controller {
 						if ($webhook_event['event_type'] == 'CHECKOUT.ORDER.COMPLETED') {
 							$order_status_id = $setting['order_status']['completed']['id'];
 						}
+
+						if (!$this->validateWebhook($paypal, $setting, $webhook_event, $order_info, $paypal_order_info, $paypal_order_id)) {
+							$order_status_id = 0;
+							$transaction_status = '';
+						}
 														
 						if (isset($webhook_event['resource']['id']) && $transaction_status) {
 							$transaction_id = $webhook_event['resource']['id'];
@@ -5343,7 +5389,13 @@ class ControllerExtensionPaymentPayPal extends Controller {
 							$paypal_order_data['order_id'] = $order_id;
 							$paypal_order_data['transaction_status'] = $transaction_status;
 												
-							if (($transaction_status == 'created') && ($transaction_status == 'completed')) {
+							if ((($webhook_event['event_type'] == 'PAYMENT.AUTHORIZATION.CREATED') && ($transaction_status == 'created')) || (($webhook_event['event_type'] == 'PAYMENT.CAPTURE.COMPLETED') && ($transaction_status == 'completed'))) {
+								$paypal_order_data['transaction_id'] = $transaction_id;
+							}
+
+							// The earlier payment of the order was refused
+							if (!$order_info['order_status_id'] && ($paypal_order_id !== $paypal_order_info['paypal_order_id'])) {
+								$paypal_order_data['paypal_order_id'] = $paypal_order_id;
 								$paypal_order_data['transaction_id'] = $transaction_id;
 							}
 
@@ -5356,7 +5408,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 					}
 				}
 				
-				if (($webhook_event['event_type'] == 'VAULT.PAYMENT-TOKEN.CREATED') && !empty($webhook_info['resource']['id']) && !empty($webhook_info['resource']['customer']['id']) && !empty($webhook_event['resource']['metadata']['order_id']) && !$errors) {
+				if (!$errors && $webhook_event && ($webhook_event['event_type'] == 'VAULT.PAYMENT-TOKEN.CREATED') && !empty($webhook_info['resource']['id']) && !empty($webhook_info['resource']['customer']['id']) && !empty($webhook_event['resource']['metadata']['order_id'])) {
 					$paypal_order_id = $webhook_event['resource']['metadata']['order_id'];
 					
 					$paypal_order_info = $this->model_extension_payment_paypal->getPayPalOrderByPayPalOrderId($paypal_order_id);
@@ -5408,7 +5460,12 @@ class ControllerExtensionPaymentPayPal extends Controller {
 					}
 				}
 
-				header('HTTP/1.1 200 OK');
+				// PayPal sends the event again later if it could not be read or compared
+				if (!$webhook_event || isset($this->error['webhook'])) {
+					header('HTTP/1.1 503 Service Unavailable');
+				} else {
+					header('HTTP/1.1 200 OK');
+				}
 				
 				return true;
 			}
@@ -5800,6 +5857,194 @@ class ControllerExtensionPaymentPayPal extends Controller {
 		}
 		
 		return !$this->error;
+	}
+
+	// Currency, rate and number of decimals that are used at PayPal
+	private function getPaymentCurrency($setting, $payment_type, $currency_code, $currency_value) {
+		if ((($payment_type == 'button') || ($payment_type == 'googlepay_button') || ($payment_type == 'applepay_button')) && empty($setting['currency'][$currency_code]['status'])) {
+			$currency_code = $setting['general']['currency_code'];
+			$currency_value = $setting['general']['currency_value'];
+		}
+
+		if (($payment_type == 'card') && empty($setting['currency'][$currency_code]['card_status'])) {
+			$currency_code = $setting['general']['card_currency_code'];
+			$currency_value = $setting['general']['card_currency_value'];
+		}
+
+		return array(
+			'code'          => $currency_code,
+			'value'         => $currency_value,
+			'decimal_place' => $setting['currency'][$currency_code]['decimal_place']
+		);
+	}
+
+	// Amount that PayPal has to take for an order
+	private function getPaymentAmount($setting, $payment_type, $order_info) {
+		if (!$order_info) {
+			return array();
+		}
+
+		$payment_currency = $this->getPaymentCurrency($setting, $payment_type, $order_info['currency_code'], $order_info['currency_value']);
+
+		return array(
+			'currency_code' => $payment_currency['code'],
+			'value'         => number_format($order_info['total'] * $payment_currency['value'], $payment_currency['decimal_place'], '.', '')
+		);
+	}
+
+	// Compares a purchase unit, an authorization or a capture of PayPal with an order
+	private function validatePayment($payment, $amount_info, $order_id) {
+		if (!$amount_info || !isset($payment['amount']['currency_code']) || !isset($payment['amount']['value'])) {
+			return false;
+		}
+
+		if (($payment['amount']['currency_code'] != $amount_info['currency_code']) || ((float)$payment['amount']['value'] != (float)$amount_info['value'])) {
+			return false;
+		}
+
+		// The number of the order, with or without a date and time
+		if (!empty($payment['invoice_id'])) {
+			$invoice_id = explode('_', $payment['invoice_id']);
+
+			if ((string)$invoice_id[0] !== (string)$order_id) {
+				return false;
+			}
+		}
+
+		return $this->validatePayee($payment);
+	}
+
+	// The money has to go to the account of the shop. PayPal names the account, unless the answer is a short one
+	private function validatePayee($payment) {
+		$merchant_id = $this->config->get('payment_paypal_merchant_id');
+
+		if (!$merchant_id || empty($payment['payee'])) {
+			return true;
+		}
+
+		return (isset($payment['payee']['merchant_id']) && (strtoupper($payment['payee']['merchant_id']) == strtoupper($merchant_id)));
+	}
+
+	// Compares an event of PayPal with an order
+	private function validateWebhook($paypal, $setting, $webhook_event, $order_info, $paypal_order_info, $paypal_order_id) {
+		$payment = $webhook_event['resource'];
+		$event_type = $webhook_event['event_type'];
+		$transaction_status = $paypal_order_info['transaction_status'];
+		$is_payment = in_array($event_type, array('PAYMENT.AUTHORIZATION.CREATED', 'PAYMENT.CAPTURE.PENDING', 'PAYMENT.CAPTURE.COMPLETED', 'CHECKOUT.ORDER.COMPLETED'));
+
+		if (!$this->validatePayee($payment)) {
+			return false;
+		}
+
+		// Another payment for the same order only counts if it pays an order that has no status yet
+		if (($paypal_order_info['paypal_order_id'] !== $paypal_order_id) && (!$is_payment || $order_info['order_status_id'])) {
+			return false;
+		}
+
+		// The end of an authorization does not void an order that has been paid, also in part, or that has a new authorization
+		if (($event_type == 'PAYMENT.AUTHORIZATION.VOIDED') && (in_array($transaction_status, array('completed', 'partially_captured', 'partially_refunded', 'refunded', 'reversed')) || (!empty($payment['id']) && !empty($paypal_order_info['transaction_id']) && ($payment['id'] !== $paypal_order_info['transaction_id'])))) {
+			return false;
+		}
+
+		if (!$is_payment) {
+			return true;
+		}
+
+		if ($order_info['order_status_id']) {
+			// An event that comes late does not take an order back
+			if (($transaction_status == 'reversed') || (($event_type == 'PAYMENT.AUTHORIZATION.CREATED') && ($transaction_status != 'pending')) || (($event_type == 'PAYMENT.CAPTURE.PENDING') && ($transaction_status != 'created'))) {
+				return false;
+			}
+
+			// After the refund of one capture, or the end of one authorization, the owner of the shop can still make another capture
+			if (in_array($transaction_status, array('refunded', 'voided'))) {
+				if (($event_type != 'PAYMENT.CAPTURE.COMPLETED') || !isset($payment['id'])) {
+					return false;
+				}
+
+				$result = $paypal->getPaymentCapture($payment['id']);
+
+				if (!$result) {
+					$this->error['webhook'] = true;
+				}
+
+				if (!isset($result['status']) || ($result['status'] != 'COMPLETED')) {
+					return false;
+				}
+			}
+
+			// A part of the amount changes an open order only
+			if (($event_type == 'PAYMENT.CAPTURE.COMPLETED') && empty($payment['final_capture'])) {
+				return ($transaction_status != 'completed');
+			}
+		}
+
+		if ($this->validateOrderTotal($setting, $payment, $order_info, $paypal_order_info)) {
+			return true;
+		}
+
+		// The owner of the shop can capture less than the buyer has authorized, at once or in parts
+		if (!$order_info['order_status_id'] || !isset($payment['id'])) {
+			return false;
+		}
+
+		$result = $paypal->getOrder($paypal_order_id);
+
+		if (!$result) {
+			$this->error['webhook'] = true;
+
+			return false;
+		}
+
+		$purchase_unit = (isset($result['purchase_units'][0]) ? $result['purchase_units'][0] : array());
+
+		if (empty($purchase_unit['payments']['authorizations']) || empty($purchase_unit['payments']['captures']) || !in_array($payment['id'], array_column($purchase_unit['payments']['captures'], 'id'), true) || !$this->validatePayee($purchase_unit)) {
+			return false;
+		}
+
+		// An authorization is voided when the owner of the shop has replaced it with a new one
+		foreach ($purchase_unit['payments']['authorizations'] as $authorization) {
+			if (isset($authorization['status']) && in_array($authorization['status'], array('CREATED', 'PENDING', 'PARTIALLY_CAPTURED', 'CAPTURED', 'VOIDED')) && $this->validateOrderTotal($setting, $authorization, $order_info, $paypal_order_info)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	// Compares a payment of PayPal with the total of an order, or with the total that the order had when it was paid
+	private function validateOrderTotal($setting, $payment, $order_info, $paypal_order_info) {
+		$totals = array($order_info['total']);
+
+		// The owner of the shop can change an order after the payment
+		if ($order_info['order_status_id']) {
+			$totals[] = $paypal_order_info['total'];
+		}
+
+		foreach ($totals as $total) {
+			$order_info['total'] = $total;
+
+			foreach (array('button', 'card') as $payment_type) {
+				if ($this->validatePayment($payment, $this->getPaymentAmount($setting, $payment_type, $order_info), $order_info['order_id'])) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	// The order waits for the owner of the shop if PayPal took another amount
+	private function addPaymentHistory($setting, $order_id, $order_status_id, $message, $payment, $amount_info) {
+		if (!$this->validatePayment($payment, $amount_info, $order_id)) {
+			$order_status_id = $setting['order_status']['pending']['id'];
+
+			$payment_amount = (isset($payment['amount']['value']) ? $payment['amount']['value'] . ' ' . $payment['amount']['currency_code'] : '-');
+
+			$message .= "\n" . sprintf($this->language->get('text_order_amount'), $payment_amount, $amount_info['value'] . ' ' . $amount_info['currency_code']);
+		}
+
+		$this->model_checkout_order->addOrderHistory($order_id, $order_status_id, $message);
 	}
 				
 	private function unserialize($str) {

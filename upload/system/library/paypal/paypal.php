@@ -97,7 +97,7 @@ class PayPal {
 	//IN:  partner id
 	//OUT: merchant info, if no return - check errors
 	public function getSellerCredentials($partner_id) {
-		$command = '/v1/customer/partners/' . $partner_id . '/merchant-integrations/credentials';
+		$command = $this->getCommand('/v1/customer/partners/', $partner_id, '/merchant-integrations/credentials', '/^[A-Za-z0-9_-]{1,64}$/D');
 						
 		$result = $this->execute('GET', $command);
 		
@@ -111,7 +111,7 @@ class PayPal {
 	//IN:  partner id, merchant id
 	//OUT: merchant info, if no return - check errors
 	public function getSellerStatus($partner_id, $merchant_id) {
-		$command = '/v1/customer/partners/' . $partner_id . '/merchant-integrations/' . $merchant_id;
+		$command = $this->getCommand('/v1/customer/partners/' . rawurlencode($partner_id) . '/merchant-integrations/', $merchant_id, '', '/^[A-Za-z0-9_-]{1,64}$/D');
 						
 		$result = $this->execute('GET', $command);
 		
@@ -140,7 +140,7 @@ class PayPal {
 	//IN:  webhook id
 	//OUT: webhook info, if no return - check errors
 	public function updateWebhook($webhook_id, $webhook_info) {
-		$command = '/v1/notifications/webhooks/' . $webhook_id;
+		$command = $this->getCommand('/v1/notifications/webhooks/', $webhook_id, '', '/^[A-Za-z0-9_-]{1,64}$/D');
 		
 		$params = $webhook_info;
 				
@@ -155,7 +155,7 @@ class PayPal {
 	
 	//IN:  webhook id
 	public function deleteWebhook($webhook_id) {
-		$command = '/v1/notifications/webhooks/' . $webhook_id;
+		$command = $this->getCommand('/v1/notifications/webhooks/', $webhook_id, '', '/^[A-Za-z0-9_-]{1,64}$/D');
 				
 		$result = $this->execute('DELETE', $command);
 		
@@ -165,7 +165,7 @@ class PayPal {
 	//IN:  webhook id
 	//OUT: webhook info, if no return - check errors
 	public function getWebhook($webhook_id) {
-		$command = '/v1/notifications/webhooks/' . $webhook_id;
+		$command = $this->getCommand('/v1/notifications/webhooks/', $webhook_id, '', '/^[A-Za-z0-9_-]{1,64}$/D');
 				
 		$result = $this->execute('GET', $command);
 		
@@ -192,7 +192,7 @@ class PayPal {
 	//IN:  webhook event id
 	//OUT: webhook event info, if no return - check errors
 	public function getWebhookEvent($webhook_event_id) {
-		$command = '/v1/notifications/webhooks-events/' . $webhook_event_id;
+		$command = $this->getCommand('/v1/notifications/webhooks-events/', $webhook_event_id, '', '/^[A-Za-z0-9_-]{1,64}$/D');
 				
 		$result = $this->execute('GET', $command);
 		
@@ -233,7 +233,7 @@ class PayPal {
 		
 	//IN:  payment token id
 	public function deletePaymentToken($payment_token_id) {
-		$command = '/v3/vault/payment-tokens/' . $payment_token_id;
+		$command = $this->getCommand('/v3/vault/payment-tokens/', $payment_token_id, '', '/^[A-Za-z0-9_-]{1,64}$/D');
 				
 		$result = $this->execute('DELETE', $command);
 		
@@ -243,7 +243,7 @@ class PayPal {
 	//IN:  payment token id
 	//OUT: payment token info, if no return - check errors
 	public function getPaymentToken($payment_token_id) {
-		$command = '/v3/vault/payment-tokens/' . $payment_token_id;
+		$command = $this->getCommand('/v3/vault/payment-tokens/', $payment_token_id, '', '/^[A-Za-z0-9_-]{1,64}$/D');
 				
 		$result = $this->execute('GET', $command);
 		
@@ -288,7 +288,7 @@ class PayPal {
 	//IN:  setup token id
 	//OUT: setup token info, if no return - check errors
 	public function getSetupToken($setup_token_id) {
-		$command = '/v3/vault/setup-tokens/' . $setup_token_id;
+		$command = $this->getCommand('/v3/vault/setup-tokens/', $setup_token_id, '', '/^[A-Za-z0-9_-]{1,64}$/D');
 				
 		$result = $this->execute('GET', $command);
 		
@@ -316,7 +316,7 @@ class PayPal {
 	
 	//IN:  order id, order info
 	public function updateOrder($order_id, $order_info) {
-		$command = '/v2/checkout/orders/' . $order_id;
+		$command = $this->getCommand('/v2/checkout/orders/', $order_id);
 		
 		$params = $order_info;
 				
@@ -328,7 +328,7 @@ class PayPal {
 	//IN:  order id
 	//OUT: order info, if no return - check errors
 	public function getOrder($order_id) {
-		$command = '/v2/checkout/orders/' . $order_id;
+		$command = $this->getCommand('/v2/checkout/orders/', $order_id);
 				
 		$result = $this->execute('GET', $command);
 		
@@ -341,7 +341,7 @@ class PayPal {
 	
 	//IN:  order id
 	public function setOrderAuthorize($order_id) {
-		$command = '/v2/checkout/orders/' . $order_id . '/authorize';
+		$command = $this->getCommand('/v2/checkout/orders/', $order_id, '/authorize');
 						
 		$result = $this->execute('POST', $command);
 		
@@ -354,7 +354,7 @@ class PayPal {
 	
 	//IN:  order id
 	public function setOrderCapture($order_id) {
-		$command = '/v2/checkout/orders/' . $order_id . '/capture';
+		$command = $this->getCommand('/v2/checkout/orders/', $order_id, '/capture');
 						
 		$result = $this->execute('POST', $command);
 		
@@ -367,7 +367,7 @@ class PayPal {
 	
 	//IN:  transaction id
 	public function setPaymentCapture($transaction_id, $transaction_info) {
-		$command = '/v2/payments/authorizations/' . $transaction_id . '/capture';
+		$command = $this->getCommand('/v2/payments/authorizations/', $transaction_id, '/capture');
 		
 		$params = $transaction_info;
 						
@@ -382,7 +382,7 @@ class PayPal {
 	
 	//IN:  transaction id
 	public function setPaymentReauthorize($transaction_id, $transaction_info) {
-		$command = '/v2/payments/authorizations/' . $transaction_id . '/reauthorize';
+		$command = $this->getCommand('/v2/payments/authorizations/', $transaction_id, '/reauthorize');
 						
 		$params = $transaction_info;
 						
@@ -397,7 +397,7 @@ class PayPal {
 	
 	//IN:  transaction id
 	public function setPaymentVoid($transaction_id) {
-		$command = '/v2/payments/authorizations/' . $transaction_id . '/void';
+		$command = $this->getCommand('/v2/payments/authorizations/', $transaction_id, '/void');
 						
 		$result = $this->execute('POST', $command);
 		
@@ -410,7 +410,7 @@ class PayPal {
 	
 	//IN:  transaction id
 	public function setPaymentRefund($transaction_id, $transaction_info) {
-		$command = '/v2/payments/captures/' . $transaction_id . '/refund';
+		$command = $this->getCommand('/v2/payments/captures/', $transaction_id, '/refund');
 						
 		$params = $transaction_info;
 		
@@ -426,7 +426,7 @@ class PayPal {
 	//IN:  transaction id
 	//OUT: transaction info, if no return - check errors
 	public function getPaymentAuthorize($transaction_id) {
-		$command = '/v2/payments/authorizations/' . $transaction_id;
+		$command = $this->getCommand('/v2/payments/authorizations/', $transaction_id);
 				
 		$result = $this->execute('GET', $command);
 		
@@ -440,7 +440,7 @@ class PayPal {
 	//IN:  transaction id
 	//OUT: transaction info, if no return - check errors
 	public function getPaymentCapture($transaction_id) {
-		$command = '/v2/payments/captures/' . $transaction_id;
+		$command = $this->getCommand('/v2/payments/captures/', $transaction_id);
 				
 		$result = $this->execute('GET', $command);
 		
@@ -454,7 +454,7 @@ class PayPal {
 	//IN:  transaction id
 	//OUT: transaction info, if no return - check errors
 	public function getPaymentRefund($transaction_id) {
-		$command = '/v2/payments/refunds/' . $transaction_id;
+		$command = $this->getCommand('/v2/payments/refunds/', $transaction_id);
 				
 		$result = $this->execute('GET', $command);
 		
@@ -467,7 +467,7 @@ class PayPal {
 	
 	//IN:  order id, tracker info
 	public function createOrderTracker($order_id, $tracker_info) {
-		$command = '/v2/checkout/orders/' . $order_id . '/track';
+		$command = $this->getCommand('/v2/checkout/orders/', $order_id, '/track');
 		
 		$params = $tracker_info;
 				
@@ -483,7 +483,7 @@ class PayPal {
 	//IN:  order id, tracker id
 	//OUT: tracker info, if no return - check errors
 	public function updateOrderTracker($order_id, $tracker_id, $tracker_info) {
-		$command = '/v2/checkout/orders/' . $order_id . '/trackers/' . $tracker_id;
+		$command = $this->getCommand('/v2/checkout/orders/', $order_id, '/trackers/' . rawurlencode($tracker_id));
 		
 		$params = $tracker_info;
 				
@@ -513,6 +513,16 @@ class PayPal {
 		return $this->last_response;
 	}
 		
+	//IN:  path, id, action after the id, format of the id
+	//OUT: path of the request, empty if the id is not an id of PayPal
+	private function getCommand($path, $id, $action = '', $format = '/^[A-Z0-9]{1,36}$/D') {
+		if (is_string($id) && preg_match($format, $id)) {
+			return $path . rawurlencode($id) . $action;
+		} else {
+			return '';
+		}
+	}
+
 	private function execute($method, $command, $params = array(), $json = false) {
 		$this->errors = array();
 
@@ -649,6 +659,10 @@ class PayPal {
 			
 			return (array)$this->last_response;		
 		}
+
+		$this->errors[] = array('name' => 'INVALID_ID', 'message' => 'The ID of the payment is not valid');
+
+		return array();
 	}
 	
 	private function buildQuery($params, $json) {

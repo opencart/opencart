@@ -266,6 +266,9 @@ class Forgotten extends \Opencart\System\Engine\Controller {
 
 			$this->model_account_customer->editPassword($customer_info['email'], $post_info['password']);
 
+			// All devices need a new code
+			$this->model_account_customer->deleteOtherAuthorizes($customer_info['customer_id']);
+
 			// Remove for token
 			unset($this->session->data['reset_token']);
 

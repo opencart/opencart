@@ -640,6 +640,13 @@ class User extends \Opencart\System\Engine\Controller {
 			} else {
 				$this->model_user_user->editUser($post_info['user_id'], $post_info);
 
+				// Only the device of a user who sets the own password does not need a new code
+				if ($post_info['password']) {
+					$token = $post_info['user_id'] == $this->user->getId() ? (string)($this->request->cookie['admin_authorize'] ?? '') : '';
+
+					$this->model_user_user->deleteOtherAuthorizes((int)$post_info['user_id'], $token);
+				}
+
 				// Keep this session, all others end with the old password
 				if ($post_info['password'] && $post_info['user_id'] == $this->user->getId()) {
 					$this->user->login($post_info['username'], html_entity_decode($post_info['password'], ENT_QUOTES, 'UTF-8'));

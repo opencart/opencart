@@ -777,6 +777,11 @@ class Customer extends \Opencart\System\Engine\Controller {
 				$json['customer_id'] = $this->model_customer_customer->addCustomer($post_info);
 			} else {
 				$this->model_customer_customer->editCustomer($post_info['customer_id'], $post_info);
+
+				// All devices of the customer need a new code
+				if ($post_info['password']) {
+					$this->model_customer_customer->deleteOtherAuthorizes((int)$post_info['customer_id']);
+				}
 			}
 
 			$json['success'] = $this->language->get('text_success');

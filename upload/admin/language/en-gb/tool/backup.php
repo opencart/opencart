@@ -9,6 +9,9 @@ $_['text_success']     = 'Success: You have successfully imported your database!
 $_['entry_progress']   = 'Progress';
 $_['entry_export']     = 'Export';
 
+// Help
+$_['help_current_password'] = 'The password of the account you are logged in with. It is needed to restore a backup.';
+
 // Tab
 $_['tab_backup']       = 'Backup';
 $_['tab_restore']      = 'Restore';

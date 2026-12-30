@@ -1,0 +1,55 @@
+{% if recovery %}
+  <div class="alert alert-warning">
+    <p>{{ text_recovery }}</p>
+    <div class="row font-monospace">
+      {% for code in recovery %}
+        <div class="col-sm-3">{{ code }}</div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+<form id="form-totp" action="{{ action }}" method="post" data-oc-toggle="ajax" data-oc-load="{{ load }}" data-oc-target="#totp">
+  {% if status %}
+    <p>{{ text_totp_on }} {{ text_recovery_left }}</p>
+  {% else %}
+    <p>{{ text_totp_off }}</p>
+    <div class="row mb-3">
+      <label class="col-sm-2 col-form-label">{{ entry_totp_secret }}</label>
+      <div class="col-sm-10">
+        <div id="totp-qrcode"></div>
+        <code>{{ secret }}</code>
+      </div>
+    </div>
+    <div class="row mb-3 required">
+      <label for="input-totp-code" class="col-sm-2 col-form-label">{{ entry_totp_code }}</label>
+      <div class="col-sm-10">
+        <input type="text" name="totp_code" value="" placeholder="{{ entry_totp_code }}" id="input-totp-code" class="form-control" inputmode="numeric" autocomplete="one-time-code"/>
+        <div id="error-totp-code" class="invalid-feedback"></div>
+      </div>
+    </div>
+  {% endif %}
+  <div class="row mb-3 required">
+    <label for="input-totp-password" class="col-sm-2 col-form-label">{{ entry_current_password }}</label>
+    <div class="col-sm-10">
+      <input type="password" name="totp_password" value="" placeholder="{{ entry_current_password }}" id="input-totp-password" class="form-control" autocomplete="current-password"/>
+      <div id="error-totp-password" class="invalid-feedback"></div>
+    </div>
+  </div>
+  <div class="text-end">
+    {% if status %}
+      <button type="submit" class="btn btn-danger">{{ button_totp_disable }}</button>
+    {% else %}
+      <button type="submit" class="btn btn-primary">{{ button_totp_enable }}</button>
+    {% endif %}
+  </div>
+</form>
+{% if not status %}
+  <script type="text/javascript"><!--
+var totp = qrcode(0, 'M');
+
+totp.addData('{{ uri|escape('js') }}');
+totp.make();
+
+$('#totp-qrcode').html(totp.createSvgTag(4, 16));
+//--></script>
+{% endif %}

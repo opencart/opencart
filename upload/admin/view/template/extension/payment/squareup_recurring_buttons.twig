@@ -5,6 +5,7 @@
   </div>
   {% endif %}
 </div>
+{% autoescape 'js' %}
 <script type="text/javascript"><!--
 $(document).ready(function() {
     var addOrderHistory = function(success_callback) {
@@ -63,3 +64,4 @@ $(document).ready(function() {
     });
 });
 //--></script>
+{% endautoescape %}

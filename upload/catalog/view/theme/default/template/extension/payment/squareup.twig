@@ -10,6 +10,7 @@
   </div>
 </div>
 
+{% autoescape 'js' %}
 <script type="text/javascript"><!--
 $('#button-confirm').on('click', function() {
 	$.ajax({
@@ -24,7 +25,6 @@ $('#button-confirm').on('click', function() {
 		success: function(json) {
 			if (json['payment_link']) {
 				location = json['payment_link'];
-//				openSquarePayment(json['payment_link']);
 			}
 			if (json['error']) {
 				alert(json['error']);
@@ -35,35 +35,5 @@ $('#button-confirm').on('click', function() {
 		}
 	});
 });
-
-/*
-function openSquarePayment(paymentUrl) {
-    const width = 500;
-    const height = 700;
-    const left = (window.screen.width / 2) - (width / 2);
-    const top = (window.screen.height / 2) - (height / 2);
-
-    const popup = window.open(
-        paymentUrl, 
-        'SquarePayment', 
-        `width=${width},height=${height},left=${left},top=${top},scrollbars=yes,resizable=yes`
-    );
-
-    // Focus the popup immediately
-    if (window.focus) popup.focus();
-
-    // Check if the popup is closed every 1 second
-    const timer = setInterval(() => {
-        if (popup.closed) {
-            clearInterval(timer);
-            // If the original tab hasn't been redirected yet, the user likely cancelled
-            setTimeout(() => {
-                if (window.location.href.indexOf('checkout/success') === -1) {
-                    console.log("Payment window closed without completion.");
-                }
-            }, 500);
-        }
-    }, 1000);
-}
-*/
 //--></script>
+{% endautoescape %}

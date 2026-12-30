@@ -47,7 +47,7 @@
                                             <span data-toggle="tooltip" title="{{ text_disabled_connect_help_text }}">
                                                 <a id="refresh-button" href="{{ payment_squareup_refresh_link }}" class="btn btn-primary btn-lg btn-connect" >{{ button_refresh }}</a>
                                             </span>
-                                            <p>{{ text_connected_info }}</p>
+                                            <p>{{ help_connected_info }}</p>
                                         </div>
                                     </div>
                                 {% else %}
@@ -57,7 +57,7 @@
                                             <span data-toggle="tooltip" title="{{ text_disabled_connect_help_text }}">
                                                 <a id="connect-button" href="{{ payment_squareup_auth_link }}" class="btn btn-primary btn-lg btn-connect">{{ button_connect }}</a>
                                             </span>
-                                            <p>{{ text_not_connected_info }}</p>
+                                            <p>{{ help_not_connected_info }}</p>
                                         </div>
                                     </div>
                                 {% endif %}
@@ -65,12 +65,13 @@
                             <fieldset>
                                 <legend>{{ text_settings_section_heading }}</legend>
                                 <div class="form-group">
-                                    <label class="col-sm-2 control-label" for="dropdown_payment_squareup_status"><span data-toggle="tooltip" title="{{ text_extension_status_help }}">{{ text_extension_status }}</span></label>
+                                    <label class="col-sm-2 control-label" for="dropdown_payment_squareup_status">{{ entry_extension_status }}</label>
                                     <div class="col-sm-10">
                                         <select name="payment_squareup_status" id="dropdown_payment_squareup_status" class="form-control">
                                             <option value="1" {% if payment_squareup_status == 1 %} selected {% endif %}>{{ text_extension_status_enabled }}</option>
                                             <option value="0" {% if payment_squareup_status == 0 %} selected {% endif %}>{{ text_extension_status_disabled }}</option>
                                         </select>
+                                        {{ help_extension_status }}
                                     </div>
                                 </div>
                                 <div class="form-group">
@@ -82,21 +83,21 @@
                                                 <input type="text" name="payment_squareup_display_name[{{ language.language_id }}]" value="{{ payment_squareup_display_name[language.language_id] ?? text_payment_method_name_placeholder }}" placeholder="{{ text_payment_method_name_placeholder }}" class="form-control"/>
                                             </div>
                                         {% endfor %}
-                                        {{ text_payment_method_name_help }}
+                                        {{ help_payment_method_name }}
                                     </div>
                                 </div>
                                 <div class="form-group">
                                     <label class="col-sm-2 control-label" for="input_payment_squareup_redirect_uri_static">{{ text_redirect_uri_label }}</label>
                                     <div class="col-sm-10">
                                         <input type="text" id="input_payment_squareup_redirect_uri_static" name="payment_squareup_redirect_uri_static" value="{{ payment_squareup_redirect_uri }}" class="form-control" disabled />
-                                        {{ text_redirect_uri_help }}
+                                        {{ help_redirect_uri }}
                                     </div>
                                 </div>
                                 <div class="form-group required">
                                     <label class="col-sm-2 control-label" for="input_payment_squareup_client_id">{{ text_client_id_label }}</label>
                                     <div class="col-sm-10">
                                         <input type="text" name="payment_squareup_client_id" value="{{ payment_squareup_client_id }}" placeholder="{{ text_client_id_placeholder }}" id="input_payment_squareup_client_id" class="form-control"/>
-                                        {{ text_client_id_help }}
+                                        {{ help_client_id }}
                                         {% if error_client_id %}
                                             <div class="text-danger">{{ error_client_id }}</div>
                                         {% endif %}
@@ -106,7 +107,7 @@
                                     <label class="col-sm-2 control-label" for="input_payment_squareup_client_secret">{{ text_client_secret_label }}</label>
                                     <div class="col-sm-10">
                                         <input type="text" name="payment_squareup_client_secret" value="{{ payment_squareup_client_secret }}" placeholder="{{ text_client_secret_placeholder }}" id="input_payment_squareup_client_secret" class="form-control"/>
-                                        {{ text_client_secret_help }}
+                                        {{ help_client_secret }}
                                         {% if error_client_secret %}
                                             <div class="text-danger">{{ error_client_secret }}</div>
                                         {% endif %}
@@ -125,7 +126,7 @@
                                         <input type="text" name="payment_squareup_webhook_signature_key" value="{{ payment_squareup_webhook_signature_key }}" placeholder="{{ entry_webhook_signature_key }}" id="input-webhook-signature-key" class="form-control" />
                                         {{ help_webhook_signature_key }}
                                     </div>
-                                </div>
+                                </div>                                
                                 <div class="form-group">
                                     <label class="col-sm-2 control-label" for="dropdown_payment_squareup_quick_pay">{{ text_quick_pay_label }}</label>
                                     <div class="col-sm-10">
@@ -133,7 +134,7 @@
                                             <option value="1" {% if payment_squareup_quick_pay == 1 %} selected {% endif %}>{{ text_quick_pay_yes }}</option>
                                             <option value="0" {% if payment_squareup_quick_pay == 0 %} selected {% endif %}>{{ text_quick_pay_no }}</option>
                                         </select>
-                                        {{ text_quick_pay_help }}
+                                        {{ help_quick_pay }}
                                     </div>
                                 </div>
                                 <div class="form-group">
@@ -167,7 +168,7 @@
                                             <option value="1" {% if payment_squareup_debug == 1 %} selected {% endif %}>{{ text_debug_enabled }}</option>
                                             <option value="0" {% if payment_squareup_debug == 0 %} selected {% endif %}>{{ text_debug_disabled }}</option>
                                         </select>
-                                        {{ text_debug_help }}
+                                        {{ help_debug }}
                                     </div>
                                 </div>
                                 <div class="form-group">
@@ -177,7 +178,7 @@
                                             <option value="1" {% if payment_squareup_enable_sandbox == 1 %} selected {% endif %}>{{ text_sandbox_enabled_label }}</option>
                                             <option value="0" {% if payment_squareup_enable_sandbox == 0 %} selected {% endif %}>{{ text_sandbox_disabled_label }}</option>
                                         </select>
-                                        {{ text_enable_sandbox_help }}
+                                        {{ help_enable_sandbox }}
                                     </div>
                                 </div>
                             </fieldset>
@@ -187,7 +188,7 @@
                                     <label class="col-sm-2 control-label" for="input_payment_squareup_sandbox_client_id">{{ text_sandbox_client_id_label }}</label>
                                     <div class="col-sm-10">
                                         <input type="text" name="payment_squareup_sandbox_client_id" value="{{ payment_squareup_sandbox_client_id }}" placeholder="{{ text_sandbox_client_id_placeholder }}" id="input_payment_squareup_sandbox_client_id" class="form-control" />
-                                        {{ text_sandbox_client_id_help }}
+                                        {{ help_sandbox_client_id }}
                                         {% if error_sandbox_client_id %}
                                             <div class="text-danger">{{ error_sandbox_client_id }}</div>
                                         {% endif %}
@@ -197,7 +198,7 @@
                                     <label class="col-sm-2 control-label" for="input_payment_squareup_sandbox_token">{{ text_sandbox_access_token_label }}</label>
                                     <div class="col-sm-10">
                                         <input type="text" name="payment_squareup_sandbox_token" value="{{ payment_squareup_sandbox_token }}" placeholder="{{ text_sandbox_access_token_placeholder }}" id="input_payment_squareup_sandbox_token" class="form-control"/>
-                                        {{ text_sandbox_access_token_help }}
+                                        {{ help_sandbox_access_token }}
                                         {% if error_sandbox_token %}
                                             <div class="text-danger">{{ error_sandbox_token }}</div>
                                         {% endif %}
@@ -211,7 +212,7 @@
                                     </div>
                                 </div>                                
                             </fieldset>
-                            <fieldset id="capture_settings" {% if not payment_squareup_quick_pay %} style="display: none;" {% endif %}> 
+                            <fieldset id="capture_settings"{% if payment_squareup_quick_pay %} style="display: none;" {% endif %}> 
                                 <legend>{{ text_capture_section_heading }}</legend>
                                 <div class="form-group">
                                     <label class="col-sm-2 control-label" for="dropdown_payment_squareup_delay_capture">{{ text_delay_capture_label }}</label>
@@ -220,14 +221,14 @@
                                             <option value="1" {% if payment_squareup_delay_capture == 1 %} selected {% endif %}>{{ text_authorize_label }}</option>
                                             <option value="0" {% if payment_squareup_delay_capture == 0 %} selected {% endif %}>{{ text_sale_label }}</option>
                                         </select>
-                                        {{ text_delay_capture_help }}
+                                        {{ help_delay_capture }}
                                     </div>
                                 </div>
                                 <div class="form-group required">
-                                    <label class="col-sm-2 control-label" for="input_payment_squareup_content_security"><span data-toggle="tooltip" title="{{ text_content_security_help }}">{{ text_content_security_label }}</span></label>
+                                    <label class="col-sm-2 control-label" for="input_payment_squareup_content_security">{{ text_content_security_label }}</label>
                                     <div class="col-sm-10">
                                         <textarea class="form-control" name="payment_squareup_content_security" id="input_payment_squareup_content_security" rows="8" style="white-space:pre;overflow-x:auto;">{{ payment_squareup_content_security }}</textarea>
-                                        <p>{{ text_content_security_advice }}</p>
+                                        <p>{{ help_content_security }}</p>
                                         <button type="button" data-toggle="tooltip" title="{{ button_default_csp }}" class="btn btn-primary" onclick="confirm('{{ text_confirm }}') ? $('#input_payment_squareup_content_security').val('{{ payment_square_default_csp|e('js') }}') : false;">{{ text_reset }}</button>
                                         <button type="button" data-toggle="tooltip" title="{{ button_clear }}" class="btn btn-primary" onclick="confirm('{{ text_confirm }}') ? $('#input_payment_squareup_content_security').val('') : false;">{{ text_clear }}</button>
                                     </div>
@@ -260,7 +261,7 @@
                                                 <option value="{{ location.id }}" {% if location.id == payment_squareup_sandbox_location_id %} selected {% endif %}>{{ location.name }}</option>
                                             {% endfor %}
                                         </select>
-                                        {{ text_location_help }}
+                                        {{ help_location }}
                                         {% if error_location %}
                                             <div class="text-danger">{{ error_location }}</div>
                                         {% endif %}
@@ -545,6 +546,7 @@
         </div>
     </div>
 </div>
+{% autoescape 'js' %}
 <script type="text/javascript">
 $(document).ready(function() {
     var triggerConnectButtons = function() {
@@ -860,4 +862,5 @@ $(document).ready(function() {
     listPayments();
 });
 </script>
+{% endautoescape %}
 {{ footer }}

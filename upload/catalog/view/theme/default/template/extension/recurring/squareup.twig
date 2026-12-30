@@ -6,6 +6,7 @@
   {% endif %}
   <div class="pull-right"><a href="{{ continue }}" data-loading-text="{{ text_loading }}" class="btn btn-primary">{{ button_continue }}</a></div>
 </div>
+{% autoescape 'js' %}
 <script type="text/javascript"><!--
 $(document).delegate('#button-cancel', 'click', function() {
     if (!confirm("{{ text_confirm_cancel }}")) {
@@ -40,3 +41,4 @@ $(document).delegate('#button-cancel', 'click', function() {
     });
 });
 //--></script>
+{% endautoescape %}

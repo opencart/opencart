@@ -45,6 +45,7 @@
       {{ content_bottom }}</div>
     {{ column_right }}</div>
 </div>
+{% autoescape 'js' %}
 <script type="text/javascript">
 $(document).ready(function() {
     $('.remove_card').click(function(e) {
@@ -52,4 +53,5 @@ $(document).ready(function() {
     });
 });
 </script>
+{% endautoescape %}
 {{ footer }}

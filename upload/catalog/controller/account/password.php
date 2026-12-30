@@ -125,6 +125,9 @@ class Password extends \Opencart\System\Engine\Controller {
 		if (!$json) {
 			$this->model_account_customer->editPassword($this->customer->getEmail(), $post_info['password']);
 
+			// Only this device does not need a new code
+			$this->model_account_customer->deleteOtherAuthorizes($this->customer->getId(), (string)($this->request->cookie['customer_authorize'] ?? ''));
+
 			// Keep this session, all others end with the old password
 			$this->customer->login($this->customer->getEmail(), $password);
 

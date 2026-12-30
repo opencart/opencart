@@ -19,7 +19,18 @@ class ModelUserUser extends Model {
 	}
 
 	public function editCode($email, $code) {
-		$this->db->query("UPDATE `" . DB_PREFIX . "user` SET code = '" . $this->db->escape(token_hash($code)) . "' WHERE LCASE(email) = '" . $this->db->escape(utf8_strtolower($email)) . "'");
+		$this->db->query("UPDATE `" . DB_PREFIX . "user` SET code = '" . $this->db->escape(token_time_hash($code)) . "' WHERE LCASE(email) = '" . $this->db->escape(utf8_strtolower($email)) . "'");
+	}
+
+	// Of several requests at the same time only one gets true, and then nobody for 10 minutes. The code starts with its time.
+	public function reserveCode($email) {
+		$this->db->query("UPDATE `" . DB_PREFIX . "user` SET code = '" . $this->db->escape(sprintf('%08x', time())) . "' WHERE LCASE(email) = '" . $this->db->escape(utf8_strtolower($email)) . "' AND (code = '' OR LEFT(code, 8) < '" . $this->db->escape(sprintf('%08x', time() - 600)) . "' OR LEFT(code, 8) > '" . $this->db->escape(sprintf('%08x', time())) . "')");
+
+		return $this->db->countAffected() > 0;
+	}
+
+	public function deleteCode($email) {
+		$this->db->query("UPDATE `" . DB_PREFIX . "user` SET code = '' WHERE LCASE(email) = '" . $this->db->escape(utf8_strtolower($email)) . "'");
 	}
 
 	public function deleteUser($user_id) {
@@ -49,7 +60,7 @@ class ModelUserUser extends Model {
 			return array();
 		}
 
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "user` WHERE code = '" . $this->db->escape(token_hash($code)) . "' AND code != ''");
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "user` WHERE code = '" . $this->db->escape(token_time_hash($code)) . "' AND code != ''");
 
 		return $query->row;
 	}

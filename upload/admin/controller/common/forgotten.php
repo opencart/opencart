@@ -21,7 +21,17 @@ class ControllerCommonForgotten extends Controller {
 			$user_info = $this->model_user_user->getUserByEmail($this->request->post['email']);
 
 			// for better security use existing validated user email address instead of the posted one
-			$this->model_user_user->editCode($user_info['email'], token_time());
+			// Another mail is only sent after 10 minutes
+			if ($this->model_user_user->reserveCode($user_info['email'])) {
+				try {
+					$this->model_user_user->editCode($user_info['email'], token_time());
+				} catch (\Throwable $e) {
+					// The mail was not sent, so do not block the next request
+					$this->model_user_user->deleteCode($user_info['email']);
+
+					throw $e;
+				}
+			}
 
 			$this->session->data['success'] = $this->language->get('text_success');
 

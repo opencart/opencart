@@ -14,6 +14,9 @@ $_['entry_lastname']     = 'Last Name';
 $_['entry_email']        = 'E-Mail';
 $_['entry_telephone']    = 'Telephone';
 
+// Help
+$_['help_current_password'] = 'Only needed to change the e-mail address.';
+
 // Error
 $_['error_exists']       = 'Warning: E-Mail address is already registered!';
 $_['error_firstname']    = 'First Name must be between 1 and 32 characters!';

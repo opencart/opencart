@@ -9,13 +9,14 @@ class ControllerAccountPassword extends Controller {
 			$this->response->redirect($this->url->link('account/login', '', true));
 		}
 
+		$this->load->language('account/current_password');
 		$this->load->language('account/password');
 
 		$this->document->setTitle($this->language->get('heading_title'));
 
-		if (($this->request->server['REQUEST_METHOD'] == 'POST') && $this->validate()) {
-			$this->load->model('account/customer');
+		$this->load->model('account/customer');
 
+		if (($this->request->server['REQUEST_METHOD'] == 'POST') && $this->validate()) {
 			$this->model_account_customer->editPassword($this->customer->getEmail(), $this->request->post['password']);
 
 			// Keep this session, all others end with the old password
@@ -44,6 +45,12 @@ class ControllerAccountPassword extends Controller {
 			'text' => $this->language->get('heading_title'),
 			'href' => $this->url->link('account/password', '', true)
 		);
+
+		if (isset($this->error['current_password'])) {
+			$data['error_current_password'] = $this->error['current_password'];
+		} else {
+			$data['error_current_password'] = '';
+		}
 
 		if (isset($this->error['password'])) {
 			$data['error_password'] = $this->error['password'];
@@ -90,6 +97,15 @@ class ControllerAccountPassword extends Controller {
 
 		if ($this->request->post['confirm'] != $this->request->post['password']) {
 			$this->error['confirm'] = $this->language->get('error_confirm');
+		}
+
+		// The session alone is not enough to take over the account
+		if (!$this->error && $this->model_account_customer->hasCurrentPassword('account/password')) {
+			$error = $this->model_account_customer->confirmPassword($this->customer->getId(), $this->request->post['current_password'] ?? '');
+
+			if ($error) {
+				$this->error['current_password'] = $this->language->get($error);
+			}
 		}
 
 		return !$this->error;

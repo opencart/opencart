@@ -26,6 +26,9 @@ $_['entry_bank_swift_code']     = 'SWIFT Code';
 $_['entry_bank_account_name']   = 'Account Name';
 $_['entry_bank_account_number'] = 'Account Number';
 
+// Help
+$_['help_current_password']     = 'Only needed to change the payment information.';
+
 // Error
 $_['error_agree']               = 'Warning: You must agree to the %s!';
 $_['error_cheque']              = 'Cheque Payee Name required!';

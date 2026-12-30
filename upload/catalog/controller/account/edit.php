@@ -9,6 +9,7 @@ class ControllerAccountEdit extends Controller {
 			$this->response->redirect($this->url->link('account/login', '', true));
 		}
 
+		$this->load->language('account/current_password');
 		$this->load->language('account/edit');
 
 		$this->document->setTitle($this->language->get('heading_title'));
@@ -67,6 +68,12 @@ class ControllerAccountEdit extends Controller {
 			$data['error_email'] = $this->error['email'];
 		} else {
 			$data['error_email'] = '';
+		}
+
+		if (isset($this->error['current_password'])) {
+			$data['error_current_password'] = $this->error['current_password'];
+		} else {
+			$data['error_current_password'] = '';
 		}
 
 		if (isset($this->error['telephone'])) {
@@ -203,6 +210,15 @@ class ControllerAccountEdit extends Controller {
 				} elseif (($custom_field['type'] == 'text') && !empty($custom_field['validation']) && !filter_var($this->request->post['custom_field'][$custom_field['location']][$custom_field['custom_field_id']], FILTER_VALIDATE_REGEXP, array('options' => array('regexp' => $custom_field['validation'])))) {
 					$this->error['custom_field'][$custom_field['custom_field_id']] = sprintf($this->language->get('error_custom_field'), $custom_field['name']);
 				}
+			}
+		}
+
+		// The session alone is not enough to move the account to another email address, because the link to reset the password goes there
+		if (!$this->error && utf8_strtolower($this->customer->getEmail()) != utf8_strtolower($this->request->post['email']) && $this->model_account_customer->hasCurrentPassword('account/edit')) {
+			$error = $this->model_account_customer->confirmPassword($this->customer->getId(), $this->request->post['current_password'] ?? '');
+
+			if ($error) {
+				$this->error['current_password'] = $this->language->get($error);
 			}
 		}
 

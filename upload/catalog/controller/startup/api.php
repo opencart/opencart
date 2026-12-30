@@ -13,7 +13,10 @@ class Api extends \Opencart\System\Engine\Controller {
 	 */
 	public function index() {
 		if (isset($this->request->get['route'])) {
-			$route = (string)$this->request->get['route'];
+			// Normalise the route the same way the factory does when resolving
+			// the controller, so characters it strips (e.g. '-') cannot be used
+			// to slip past the api/ prefix check below.
+			$route = preg_replace('/[^a-zA-Z0-9_\/]/', '', strtolower((string)$this->request->get['route']));
 		} else {
 			$route = '';
 		}

@@ -1477,6 +1477,14 @@ INSERT INTO `oc_event` (`event_id`, `code`, `trigger`, `action`, `status`, `sort
 (44, 'advertise_google', 'catalog/view/common/home/after', 'extension/advertise/google/google_dynamic_remarketing_home', 1, 0);
 INSERT INTO `oc_event` (`event_id`, `code`, `trigger`, `action`, `status`, `sort_order`) VALUES
 (45, 'advertise_google', 'catalog/view/checkout/cart/after', 'extension/advertise/google/google_dynamic_remarketing_cart', 1, 0);
+INSERT INTO `oc_event` (`event_id`, `code`, `trigger`, `action`, `status`) VALUES
+(46, 'mail_customer_password', 'catalog/model/account/customer/editPassword/after', 'mail/account/password', 1);
+INSERT INTO `oc_event` (`event_id`, `code`, `trigger`, `action`, `status`) VALUES
+(47, 'mail_customer_email', 'catalog/model/account/customer/editCustomer/before', 'mail/account/email', 1);
+INSERT INTO `oc_event` (`event_id`, `code`, `trigger`, `action`, `status`) VALUES
+(48, 'admin_mail_user_password', 'admin/model/user/user/editPassword/after', 'mail/user/password', 1);
+INSERT INTO `oc_event` (`event_id`, `code`, `trigger`, `action`, `status`) VALUES
+(49, 'admin_mail_user_edit', 'admin/model/user/user/editUser/before', 'mail/user/edit', 1);
 
 -----------------------------------------------------------
 

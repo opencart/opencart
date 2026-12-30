@@ -219,6 +219,18 @@ class ModelUpgrade1010 extends Model {
 			$sql .= "('advertise_google', 'catalog/view/checkout/cart/after', 'extension/advertise/google/google_dynamic_remarketing_cart', 1, 0);";
 			$this->db->query($sql);
 		}
+		$events = array(
+			array('code' => 'mail_customer_password', 'trigger' => 'catalog/model/account/customer/editPassword/after', 'action' => 'mail/account/password'),
+			array('code' => 'mail_customer_email', 'trigger' => 'catalog/model/account/customer/editCustomer/before', 'action' => 'mail/account/email'),
+			array('code' => 'admin_mail_user_password', 'trigger' => 'admin/model/user/user/editPassword/after', 'action' => 'mail/user/password'),
+			array('code' => 'admin_mail_user_edit', 'trigger' => 'admin/model/user/user/editUser/before', 'action' => 'mail/user/edit'),
+		);
+		foreach ($events as $event) {
+			$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `".DB_PREFIX."event` WHERE `code`='".$this->db->escape($event['code'])."';");
+			if (!$query->row['total']) {
+				$this->db->query("INSERT INTO `".DB_PREFIX."event` SET `code`='".$this->db->escape($event['code'])."', `trigger`='".$this->db->escape($event['trigger'])."', `action`='".$this->db->escape($event['action'])."', `status`='1', `sort_order`='0';");
+			}
+		}
 		$query = $this->db->query("SELECT COUNT(*) AS count_advertise_google FROM `".DB_PREFIX."extension` WHERE `type`='advertise' AND `code`='google';");
 		if ($query->row['count_advertise_google'] == 0) {
 			$query = $this->db->query("INSERT INTO `".DB_PREFIX."extension` (`type`, `code`) VALUES ('advertise', 'google');");

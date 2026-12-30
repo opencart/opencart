@@ -287,4 +287,81 @@ class Gdpr extends \Opencart\System\Engine\Controller {
 			}
 		}
 	}
+
+	/**
+	 * Notify the requester that a scheduled cron run carried out or finished a removal.
+	 */
+	public function cronNotice(int $gdpr_id, int $status, bool $first): void {
+		$this->load->model('account/gdpr');
+		$gdpr_info = $this->model_account_gdpr->getGdpr($gdpr_id);
+
+		if (!$gdpr_info || $gdpr_info['action'] !== 'remove' || (string)$gdpr_info['email'] === '' || !$this->config->get('config_mail_engine')) {
+			return;
+		}
+
+		$this->load->model('setting/store');
+		$store_info = $this->model_setting_store->getStore($gdpr_info['store_id']);
+
+		if ($store_info) {
+			$this->load->model('setting/setting');
+			$store_logo = html_entity_decode($this->model_setting_setting->getValue('config_logo', $store_info['store_id']), ENT_QUOTES, 'UTF-8');
+			$store_name = html_entity_decode($store_info['name'], ENT_QUOTES, 'UTF-8');
+			$store_url = $store_info['url'];
+		} else {
+			$store_logo = html_entity_decode((string)$this->config->get('config_logo'), ENT_QUOTES, 'UTF-8');
+			$store_name = html_entity_decode((string)$this->config->get('config_name'), ENT_QUOTES, 'UTF-8');
+			$store_url = HTTP_SERVER;
+		}
+
+		$this->load->model('localisation/language');
+		$language_info = $this->model_localisation_language->getLanguage($gdpr_info['language_id']);
+		$language_code = $language_info ? (string)$language_info['code'] : (string)$this->config->get('config_language');
+
+		$this->load->language('default', 'mail', $language_code);
+		$this->load->language('mail/gdpr_delete', 'mail', $language_code);
+
+		$data = [];
+		foreach ($this->language->all('mail') as $key => $value) {
+			$data[$key] = $value;
+		}
+
+		$svc = new \Opencart\System\Library\Gdpr($this->db, $this->config);
+		$cfg = $svc->getRetentionConfig((int)$gdpr_info['store_id']);
+
+		$text = $this->language->get('mail_text_deleted_notice');
+		if ($status !== 3) {
+			$text .= ' ' . sprintf($this->language->get('mail_text_retained_fiscal'), (int)$cfg['fiscal_value'], \Opencart\System\Library\Gdpr::formatUnit($cfg['fiscal_unit'], $language_code));
+			if ((int)$cfg['warranty_value'] > 0) {
+				$text .= ' ' . sprintf($this->language->get('mail_text_retained_warranty'), (int)$cfg['warranty_value'], \Opencart\System\Library\Gdpr::formatUnit($cfg['warranty_unit'], $language_code));
+			}
+			$text .= ' ' . $this->language->get('mail_text_retained_reregister');
+		} elseif ($first) {
+			$text .= ' ' . $this->language->get('mail_text_retained_none');
+		} else {
+			$text = $this->language->get('mail_text_retention_ended');
+		}
+		$data['text_delete'] = $text;
+
+		$data['logo'] = ($store_logo && is_file(DIR_IMAGE . $store_logo)) ? $store_url . 'image/' . $store_logo : '';
+		// Generic greeting: the same email may already belong to a newly registered account.
+		$data['text_hello'] = sprintf($this->language->get('mail_text_hello'), $this->language->get('mail_text_user'));
+		$data['store_name'] = $store_name;
+		$data['store_url'] = $store_url;
+		$data['contact'] = $store_url . 'index.php?route=information/contact&language=' . $language_code;
+
+		$mail = new \Opencart\System\Library\Mail($this->config->get('config_mail_engine'), [
+			'parameter'     => $this->config->get('config_mail_parameter'),
+			'smtp_hostname' => $this->config->get('config_mail_smtp_hostname'),
+			'smtp_username' => $this->config->get('config_mail_smtp_username'),
+			'smtp_password' => html_entity_decode((string)$this->config->get('config_mail_smtp_password'), ENT_QUOTES, 'UTF-8'),
+			'smtp_port'     => $this->config->get('config_mail_smtp_port'),
+			'smtp_timeout'  => $this->config->get('config_mail_smtp_timeout')
+		]);
+		$mail->setTo($gdpr_info['email']);
+		$mail->setFrom($this->config->get('config_email'));
+		$mail->setSender($store_name);
+		$mail->setSubject(sprintf($this->language->get('mail_text_subject'), $store_name));
+		$mail->setHtml($this->load->view('mail/gdpr_delete', $data));
+		$mail->send();
+	}
 }

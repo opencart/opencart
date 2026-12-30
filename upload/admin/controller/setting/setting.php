@@ -201,6 +201,15 @@ class Setting extends \Opencart\System\Engine\Controller {
 		$data['config_gdpr_id'] = $this->config->get('config_gdpr_id');
 		$data['config_gdpr_limit'] = $this->config->get('config_gdpr_limit');
 		$data['config_gdpr_remove_immediate'] = $this->config->get('config_gdpr_remove_immediate');
+		// Use default retention and proxy settings when none are stored.
+		$fiscalStored = $this->config->get('config_gdpr_fiscal_value');
+		$data['config_gdpr_fiscal_value'] = ($fiscalStored === null || $fiscalStored === '') ? 10 : $fiscalStored;
+		$wVal = $this->config->get('config_gdpr_warranty_value');
+		$data['config_gdpr_warranty_value'] = ($wVal !== null && $wVal !== '') ? (string)$wVal : '2';
+		$wUnit = (string)($this->config->get('config_gdpr_warranty_unit') ?: 'years');
+		$data['config_gdpr_warranty_unit'] = in_array($wUnit, ['days', 'months', 'years'], true) ? $wUnit : 'years';
+		$tpStored = $this->config->get('config_gdpr_trusted_proxies');
+		$data['config_gdpr_trusted_proxies'] = ($tpStored === null || trim((string)$tpStored) === '') ? implode("\n", \Opencart\System\Library\Gdpr::CLOUDFLARE_RANGES) : $tpStored;
 
 		// Tax
 		$data['config_tax'] = $this->config->get('config_tax');
@@ -705,13 +714,69 @@ class Setting extends \Opencart\System\Engine\Controller {
 			}
 		}
 
+		// Fiscal retention must be a whole number of at least 1 (0 would mean no retention).
+		if (array_key_exists('config_gdpr_fiscal_value', $this->request->post) && !\Opencart\System\Library\Gdpr::validFiscalValue((string)$this->request->post['config_gdpr_fiscal_value'])) {
+			$json['error']['gdpr_fiscal_value'] = 'GDPR fiscal retention must be a whole number of 1 or more. 0, negative and non-numeric values are not allowed.';
+		}
+
+		// Warranty / product-recall retention: whole number of 0 or more (0 disables warranty contact retention).
+		if (array_key_exists('config_gdpr_warranty_value', $this->request->post)) {
+			$wv = trim((string)$this->request->post['config_gdpr_warranty_value']);
+			if ($wv === '' || !ctype_digit($wv)) {
+				$json['error']['gdpr_warranty_value'] = 'GDPR warranty / recall retention must be a whole number of 0 or more.';
+			}
+		}
+		if (array_key_exists('config_gdpr_warranty_unit', $this->request->post) && !in_array((string)$this->request->post['config_gdpr_warranty_unit'], ['days', 'months', 'years'], true)) {
+			$json['error']['gdpr_warranty_value'] = 'GDPR warranty / recall unit must be days, months, or years.';
+		}
+
+		// Trusted proxies must be valid IPs or CIDR ranges.
+		if (isset($this->request->post['config_gdpr_trusted_proxies']) && trim((string)$this->request->post['config_gdpr_trusted_proxies']) !== '' && strtolower(trim((string)$this->request->post['config_gdpr_trusted_proxies'])) !== 'none') {
+			foreach (preg_split('/[\s,;]+/', trim((string)$this->request->post['config_gdpr_trusted_proxies'])) as $cidr) {
+				if ($cidr === '') continue;
+				$parts = explode('/', $cidr, 2);
+				$ok = filter_var($parts[0], FILTER_VALIDATE_IP) !== false;
+				if ($ok && isset($parts[1])) {
+					$max = strpos($parts[0], ':') !== false ? 128 : 32;
+					$ok = ctype_digit($parts[1]) && (int)$parts[1] <= $max;
+				}
+				if (!$ok) {
+					$json['error']['gdpr_trusted_proxies'] = 'GDPR trusted proxies must be IP addresses or CIDR ranges, one per line.';
+					break;
+				}
+			}
+		}
+
+
 		if (isset($json['error']) && !isset($json['error']['warning'])) {
 			$json['error']['warning'] = $this->language->get('error_warning');
 		}
 
-		if (!$json) {
+if (!$json) {
 			$this->load->model('setting/setting');
 
+			// Keep GDPR retention/proxy settings that this form did not submit (editSetting rewrites all config keys).
+			// Unset settings whose displayed default was submitted unchanged stay unset.
+			$gdprStored = $this->model_setting_setting->getSetting('config', 0);
+			$gdprDefaults = [
+				'config_gdpr_fiscal_value'      => '10',
+				'config_gdpr_warranty_value'    => '2',
+				'config_gdpr_warranty_unit'     => 'years',
+				'config_gdpr_trusted_proxies'   => implode("\n", \Opencart\System\Library\Gdpr::CLOUDFLARE_RANGES),
+			];
+			foreach (['config_gdpr_fiscal_value', 'config_gdpr_fiscal_unit', 'config_gdpr_fiscal_fy_end_month', 'config_gdpr_fiscal_legal_basis', 'config_gdpr_warranty_value', 'config_gdpr_warranty_unit', 'config_gdpr_trusted_proxies', 'config_gdpr_rate_email', 'config_gdpr_rate_ip'] as $gk) {
+				$storedExists = array_key_exists($gk, $gdprStored);
+				if (!array_key_exists($gk, $this->request->post)) {
+					if ($storedExists) {
+						$this->request->post[$gk] = $gdprStored[$gk];
+					}
+				} elseif (!$storedExists && isset($gdprDefaults[$gk])) {
+					$submitted = $this->request->post[$gk];
+					if (is_string($submitted) && str_replace("\r\n", "\n", trim($submitted)) === $gdprDefaults[$gk]) {
+						unset($this->request->post[$gk]);
+					}
+				}
+			}
 			$this->model_setting_setting->editSetting('config', $this->request->post);
 
 			// Empty the password field of the form

@@ -1,0 +1,111 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ back_url }}" class="btn btn-light"><i class="fa-solid fa-reply"></i> Back to GDPR</a>
+      </div>
+      <h1>GDPR Retained Records</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-filter"></i> Filter Retained Records ({{ total }})</div>
+      <div class="card-body">
+        <form method="get" action="{{ action_url }}" class="row g-2 align-items-end">
+          <input type="hidden" name="route" value="customer/gdpr.retained"/>
+          <input type="hidden" name="user_token" value="{{ user_token }}"/>
+          <div class="col-md-3">
+            <label for="filter-record-type" class="form-label">Record Type</label>
+            <select name="filter_record_type" id="filter-record-type" class="form-select">
+              <option value="">All types</option>
+              <option value="invoice_snapshot"{% if filter_record_type == 'invoice_snapshot' %} selected{% endif %}>Invoice Snapshot (Tax/Fiscal)</option>
+              <option value="warranty_contact"{% if filter_record_type == 'warranty_contact' %} selected{% endif %}>Warranty / Recall Contact</option>
+              <option value="return_snapshot"{% if filter_record_type == 'return_snapshot' %} selected{% endif %}>Standalone Return Snapshot</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label for="filter-order-id" class="form-label">Order / Record ID</label>
+            <input type="text" name="filter_order_id" id="filter-order-id" value="{{ filter_order_id }}" class="form-control" placeholder="e.g. 12"/>
+          </div>
+          <div class="col-md-3">
+            <label for="filter-product" class="form-label">Product</label>
+            <input type="text" name="filter_product" id="filter-product" value="{{ filter_product }}" class="form-control" placeholder="Product name or model"/>
+          </div>
+          <div class="col-md-2">
+            <label for="filter-store-id" class="form-label">Store</label>
+            <select name="filter_store_id" id="filter-store-id" class="form-select">
+              <option value="">All stores</option>
+              {% for store in stores %}
+                <option value="{{ store.store_id }}"{% if filter_store_id != '' and filter_store_id == store.store_id %} selected{% endif %}>{{ store.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-filter"></i> Filter</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-list"></i> Retained Invoices &amp; Recall Contacts</div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Record #</th>
+                <th>Store</th>
+                <th>Summary</th>
+                <th>Products</th>
+                <th>Retained Until</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if records %}
+                {% for rec in records %}
+                  <tr>
+                    <td>{{ rec.retained_id }}</td>
+                    <td>
+                      {% if rec.record_type == 'invoice_snapshot' %}
+                        <span class="badge bg-primary">Invoice Snapshot</span>
+                      {% elseif rec.record_type == 'warranty_contact' %}
+                        <span class="badge bg-info text-dark">Warranty / Recall</span>
+                      {% else %}
+                        <span class="badge bg-secondary">Return Snapshot</span>
+                      {% endif %}
+                      {% if rec.legal_hold %}<span class="badge bg-danger">Legal Hold</span>{% endif %}
+                    </td>
+                    <td>#{{ rec.record_id }}</td>
+                    <td>{{ rec.store_name }}</td>
+                    <td>{{ rec.summary }}</td>
+                    <td>{{ rec.products }}</td>
+                    <td>{{ rec.retention_until }}</td>
+                    <td class="text-end text-nowrap">
+                      {% if rec.invoice_url %}
+                        <a href="{{ rec.invoice_url }}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-print"></i> Print Invoice</a>
+                      {% else %}
+                        <span class="text-muted small">—</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr><td colspan="8" class="text-center text-muted">No retained records found.</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

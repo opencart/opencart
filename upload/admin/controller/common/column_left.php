@@ -403,6 +403,11 @@ class ColumnLeft extends \Opencart\System\Engine\Controller {
 					'href'     => $this->url->link('customer/gdpr', 'user_token=' . $this->session->data['user_token']),
 					'children' => []
 				];
+				$customer[] = [
+					'name'     => $this->language->get('text_gdpr_retained') !== 'text_gdpr_retained' ? $this->language->get('text_gdpr_retained') : 'GDPR Retained Records',
+					'href'     => $this->url->link('customer/gdpr.retained', 'user_token=' . $this->session->data['user_token']),
+					'children' => []
+				];
 			}
 
 			if ($this->user->hasPermission('access', 'customer/custom_field')) {

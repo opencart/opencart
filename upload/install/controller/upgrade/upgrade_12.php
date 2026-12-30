@@ -212,7 +212,7 @@ class Upgrade12 extends \Opencart\System\Engine\Controller {
 		}
 
 		if (!$json) {
-			$json['success'] = $this->language->get('text_success');
+			$json['text'] = sprintf($this->language->get('text_patch'), 12, 12, 13);
 
 			$url = '';
 
@@ -220,7 +220,7 @@ class Upgrade12 extends \Opencart\System\Engine\Controller {
 				$url .= '&admin=' . $this->request->get['admin'];
 			}
 
-			$json['redirect'] = $this->url->link('install/step_4', $url, true);
+			$json['next'] = $this->url->link('upgrade/upgrade_13', $url, true);
 		}
 
 		$this->response->addHeader('Content-Type: application/json');

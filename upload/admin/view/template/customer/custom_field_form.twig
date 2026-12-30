@@ -117,6 +117,17 @@
               </div>
             </div>
             <div class="row mb-3">
+              <label for="input-gdpr-retention" class="col-sm-2 col-form-label">{{ entry_gdpr_retention }}</label>
+              <div class="col-sm-10">
+                <select name="gdpr_retention" id="input-gdpr-retention" class="form-select">
+                  <option value="erase"{% if gdpr_retention == 'erase' or not gdpr_retention %} selected{% endif %}>{{ text_gdpr_erase }}</option>
+                  <option value="fiscal"{% if gdpr_retention == 'fiscal' %} selected{% endif %}>{{ text_gdpr_fiscal }}</option>
+                  <option value="warranty_recall"{% if gdpr_retention == 'warranty_recall' %} selected{% endif %}>{{ text_gdpr_warranty }}</option>
+                </select>
+                <div class="form-text">{{ help_gdpr_retention }}</div>
+              </div>
+            </div>
+            <div class="row mb-3">
               <label for="input-sort-order" class="col-sm-2 col-form-label">{{ entry_sort_order }}</label>
               <div class="col-sm-10">
                 <input type="number" name="sort_order" value="{{ sort_order }}" placeholder="{{ entry_sort_order }}" id="input-sort-order" class="form-control"/>

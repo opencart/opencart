@@ -34,7 +34,13 @@ class CustomField extends \Opencart\System\Engine\Model {
 	 * $custom_field_id = $this->model_customer_custom_field->addCustomField($custom_field_data);
 	 */
 	public function addCustomField(array $data): int {
-		$this->db->query("INSERT INTO `" . DB_PREFIX . "custom_field` SET `type` = '" . $this->db->escape((string)$data['type']) . "', `value` = '" . $this->db->escape((string)$data['value']) . "', `validation` = '" . $this->db->escape((string)$data['validation']) . "', `location` = '" . $this->db->escape((string)$data['location']) . "', `status` = '" . (bool)($data['status'] ?? 0) . "', `sort_order` = '" . (int)$data['sort_order'] . "'");
+		$gdprRetention = (string)($data['gdpr_retention'] ?? 'erase');
+		if (!in_array($gdprRetention, ['erase', 'fiscal', 'warranty_recall'], true)) {
+			$gdprRetention = 'erase';
+		}
+		(new \Opencart\System\Library\Gdpr($this->db, $this->config))->ensureSchema();
+
+		$this->db->query("INSERT INTO `" . DB_PREFIX . "custom_field` SET `type` = '" . $this->db->escape((string)$data['type']) . "', `value` = '" . $this->db->escape((string)$data['value']) . "', `validation` = '" . $this->db->escape((string)$data['validation']) . "', `location` = '" . $this->db->escape((string)$data['location']) . "', `status` = '" . (bool)($data['status'] ?? 0) . "', `sort_order` = '" . (int)$data['sort_order'] . "', `gdpr_retention` = '" . $this->db->escape($gdprRetention) . "'");
 
 		$custom_field_id = $this->db->getLastId();
 
@@ -86,7 +92,13 @@ class CustomField extends \Opencart\System\Engine\Model {
 	 * $this->model_customer_custom_field->editCustomField($custom_field_id, $custom_field_data);
 	 */
 	public function editCustomField(int $custom_field_id, array $data): void {
-		$this->db->query("UPDATE `" . DB_PREFIX . "custom_field` SET `type` = '" . $this->db->escape((string)$data['type']) . "', `value` = '" . $this->db->escape((string)$data['value']) . "', `validation` = '" . $this->db->escape((string)$data['validation']) . "', `location` = '" . $this->db->escape((string)$data['location']) . "', `status` = '" . (bool)($data['status'] ?? 0) . "', `sort_order` = '" . (int)$data['sort_order'] . "' WHERE `custom_field_id` = '" . (int)$custom_field_id . "'");
+		$gdprRetention = (string)($data['gdpr_retention'] ?? 'erase');
+		if (!in_array($gdprRetention, ['erase', 'fiscal', 'warranty_recall'], true)) {
+			$gdprRetention = 'erase';
+		}
+		(new \Opencart\System\Library\Gdpr($this->db, $this->config))->ensureSchema();
+
+		$this->db->query("UPDATE `" . DB_PREFIX . "custom_field` SET `type` = '" . $this->db->escape((string)$data['type']) . "', `value` = '" . $this->db->escape((string)$data['value']) . "', `validation` = '" . $this->db->escape((string)$data['validation']) . "', `location` = '" . $this->db->escape((string)$data['location']) . "', `status` = '" . (bool)($data['status'] ?? 0) . "', `sort_order` = '" . (int)$data['sort_order'] . "', `gdpr_retention` = '" . $this->db->escape($gdprRetention) . "' WHERE `custom_field_id` = '" . (int)$custom_field_id . "'");
 
 		$this->deleteDescriptions($custom_field_id);
 

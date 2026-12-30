@@ -516,6 +516,37 @@
                           <div class="form-text">{{ help_gdpr_remove_immediate }}</div>
                         </div>
                       </div>
+                      <div class="row mb-3">
+                        <label for="input-gdpr-fiscal-value" class="col-sm-2 col-form-label">GDPR Fiscal Retention (years)</label>
+                        <div class="col-sm-10">
+                          <input type="text" name="config_gdpr_fiscal_value" value="{{ config_gdpr_fiscal_value }}" placeholder="10" id="input-gdpr-fiscal-value" class="form-control{% if error_gdpr_fiscal_value is defined %} is-invalid{% endif %}"/>
+                          <div id="error-gdpr-fiscal-value" class="invalid-feedback">{% if error_gdpr_fiscal_value is defined %}{{ error_gdpr_fiscal_value }}{% endif %}</div>
+                          <div class="form-text">Whole number of 1 or more, counted from the end of the financial year. Default 10 years. Use 10 years if the store is registered for EU OSS/IOSS; otherwise consult your accountant (7 years is common). 0 is not allowed.</div>
+                        </div>
+                      </div>
+                      <div class="row mb-3">
+                        <label for="input-gdpr-warranty-value" class="col-sm-2 col-form-label">GDPR Warranty / Recall Retention</label>
+                        <div class="col-sm-10">
+                          <div class="input-group">
+                            <input type="text" name="config_gdpr_warranty_value" value="{{ config_gdpr_warranty_value }}" placeholder="2" id="input-gdpr-warranty-value" class="form-control{% if error_gdpr_warranty_value is defined %} is-invalid{% endif %}"/>
+                            <select name="config_gdpr_warranty_unit" id="input-gdpr-warranty-unit" class="form-select" style="max-width: 140px;">
+                              <option value="days"{% if config_gdpr_warranty_unit == 'days' %} selected{% endif %}>Days</option>
+                              <option value="months"{% if config_gdpr_warranty_unit == 'months' %} selected{% endif %}>Months</option>
+                              <option value="years"{% if config_gdpr_warranty_unit == 'years' or not config_gdpr_warranty_unit %} selected{% endif %}>Years</option>
+                            </select>
+                          </div>
+                          <div id="error-gdpr-warranty-value" class="invalid-feedback d-block">{% if error_gdpr_warranty_value is defined %}{{ error_gdpr_warranty_value }}{% endif %}</div>
+                          <div class="form-text">Period from the order date to keep minimal warranty/product-safety recall contacts and return fault comments. Default 2 years. Set to 0 to disable warranty contact retention.</div>
+                        </div>
+                      </div>
+                      <div class="row mb-3">
+                        <label for="input-gdpr-trusted-proxies" class="col-sm-2 col-form-label">GDPR Trusted Proxies</label>
+                        <div class="col-sm-10">
+                          <textarea name="config_gdpr_trusted_proxies" rows="6" placeholder="One IP or CIDR range per line" id="input-gdpr-trusted-proxies" class="form-control{% if error_gdpr_trusted_proxies is defined %} is-invalid{% endif %}">{{ config_gdpr_trusted_proxies }}</textarea>
+                          <div id="error-gdpr-trusted-proxies" class="invalid-feedback">{% if error_gdpr_trusted_proxies is defined %}{{ error_gdpr_trusted_proxies }}{% endif %}</div>
+                          <div class="form-text">Forwarded client addresses (CF-Connecting-IP / X-Forwarded-For) are used for the GDPR per-IP limit only when the direct connection comes from one of these ranges. Default: Cloudflare published ranges (https://www.cloudflare.com/ips-v4 and https://www.cloudflare.com/ips-v6, retrieved 12/29/2026). If left blank, the default Cloudflare list is used. Enter <code>none</code> to trust no proxy.</div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>

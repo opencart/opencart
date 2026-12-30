@@ -83,3 +83,5 @@ $_['text_zone']                = 'Zones';
 $_['text_complete_status']     = 'Commandes Terminées';
 $_['text_processing_status']   = 'Commandes en Cours';
 $_['text_other_status']        = 'Autres Statuts';
+
+$_['text_gdpr_retained']       = 'Archives RGPD conservées';

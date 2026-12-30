@@ -12,3 +12,13 @@ $_['text_ignore']   = 'Si vous n\'êtes pas à l\'origine de cette demande, veui
 // Bouton
 $_['button_export'] = 'Je confirme l\'exportation de mes données';
 $_['button_remove'] = 'Je confirme la suppression de mon compte';
+
+// Ajouté par le correctif RGPD unifié (nouveaux types de demande)
+$_['text_portability']   = 'Demande de portabilité des données';
+$_['text_rectify']       = 'Demande de rectification des données';
+$_['text_restrict']      = 'Demande de limitation du traitement';
+$_['text_object']        = 'Demande d\'opposition au traitement';
+$_['button_portability'] = 'Je confirme ma demande de portabilité';
+$_['button_rectify']     = 'Je confirme ma demande de rectification';
+$_['button_restrict']    = 'Je confirme ma demande de limitation';
+$_['button_object']      = 'Je confirme mon opposition';

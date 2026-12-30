@@ -54,3 +54,10 @@ $_['error_permission']     = 'Attention: Vous n\'avez pas la permission de modif
 $_['error_name']           = 'Le nom du champ personnalisé doit contenir entre 1 et 128 caractères!';
 $_['error_type']           = 'Attention: Les valeurs de champ personnalisé sont requises!';
 $_['error_custom_value']   = 'Le nom de la valeur personnalisée doit contenir entre 1 et 128 caractères!';
+
+// Conservation RGPD
+$_['entry_gdpr_retention'] = 'Conservation RGPD';
+$_['help_gdpr_retention']  = 'Indique si ce champ est effacé lors d\'une suppression RGPD (par défaut) ou conservé dans les factures fiscales ou les contacts de garantie/rappel.';
+$_['text_gdpr_erase']      = 'Effacer lors de la suppression RGPD (par défaut)';
+$_['text_gdpr_fiscal']     = 'Conserver pour les pièces fiscales / factures';
+$_['text_gdpr_warranty']   = 'Conserver pour la garantie / les rappels produit';

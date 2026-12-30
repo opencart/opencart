@@ -742,6 +742,27 @@ class User extends \Opencart\System\Engine\Model {
 	}
 
 	/**
+	 * Delete Other User Authorizes
+	 *
+	 * Forget the trusted devices of the user, except the one with the given token. Devices which did not enter the
+	 * code yet stay, because their failed attempts still count.
+	 *
+	 * @param int    $user_id primary key of the user record
+	 * @param string $token   token of the device to keep
+	 *
+	 * @return void
+	 *
+	 * @example
+	 *
+	 * $this->load->model('user/user');
+	 *
+	 * $this->model_user_user->deleteOtherAuthorizes($user_id, $token);
+	 */
+	public function deleteOtherAuthorizes(int $user_id, string $token = ''): void {
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "user_authorize` WHERE `user_id` = '" . (int)$user_id . "' AND `status` = '1' AND `token` != '" . $this->db->escape(oc_token_hash($token)) . "'");
+	}
+
+	/**
 	 * Get Authorize
 	 *
 	 * Get the record of the user authorize record in the database.

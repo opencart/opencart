@@ -590,6 +590,27 @@ class Customer extends \Opencart\System\Engine\Model {
 	}
 
 	/**
+	 * Delete Other Customer Authorizes
+	 *
+	 * Forget the trusted devices of the customer, except the one with the given token. Devices which did not enter the
+	 * code yet stay, because their failed attempts still count.
+	 *
+	 * @param int    $customer_id primary key of the customer record
+	 * @param string $token       token of the device to keep
+	 *
+	 * @return void
+	 *
+	 * @example
+	 *
+	 * $this->load->model('account/customer');
+	 *
+	 * $this->model_account_customer->deleteOtherAuthorizes($customer_id, $token);
+	 */
+	public function deleteOtherAuthorizes(int $customer_id, string $token = ''): void {
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "customer_authorize` WHERE `customer_id` = '" . (int)$customer_id . "' AND `status` = '1' AND `token` != '" . $this->db->escape(oc_token_hash($token)) . "'");
+	}
+
+	/**
 	 * Delete Customer Authorizes
 	 *
 	 * Delete customer authorize records in the database.

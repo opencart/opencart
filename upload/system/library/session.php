@@ -12,9 +12,10 @@
 */
 class Session {
 	protected $adaptor;
+	protected $config;
 	protected $session_id;
 	protected $stored = array();
-	protected $cookie = '';
+	protected $cookie = false;
 	public $data = array();
 
 	/**
@@ -29,6 +30,7 @@ class Session {
 		if (class_exists($class)) {
 			if ($registry) {
 				$this->adaptor = new $class($registry);
+				$this->config = $registry->get('config');
 			} else {
 				$this->adaptor = new $class();
 			}	
@@ -66,6 +68,9 @@ class Session {
 		}
 
 		if (preg_match('/^[a-zA-Z0-9,\-]{22,52}$/', $session_id)) {
+			// Did the ID come with the cookie? If an extension starts the session once more, for example for an app, it has its own ID
+			$this->cookie = !$this->session_id && in_array($session_id, $_COOKIE, true);
+
 			$this->session_id = $session_id;
 		} else {
 			exit('Error: Invalid session ID!');
@@ -79,43 +84,19 @@ class Session {
 	}
 	
 	/**
-	 * Sends the session ID to the browser. The login gives the browser a new ID. A page that is still loading must not
-	 * replace it with the old one, so the cookie is only sent if it is new, or if half of its time is over and the session
-	 * has not ended.
-	 *
-	 * @param	string	$name	name of the cookie
- 	*/
-	public function setCookie($name) {
-		$this->cookie = $name;
-		
-		$lifetime = (int)ini_get('session.cookie_lifetime');
-		
-		$date = isset($this->data['cookie_date']) ? $this->data['cookie_date'] : 0;
-		
-		if (!isset($_COOKIE[$name]) || $_COOKIE[$name] !== $this->session_id || ($lifetime && $this->data && $date < time() - $lifetime / 2)) {
-			if ($lifetime) {
-				$this->data['cookie_date'] = time();
-			}
-			
-			setcookie($name, $this->session_id, array(
-				'expires'  => $lifetime ? time() + $lifetime : 0,
-				'path'     => ini_get('session.cookie_path'),
-				'domain'   => ini_get('session.cookie_domain'),
-				'secure'   => (bool)ini_get('session.cookie_secure'),
-				'httponly' => true,
-				'samesite' => ini_get('session.cookie_samesite')
-			));
-		}
-	}
-	
-	/**
 	 * Replaces the session ID with a new one and keeps the data. This is done at every login and logout, so that nobody can
-	 * go on with an ID from before. A session without a cookie keeps its ID, because it is the token of the API.
+	 * go on with an ID from before. The cookie that the page has set gets the new ID and keeps everything else, because a
+	 * modification can have changed it. An ID that did not come with the cookie stays, it belongs to the API or to an app.
 	 *
 	 * @return	string
  	*/
 	public function regenerate() {
-		if ($this->cookie) {
+		$name = $this->config ? $this->config->get('session_name') : '';
+		
+		$cookies = preg_grep('/^Set-Cookie:/i', headers_list());
+		$pattern = '/^Set-Cookie: ' . preg_quote($name, '/') . '=[^;]*/';
+		
+		if ($this->cookie && preg_grep($pattern, $cookies) && !headers_sent()) {
 			$data = $this->data;
 			
 			$this->adaptor->destroy($this->session_id);
@@ -124,7 +105,16 @@ class Session {
 			
 			$this->data = $data;
 			
-			$this->setCookie($this->cookie);
+			header_remove('Set-Cookie');
+			
+			// Some payment extensions have sent the cookie once more, for the domain. It would bring back the old ID
+			if (substr_count($_SERVER['HTTP_COOKIE'], $name . '=') > 1) {
+				setcookie($name, '', 1, '/', $_SERVER['SERVER_NAME']);
+			}
+			
+			foreach ($cookies as $cookie) {
+				header(preg_replace($pattern, 'Set-Cookie: ' . $name . '=' . $this->session_id, $cookie), false);
+			}
 		}
 		
 		return $this->session_id;

@@ -51,8 +51,12 @@ class User {
 		$user_query = (new Password($this->db))->login(DB_PREFIX . 'user', 'user_id', $user_query, $password);
 
 		if ($user_query->num_rows) {
-			// A new session ID, so that nobody can go on with the one from before the login
+			// A new session ID, so that nobody can go on with the one from before the login. The cart of a guest in this browser goes with it
+			$session_id = $this->session->getId();
+
 			$this->session->regenerate();
+
+			$this->db->query("UPDATE " . DB_PREFIX . "cart SET session_id = '" . $this->db->escape($this->session->getId()) . "' WHERE api_id = '0' AND customer_id = '0' AND session_id = '" . $this->db->escape($session_id) . "'");
 
 			$this->session->data['user_id'] = $user_query->row['user_id'];
 			$this->session->data['user_hash'] = hash('sha256', $user_query->row['password']);

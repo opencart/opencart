@@ -19,7 +19,8 @@ class Log {
 	 * @param	string	$filename
  	*/
 	public function __construct($filename) {
-		$this->handle = fopen(DIR_LOGS . $filename, 'a');
+		// A name with a path cannot put the log in another directory
+		$this->handle = fopen(DIR_LOGS . basename((string)$filename), 'a');
 	}
 	
 	/**

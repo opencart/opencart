@@ -113,7 +113,7 @@
 							$('#securetrading_ws_transaction_msg').empty().html(data.msg).fadeIn();
 						}
 					}
-					if (data.error == true) {
+					if (data.error) {
 						alert(data.msg);
 						$('#btn_void').show();
 					}
@@ -167,7 +167,7 @@
 						$('#btn_rebate').show();
 						$('#rebate_amount').val(0.00).show();
 					}
-					if (data.error == true) {
+					if (data.error) {
 						alert(data.msg);
 						$('#btn_release').show();
 						$('#release_amount').show();
@@ -214,7 +214,7 @@
 							$('#securetrading_ws_transaction_msg').empty().html(data.msg).fadeIn();
 						}
 					}
-					if (data.error == true) {
+					if (data.error) {
 						alert(data.msg);
 						$('#btn_rebate').show();
 					}

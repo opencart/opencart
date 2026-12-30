@@ -94,8 +94,8 @@
 							$('#eway-transaction-msg').empty().html('<i class="fa fa-check-circle"></i> ' + data.message).fadeIn();
 						}
 					}
-					if (data.error == true) {
-						alert(data.message);
+					if (data.error) {
+						alert(data.message || data.error);
 						$('#btn-refund').show();
 						$('#eway-refund-amount').show();
 					}
@@ -147,8 +147,8 @@
 							$('#eway-transaction-msg').empty().html('<i class="fa fa-check-circle"></i> ' + data.message).fadeIn();
 						}
 					}
-					if (data.error == true) {
-						alert(data.message);
+					if (data.error) {
+						alert(data.message || data.error);
 						$('#btn-capture').show();
 						$('#eway-capture-amount').show();
 					}

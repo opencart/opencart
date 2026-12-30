@@ -127,7 +127,7 @@ $('#button-void').click(function() {
 					}
 				}
 	
-				if (data.error == true) {
+				if (data.error) {
 					alert(data.msg);
 					
 					$('#button-void').show();
@@ -187,7 +187,7 @@ $('#button-release').click(function() {
 					$('#rebate-amount').val(0.00).show();
 				}
 				
-				if (data.error == true) {
+				if (data.error) {
 					alert(data.msg);
 						
 					$('#button-release').show();
@@ -240,7 +240,7 @@ $('#button-rebate').click(function() {
 					}
 				}
 				
-				if (data.error == true) {
+				if (data.error) {
 					alert(data.msg);
 					
 					$('#button-rebate').show();

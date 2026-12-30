@@ -28,6 +28,28 @@ class Cron extends \Opencart\System\Engine\Model {
 	}
 
 	/**
+	 * Start Cron
+	 *
+	 * Set the date of a cron record, but only if no other request has started it since the record was read.
+	 *
+	 * @param int    $cron_id       primary key of the cron record
+	 * @param string $date_modified date of the last start, as it was read
+	 *
+	 * @return bool true if the cron job can be run, false if it was started by another request or is disabled
+	 *
+	 * @example
+	 *
+	 * $this->load->model('setting/cron');
+	 *
+	 * $started = $this->model_setting_cron->startCron($cron_id, $date_modified);
+	 */
+	public function startCron(int $cron_id, string $date_modified): bool {
+		$this->db->query("UPDATE `" . DB_PREFIX . "cron` SET `date_modified` = NOW() WHERE `cron_id` = '" . (int)$cron_id . "' AND `status` = '1' AND `date_modified` = '" . $this->db->escape($date_modified) . "'");
+
+		return $this->db->countAffected() > 0;
+	}
+
+	/**
 	 * Edit Status
 	 *
 	 * Edit cron status record in the database.

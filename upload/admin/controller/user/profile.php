@@ -16,6 +16,8 @@ class Profile extends \Opencart\System\Engine\Controller {
 
 		$this->document->setTitle($this->language->get('heading_title'));
 
+		$this->document->addScript('view/javascript/qrcode/qrcode.js');
+
 		$data['breadcrumbs'] = [];
 
 		$data['breadcrumbs'][] = [
@@ -76,6 +78,8 @@ class Profile extends \Opencart\System\Engine\Controller {
 		} else {
 			$data['thumb'] = $data['placeholder'];
 		}
+
+		$data['totp'] = $this->getTotp();
 
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
@@ -208,5 +212,186 @@ class Profile extends \Opencart\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Totp
+	 *
+	 * @return void
+	 */
+	public function totp(): void {
+		$this->load->language('user/profile');
+
+		$this->response->setOutput($this->getTotp());
+	}
+
+	/**
+	 * Get Totp
+	 *
+	 * The form to turn the authenticator app on or off.
+	 *
+	 * @return string
+	 */
+	private function getTotp(): string {
+		$this->load->model('user/totp');
+
+		$totp_info = $this->model_user_totp->getTotp($this->user->getId());
+
+		$data['status'] = (bool)$totp_info;
+
+		if ($totp_info) {
+			$data['action'] = $this->url->link('user/profile.disableTotp', 'user_token=' . $this->session->data['user_token']);
+			$data['text_recovery_left'] = sprintf($this->language->get('text_recovery_left'), count((array)json_decode($totp_info['recovery'], true)));
+		} else {
+			$data['action'] = $this->url->link('user/profile.enableTotp', 'user_token=' . $this->session->data['user_token']);
+
+			if (!isset($this->session->data['totp_secret'])) {
+				$this->session->data['totp_secret'] = \Opencart\System\Library\Totp::createSecret();
+			}
+
+			$data['secret'] = $this->session->data['totp_secret'];
+
+			$totp = new \Opencart\System\Library\Totp($data['secret']);
+
+			$data['uri'] = $totp->getUri(html_entity_decode($this->config->get('config_name'), ENT_QUOTES, 'UTF-8'), html_entity_decode($this->user->getUsername(), ENT_QUOTES, 'UTF-8'));
+		}
+
+		// Shown only once
+		$data['recovery'] = $this->session->data['totp_recovery'] ?? [];
+
+		unset($this->session->data['totp_recovery']);
+
+		$data['load'] = $this->url->link('user/profile.totp', 'user_token=' . $this->session->data['user_token']);
+
+		return $this->load->view('user/profile_totp', $data);
+	}
+
+	/**
+	 * Enable Totp
+	 *
+	 * @return void
+	 */
+	public function enableTotp(): void {
+		$this->load->language('user/profile');
+
+		$json = [];
+
+		if (!$this->user->hasPermission('modify', 'user/profile')) {
+			$json['error']['warning'] = $this->language->get('error_permission');
+		}
+
+		$this->load->model('user/totp');
+
+		// To replace an app, it has to be turned off first
+		if (!isset($this->session->data['totp_secret']) || $this->model_user_totp->getTotp($this->user->getId())) {
+			$json['error']['warning'] = $this->language->get('error_totp');
+		}
+
+		$step = 0;
+
+		if (!$json) {
+			$totp = new \Opencart\System\Library\Totp($this->session->data['totp_secret']);
+
+			$step = $totp->verify(str_replace(' ', '', (string)($this->request->post['totp_code'] ?? '')));
+
+			if (!$step) {
+				$json['error']['totp_code'] = $this->language->get('error_totp_code');
+			}
+		}
+
+		if (!$json) {
+			$json = $this->confirmPassword();
+		}
+
+		if (!$json) {
+			$this->session->data['totp_recovery'] = $this->model_user_totp->addTotp($this->user->getId(), $this->session->data['totp_secret'], $step);
+
+			unset($this->session->data['totp_secret']);
+
+			// All other devices need a code from now on, this one has just used it
+			$this->load->model('user/user');
+
+			$this->model_user_user->deleteAuthorizes($this->user->getId());
+
+			$token = oc_token(32);
+
+			$expire = max(1, (int)$this->config->get('config_2fa_expire'));
+
+			$authorize_data = [
+				'token'      => $token,
+				'ip'         => oc_get_ip(),
+				'user_agent' => $this->request->server['HTTP_USER_AGENT'] ?? '',
+				'expire'     => $expire
+			];
+
+			$this->model_user_user->addAuthorize($this->user->getId(), $authorize_data);
+
+			$token_info = $this->model_user_user->getAuthorizeByToken($this->user->getId(), $token);
+
+			$this->model_user_user->editAuthorizeStatus($token_info['user_authorize_id'], true);
+
+			$option = [
+				'expires'  => time() + 60 * 60 * 24 * $expire,
+				'secure'   => $this->request->server['HTTPS'],
+				'httponly' => true,
+				'samesite' => $this->config->get('config_session_samesite')
+			];
+
+			setcookie('admin_authorize', $token, $option);
+
+			$json['success'] = $this->language->get('text_totp_enabled');
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Disable Totp
+	 *
+	 * @return void
+	 */
+	public function disableTotp(): void {
+		$this->load->language('user/profile');
+
+		$json = [];
+
+		if (!$this->user->hasPermission('modify', 'user/profile')) {
+			$json['error']['warning'] = $this->language->get('error_permission');
+		}
+
+		if (!$json) {
+			$json = $this->confirmPassword();
+		}
+
+		if (!$json) {
+			$this->load->model('user/totp');
+
+			$this->model_user_totp->deleteTotp($this->user->getId());
+
+			$json['success'] = $this->language->get('text_totp_disabled');
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Confirm Password
+	 *
+	 * The session alone is not enough to change the authenticator app.
+	 *
+	 * @return array<string, array<string, string>> empty if the password is right
+	 */
+	private function confirmPassword(): array {
+		$this->load->model('user/user');
+
+		$error = $this->model_user_user->confirmPassword($this->user->getId(), html_entity_decode((string)($this->request->post['totp_password'] ?? ''), ENT_QUOTES, 'UTF-8'));
+
+		if ($error) {
+			return ['error' => ['totp_password' => $this->language->get($error)]];
+		}
+
+		return [];
 	}
 }

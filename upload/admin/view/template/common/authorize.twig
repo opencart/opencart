@@ -10,12 +10,14 @@
           <div class="card-body">
             <form id="form-authorize" action="{{ action }}" method="post" data-oc-toggle="ajax">
               <p>{{ text_security }}</p>
-              <p>{{ text_code }}</p>
+              <p>{% if totp %}{{ text_totp }}{% else %}{{ text_code }}{% endif %}</p>
               <div class="mb-3">
                 <label for="input-code" class="form-label">{{ entry_code }}</label>
                 <div class="input-group">
-                  <input type="text" name="code" value="" placeholder="{{ entry_code }}" id="input-code" class="form-control"/>
-                  <button type="button" id="button-send" class="btn btn-danger"><i class="fa-solid fa-mail-bulk"></i> {{ button_send }}</button>
+                  <input type="text" name="code" value="" placeholder="{{ entry_code }}" id="input-code" class="form-control" autocomplete="one-time-code"/>
+                  {% if not totp %}
+                    <button type="button" id="button-send" class="btn btn-danger"><i class="fa-solid fa-mail-bulk"></i> {{ button_send }}</button>
+                  {% endif %}
                 </div>
                 <div id="error-code" class="invalid-feedback"></div>
               </div>

@@ -115,6 +115,10 @@ class User extends \Opencart\System\Engine\Model {
 
 		$this->deleteAuthorizes($user_id);
 		$this->deleteLogins($user_id);
+
+		$this->load->model('user/totp');
+
+		$this->model_user_totp->deleteTotp($user_id);
 	}
 
 	/**

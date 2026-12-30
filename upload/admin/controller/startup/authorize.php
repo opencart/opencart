@@ -31,12 +31,17 @@ class Authorize extends \Opencart\System\Engine\Controller {
 			$route = substr($route, 0, $pos);
 		}
 
+		// Users with an authenticator app always need its code on a new device
+		$this->load->model('user/totp');
+
+		$totp_info = $this->model_user_totp->getTotp($this->user->getId());
+
 		// Block access to 2fa, if not active or logged in
-		if ($route == 'common/authorize' && !$this->config->get('config_user_2fa')) {
+		if ($route == 'common/authorize' && !$this->config->get('config_user_2fa') && !$totp_info) {
 			$this->response->redirect($this->url->link('common/dashboard', 'user_token=' . $this->session->data['user_token'], true));
 		}
 
-		if ($this->config->get('config_user_2fa')) {
+		if ($this->config->get('config_user_2fa') || $totp_info) {
 			// If already logged in and token is valid, redirect to account page to stop direct access.
 			$this->load->model('user/user');
 
@@ -55,13 +60,11 @@ class Authorize extends \Opencart\System\Engine\Controller {
 			];
 
 			if (!in_array($route, $ignore)) {
-				if ($token_info && !$token_info['status'] && $token_info['attempts'] > 2) {
+				if (!$totp_info && $token_info && $token_info['attempts'] > 2) {
 					return new \Opencart\System\Engine\Action('common/authorize.reset');
 				}
 
-				if (!$token_info || !$token_info['status'] && $token_info['attempts'] <= 2) {
-					return new \Opencart\System\Engine\Action('common/authorize');
-				}
+				return new \Opencart\System\Engine\Action('common/authorize');
 			}
 		}
 

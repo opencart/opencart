@@ -77,7 +77,7 @@ class DB {
 			$sql .= ", `data` = '" . $this->db->escape($data ? json_encode($data) : '') . "'";
 		}
 
-		$this->db->query($sql . " WHERE `session_id` = '" . $this->db->escape($session_id) . "'");
+		$this->db->query($sql . " WHERE `session_id` = '" . $this->db->escape($session_id) . "' AND `expire` > '" . $this->db->escape(gmdate('Y-m-d H:i:s')) . "'");
 
 		return true;
 	}

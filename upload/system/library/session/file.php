@@ -39,6 +39,14 @@ class File {
 		// Wait until another request has written the whole file
 		flock($handle, LOCK_SH);
 
+		$stat = fstat($handle);
+
+		if ($stat === false || $stat['mtime'] < time() - (int)$this->config->get('session_expire')) {
+			fclose($handle);
+
+			return [];
+		}
+
 		$data = json_decode((string)stream_get_contents($handle), true);
 
 		fclose($handle);
@@ -81,6 +89,14 @@ class File {
 		}
 
 		flock($handle, LOCK_EX);
+
+		$stat = fstat($handle);
+
+		if ($stat === false || $stat['mtime'] < time() - (int)$this->config->get('session_expire')) {
+			fclose($handle);
+
+			return false;
+		}
 
 		$json = ($data === null) ? (string)stream_get_contents($handle) : (string)json_encode($data);
 

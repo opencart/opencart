@@ -725,7 +725,7 @@ class ControllerSettingStore extends Controller {
 
 			foreach ($keys as $key) {
 				// Without its own value a store uses the one of the default store
-				if (isset($this->request->post[$key]) && (string)($this->request->post[$key] ?: '') !== (string)(($setting_info[$key] ?? $this->config->get($key)) ?: '')) {
+				if (isset($this->request->post[$key]) && (($key == 'config_mail_smtp_password' && $this->request->post[$key] !== '') || (string)($this->request->post[$key] ?: '') !== (string)(($setting_info[$key] ?? $this->config->get($key)) ?: ''))) {
 					$this->load->language('user/current_password');
 
 					$this->load->model('user/user');

@@ -312,22 +312,27 @@ class ModelExtensionPaymentWechatPay extends Model {
 		$this->errMsg = '';
 		$this->errCode = '';
 
-		if (!empty($signature) && !empty($timestamp) && !empty($nonce)) {
-			$publicKeyId = $this->config->get('payment_wechat_pay_public_key_id');
-			if (!empty($serial) && !empty($publicKeyId)) {
-				if ($serial !== $publicKeyId) {
-					$this->errCode = 'CERT_MISMATCH';
-					$this->errMsg = 'WeChat Pay public key ID mismatch';
-					return false;
-				}
-			}
+		// WeChat Pay signs every message
+		if (empty($signature) || empty($timestamp) || empty($nonce)) {
+			$this->errCode = 'SIGN_ERROR';
+			$this->errMsg = 'The message has no signature';
+			return false;
+		}
 
-			$signString = $timestamp . "\n" . $nonce . "\n" . $jsonData . "\n";
-
-			$verified = $this->verifySignV3($signString, $signature);
-			if ($verified === false) {
+		$publicKeyId = $this->config->get('payment_wechat_pay_public_key_id');
+		if (!empty($serial) && !empty($publicKeyId)) {
+			if ($serial !== $publicKeyId) {
+				$this->errCode = 'CERT_MISMATCH';
+				$this->errMsg = 'WeChat Pay public key ID mismatch';
 				return false;
 			}
+		}
+
+		$signString = $timestamp . "\n" . $nonce . "\n" . $jsonData . "\n";
+
+		$verified = $this->verifySignV3($signString, $signature);
+		if ($verified === false) {
+			return false;
 		}
 
 		$data = json_decode($jsonData, true);

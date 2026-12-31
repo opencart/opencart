@@ -267,6 +267,9 @@ class ControllerExtensionPaymentSagepayDirect extends Controller {
 			$this->model_extension_payment_sagepay_direct->logger('$payment_data', $payment_data);
 			$this->model_extension_payment_sagepay_direct->logger('order_id', $this->session->data['order_id']);
 
+			// The customer can make another order before the bank sends the answer
+			$this->session->data['sagepay_direct_orders'][(string)$response_data['MD']] = $this->session->data['order_id'];
+
 			$json['TermUrl'] = $this->url->link('extension/payment/sagepay_direct/callback', '', true);
 		} elseif ($response_data['Status'] == 'OK' || $response_data['Status'] == 'AUTHENTICATED' || $response_data['Status'] == 'REGISTERED') {
 			$message = '';
@@ -347,7 +350,14 @@ class ControllerExtensionPaymentSagepayDirect extends Controller {
 		$this->load->language('extension/payment/sagepay_direct');
 		$this->load->model('checkout/order');
 
-		if (isset($this->session->data['order_id'])) {
+		$md = isset($this->request->post['MD']) && is_string($this->request->post['MD']) ? $this->request->post['MD'] : '';
+
+		if ($md && isset($this->session->data['sagepay_direct_orders'][$md])) {
+			// The answer belongs to the order for which the payment was started, and it only counts once
+			$order_id = $this->session->data['sagepay_direct_orders'][$md];
+
+			unset($this->session->data['sagepay_direct_orders'][$md]);
+
 			if ($this->config->get('payment_sagepay_direct_test') == 'live') {
 //				$url = 'https://live.sagepay.com/gateway/service/direct3dcallback.vsp';
 				$url = 'https://live.opayo.eu.elavon.com/gateway/service/direct3dcallback.vsp';
@@ -392,15 +402,15 @@ class ControllerExtensionPaymentSagepayDirect extends Controller {
 					$message .= 'CAVV: ' . $response_data['CAVV'] . "\n";
 				}
 
-				$order_info = $this->model_checkout_order->getOrder($this->session->data['order_id']);
-				$sagepay_order_info = $this->model_extension_payment_sagepay_direct->getOrder($this->session->data['order_id']);
+				$order_info = $this->model_checkout_order->getOrder($order_id);
+				$sagepay_order_info = $this->model_extension_payment_sagepay_direct->getOrder($order_id);
 
 				$this->model_extension_payment_sagepay_direct->logger('$order_info', $order_info);
 				$this->model_extension_payment_sagepay_direct->logger('$sagepay_order_info', $sagepay_order_info);
 
 				$this->model_extension_payment_sagepay_direct->updateOrder($order_info, $response_data);
 				$this->model_extension_payment_sagepay_direct->addTransaction($sagepay_order_info['sagepay_direct_order_id'], $this->config->get('payment_sagepay_direct_transaction'), $order_info);
-				$this->model_checkout_order->addOrderHistory($this->session->data['order_id'], $this->config->get('payment_sagepay_direct_order_status_id'), $message, false);
+				$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_sagepay_direct_order_status_id'), $message, false);
 
 				if (!empty($response_data['Token']) && $this->customer->isLogged()) {
 					$this->model_extension_payment_sagepay_direct->updateCard($sagepay_order_info['card_id'], $response_data['Token']);
@@ -408,7 +418,8 @@ class ControllerExtensionPaymentSagepayDirect extends Controller {
 					$this->model_extension_payment_sagepay_direct->deleteCard($sagepay_order_info['card_id']);
 				}
 
-				if ($this->config->get('payment_sagepay_direct_transaction') == 'PAYMENT') {
+				// The recurring products are those of the cart, so of the last order
+				if ($this->config->get('payment_sagepay_direct_transaction') == 'PAYMENT' && isset($this->session->data['order_id']) && $this->session->data['order_id'] == $order_id) {
 					$recurring_products = $this->cart->getRecurringProducts();
 					//loop through any products that are recurring items
 					foreach ($recurring_products as $item) {

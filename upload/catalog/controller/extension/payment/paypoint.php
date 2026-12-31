@@ -145,9 +145,12 @@ class ControllerExtensionPaymentPaypoint extends Controller {
 
 				$this->load->model('checkout/order');
 
-				if ($status) {
+				// The customer can open this address again, for example after a refund. The payment only counts once.
+				if ($order_info['order_status_id']) {
+					$this->log->write('PayPoint: the message about the payment of order ' . $order_info['order_id'] . ' was sent again. The order keeps its state.');
+				} elseif ($status) {
 					$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_paypoint_order_status_id'), $message, false);
-				} elseif (!$order_info['order_status_id']) {
+				} else {
 					$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('config_order_status_id'), 'The payment could not be verified, because no digest key is set for PayPoint. Check the payment in your PayPoint account.');
 				}
 

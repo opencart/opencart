@@ -67,7 +67,17 @@ class ControllerExtensionPaymentAlipay extends Controller {
 			}
 			else if ($_POST['trade_status'] == 'TRADE_SUCCESS') {
 				$this->load->model('checkout/order');
-				$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_alipay_order_status_id'));
+
+				$order_info = $this->model_checkout_order->getOrder($order_id);
+
+				// The signature only proves that the message is from Alipay. It has to be about this order, too.
+				if (!$order_info || $order_info['payment_code'] != 'alipay' || !isset($_POST['app_id']) || $_POST['app_id'] !== (string)$this->config->get('payment_alipay_app_id')) {
+					$this->log->write('Alipay: the message does not belong to an order that is paid with Alipay');
+				} elseif (isset($_POST['total_amount']) && (float)$_POST['total_amount'] == $this->currency->format($order_info['total'], 'CNY', '', false)) {
+					$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('payment_alipay_order_status_id'));
+				} elseif (!$order_info['order_status_id']) {
+					$this->model_checkout_order->addOrderHistory($order_id, $this->config->get('config_order_status_id'), 'The amount of the payment is not the one of the order. Check the payment in your Alipay account.');
+				}
 			}
 			echo "success";	//Do not modified or deleted
 		}else {

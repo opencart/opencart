@@ -246,6 +246,17 @@ class ControllerExtensionPaymentEway extends Controller {
 
 				$order_info = $this->model_checkout_order->getOrder($order_id);
 
+				if (!$order_info || $order_info['payment_code'] != 'eway') {
+					$this->log->write('eWAY: the payment does not belong to an order that is paid with eWAY');
+
+					$this->response->redirect($this->url->link('checkout/failure', '', true));
+				}
+
+				// The customer can open this address again, for example after a refund. The payment only counts once.
+				if ($order_info['order_status_id']) {
+					$this->response->redirect($this->url->link('checkout/success', '', true));
+				}
+
 				$this->load->model('extension/payment/eway');
 				$eway_order_data = array(
 					'order_id' => $order_id,

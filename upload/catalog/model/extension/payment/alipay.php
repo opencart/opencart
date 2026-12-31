@@ -166,9 +166,9 @@ class ModelExtensionPaymentAlipay extends Model {
 		(trim($pubKey)) or die('Alipay public key error!');
 
 		if ("RSA2" == $signType) {
-			$result = (bool)openssl_verify($data, base64_decode($sign), $res, OPENSSL_ALGO_SHA256);
+			$result = openssl_verify($data, base64_decode($sign), $res, OPENSSL_ALGO_SHA256) === 1;
 		} else {
-			$result = (bool)openssl_verify($data, base64_decode($sign), $res);
+			$result = openssl_verify($data, base64_decode($sign), $res) === 1;
 		}
 
 		return $result;

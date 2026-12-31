@@ -17,7 +17,17 @@ class ControllerAccountForgotten extends Controller {
 			$customer_info = $this->model_account_customer->getCustomerByEmail($this->request->post['email']);
 
 			// for better security use existing validated customer email address instead of the posted one
-			$this->model_account_customer->editCode($customer_info['email'], token_time());
+			// Another mail is only sent after 10 minutes
+			if ($this->model_account_customer->reserveCode($customer_info['email'])) {
+				try {
+					$this->model_account_customer->editCode($customer_info['email'], token_time());
+				} catch (\Throwable $e) {
+					// The mail was not sent, so do not block the next request
+					$this->model_account_customer->deleteCode($customer_info['email']);
+
+					throw $e;
+				}
+			}
 
 			$this->session->data['success'] = $this->language->get('text_success');
 

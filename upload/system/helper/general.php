@@ -31,6 +31,13 @@ function token_time($length = 40) {
 }
 
 /**
+ * The form of a token from token_time() for a column with 40 characters: its time and a part of its hash.
+ */
+function token_time_hash($token) {
+	return $token ? substr($token, 0, 8) . substr(hash('sha256', $token), 0, 32) : '';
+}
+
+/**
  * Checks if a token from token_time() is not older than the given number of seconds.
  */
 function token_time_valid($token, $seconds = 3600) {

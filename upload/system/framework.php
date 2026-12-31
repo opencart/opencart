@@ -53,6 +53,44 @@ set_error_handler(function($code, $message, $file, $line) use($log, $config) {
 	return true;
 });
 
+// Errors that PHP shows by itself
+if (!$config->get('error_display')) {
+	ini_set('display_errors', '0');
+}
+
+// The end of a page that can not go on. The message can have an SQL query or the name of the database user
+$fatal_error = function($message, $shown = false) use($registry, $config) {
+	// The settings of the store, if they are loaded already
+	$prefix = $config->has('config_error_display') ? 'config_' : '';
+
+	if ($config->get($prefix . 'error_log')) {
+		$registry->get('log')->write('PHP Fatal Error:  ' . $message);
+	}
+
+	if (!headers_sent()) {
+		http_response_code(500);
+	}
+
+	if (!$config->get($prefix . 'error_display')) {
+		echo '<h1>Internal Server Error</h1><p>The page can not be shown at the moment. Please try again later.</p>';
+	} elseif (!$shown) {
+		echo '<b>Fatal Error</b>: ' . nl2br(htmlspecialchars(str_replace('<br />', "\n", $message), ENT_QUOTES, 'UTF-8'));
+	}
+};
+
+set_exception_handler(function($e) use($fatal_error) {
+	$fatal_error('Uncaught ' . get_class($e) . ': ' . $e->getMessage() . ' in ' . $e->getFile() . ' on line ' . $e->getLine());
+});
+
+// Errors that do not get to a handler, for example if there is not enough memory
+register_shutdown_function(function() use($fatal_error) {
+	$error = error_get_last();
+
+	if ($error && in_array($error['type'], array(E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR))) {
+		$fatal_error($error['message'] . ' in ' . $error['file'] . ' on line ' . $error['line'], true);
+	}
+});
+
 // Event
 $event = new Event($registry);
 $registry->set('event', $event);

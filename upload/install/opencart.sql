@@ -3388,7 +3388,7 @@ INSERT INTO `oc_setting` (`store_id`, `code`, `key`, `value`, `serialized`) VALU
 (0, 'config', 'config_csp_admin', 'enforce', 0),
 (0, 'config', 'config_encryption', '', 0),
 (0, 'config', 'config_compression', '0', 0),
-(0, 'config', 'config_error_display', '1', 0),
+(0, 'config', 'config_error_display', '0', 0),
 (0, 'config', 'config_error_log', '1', 0),
 (0, 'config', 'config_error_filename', 'error.log', 0),
 (0, 'config', 'config_google_analytics', '', 0),

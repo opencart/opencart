@@ -20,6 +20,9 @@ $_['db_username']          = 'root';
 $_['db_password']          = '';
 $_['db_database']          = '';
 $_['db_port']              = 3306;
+$_['db_ssl_ca']            = ''; // Path of the CA certificate, the connection is encrypted if it is set
+$_['db_ssl_cert']          = ''; // Path of the client certificate, if the server asks for one
+$_['db_ssl_key']           = ''; // Path of the key of the client certificate
 $_['db_autostart']         = false;
 
 // Mail

@@ -4,9 +4,24 @@ final class PDO {
 	private $connection = null;
 	private $statement = null;
 
-	public function __construct($hostname, $username, $password, $database, $port = '3306') {
+	public function __construct($hostname, $username, $password, $database, $port = '3306', $ssl = array()) {
+		$options = array(\PDO::ATTR_PERSISTENT => false);
+
+		if ($ssl) {
+			$options[\PDO::MYSQL_ATTR_SSL_CA] = $ssl['ca'];
+			$options[\PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+
+			if (isset($ssl['cert'])) {
+				$options[\PDO::MYSQL_ATTR_SSL_CERT] = $ssl['cert'];
+			}
+
+			if (isset($ssl['key'])) {
+				$options[\PDO::MYSQL_ATTR_SSL_KEY] = $ssl['key'];
+			}
+		}
+
 		try {
-			$this->connection = new \PDO("mysql:host=" . $hostname . ";port=" . $port . ";dbname=" . $database . ";charset=utf8mb4", $username, $password, array(\PDO::ATTR_PERSISTENT => false));
+			$this->connection = new \PDO("mysql:host=" . $hostname . ";port=" . $port . ";dbname=" . $database . ";charset=utf8mb4", $username, $password, $options);
 		} catch (\PDOException $e) {
 			throw new \Exception('Failed to connect to database. Reason: \'' . $e->getMessage() . '\'');
 		}

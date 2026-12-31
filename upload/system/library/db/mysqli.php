@@ -3,9 +3,16 @@ namespace DB;
 class MySQLi {
 	private $connection;
 
-	public function __construct($hostname, $username, $password, $database, $port = '3306') {
+	public function __construct($hostname, $username, $password, $database, $port = '3306', $ssl = array()) {
 		try {
-			$mysqli = @new \MySQLi($hostname, $username, $password, $database, $port);
+			if ($ssl) {
+				$mysqli = mysqli_init();
+				$mysqli->ssl_set(isset($ssl['key']) ? $ssl['key'] : null, isset($ssl['cert']) ? $ssl['cert'] : null, $ssl['ca'], null, null);
+				$mysqli->options(MYSQLI_OPT_SSL_VERIFY_SERVER_CERT, true);
+				@$mysqli->real_connect($hostname, $username, $password, $database, (int)$port, null, MYSQLI_CLIENT_SSL);
+			} else {
+				$mysqli = @new \MySQLi($hostname, $username, $password, $database, $port);
+			}
 		} catch (\mysqli_sql_exception $e) {
 			throw new \Exception('Error: Could not make a database link using ' . $username . '@' . $hostname . '!');
 		}

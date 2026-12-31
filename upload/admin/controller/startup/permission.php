@@ -65,6 +65,27 @@ class ControllerStartupPermission extends Controller {
 			if (!in_array($route, $ignore) && !in_array($this->request->get['route'], $exclude) && !in_array($this->request->server['REQUEST_METHOD'], array('GET', 'HEAD')) && !$this->user->hasPermission('modify', $route)) {
 				return new Action('error/permission/modify');
 			}
+
+			// These change something without sending data, so a link is enough to start them.
+			$change = array(
+				'customer/customer/login',
+				'extension/currency/ecb/currency',
+				'extension/currency/fixer/currency',
+				'extension/payment/klarna_account/clear',
+				'extension/payment/klarna_invoice/clear',
+				'extension/payment/paypal/agree',
+				'extension/payment/paypal/disconnect',
+				'extension/payment/paypal/downloadhostassociationfile',
+				'extension/payment/paypal/update'
+			);
+
+			// The characters that Action leaves out. PHP does not distinguish between small and capital letters in the name of a method.
+			$part = explode('/', strtolower(preg_replace('/[^a-zA-Z0-9_\/]/', '', $this->request->get['route'])));
+
+			// The methods install and uninstall create or delete the tables of an extension. The list of the extensions calls them itself.
+			if ((in_array(implode('/', array_slice($part, 0, substr_count($route, '/') + 2)), $change) || array_intersect(array('install', 'uninstall'), array_slice($part, 2))) && !$this->user->hasPermission('modify', $route)) {
+				return new Action('error/permission/modify');
+			}
 		}
 	}
 }

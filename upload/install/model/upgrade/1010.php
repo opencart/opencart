@@ -397,6 +397,8 @@ class ModelUpgrade1010 extends Model {
 		$this->removeByNameFromDB('google_hangouts');
 		$this->removeByName($dir_opencart,'pp_braintree_button');
 		$this->removeByNameFromDB('pp_braintree_button');
+		$this->removeByName($dir_opencart,'paypal_smart_button');
+		$this->removeByNameFromDB('paypal_smart_button');
 
 		// remove some other obsolete core files
 		$this->deleteEntry($dir_opencart.'/admin/view/image/payment/paypal/braintree_connect.png');
@@ -641,6 +643,8 @@ class ModelUpgrade1010 extends Model {
 		}
 		$this->db->query("DELETE FROM `".DB_PREFIX."extension` WHERE `code`='".$this->db->escape($name)."';");
 		$this->db->query("DELETE FROM `".DB_PREFIX."setting` WHERE `code` LIKE '%_".$this->db->escape($name)."';");
+		$this->db->query("DELETE FROM `".DB_PREFIX."module` WHERE `code`='".$this->db->escape($name)."';");
+		$this->db->query("DELETE FROM `".DB_PREFIX."layout_module` WHERE `code`='".$this->db->escape($name)."' OR `code` LIKE '".$this->db->escape($name).".%';");
 		if ($name=='squareup') {
 			$this->db->query("DROP TABLE IF EXISTS `" . DB_PREFIX . "squareup_transaction`");
 			$this->db->query("DROP TABLE IF EXISTS `" . DB_PREFIX . "squareup_token`");

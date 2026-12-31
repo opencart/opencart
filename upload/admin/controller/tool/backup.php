@@ -307,6 +307,14 @@ class Backup extends \Opencart\System\Engine\Controller {
 
 			$allowed = array_diff($this->model_tool_backup->getTables(), $this->getIgnoredTables());
 
+			if ($this->user->hasFullAccess()) {
+				$insert = '/^INSERT INTO `([^`]+)` \(/';
+			} else {
+				// Only what backup() writes: fixed values. Another query in their place could read the tables that are left out.
+				$value = "(?:NULL|'(?:[^'\\\\]++|\\\\.)*+')";
+				$insert = '/^INSERT INTO `([^`]++)` \(`[^`]++`(?:, `[^`]++`)*+\) VALUES \(' . $value . '(?:, ' . $value . ')*+\)$/Ds';
+			}
+
 			// We set $i so we can batch execute the queries rather than do them all at once.
 			$i = 0;
 
@@ -324,9 +332,9 @@ class Backup extends \Opencart\System\Engine\Controller {
 				if (str_ends_with($trimmed, ';')) {
 					$statement = substr($trimmed, 0, -1);
 
-					if (preg_match('/^TRUNCATE TABLE `([^`]+)`$/', $statement, $match) && in_array($match[1], $allowed, true)) {
+					if (preg_match('/^TRUNCATE TABLE `([^`]+)`$/D', $statement, $match) && in_array($match[1], $allowed, true)) {
 						$this->db->query($statement); // @phpstan-ignore opencart.unsafeSql (a line of the backup file)
-					} elseif (preg_match('/^INSERT INTO `([^`]+)` \(/', $statement, $match) && in_array($match[1], $allowed, true)) {
+					} elseif (preg_match($insert, $statement, $match) && in_array($match[1], $allowed, true)) {
 						$this->db->query($statement); // @phpstan-ignore opencart.unsafeSql (a line of the backup file)
 					}
 				}
@@ -515,15 +523,27 @@ class Backup extends \Opencart\System\Engine\Controller {
 	 * @return array<int, string>
 	 */
 	private function getIgnoredTables(): array {
-		return [
+		$tables = [
 			DB_PREFIX . 'user',
 			DB_PREFIX . 'user_group',
 			DB_PREFIX . 'user_authorize',
 			DB_PREFIX . 'user_token',
+			DB_PREFIX . 'user_login_attempt',
 			DB_PREFIX . 'api',
 			DB_PREFIX . 'api_ip',
 			DB_PREFIX . 'session'
 		];
+
+		// The settings and the modifications can give more access than the backup page, so they need more permissions, too
+		if (!$this->user->hasPermission('modify', 'setting/setting')) {
+			$tables[] = DB_PREFIX . 'setting';
+		}
+
+		if (!$this->user->hasFullAccess()) {
+			$tables[] = DB_PREFIX . 'modification';
+		}
+
+		return $tables;
 	}
 
 	/**

@@ -4,6 +4,7 @@ $_['heading_title']    = 'Backup &amp; Restore';
 
 // Text
 $_['text_success']     = 'Success: You have successfully imported your database!';
+$_['text_skipped']     = 'Some lines were left out: without the permissions for users and user groups, only the tables on this page can be restored, and only from a backup that was made here.';
 
 // Entry
 $_['entry_progress']   = 'Progress';

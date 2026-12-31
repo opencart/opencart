@@ -93,6 +93,12 @@ class ControllerToolBackup extends Controller {
 		if (!$json) {
 			unset($this->session->data['restore']);
 
+			$this->load->model('tool/backup');
+
+			if (!$position) {
+				unset($this->session->data['restore_skipped']);
+			}
+
 			// We set $i so we can batch execute the queries rather than do them all at once.
 			$i = 0;
 			$start = false;
@@ -124,11 +130,11 @@ class ControllerToolBackup extends Controller {
 				}
 				
 				if ($start && substr($line, -2) == ";\n") {
-					$this->db->query(substr($sql, 0, strlen($sql) -2));
+					$this->restore(substr($sql, 0, strlen($sql) -2));
 
 					$start = false;
 				} else if ($start && substr($line, -3) == ";\r\n") {
-					$this->db->query(substr($sql, 0, strlen($sql) -3));
+					$this->restore(substr($sql, 0, strlen($sql) -3));
 
 					$start = false;
 				}
@@ -155,12 +161,26 @@ class ControllerToolBackup extends Controller {
 
 				$json['success'] = $this->language->get('text_success');
 
+				if (isset($this->session->data['restore_skipped'])) {
+					$json['success'] .= ' ' . $this->language->get('text_skipped');
+
+					unset($this->session->data['restore_skipped']);
+				}
+
 				$this->cache->delete('*');
 			}
 		}
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	private function restore($sql) {
+		if ($this->model_tool_backup->isAllowed($sql)) {
+			$this->db->query($sql);
+		} else {
+			$this->session->data['restore_skipped'] = true;
+		}
 	}
 
 	public function export() {

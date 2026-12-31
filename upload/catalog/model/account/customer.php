@@ -121,6 +121,44 @@ class ModelAccountCustomer extends Model {
 		return $query->rows;
 	}
 
+	/**
+	 * Checks the password of a logged in customer again, before a change that can take over the account or its money. A
+	 * wrong password counts as a login attempt. Returns the language key of the error, or an empty string if it is right.
+	 */
+	public function confirmPassword($customer_id, $password) {
+		$customer_info = $this->getCustomer($customer_id);
+
+		if (!$customer_info || !$password || !is_string($password)) {
+			return 'error_current_password';
+		}
+
+		// The same limit as in account/login
+		$login_info = $this->getLoginAttempts($customer_info['email']);
+
+		if ($login_info && ($login_info['total'] >= $this->config->get('config_login_attempts')) && strtotime('-1 hour') < strtotime($login_info['date_modified'])) {
+			return 'error_attempts';
+		}
+
+		// Count before the password is checked, which takes longer, so that parallel requests are counted too
+		$this->addLoginAttempt($customer_info['email']);
+
+		if (!(new Cart\Password($this->db))->verify($password, $customer_info)) {
+			return 'error_current_password';
+		}
+
+		$this->deleteLoginAttempts($customer_info['email']);
+
+		return '';
+	}
+
+	/**
+	 * Themes can have a template of their own for a page. If it does not have the field for the current password yet, the
+	 * customer can not enter it, so the page does not ask for it.
+	 */
+	public function hasCurrentPassword($template) {
+		return isset($this->request->post['current_password']) || strpos($this->load->view($template), 'name="current_password"') !== false;
+	}
+
 	public function addLoginAttempt($email) {
 		$query = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer_login WHERE email = '" . $this->db->escape(utf8_strtolower((string)$email)) . "'");
 

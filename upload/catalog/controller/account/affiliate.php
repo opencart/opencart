@@ -9,6 +9,7 @@ class ControllerAccountAffiliate extends Controller {
 			$this->response->redirect($this->url->link('affiliate/login', '', true));
 		}
 
+		$this->load->language('account/current_password');
 		$this->load->language('account/affiliate');
 
 		$this->document->setTitle($this->language->get('heading_title'));
@@ -33,6 +34,7 @@ class ControllerAccountAffiliate extends Controller {
 			$this->response->redirect($this->url->link('affiliate/login', '', true));
 		}
 
+		$this->load->language('account/current_password');
 		$this->load->language('account/affiliate');
 
 		$this->document->setTitle($this->language->get('heading_title'));
@@ -105,6 +107,12 @@ class ControllerAccountAffiliate extends Controller {
 			$data['error_bank_account_number'] = '';
 		}
 		
+		if (isset($this->error['current_password'])) {
+			$data['error_current_password'] = $this->error['current_password'];
+		} else {
+			$data['error_current_password'] = '';
+		}
+
 		if (isset($this->error['custom_field'])) {
 			$data['error_custom_field'] = $this->error['custom_field'];
 		} else {
@@ -292,6 +300,23 @@ class ControllerAccountAffiliate extends Controller {
 
 			if ($information_info && !isset($this->request->post['agree'])) {
 				$this->error['warning'] = sprintf($this->language->get('error_agree'), $information_info['title']);
+			}
+		}
+
+		// The session alone is not enough to send the commission to another account
+		$payment_changed = false;
+
+		foreach (array('payment', 'cheque', 'paypal', 'bank_name', 'bank_branch_number', 'bank_swift_code', 'bank_account_name', 'bank_account_number') as $key) {
+			if ($affiliate_info && $affiliate_info[$key] !== ($this->request->post[$key] ?? '')) {
+				$payment_changed = true;
+			}
+		}
+
+		if (!$this->error && $payment_changed && $this->model_account_customer->hasCurrentPassword('account/affiliate')) {
+			$error = $this->model_account_customer->confirmPassword($this->customer->getId(), $this->request->post['current_password'] ?? '');
+
+			if ($error) {
+				$this->error['current_password'] = $this->language->get($error);
 			}
 		}
 

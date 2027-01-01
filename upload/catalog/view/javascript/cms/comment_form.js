@@ -37,11 +37,11 @@ customElements.define('comment-form', class extends WebComponent {
 
 		await ajax.post('action.php?route=cms/comment', {
 			data: new FormData(this.form),
-            handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+			handleSend: () => {
+                this.submitter.state.submitting = true;
             },
-            handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+			handleComplete: () => {
+				this.submitter.state.submitting = false;
             },
             handleSuccess: (json) => {
                 console.log(json);

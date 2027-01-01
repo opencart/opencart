@@ -34,21 +34,21 @@ export default class ReturnForm extends WebComponent {
 
 		await ajax.post('action.php?route=account/returns.save&language=' + local.get('language') + '&token=' + this.#token, {
 			data: new FormData(this.form),
-            handleSend: () => {
-                this.form.submitting = true;
+			handleSend: () => {
+                this.submitter.state.submitting = true;
             },
-            handleComplete: () => {
-                this.form.submitting = false;
+			handleComplete: () => {
+				this.submitter.state.submitting = false;
             },
 			handleSuccess: (json) => {
 				console.log('onSuccess', json);
 				
                 if (json.error) {
-                    this.form.setError(json.error);
+                    this.form.state.error = json.error;
                 }
 
 				if (json.success) {
-					this.form.setSuccess(json.success);
+					this.form.state.success = json.success;
                 }
             },
             handleError: (e) => {

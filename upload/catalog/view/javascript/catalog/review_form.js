@@ -32,19 +32,19 @@ customElements.define('review-form', class extends WebComponent {
 
         await ajax.post('action.php?route=catalog/review.write&language=' + local.get('language') + '&review_token=' + this.#token + '&product_id=' + this.getAttribute('product_id'), {
             data: new FormData(this.form),
-            handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+			handleSend: () => {
+                this.submitter.state.submitting = true;
             },
-            handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+			handleComplete: () => {
+				this.submitter.state.submitting = false;
             },
             handleSuccess: (json) => {
                 if (json.error) {
-                    this.form.setError(json.error);
+                    this.form.state.error = json.error;
                 }
 
                 if (json.success) {
-                    this.form.setSuccess(json.success);
+                    this.form.state.success = json.success;
                 }
             },
             handleError: (xhr, ajaxOptions, thrownError) => {

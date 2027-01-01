@@ -11,46 +11,42 @@ export default class AccountLogin extends WebComponent {
 
     async render() {
 		let data = new Map();
-
+		
+		console.log('render', this);
+		
 		data.set('success', this.success || customer.isLogged());
 
         return loader.template('account/login', [ language ]);
     }
 
     async handleConnect() {
-        if (customer.isLogged()) return;
+        //if (customer.isLogged()) return;
 
         let json = await ajax.get('action.php?route=account/login.token&language=' + local.get('language'));
 
-        if (json.token) {
+		if (json.token) {
             this.#token = json.token;
 		}
-
-		console.dir(this.submitter);
-		
-		//this.submitter.state.submitting = true;
-
-		//this.submitter.state.set('submitting', true);
     }
 
     async handleSubmit(e) {
 		e.preventDefault();
 		
-		if (customer.isLogged()) return;
+		//if (customer.isLogged()) return;
 
 		await ajax.post('action.php?route=account/login&language=' + local.get('language') + '&login_token=' + this.#token, {
 			data: new FormData(this.form),
-            handleSend: () => {
-                this.submitter.state.set('submitting', true);
+			handleSend: () => {
+                this.submitter.state.submitting = true;
             },
-            handleComplete: () => {
-                this.submitter.state.set('submitting', false);
+			handleComplete: () => {
+				this.submitter.state.submitting = false;
             },
 			handleSuccess: (json) => {
 				console.log('onSuccess', json);
 				
-                if (json.error) {
-                    this.form.state.error = json.error;
+				if (json.error) {
+					this.form.state.error = json.error;
                 }
 
                 // Display success message

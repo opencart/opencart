@@ -19,21 +19,21 @@ export default class AccountPassword extends WebComponent {
 		await ajax.post('action.php?route=account/password&language=' + local.get('language') + '&customer_token=' + customer.getToken(), {
 			data: new FormData(this.form),
 			handleSend: () => {
-                this.form.submitting = true;
+                this.submitter.state.submitting = true;
             },
 			handleComplete: () => {
-                this.form.submitting = false;
+				this.submitter.state.submitting = false;
             },
 			handleSuccess: (json) => {
 				console.log('onSuccess', json);
 
 				if (json.error) {
-					this.form.setError(json.error);
+					this.form.state.error = json.error;
                 }
 
                 // Display success message
                 if (json.success) {
-                    this.form.setSuccess(json.success);
+                    this.form.state.success = json.success;
                 }
             },
             handleError: (e) => {

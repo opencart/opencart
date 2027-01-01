@@ -7,63 +7,6 @@ namespace Opencart\Catalog\Controller\Information;
  */
 class Gdpr extends \Opencart\System\Engine\Controller {
 	/**
-	 * Index
-	 *
-	 * @return \Opencart\System\Engine\Action|null
-	 */
-	public function index() {
-		// Information
-		$this->load->model('catalog/information');
-
-		$information_info = $this->model_catalog_information->getInformation((int)$this->config->get('config_gdpr_id'));
-
-		if ($information_info) {
-			$this->load->language('information/gdpr');
-
-			$this->document->setTitle($this->language->get('heading_title'));
-
-			$this->document->addScript('catalog/view/javascript/gdpr.js');
-
-			$data['breadcrumbs'] = [];
-
-			$data['breadcrumbs'][] = [
-				'text' => $this->language->get('text_home'),
-				'href' => $this->url->link('common/home', 'language=' . $this->config->get('config_language'))
-			];
-
-			$data['breadcrumbs'][] = [
-				'text' => $this->language->get('heading_title'),
-				'href' => $this->url->link('information/gdpr', 'language=' . $this->config->get('config_language'))
-			];
-
-			$data['action'] = $this->url->link('information/gdpr.action', 'language=' . $this->config->get('config_language'));
-
-			$data['title'] = $information_info['title'];
-
-			$data['gdpr'] = $this->url->link('information/information', 'language=' . $this->config->get('config_language') . '&information_id=' . $information_info['information_id']);
-
-			$data['email'] = $this->customer->getEmail();
-			$data['store'] = $this->config->get('config_name');
-			$data['limit'] = $this->config->get('config_gdpr_limit');
-
-			$data['cancel'] = $this->url->link('account/account', 'language=' . $this->config->get('config_language'));
-
-			$data['column_left'] = $this->load->controller('common/column_left');
-			$data['column_right'] = $this->load->controller('common/column_right');
-			$data['content_top'] = $this->load->controller('common/content_top');
-			$data['content_bottom'] = $this->load->controller('common/content_bottom');
-			$data['footer'] = $this->load->controller('common/footer');
-			$data['header'] = $this->load->controller('common/header');
-
-			$this->response->setOutput($this->load->view('information/gdpr', $data));
-
-			return null;
-		} else {
-			return new \Opencart\System\Engine\Action('error/not_found');
-		}
-	}
-
-	/**
 	 *  Action Statuses
 	 *
 	 *	EXPORT

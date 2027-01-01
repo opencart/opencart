@@ -21,15 +21,15 @@ export default class CatalogCompare extends WebComponent {
 
         await ajax.post('action.php?route=checkout/cart.add', {
             data: new FormData(this.form),
-            beforeSend: () => {
-                this.form.toggleAttribute('submitting', true);
+			handleSend: () => {
+                this.submitter.state.submitting = true;
             },
-            handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+			handleComplete: () => {
+				this.submitter.state.submitting = false;
             },
             handleSuccess: async (json) => {
                 if (json.error) {
-                    this.form.setError(json.error);
+                    this.form.state.error = json.error;
                 }
 
                 // Display success message

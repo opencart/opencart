@@ -95,14 +95,12 @@ export class Binder {
 	
 	addBind(element, value) {
 		if (!profile.has(value)) return;
-
-		console.log(`Adding profile for ${value} on element`, element);
-
+		
 		let instance = profile.create(value, element);
 
 		let proxy = new Proxy(instance, {
-            get: (target, key, receive) => {				
-				if (key in target) return Reflect.get(target, key, receive);
+            get: (target, key, receiver) => {				
+				if (key in target) return Reflect.get(target, key, receiver);
 			
                 return this.#refs.get(key);
 			},

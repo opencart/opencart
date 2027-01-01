@@ -32,11 +32,11 @@ export default class AccountWishlist extends WebComponent {
 
 		await ajax.post('action.php?route=account/wishlist.list&language=' + local.get('language') + '&customer_token=' + customer.getToken(), {
 			data: new FormData(this.form),
-            handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+			handleSend: () => {
+                this.submitter.state.submitting = true;
             },
-            handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+			handleComplete: () => {
+				this.submitter.state.submitting = false;
             },
             handleSuccess: (json) => {
                 console.log(json);

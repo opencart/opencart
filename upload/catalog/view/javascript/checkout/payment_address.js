@@ -70,11 +70,11 @@ export default class PaymentAddress extends WebComponent {
 		ajax.post({
 			url: 'action.php?route=checkout/payment_address&language=' + local.get('language') + '&customer_token=' + customer.getToken(),
 			data: new FormData(this.form),
-            handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+			handleSend: () => {
+                this.submitter.state.submitting = true;
             },
-            handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+			handleComplete: () => {
+				this.submitter.state.submitting = false;
             },
             handleSuccess: (json) => {
                 if (json.redirect) {
@@ -82,11 +82,11 @@ export default class PaymentAddress extends WebComponent {
                 }
 
                 if (json.error) {
-                    this.form.setError(json.error);
+                    this.form.state.error = json.error;
                 }
 
                 if (json.success) {
-                    this.form.setSuccess(json.success);
+                    this.form.state.success = json.success;
 
                     this.update();
                 }

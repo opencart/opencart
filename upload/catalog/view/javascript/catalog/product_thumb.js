@@ -48,11 +48,11 @@ customElements.define('product-thumb', class extends WebComponent {
 
         await ajax.post('action.php?route=checkout/cart.add', {
             data: new FormData(this.form),
-            handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+			handleSend: () => {
+                this.submitter.state.submitting = true;
             },
-            handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+			handleComplete: () => {
+				this.submitter.state.submitting = false;
             },
             handleSuccess: (json) => {
                 if (json.redirect) {
@@ -61,14 +61,14 @@ customElements.define('product-thumb', class extends WebComponent {
 
                 // Display error messages
                 if (json.error) {
-                    this.form.setError(json.error);
+                    this.form.state.error = json.error;
                 }
 
                 // Display success message
                 if (json.success) {
                     this.alert.append('<ui-alert type="success">' + json.success + '</ui-alert>');
 
-                   // cart.add(cart);
+                   //cart.add(cart);
                 }
             },
             handleError: (e) => {

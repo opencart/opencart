@@ -24,19 +24,19 @@ export default class AddressList extends WebComponent {
         //if (!customer.isLogged()) return;
 
         await ajax.get('action.php?route=account/address.delete&language=' + local.get('language') + '&customer_token=' + customer.getToken() + '&address_id=' + e.target.value, {
-            handleSend: () => {
-                this.form.submitting = true;
+			handleSend: () => {
+                this.submitter.state.submitting = true;
             },
-            handleComplete: () => {
-                this.form.submitting = false;
+			handleComplete: () => {
+				this.submitter.state.submitting = false;
             },
             handleSuccess: (json) => {
                 if (json.error) {
-                    this.form.setError(json.error);
+                    this.form.state.error = json.error;
                 }
 
                 if (json.success) {
-                    this.form.setSuccess(json.success);
+                    this.form.state.success = json.success;
 
                     this.update();
                 }

@@ -12,7 +12,7 @@ const language = await loader.language('catalog/product_info');
 const stock_statuses = await loader.storage('localisation/stock_status');
 
 export default class ProductInfo extends WebComponent {
-    async render(){
+    async render() {
         let data = new Map();
 
         let product = await loader.storage('product/product-' + parseInt(this.getAttribute('product_id')));
@@ -129,49 +129,43 @@ export default class ProductInfo extends WebComponent {
 
     async addToCart(e){
         e.preventDefault();
+		
+		let form = new FormData(this.form);
 
 		await ajax.post('action.php?route=checkout/cart.add', {
-			data: new FormData(this.form),
-            handleSend: () => {
-                this.form.submitting = true;
+			data: form,
+			handleSend: () => {
+                this.submitter.state.submitting = true;
             },
-            handleComplete: () => {
-                this.form.submitting = false;
+			handleComplete: () => {
+				this.submitter.state.submitting = false;
             },
 			handleSuccess: async (json) => {
 				console.log(json);
 
                 // Display error messages
                 if (json.error) {
-                    this.form.setError(json.error);
+                    this.form.state.error = json.error;
                 }
 
                 // Display success message
                 if (json.success) {
-                    this.form.setSuccess(json.success);
+                    this.form.state.success = json.success;
 
                     // Code to use [] with js
 					let option = {};
 
-                    let inputs = [...form].filter(input => input[0].indexOf('option') !== -1);
-
-					console.log(inputs);
-
-                    for (let [key, value] of inputs) {
+                    for (let [key, value] of form.entries()) {
                         let option_id = Number(key.match(/\[([^\]]*)\]/)[1]);
 
-						console.log(option_id);
+						console.log(key.substr(-2))
 						
                         if (key.substr(-2) !== '[]') {
                             option[option_id] = value;
-						} else if (option[option_id] == undefined) {
-							console.log(option_id, value);
-
-
+						} else if (option_id in option[option_id]) {
                             option[option_id] = [value];
 						} else {
 							console.log(option[option_id]);
-
 
                             option[option_id] = [...option[option_id], value];
                         }
@@ -191,10 +185,6 @@ export default class ProductInfo extends WebComponent {
 
         console.log('addToWishList');
 		console.log(e);
-		
-
-
-
     }
 
     async addToCompare(e){
@@ -202,9 +192,7 @@ export default class ProductInfo extends WebComponent {
 
         console.log('addToCompare');
 		console.log(e);
-		
 
-		
     }
 
     handleChange(e) {

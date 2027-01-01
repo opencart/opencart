@@ -29,19 +29,19 @@ export default class CheckoutCart extends WebComponent {
 		await ajax.post('action.php?route=checkout/cart.add&language=' + local.get('language'), {
 			data: new FormData(this.form),
 			handleSend: () => {
-                this.form.submitting = true;
+                this.submitter.state.submitting = true;
             },
 			handleComplete: () => {
-                this.form.submitting = false;
+				this.submitter.state.submitting = false;
             },
             handleSuccess: (json) => {
                 if (json.error) {
-                    this.form.setError(json.error);
+                    this.form.state.error = json.error;
                 }
 
                 // Display success message
                 if (json.success) {
-                    this.form.setSuccess(json.success);
+                    this.form.state.success = json.success;
 
                     //console.log(Object.fromEntries(form));
                     for (let product of json['products']) {
@@ -65,10 +65,10 @@ export default class CheckoutCart extends WebComponent {
 		await ajax.post('action.php?route=checkout/cart.delete&language=' + local.get('language'), {
 			data: new FormData(this.form),
 			handleSend: () => {
-                this.form.submitting = true;
+                this.submitter.state.submitting = true;
             },
-            handleComplete: () => {
-                this.form.submitting = false;
+			handleComplete: () => {
+				this.submitter.state.submitting = false;
             },
             handleSuccess: (json) => {
                 console.log(json);

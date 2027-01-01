@@ -47,7 +47,7 @@ class Form {
 			configurable: true
 		});
 		
-		this.state = new State(this.states(), this.stateChangedCallback);
+		this.state = new State(this.states(), this.stateChangedCallback.bind(this));
 		
 		Object.defineProperty(this.element, 'state', {
 			get: () => this.state,
@@ -56,15 +56,19 @@ class Form {
 	}
 	
 	stateChangedCallback(changed, snapshot) {
-		//for (let [name, value] of Object.entries(changed)) {
-		//	let key = 'handle' + name.split(/[_-]/).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(``);
+		console.log(changed, snapshot);
 
-		//	if (typeof this[key] === 'function') this[key](name, value, snapshot[name]);
-		//}
+		
+		if (changed.includes('success')) this.handleSuccess(snapshot.success);
+		if (changed.includes('error')) this.handleError(snapshot.error);
 	}
 
 	handleSuccess(success) {
-		if (this.element.querySelector('ui-alert')) this.alert.innerHTML = `<ui-alert type="success">${success}</ui-alert>`;
+		console.log(success);
+
+
+
+		if (this.alert) this.alert.innerHTML = `<ui-alert type="success">${success}</ui-alert>`;
 		
 		let inputs = this.element.elements;
 		
@@ -74,6 +78,11 @@ class Form {
 	}
 
 	handleError(error) {
+		console.log(error);
+		console.log(this);
+		
+		console.log('alert', this.alert);
+
 		if (this.alert) this.alert.innerHTML = ``;
 
 		if (typeof error === 'string') {
@@ -97,7 +106,7 @@ class Form {
 }
 
 // Button
-class Button {
+export class Button {
 	constructor(element) {
 		this.element = element;
 		this.html = this.element.innerHTML;
@@ -107,7 +116,7 @@ class Button {
 			configurable: true
 		});
 
-		this.state = new State(this.states(), this.stateChangedCallback);
+		this.state = new State(this.states(), this.stateChangedCallback.bind(this));
 		
 		Object.defineProperty(this.element, 'state', {
 			get: () => this.state,
@@ -123,11 +132,8 @@ class Button {
 	}
 
 	stateChangedCallback(changed, snapshot) {
-		console.log(changed, snapshot);
-
-		//let key = 'handle' + name.split(/[_-]/).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(``);
-		
-		//if (typeof this[key] === 'function') this[key](name, value, value_old);
+		if (changed.includes('submitting')) this.handleSubmitting(snapshot.submitting);
+		if (changed.includes('disabled')) this.handleDisabled(snapshot.disabled);
 	}
 
 	handleSubmitting(value) {

@@ -26,11 +26,11 @@ customElements.define('checkout-confirm', class extends WebComponent {
 
 		await ajax.post('action.php?route=checkout/cart.add&language=' + local.get('language'), {
 			data: new FormData(this.form),
-            handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+			handleSend: () => {
+                this.submitter.state.submitting = true;
             },
-            handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+			handleComplete: () => {
+				this.submitter.state.submitting = false;
             },
             handleSuccess: this.succcess.bind(this),
             handleError: (e) => {

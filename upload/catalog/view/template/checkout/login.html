@@ -15,7 +15,7 @@
           <a href="account/forgotten.js" :click="dialog">{{ text_forgotten }}</a>
         </div>
         <div class="text-end">
-          <button type="submit" @ref="submitter" @custom-click="submit">{{ button_login }}</button>
+          <button type="submit" @ref="submitter" @bind="button">{{ button_login }}</button>
         </div>
       </form>
     </div>

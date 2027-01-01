@@ -64,7 +64,7 @@ customElements.define('payment-method', class extends WebComponent {
     }
 
 	handleConnect() {
-		this.form.addEventListener('form', this.handleSubmit.bind(this));
+		this.form.addEventListener('submit', this.handleSubmit.bind(this));
 	}
 
     handleDisconnect() {
@@ -77,19 +77,19 @@ customElements.define('payment-method', class extends WebComponent {
 		await ajax.post('action.php?route=checkout/payment_method&language=' + local.get('language'), {
 			data: new FormData(this.form),
 			handleSend: () => {
-                this.form.submitting = true;
+                this.submitter.state.submitting = true;
             },
 			handleComplete: () => {
-                this.form.submitting = false;
+				this.submitter.state.submitting = false;
             },
             handleSuccess: (json) => {
                 if (json.error) {
-                    this.form.setError(json.error);
+                    this.form.state.error = json.error;
                 }
 
                 // Display success message
                 if (json.success) {
-                    this.state.set('success', json.success);
+                    this.form.state.success = json.success;
 
 
                     $('#modal-payment').modal('hide');

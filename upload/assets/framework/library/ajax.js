@@ -71,16 +71,15 @@ export default class Ajax {
                 throw error;
             }
 
-            // ----- onSuccess -----
+			// ----- onSuccess -----
+			 if (typeof option.handleComplete === 'function') option.handleComplete();
             if (typeof option.handleSuccess === 'function') option.handleSuccess(result, response);
-        } catch (e) {
+		} catch (e) {
+			 if (typeof option.handleComplete === 'function') option.handleComplete();
             // ----- onError -----
             if (typeof option.handleError === 'function') option.handleError(e);
 
             throw e;
-        } finally {
-            // ----- onComplete -----
-            if (typeof option.handleComplete === 'function') option.handleComplete();
         }
 
         return result;

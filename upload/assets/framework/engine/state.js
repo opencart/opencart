@@ -44,16 +44,16 @@ export class State {
             get: (target, key, receiver) => {
 				if (key in target) return Reflect.get(target, key, receiver);
 								
-                return target.data.get(key);
+                return target.get(key);
             },
             set: (target, key, value, receiver) => {
 				if (key in target) {
-					target[key] = value;
-
+					Reflect.set(target, key, value, receiver);
+					
 					return true;
 				}
-				
-                target.data.set(key, value);
+
+                target.set(key, value);
 
                 return true;
             },
@@ -79,6 +79,8 @@ export class State {
 
         // Check to see if the value is different. 
         if (!this.data.has(key)) return;
+
+        if (this.data.get(key) === value) return;
 
         this.data.set(key, value);
 
@@ -114,7 +116,7 @@ export class State {
 
             const snapshot = this.all();
 
-            this.listeners.forEach(listener => listener.bind(this)(keys, snapshot));
+            this.listeners.forEach(listener => listener(keys, snapshot));
 
             if (this.onchange) this.onchange(keys, snapshot);
         });

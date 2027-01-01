@@ -27,15 +27,15 @@ customElements.define('shipping-method', class extends WebComponent {
 
 		await ajax.post('action.php?route=checkout/shipping_method.quote&language=' + local.get('language'), {
 			data: new FormData(this.form),
-            handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+			handleSend: () => {
+                this.submitter.state.submitting = true;
             },
-            handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+			handleComplete: () => {
+				this.submitter.state.submitting = false;
             },
             handleSuccess: (json) => {
                 if (json.error) {
-                    this.form.setError(json.error);
+                    this.form.state.error = json.error;
                 }
 
                 if (json.shipping_methods) {
@@ -103,11 +103,11 @@ customElements.define('shipping-method', class extends WebComponent {
 
 		await ajax.post('action.php?route=checkout/shipping_method.save&language=' + local.get('language'), {
 			data: new FormData(this.form),
-            handleSend: () => {
-                this.form.toggleAttribute('submitting', true);
+			handleSend: () => {
+                this.submitter.state.submitting = true;
             },
-            handleComplete: () => {
-                this.form.toggleAttribute('submitting', false);
+			handleComplete: () => {
+				this.submitter.state.submitting = false;
             },
             handleSuccess: async (json) => {
                 console.log(json);

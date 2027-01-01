@@ -29,26 +29,28 @@ export default class CheckoutLogin extends WebComponent {
 
 		//if (customer.isLogged()) return;
 
+		console.log('token', this.#token);
+		
 		await ajax.post('action.php?route=account/login&language=' + local.get('language') + '&login_token=' + this.#token, {
 			data: new FormData(this.form),
 			handleSend: () => {
-                this.form.submitting = true;
+                this.submitter.state.submitting = true;
             },
 			handleComplete: () => {
-                this.form.submitting = false;
+				this.submitter.state.submitting = false;
             },
             handleSuccess: (json) => {
                 if (json.error) {
-                    this.form.setError(json.error);
+                    this.form.state.error = json.error;
                 }
 
                 // Display success message
                 if (json.success) {
-                    this.form.setSuccess(json.success);
+                    this.form.state.success = json.success;
 
-                    customer.login(json.('customer'));
+                    customer.login(json.customer);
 
-                    if (json.has('products')) {
+                    if (json.products) {
 
 					}
 					

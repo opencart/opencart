@@ -13,11 +13,11 @@
         <span class="price-new">{{ special | tax: tax_class_id, config_tax | currency: currency }}</span>
         <span class="price-old">{{ price | tax: tax_class_id, config_tax | currency: currency }}</span>
         {% endif %}
-        <span class="price-tax" {% if !tax %} hidden{% endif %}>{{ text_tax }} {{ tax | currency: currency }}</span>
+        <span class="price-tax" {% if !tax %}hidden{% endif %}>{{ text_tax }} {{ tax | currency: currency }}</span>
       </div>
       {% endif %}
 
-      <review-rating @ref="rating" rating="{{ rating }}" {% if config_review_status && rating %} hidden{% endif %}></review-rating>
+      <review-rating @ref="rating" rating="{{ rating }}" {% if config_review_status && rating %}hidden{% endif %}></review-rating>
     </div>
     <form @submit="onSubmit">
       <div class="button">

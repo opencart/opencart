@@ -49,13 +49,15 @@ export default class AddressForm extends WebComponent {
     async handleConnect() {
 		if (!customer.isLogged()) return;
 		
+		console.log(this.country);
+
 		// Add event listener for country change
-		this.form.country.addListener('[value]', this.handleCountry.bind(this));
+		this.country.addListener('[value]', this.handleCountry.bind(this));
 	}
 	
 	async handleCountry(e) {
-		this.form.postcode.required = this.form.country.postcode_required == 1;
-		this.form.zone.country_id = e.detail.value_new;
+		this.postcode.required = this.form.country.postcode_required == 1;
+		this.zone.country_id = e.detail.value_new;
 	}
 
     async handleSubmit(e) {
@@ -65,19 +67,19 @@ export default class AddressForm extends WebComponent {
 
 		await ajax.post('action.php?route=account/address&language=' + local.get('language') + '&customer_token=' + customer.getToken(), {
 			data: new FormData(this.form),
-            handleSend: () => {
-                this.form.submitting = true;
+			handleSend: () => {
+                this.submitter.state.submitting = true;
             },
-            handleComplete: () => {
-                this.form.submitting = false;
+			handleComplete: () => {
+				this.submitter.state.submitting = false;
             },
 			handleSuccess: (json) => {
                 if (json.error) {
-                    this.form.setError(json.error);
+                    this.form.state.error = json.error;
                 }
 
                 if (json.success) {
-                    this.form.setSuccess(json.success);
+                    this.form.state.success = json.success;
                 }
             },
             handleError: (e) => {

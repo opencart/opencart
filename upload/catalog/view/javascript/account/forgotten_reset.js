@@ -28,21 +28,21 @@ export default class ForgottenReset extends WebComponent {
 		
 		await ajax.post('action.php?route=account/forgotten.reset&language=' + local.get('language') + '&reset_token=' + this.#token, {
 			data: new FormData(this.form),
-            handleSend: () => {
-                this.form.submitting = true;
+			handleSend: () => {
+                this.submitter.state.submitting = true;
             },
-            handleComplete: () => {
-                this.form.submitting = false;
+			handleComplete: () => {
+				this.submitter.state.submitting = false;
             },
             handleSuccess: (json) => {
                 // Display error messages
                 if (json.error) {
-                    this.form.setError(json.error);
+                    this.form.state.error = json.error;
                 }
 
                 // Display success message
                 if (json.success) {
-                    this.form.setSuccess(json.success);
+                    this.form.state.success = json.success;
                 }
             },
             handleError: (e) => {

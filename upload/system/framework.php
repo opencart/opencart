@@ -84,7 +84,31 @@ $request = new \Opencart\System\Library\Request();
 $registry->set('request', $request);
 
 // Fix for possible invalid characters in the route
-if (isset($request->get['route'])) $request->get['route'] = (string)preg_replace('/[^a-z0-9_\/]/', '', $request->get['route']);
+if (isset($request->get['route'])) {
+	$path = '';
+
+	$route = preg_replace('/[^a-z0-9_\/\.]/', '', (string)$request->get['route']);
+
+	$method = '';
+
+	$pos = strrpos($route, '.');
+
+	if ($pos !== false) {
+		$method = preg_replace('/[^a-z][^a-z0-9_]/', '', substr($route, $pos + 1));
+		$route = substr($route, 0, $pos);
+	}
+	
+	// Path
+	$parts = explode('/', $route);
+
+	foreach ($parts as $part) {
+		if ($path) $path .= '/';
+
+		$path .= preg_replace('/[^a-z][^a-z0-9_]/', '', (string)$part);
+	}
+
+	$request->get['route'] = $path . ($method ? '.' . $method : '');
+}
 
 // Response
 $response = new \Opencart\System\Library\Response();
@@ -189,8 +213,6 @@ foreach ($config->get('action_pre_action') as $pre_action) {
 
 // Route
 if (isset($request->get['route'])) {
-	$request->get['route'] = (string)preg_replace('/[^a-z0-9_\/]/', '', $request->get['route']);
-
 	$route = $request->get['route'];
 } else {
 	$route = (string)$config->get('action_default');

@@ -32,11 +32,11 @@ export default class AuthorizeUnlock extends WebComponent {
 
 		await ajax.post('action.php?route=account/authorize.send&language=' + local.get('language') + '&authorize_token=' + this.#token, {
 			data: new FormData(this.form),
-            handleSend: () => {
-                this.form.submitting = true;
+			handleSend: () => {
+                this.submitter.state.submitting = true;
             },
-            handleComplete: () => {
-                this.form.submitting = false;
+			handleComplete: () => {
+				this.submitter.state.submitting = false;
             },
             handleSuccess: (json) => {
                 if (json.redirect) {
@@ -44,11 +44,11 @@ export default class AuthorizeUnlock extends WebComponent {
                 }
 
                 if (json.error) {
-                    this.form.setError(json.error);
+                    this.form.state.error = json.error;
                 }
 
                 if (json.success) {
-                    this.form.setSuccess(json.success);
+                   this.form.state.success = json.success;
                 }
             },
             handleError: (xhr, ajaxOptions, thrownError) => {

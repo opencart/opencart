@@ -44,21 +44,21 @@ export default class InformationContact extends WebComponent {
 		await ajax.post('action.php?route=information/contact.send&language=' + local.get('language') + '&contact_token=' + this.#token, {
 			data: new FormData(this.form),
 			handleSend: () => {
-                this.form.submitting = true;
+                this.submitter.state.submitting = true;
             },
 			handleComplete: () => {
-                this.form.submitting = false;
+				this.submitter.state.submitting = false;
             },
 			handleSuccess: (json) => {
 				console.log('onSuccess', json);
 				
                 if (json.error) {
-                    this.form.setError(json.error);
+                    this.form.state.error = json.error;
                 }
 
                 // Display success message
                 if (json.success) {
-                    this.form.setSuccess(json.success);
+                    this.form.state.success = json.success;
                 }
             },
             handleError: (e) => {

@@ -14,7 +14,7 @@
     <h1>{{ name }}</h1>
 
     <ul class="list-unstyled mb-1">
-      <li {% if not manufacturer %}hidden{% endif %}>{{ text_manufacturer }}: <strong><a href="catalog/manufacturer_info.js?manufacturer_id={{ manufacturer_id }}" :click="link">{{ manufacturer }}</a></strong></li>
+      <li {% if not manufacturer %}hidden{% endif %}>{{ text_manufacturer }}: <strong><a href="catalog/manufacturer_info.js?manufacturer_id={{ manufacturer_id }}" @bind="link">{{ manufacturer }}</a></strong></li>
       <li>{{ text_model }}: <strong>{{ model }}</strong></li>
       {% for product_code in product_codes %}
       <li>{{ product_code.code }}: <strong>{{ product_code.value }}</strong></li>
@@ -57,7 +57,7 @@
 
     <br />
     <div id="product">
-      <form @profile="form">
+      <form @ref="form" @bind="form" @submit="addToCart">
 
         {% if options %}
         <hr>
@@ -85,7 +85,8 @@
               {% for option_value in option.option_value %}
               <div class="form-check">
                 <img src="{{ option_value.image }}" alt="{{ option_value.name }}" class="img-thumbnail" />
-                <input type="radio" name="option[{{ option.product_option_id }}]" value="{{ option_value.product_option_value_id }}">{{ option_value.name }}{% if option_value.price %} ({{ option_value.price | tax: tax_class_id, config_tax | currency: currency }}){% endif %}
+                <input type="radio" name="option[{{ option.product_option_id }}]" value="{{ option_value.product_option_value_id }}" id="input-option-{{ option.product_option_id }}-{{ option_value.product_option_value_id }}" />
+                <label for="input-option-{{ option.product_option_id }}-{{ option_value.product_option_value_id }}">{{ option_value.name }}{% if option_value.price %} ({{ option_value.price | tax: tax_class_id, config_tax | currency: currency }}){% endif %}</label>
               </div>
               {% endfor %}
             </div>
@@ -100,7 +101,8 @@
               {% for option_value in option.option_value %}
               <div class="form-check">
                 <img src="{{ option_value.image }}" alt="{{ option_value.name }}" class="img-thumbnail" />
-                <input type="checkbox" name="option[{{ option.product_option_id }}][]" value="{{ option_value.product_option_value_id }}">{{ option_value.name }}{% if option_value.price %} ({{ option_value.price | tax: tax_class_id, config_tax | currency: currency }}){% endif %}
+                <input type="checkbox" name="option[{{ option.product_option_id }}][]" value="{{ option_value.product_option_value_id }}" id="input-option-{{ option.product_option_id }}-{{ option_value.product_option_value_id }}" />
+                <label for="input-option-{{ option.product_option_id }}-{{ option_value.product_option_value_id }}">{{ option_value.name }}{% if option_value.price %} ({{ option_value.price | tax: tax_class_id, config_tax | currency: currency }}){% endif %}</label>
               </div>
               {% endfor %}
             </div>
@@ -185,7 +187,7 @@
           <div class="input-group">
             <div class="input-group-text">{{ entry_qty }}</div>
             <input type="number" name="quantity" value="{{ minimum }}" size="2" id="input-quantity" @ref="quantity" class="form-control" />
-            <button type="submit" @profile="button">{{ button_cart }}</button>
+            <button type="submit" @bind="button">{{ button_cart }}</button>
           </div>
           <div id="error-quantity" class="form-text"></div>
           <input type="hidden" name="product_id" value="{{ product_id }}" id="input-product-id" />

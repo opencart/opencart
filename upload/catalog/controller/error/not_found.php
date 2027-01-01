@@ -23,6 +23,8 @@ class NotFound extends \Opencart\System\Engine\Controller {
 			'href' => $this->url->link('common/home', 'language=' . $this->config->get('config_language'))
 		];
 
+		print_r($this->request->get);
+
 		if (isset($this->request->get['route'])) {
 			$url_data = $this->request->get;
 

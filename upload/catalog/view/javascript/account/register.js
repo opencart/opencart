@@ -40,16 +40,16 @@ export default class AccountRegister extends WebComponent {
 		await ajax.post('action.php?route=account/register&language=' + local.get('language') + '&register_token=' + this.#token, {
 			data: new FormData(this.form),
 			handleSend: () => {
-                this.form.submitting = true;
+                this.submitter.state.submitting = true;
             },
 			handleComplete: () => {
-                this.form.submitting = false;
+				this.submitter.state.submitting = false;
             },
 			handleSuccess: (json) => {
 				console.log('onSuccess', json);
 				
 				if (json.error) {
-                    this.form.setError(json.error);
+                    this.form.state.error = json.error;
                 }
 
 				if (json.success) {

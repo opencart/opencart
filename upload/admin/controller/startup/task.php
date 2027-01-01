@@ -39,6 +39,11 @@ class Task extends \Opencart\System\Engine\Controller {
 			return;
 		}
 
+		// This runs after every request to the admin, also without a login, so only start a process if there is work
+		if (!$this->model_setting_task->getTotalTasks(['filter_status' => 'pending'])) {
+			return;
+		}
+
 		if (strtoupper(substr(php_uname(), 0, 3)) == 'WIN') {
 			$read = '';
 

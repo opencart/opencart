@@ -35,13 +35,19 @@ class DB {
 	}
 
 	/**
-     * 
-     *
-     * @param	string	$sql
-	 * 
-	 * @return	array
-     */
-	public function query($sql) {
+	 * Executes an SQL statement, optionally binding positional (?) parameters
+	 * using native prepared statements (DB\PDO also accepts named parameters).
+	 *
+	 * @param	string	$sql
+	 * @param	array	$params
+	 *
+	 * @return	bool|\stdClass
+	 */
+	public function query($sql, $params = array()) {
+		if ($params) {
+			return $this->adaptor->query($sql, $params);
+		}
+
 		return $this->adaptor->query($sql);
 	}
 

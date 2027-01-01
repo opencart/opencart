@@ -1,56 +1,67 @@
 <?php
 class ModelUserUser extends Model {
 	public function addUser($data) {
-		$this->db->query("INSERT INTO `" . DB_PREFIX . "user` SET username = '" . $this->db->escape($data['username']) . "', user_group_id = '" . (int)$data['user_group_id'] . "', salt = '" . $this->db->escape($salt = token(9)) . "', password = '" . $this->db->escape((new Cart\Password($this->db))->hash(DB_PREFIX . 'user', $data['password'], $salt)) . "', firstname = '" . $this->db->escape($data['firstname']) . "', lastname = '" . $this->db->escape($data['lastname']) . "', email = '" . $this->db->escape($data['email']) . "', image = '" . $this->db->escape($data['image']) . "', status = '" . (int)$data['status'] . "', date_added = NOW()");
-	
+		$salt = token(9);
+		$password = (new Cart\Password($this->db))->hash(DB_PREFIX . 'user', $data['password'], $salt);
+
+		$this->db->query("INSERT INTO `" . DB_PREFIX . "user` SET username = ?, user_group_id = ?, salt = ?, password = ?, firstname = ?, lastname = ?, email = ?, image = ?, status = ?, date_added = NOW()", array($data['username'], (int)$data['user_group_id'], $salt, $password, $data['firstname'], $data['lastname'], $data['email'], $data['image'], (int)$data['status']));
+
 		return $this->db->getLastId();
 	}
 
 	public function editUser($user_id, $data) {
-		$this->db->query("UPDATE `" . DB_PREFIX . "user` SET username = '" . $this->db->escape($data['username']) . "', user_group_id = '" . (int)$data['user_group_id'] . "', firstname = '" . $this->db->escape($data['firstname']) . "', lastname = '" . $this->db->escape($data['lastname']) . "', email = '" . $this->db->escape($data['email']) . "', image = '" . $this->db->escape($data['image']) . "', status = '" . (int)$data['status'] . "' WHERE user_id = '" . (int)$user_id . "'");
+		$this->db->query("UPDATE `" . DB_PREFIX . "user` SET username = ?, user_group_id = ?, firstname = ?, lastname = ?, email = ?, image = ?, status = ? WHERE user_id = ?", array($data['username'], (int)$data['user_group_id'], $data['firstname'], $data['lastname'], $data['email'], $data['image'], (int)$data['status'], (int)$user_id));
 
 		if ($data['password']) {
-			$this->db->query("UPDATE `" . DB_PREFIX . "user` SET salt = '" . $this->db->escape($salt = token(9)) . "', password = '" . $this->db->escape((new Cart\Password($this->db))->hash(DB_PREFIX . 'user', $data['password'], $salt)) . "' WHERE user_id = '" . (int)$user_id . "'");
+			$salt = token(9);
+			$password = (new Cart\Password($this->db))->hash(DB_PREFIX . 'user', $data['password'], $salt);
+
+			$this->db->query("UPDATE `" . DB_PREFIX . "user` SET salt = ?, password = ? WHERE user_id = ?", array($salt, $password, (int)$user_id));
 		}
 	}
 
 	public function editPassword($user_id, $password) {
-		$this->db->query("UPDATE `" . DB_PREFIX . "user` SET salt = '" . $this->db->escape($salt = token(9)) . "', password = '" . $this->db->escape((new Cart\Password($this->db))->hash(DB_PREFIX . 'user', $password, $salt)) . "', code = '' WHERE user_id = '" . (int)$user_id . "'");
+		$salt = token(9);
+		$password_hash = (new Cart\Password($this->db))->hash(DB_PREFIX . 'user', $password, $salt);
+
+		$this->db->query("UPDATE `" . DB_PREFIX . "user` SET salt = ?, password = ?, code = '' WHERE user_id = ?", array($salt, $password_hash, (int)$user_id));
 	}
 
 	public function editCode($email, $code) {
-		$this->db->query("UPDATE `" . DB_PREFIX . "user` SET code = '" . $this->db->escape(token_time_hash($code)) . "' WHERE LCASE(email) = '" . $this->db->escape(utf8_strtolower($email)) . "'");
+		$this->db->query("UPDATE `" . DB_PREFIX . "user` SET code = ? WHERE LCASE(email) = ?", array(token_time_hash($code), utf8_strtolower($email)));
 	}
 
 	// Of several requests at the same time only one gets true, and then nobody for 10 minutes. The code starts with its time.
 	public function reserveCode($email) {
-		$this->db->query("UPDATE `" . DB_PREFIX . "user` SET code = '" . $this->db->escape(sprintf('%08x', time())) . "' WHERE LCASE(email) = '" . $this->db->escape(utf8_strtolower($email)) . "' AND (code = '' OR LEFT(code, 8) < '" . $this->db->escape(sprintf('%08x', time() - 600)) . "' OR LEFT(code, 8) > '" . $this->db->escape(sprintf('%08x', time())) . "')");
+		$now = time();
+
+		$this->db->query("UPDATE `" . DB_PREFIX . "user` SET code = ? WHERE LCASE(email) = ? AND (code = '' OR LEFT(code, 8) < ? OR LEFT(code, 8) > ?)", array(sprintf('%08x', $now), utf8_strtolower($email), sprintf('%08x', $now - 600), sprintf('%08x', $now)));
 
 		return $this->db->countAffected() > 0;
 	}
 
 	public function deleteCode($email) {
-		$this->db->query("UPDATE `" . DB_PREFIX . "user` SET code = '' WHERE LCASE(email) = '" . $this->db->escape(utf8_strtolower($email)) . "'");
+		$this->db->query("UPDATE `" . DB_PREFIX . "user` SET code = '' WHERE LCASE(email) = ?", array(utf8_strtolower($email)));
 	}
 
 	public function deleteUser($user_id) {
-		$this->db->query("DELETE FROM `" . DB_PREFIX . "user` WHERE user_id = '" . (int)$user_id . "'");
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "user` WHERE user_id = ?", array((int)$user_id));
 	}
 
 	public function getUser($user_id) {
-		$query = $this->db->query("SELECT *, (SELECT ug.name FROM `" . DB_PREFIX . "user_group` ug WHERE ug.user_group_id = u.user_group_id) AS user_group FROM `" . DB_PREFIX . "user` u WHERE u.user_id = '" . (int)$user_id . "'");
+		$query = $this->db->query("SELECT *, (SELECT ug.name FROM `" . DB_PREFIX . "user_group` ug WHERE ug.user_group_id = u.user_group_id) AS user_group FROM `" . DB_PREFIX . "user` u WHERE u.user_id = ?", array((int)$user_id));
 
 		return $query->row;
 	}
 
 	public function getUserByUsername($username) {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "user` WHERE username = '" . $this->db->escape($username) . "'");
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "user` WHERE username = ?", array($username));
 
 		return $query->row;
 	}
 
 	public function getUserByEmail($email) {
-		$query = $this->db->query("SELECT DISTINCT * FROM `" . DB_PREFIX . "user` WHERE LCASE(email) = '" . $this->db->escape(utf8_strtolower($email)) . "'");
+		$query = $this->db->query("SELECT DISTINCT * FROM `" . DB_PREFIX . "user` WHERE LCASE(email) = ?", array(utf8_strtolower($email)));
 
 		return $query->row;
 	}
@@ -60,13 +71,14 @@ class ModelUserUser extends Model {
 			return array();
 		}
 
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "user` WHERE code = '" . $this->db->escape(token_time_hash($code)) . "' AND code != ''");
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "user` WHERE code = ? AND code != ''", array(token_time_hash($code)));
 
 		return $query->row;
 	}
 
 	public function getUsers($data = array()) {
 		$sql = "SELECT * FROM `" . DB_PREFIX . "user`";
+		$params = array();
 
 		$sort_data = array(
 			'username',
@@ -74,7 +86,7 @@ class ModelUserUser extends Model {
 			'date_added'
 		);
 
-		if (isset($data['sort']) && in_array($data['sort'], $sort_data)) {
+		if (isset($data['sort']) && in_array($data['sort'], $sort_data, true)) {
 			$sql .= " ORDER BY " . $data['sort'];
 		} else {
 			$sql .= " ORDER BY username";
@@ -95,10 +107,12 @@ class ModelUserUser extends Model {
 				$data['limit'] = 20;
 			}
 
-			$sql .= " LIMIT " . (int)$data['start'] . "," . (int)$data['limit'];
+			$sql .= " LIMIT ?, ?";
+			$params[] = (int)$data['start'];
+			$params[] = (int)$data['limit'];
 		}
 
-		$query = $this->db->query($sql);
+		$query = $this->db->query($sql, $params);
 
 		return $query->rows;
 	}
@@ -110,13 +124,13 @@ class ModelUserUser extends Model {
 	}
 
 	public function getTotalUsersByGroupId($user_group_id) {
-		$query = $this->db->query("SELECT COUNT(*) AS total FROM `" . DB_PREFIX . "user` WHERE user_group_id = '" . (int)$user_group_id . "'");
+		$query = $this->db->query("SELECT COUNT(*) AS total FROM `" . DB_PREFIX . "user` WHERE user_group_id = ?", array((int)$user_group_id));
 
 		return $query->row['total'];
 	}
 
 	public function getTotalUsersByEmail($email) {
-		$query = $this->db->query("SELECT COUNT(*) AS total FROM `" . DB_PREFIX . "user` WHERE LCASE(email) = '" . $this->db->escape(utf8_strtolower($email)) . "'");
+		$query = $this->db->query("SELECT COUNT(*) AS total FROM `" . DB_PREFIX . "user` WHERE LCASE(email) = ?", array(utf8_strtolower($email)));
 
 		return $query->row['total'];
 	}
@@ -165,22 +179,24 @@ class ModelUserUser extends Model {
 	public function addLoginAttempt($username) {
 		$name = $this->getLoginName($username);
 
-		$query = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer_login WHERE email = '" . $this->db->escape($name) . "'");
+		$query = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer_login WHERE email = ?", array($name));
+
+		$now = date('Y-m-d H:i:s');
 
 		if (!$query->num_rows) {
-			$this->db->query("INSERT INTO " . DB_PREFIX . "customer_login SET email = '" . $this->db->escape($name) . "', ip = '" . $this->db->escape($this->request->server['REMOTE_ADDR']) . "', total = 1, date_added = '" . $this->db->escape(date('Y-m-d H:i:s')) . "', date_modified = '" . $this->db->escape(date('Y-m-d H:i:s')) . "'");
+			$this->db->query("INSERT INTO " . DB_PREFIX . "customer_login SET email = ?, ip = ?, total = 1, date_added = ?, date_modified = ?", array($name, $this->request->server['REMOTE_ADDR'], $now, $now));
 		} else {
-			$this->db->query("UPDATE " . DB_PREFIX . "customer_login SET total = (total + 1), date_modified = '" . $this->db->escape(date('Y-m-d H:i:s')) . "' WHERE customer_login_id = '" . (int)$query->row['customer_login_id'] . "'");
+			$this->db->query("UPDATE " . DB_PREFIX . "customer_login SET total = (total + 1), date_modified = ? WHERE customer_login_id = ?", array($now, (int)$query->row['customer_login_id']));
 		}
 	}
 
 	public function getLoginAttempts($username) {
-		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "customer_login` WHERE email = '" . $this->db->escape($this->getLoginName($username)) . "'");
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "customer_login` WHERE email = ?", array($this->getLoginName($username)));
 
 		return $query->row;
 	}
 
 	public function deleteLoginAttempts($username) {
-		$this->db->query("DELETE FROM `" . DB_PREFIX . "customer_login` WHERE email = '" . $this->db->escape($this->getLoginName($username)) . "'");
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "customer_login` WHERE email = ?", array($this->getLoginName($username)));
 	}
 }

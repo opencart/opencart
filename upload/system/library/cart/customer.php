@@ -24,7 +24,7 @@ class Customer {
 		$this->registry = $registry;
 
 		if (isset($this->session->data['customer_id'])) {
-			$customer_query = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer WHERE customer_id = '" . (int)$this->session->data['customer_id'] . "' AND status = '1'");
+			$customer_query = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer WHERE customer_id = ? AND status = '1'", array((int)$this->session->data['customer_id']));
 
 			// The session ends when the password was changed
 			$customer_query = (new Password($this->db))->session($customer_query, $this->session, 'customer_hash');
@@ -39,12 +39,12 @@ class Customer {
 				$this->newsletter = $customer_query->row['newsletter'];
 				$this->address_id = $customer_query->row['address_id'];
 
-				$this->db->query("UPDATE " . DB_PREFIX . "customer SET language_id = '" . (int)$this->config->get('config_language_id') . "', ip = '" . $this->db->escape($this->request->server['REMOTE_ADDR']) . "' WHERE customer_id = '" . (int)$this->customer_id . "'");
+				$this->db->query("UPDATE " . DB_PREFIX . "customer SET language_id = ?, ip = ? WHERE customer_id = ?", array((int)$this->config->get('config_language_id'), $this->request->server['REMOTE_ADDR'], (int)$this->customer_id));
 
-				$query = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer_ip WHERE customer_id = '" . (int)$this->session->data['customer_id'] . "' AND ip = '" . $this->db->escape($this->request->server['REMOTE_ADDR']) . "'");
+				$query = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer_ip WHERE customer_id = ? AND ip = ?", array((int)$this->session->data['customer_id'], $this->request->server['REMOTE_ADDR']));
 
 				if (!$query->num_rows) {
-					$this->db->query("INSERT INTO " . DB_PREFIX . "customer_ip SET customer_id = '" . (int)$this->session->data['customer_id'] . "', ip = '" . $this->db->escape($this->request->server['REMOTE_ADDR']) . "', date_added = NOW()");
+					$this->db->query("INSERT INTO " . DB_PREFIX . "customer_ip SET customer_id = ?, ip = ?, date_added = NOW()", array((int)$this->session->data['customer_id'], $this->request->server['REMOTE_ADDR']));
 				}
 			} else {
 				$this->logout();
@@ -67,9 +67,9 @@ class Customer {
 
   public function login($email, $password, $override = false) {
 		if ($override) {
-			$customer_query = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer WHERE LOWER(email) = '" . $this->db->escape(utf8_strtolower($email)) . "' AND status = '1'");
+			$customer_query = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer WHERE LOWER(email) = ? AND status = '1'", array(utf8_strtolower($email)));
 		} else {
-			$customer_query = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer WHERE LOWER(email) = '" . $this->db->escape(utf8_strtolower($email)) . "' AND status = '1'");
+			$customer_query = $this->db->query("SELECT * FROM " . DB_PREFIX . "customer WHERE LOWER(email) = ? AND status = '1'", array(utf8_strtolower($email)));
 
 			// Several customers can have the same email address, the first one with this password is logged in
 			$customer_query = (new Password($this->db))->login(DB_PREFIX . 'customer', 'customer_id', $customer_query, $password);
@@ -82,7 +82,7 @@ class Customer {
 			$this->session->regenerate();
 
 			if ($this->session->getId() != $session_id) {
-				$this->db->query("UPDATE " . DB_PREFIX . "cart SET session_id = '" . $this->db->escape($this->session->getId()) . "' WHERE api_id = '0' AND customer_id = '0' AND session_id = '" . $this->db->escape($session_id) . "'");
+				$this->db->query("UPDATE " . DB_PREFIX . "cart SET session_id = ? WHERE api_id = '0' AND customer_id = '0' AND session_id = ?", array($this->session->getId(), $session_id));
 			}
 
 			$this->session->data['customer_id'] = $customer_query->row['customer_id'];
@@ -97,7 +97,7 @@ class Customer {
 			$this->newsletter = $customer_query->row['newsletter'];
 			$this->address_id = $customer_query->row['address_id'];
 		
-			$this->db->query("UPDATE " . DB_PREFIX . "customer SET language_id = '" . (int)$this->config->get('config_language_id') . "', ip = '" . $this->db->escape($this->request->server['REMOTE_ADDR']) . "' WHERE customer_id = '" . (int)$this->customer_id . "'");
+			$this->db->query("UPDATE " . DB_PREFIX . "customer SET language_id = ?, ip = ? WHERE customer_id = ?", array((int)$this->config->get('config_language_id'), $this->request->server['REMOTE_ADDR'], (int)$this->customer_id));
 
 			// The cart of the guest goes into the cart of the customer now. The next page would do it too, but after a double click on
 			// "Login" it has the session of the second click, and that one does not have the cart of the guest
@@ -162,13 +162,13 @@ class Customer {
 	}
 
 	public function getBalance() {
-		$query = $this->db->query("SELECT SUM(amount) AS total FROM " . DB_PREFIX . "customer_transaction WHERE customer_id = '" . (int)$this->customer_id . "'");
+		$query = $this->db->query("SELECT SUM(amount) AS total FROM " . DB_PREFIX . "customer_transaction WHERE customer_id = ?", array((int)$this->customer_id));
 
 		return $query->row['total'];
 	}
 
 	public function getRewardPoints() {
-		$query = $this->db->query("SELECT SUM(points) AS total FROM " . DB_PREFIX . "customer_reward WHERE customer_id = '" . (int)$this->customer_id . "'");
+		$query = $this->db->query("SELECT SUM(points) AS total FROM " . DB_PREFIX . "customer_reward WHERE customer_id = ?", array((int)$this->customer_id));
 
 		return $query->row['total'];
 	}

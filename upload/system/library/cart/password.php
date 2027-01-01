@@ -17,7 +17,9 @@ class Password {
 	 * database would cut the result of password_hash() and lock the account, so there the old format is kept.
 	 */
 	public function hash($table, $password, $salt) {
-		$query = $this->db->query("SELECT CHARACTER_MAXIMUM_LENGTH AS `length` FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '" . $this->db->escape($table) . "' AND COLUMN_NAME = 'password'");
+		$this->assertIdentifier($table, 'table');
+
+		$query = $this->db->query("SELECT CHARACTER_MAXIMUM_LENGTH AS `length` FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = 'password'", array($table));
 
 		$text = html_entity_decode($password, ENT_QUOTES, 'UTF-8');
 
@@ -33,6 +35,9 @@ class Password {
 	 * Reduces the result of a query to the first row that has this password, and replaces an old hash.
 	 */
 	public function login($table, $key, $query, $password) {
+		$this->assertIdentifier($table, 'table');
+		$this->assertIdentifier($key, 'key');
+
 		$rows = array();
 
 		foreach ($query->rows as $row) {
@@ -42,10 +47,10 @@ class Password {
 
 					if (password_get_info($hash)['algo']) {
 						// Only if the password was not changed in the meantime
-						$this->db->query("UPDATE `" . $table . "` SET password = '" . $this->db->escape($hash) . "' WHERE " . $key . " = '" . (int)$row[$key] . "' AND password = '" . $this->db->escape($row['password']) . "'");
+						$this->db->query("UPDATE `" . $table . "` SET password = ? WHERE `" . $key . "` = ? AND password = ?", array($hash, (int)$row[$key], $row['password']));
 
 						// That took a moment, the account can have another password or be disabled by now
-						$row = $this->db->query("SELECT * FROM `" . $table . "` WHERE " . $key . " = '" . (int)$row[$key] . "' AND status = '1'")->row;
+						$row = $this->db->query("SELECT * FROM `" . $table . "` WHERE `" . $key . "` = ? AND status = '1'", array((int)$row[$key]))->row;
 
 						if (!$row || !$this->verify($password, $row)) {
 							continue;
@@ -106,5 +111,11 @@ class Password {
 		$hash = strtolower(rtrim($row['password'], ' '));
 
 		return hash_equals(sha1($row['salt'] . sha1($row['salt'] . sha1($password))), $hash) || hash_equals(md5($password), $hash);
+	}
+
+	private function assertIdentifier($identifier, $name) {
+		if (!is_string($identifier) || !preg_match('/^[A-Za-z0-9_]+$/D', $identifier)) {
+			throw new \InvalidArgumentException('Invalid SQL identifier for ' . $name . '.');
+		}
 	}
 }

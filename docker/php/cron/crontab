@@ -7,6 +7,8 @@
 # |  |  |  |  |
 # *  *  *  *  * user-name command to be executed
 
+# Run "make build" after a change of this file.
+
 # Test cron jobs
 # Use the service name (e.g., 'apache') instead of 'localhost' for inter-container communication.
 # The URL should be enclosed in single quotes to prevent the shell from interpreting special characters like '&'.

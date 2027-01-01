@@ -47,6 +47,10 @@ COPY upload/php.ini /usr/local/etc/php/conf.d/opencart.ini
 COPY ./docker/php/supervisor/supervisord.conf /etc/supervisor/supervisord.conf
 COPY ./docker/php/supervisor/services/ /etc/supervisor/conf.d/services/
 
+# Copy the cron jobs. They can run as root, so do not read them from the mounted project directory, where www-data can write.
+COPY docker/php/cron/crontab /etc/cron.d/opencart
+RUN chmod 0644 /etc/cron.d/opencart
+
 # Copy OpenCart entrypoint
 COPY docker/php/docker-opencart-entrypoint /usr/local/bin/
 RUN chmod +x /usr/local/bin/docker-opencart-entrypoint

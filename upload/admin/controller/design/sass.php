@@ -340,21 +340,29 @@ class Template extends \Opencart\System\Engine\Controller {
 
 		// Default template load
 		if (substr($path, 0, 10) != 'extension/') {
-			$directory = DIR_CATALOG . 'view/template';
-			$file = $directory . '/' . $path . '.twig';
+			$directory = DIR_CATALOG . 'view/template/';
+			$file = $directory . $path . '.twig';
 		} else {
 			// Extension template load
 			$part = explode('/', $path);
 
-			$directory = DIR_EXTENSION . $part[1] . '/catalog/view/template';
+			if (!isset($part[1]) || !preg_match('/^[a-zA-Z0-9_-]+$/', $part[1])) {
+				$directory = '';
+				$file = '';
+			} else {
+				$directory = DIR_EXTENSION . $part[1] . '/catalog/view/template/';
 
-			unset($part[0]);
-			unset($part[1]);
+				unset($part[0]);
+				unset($part[1]);
 
-			$file = $directory . '/' . implode('/', $part) . '.twig';
+				$file = $directory . implode('/', $part) . '.twig';
+			}
 		}
 
-		if (!is_file($file) || (substr(str_replace('\\', '/', realpath($file)), 0, strlen($directory)) != $directory)) {
+		$real_directory = $directory !== '' ? realpath($directory) : false;
+		$real_file = $file !== '' ? realpath($file) : false;
+
+		if ($real_directory === false || $real_file === false || !is_file($real_file) || !str_starts_with(str_replace('\\', '/', $real_file), rtrim(str_replace('\\', '/', $real_directory), '/') . '/')) {
 			$json['code'] = '';
 		}
 
@@ -390,27 +398,33 @@ class Template extends \Opencart\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
-		$directory = DIR_CATALOG . 'view/template';
-		$file = $directory . '/' . (string)$post_info['route'] . '.html';
+		if (!$json) {
+			$route = (string)$post_info['route'];
 
-		if (!is_file($file) || (substr(str_replace('\\', '/', realpath($file)), 0, strlen($directory)) != $directory)) {
-			$json['error'] = $this->language->get('error_file');
-		}
+			if (substr($route, 0, 10) != 'extension/') {
+				$directory = DIR_CATALOG . 'view/template/';
+				$file = $directory . $route . '.html';
+			} else {
+				// Extension template load
+				$part = explode('/', $route);
 
-		// Extension template load
-		if (substr($post_info['route'], 0, 10) == 'extension/') {
-			$part = explode('/', $post_info['route']);
+				if (!isset($part[1]) || !preg_match('/^[a-zA-Z0-9_-]+$/', $part[1])) {
+					$directory = '';
+					$file = '';
+				} else {
+					$directory = DIR_EXTENSION . $part[1] . '/catalog/view/template/';
 
-			$directory = DIR_EXTENSION . $part[1] . '/catalog/view/template';
+					unset($part[0]);
+					unset($part[1]);
 
-			unset($part[0]);
-			unset($part[1]);
+					$file = $directory . implode('/', $part) . '.html';
+				}
+			}
 
-			$route = implode('/', $part);
+			$real_directory = $directory !== '' ? realpath($directory) : false;
+			$real_file = $file !== '' ? realpath($file) : false;
 
-			$file = $directory . '/' . $route . '.html';
-
-			if (!is_file($file) || substr(str_replace('\\', '/', realpath($file)), 0, strlen($directory)) != $directory) {
+			if ($real_directory === false || $real_file === false || !is_file($real_file) || !str_starts_with(str_replace('\\', '/', $real_file), rtrim(str_replace('\\', '/', $real_directory), '/') . '/')) {
 				$json['error'] = $this->language->get('error_file');
 			}
 		}

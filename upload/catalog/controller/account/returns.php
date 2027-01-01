@@ -503,9 +503,13 @@ class Returns extends \Opencart\System\Engine\Controller {
 
 		$this->load->model('account/returns');
 
-		$subscription_info = $this->model_account_returns->getReturns($return_id);
+		// Verify the return belongs to the logged-in customer before exposing its history.
+		// getReturn() is scoped by customer_id; getReturns() is the paginated list and does NOT
+		// bind the requested return_id to the caller (it treats it as an OFFSET), so using it here
+		// let any customer read another customer's return history (IDOR).
+		$return_info = $this->model_account_returns->getReturn($return_id);
 
-		if (!$subscription_info) {
+		if (!$return_info) {
 			return '';
 		}
 

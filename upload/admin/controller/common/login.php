@@ -21,12 +21,12 @@ class Login extends \Opencart\System\Engine\Controller {
 		$this->document->addScript('./view/javascript/common/login.js');
 
 		// Check to see if user is already logged
-		if ($this->user->isLogged() && isset($this->request->get['user_token']) && isset($this->session->data['user_token']) && ($this->request->get['user_token'] == $this->session->data['user_token'])) {
+		if ($this->user->isLogged() && isset($this->request->get['user_token']) && isset($this->session->data['user_token']) && (is_string($this->request->get['user_token']) && hash_equals($this->session->data['user_token'], $this->request->get['user_token']))) {
 			$this->response->redirect($this->url->link('common/dashboard', 'user_token=' . $this->session->data['user_token'], true));
 		}
 
 		// Check to see if user is using incorrect token
-		if (isset($this->request->get['user_token']) && (!isset($this->session->data['user_token']) || ($this->request->get['user_token'] != $this->session->data['user_token']))) {
+		if (isset($this->request->get['user_token']) && (!isset($this->session->data['user_token']) || (!is_string($this->request->get['user_token']) || !hash_equals($this->session->data['user_token'], $this->request->get['user_token'])))) {
 			$data['error_warning'] = $this->language->get('error_token');
 		} elseif (isset($this->session->data['error'])) {
 			$data['error_warning'] = $this->session->data['error'];
@@ -80,11 +80,11 @@ class Login extends \Opencart\System\Engine\Controller {
 
 		$post_info = $this->request->post + $required;
 
-		if ($this->user->isLogged() && isset($this->request->get['user_token']) && isset($this->session->data['user_token']) && ($this->request->get['user_token'] == $this->session->data['user_token'])) {
+		if ($this->user->isLogged() && isset($this->request->get['user_token']) && isset($this->session->data['user_token']) && (is_string($this->request->get['user_token']) && hash_equals($this->session->data['user_token'], $this->request->get['user_token']))) {
 			$json['redirect'] = $this->url->link('common/dashboard', 'user_token=' . $this->session->data['user_token'], true);
 		}
 
-		if (!isset($this->request->get['login_token']) || !isset($this->session->data['login_token']) || $this->request->get['login_token'] != $this->session->data['login_token']) {
+		if (!isset($this->request->get['login_token']) || !isset($this->session->data['login_token']) || !is_string($this->request->get['login_token']) || !hash_equals($this->session->data['login_token'], $this->request->get['login_token'])) {
 			$this->session->data['error'] = $this->language->get('error_login');
 
 			$json['redirect'] = $this->url->link('common/login', '', true);

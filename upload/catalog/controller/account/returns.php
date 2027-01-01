@@ -334,7 +334,7 @@ class Returns extends \Opencart\System\Engine\Controller {
 
 		$json = [];
 
-		if (!isset($this->request->get['return_token']) || !isset($this->session->data['return_token']) || ($this->request->get['return_token'] != $this->session->data['return_token'])) {
+		if (!isset($this->request->get['return_token']) || !isset($this->session->data['return_token']) || (!is_string($this->request->get['return_token']) || !hash_equals($this->session->data['return_token'], $this->request->get['return_token']))) {
 			$json['redirect'] = $this->url->link('account/returns.add', 'language=' . $this->config->get('config_language'), true);
 		}
 

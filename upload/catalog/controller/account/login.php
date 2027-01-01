@@ -28,7 +28,7 @@ class Login extends \Opencart\System\Engine\Controller {
 
 		$this->customer->logout();
 
-		if (!isset($this->request->get['login_token']) || !isset($this->session->data['login_token']) || ($this->request->get['login_token'] != $this->session->data['login_token'])) {
+		if (!isset($this->request->get['login_token']) || !isset($this->session->data['login_token']) || (!is_string($this->request->get['login_token']) || !hash_equals($this->session->data['login_token'], $this->request->get['login_token']))) {
 			$json['error']['warning'] = $this->language->get('error_token');
 		}
 
@@ -144,6 +144,6 @@ class Login extends \Opencart\System\Engine\Controller {
 	 * @return bool
 	 */
 	public function validate(): bool {
-		return !(!$this->customer->isLogged() || (!isset($this->request->get['customer_token']) || !isset($this->session->data['customer_token']) || ($this->request->get['customer_token'] != $this->session->data['customer_token'])));
+		return !(!$this->customer->isLogged() || (!isset($this->request->get['customer_token']) || !isset($this->session->data['customer_token']) || (!is_string($this->request->get['customer_token']) || !hash_equals($this->session->data['customer_token'], $this->request->get['customer_token']))));
 	}
 }

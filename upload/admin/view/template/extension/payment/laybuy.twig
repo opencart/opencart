@@ -420,7 +420,7 @@
 }
 </style>
 
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 	$('input[name="category"]').autocomplete({
 		source: function(request, response) {
 			$.ajax({
@@ -448,9 +448,9 @@
 	$('#laybuy-category').delegate('.fa-minus-circle', 'click', function() {
 		$(this).parent().remove();
 	});
-//--></script>
+//--></script>{% endautoescape %}
 
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 	$('input[name="customer_group"]').autocomplete({
 		source: function(request, response) {
 			$.ajax({
@@ -478,9 +478,9 @@
 	$('#laybuy-customer-group').delegate('.fa-minus-circle', 'click', function() {
 		$(this).parent().remove();
 	});
-//--></script>
+//--></script>{% endautoescape %}
 
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('input[name=\'filter_customer\']').autocomplete({
 	'source': function(request, response) {
 		$.ajax({
@@ -500,9 +500,9 @@ $('input[name=\'filter_customer\']').autocomplete({
 		$('input[name=\'filter_customer\']').val(item['label']);
 	}
 });
-//--></script>
+//--></script>{% endautoescape %}
 
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-filter').on('click', function() {
 	url = 'index.php?route=extension/payment/laybuy&user_token={{ user_token }}';
 
@@ -544,17 +544,17 @@ $('#button-filter').on('click', function() {
 
 	location = url + '#reportstab';
 });
-//--></script>
+//--></script>{% endautoescape %}
 
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('.date').datetimepicker({
 	language: '{{ datepicker }}',
 	pickTime: false,
 	format: 'YYYY-MM-DD'
 });
-//--></script>
+//--></script>{% endautoescape %}
 
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 if (document.location.hash != '') {
 	var hash = window.location.hash.substring(1);
 
@@ -570,6 +570,6 @@ if (document.location.hash != '') {
 	$("#" + hash).addClass('active');
 	$("#li-" + hash).addClass('active');
 }
-//--></script>
+//--></script>{% endautoescape %}
 
 {{ footer }}

@@ -210,7 +210,7 @@
         </div>
     </div>
 </script>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 (function($) {
     var selector = {
         ad_wrap: '#wrapTest',
@@ -904,4 +904,4 @@
         return json;
     };
 })(jQuery);
-</script>
+</script>{% endautoescape %}

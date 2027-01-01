@@ -17,7 +17,7 @@
     {% endif %}
   </div>
 </fieldset>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 // A code can only be used once
 $(document).off('ajaxComplete.captcha').on('ajaxComplete.captcha', function(e, xhr, settings) {
 	if (typeof settings.data == 'string' && settings.data.match(/(^|&)captcha=/)) {
@@ -25,4 +25,4 @@ $(document).off('ajaxComplete.captcha').on('ajaxComplete.captcha', function(e, x
 		$('img[src*=\'extension/captcha/basic/captcha\']').attr('src', 'index.php?route=extension/captcha/basic/captcha&time=' + Date.now());
 	}
 });
-//--></script>
+//--></script>{% endautoescape %}

@@ -361,7 +361,7 @@
                       <div class="form-group required">
                         <label class="col-sm-2 control-label" for="input-country{{ address_row }}">{{ entry_country }}</label>
                         <div class="col-sm-10">
-                          <select name="address[{{ address_row }}][country_id]" id="input-country{{ address_row }}" onchange="country(this, '{{ address_row }}', '{{ address.zone_id }}');" class="form-control">
+                          <select name="address[{{ address_row }}][country_id]" id="input-country{{ address_row }}" onchange="country(this, '{{ address_row }}', '{{ address.zone_id|escape('js') }}');" class="form-control">
                             <option value="">{{ text_select }}</option>
                             {% for country in countries %}
                             {% if country.country_id == address.country_id %}
@@ -897,7 +897,7 @@
     </div>
   </div>
 
-  <script type="text/javascript"><!--
+  {% autoescape 'js' %}<script type="text/javascript"><!--
   $('input[name="affiliate"]').on('change', function() {
     if ($(this).val() == '1') { 
       $('#tab-affiliate :input').not('input[name="affiliate"]').prop('disabled', false);
@@ -907,8 +907,8 @@
   }); 
 
   $('input[name=\'affiliate\']:checked').trigger('change');
-  //--></script> 
-  <script type="text/javascript"><!--
+  //--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
   $('select[name=\'customer_group_id\']').on('change', function() {
     $.ajax({
       url: 'index.php?route=customer/customer/customfield&user_token={{ user_token }}&customer_group_id=' + this.value,
@@ -934,8 +934,8 @@
   });
 
   $('select[name=\'customer_group_id\']').trigger('change');
-  //--></script> 
-  <script type="text/javascript"><!--
+  //--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
   var address_row = {{ address_row }};
 
   function addAddress() {
@@ -1149,8 +1149,8 @@
 
     address_row++;
   }
-  //--></script> 
-  <script type="text/javascript"><!--
+  //--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
   function country(element, index, zone_id) {
     $.ajax({
       url: 'index.php?route=localisation/country/country&user_token={{ user_token }}&country_id=' + element.value,
@@ -1193,8 +1193,8 @@
   }
 
   $('select[name$=\'[country_id]\']').trigger('change');
-  //--></script> 
-  <script type="text/javascript"><!--
+  //--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
   $('#history').delegate('.pagination a', 'click', function(e) {
     e.preventDefault();
 
@@ -1237,8 +1237,8 @@
       }
     });
   });
-  //--></script> 
-  <script type="text/javascript"><!--
+  //--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
   $('#transaction').delegate('.pagination a', 'click', function(e) {
     e.preventDefault();
 
@@ -1282,8 +1282,8 @@
       }
     });
   });
-  //--></script> 
-  <script type="text/javascript"><!--
+  //--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
   $('#reward').delegate('.pagination a', 'click', function(e) {
     e.preventDefault();
 
@@ -1452,8 +1452,8 @@
       $('#tab-affiliate .form-group:first').before(this);
     }
   });
-  //--></script> 
-  <script type="text/javascript"><!--
+  //--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
   $('input[name=\'payment\']').on('change', function() {
     $('.payment').hide();
 
@@ -1461,6 +1461,6 @@
   });
 
   $('input[name=\'payment\']:checked').trigger('change');
-  //--></script> 
+  //--></script>{% endautoescape %}
 </div>
 {{ footer }} 

@@ -10,7 +10,7 @@
         <span class="input-group-btn">
         <input type="submit" value="{{ button_reward }}" id="button-reward" data-loading-text="{{ text_loading }}"  class="btn btn-primary" />
         </span></div>
-      <script type="text/javascript"><!--
+      {% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-reward').on('click', function() {
 	$.ajax({
 		url: 'index.php?route=extension/total/reward/reward',
@@ -41,7 +41,7 @@ $('#button-reward').on('click', function() {
 		}
 	});
 });
-//--></script>
+//--></script>{% endautoescape %}
     </div>
   </div>
 </div>

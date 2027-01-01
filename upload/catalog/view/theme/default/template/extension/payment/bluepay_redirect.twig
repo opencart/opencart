@@ -83,7 +83,7 @@
         </div>
     </fieldset>
 </form>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $(document).ready(function() {
 {% if existing_cards %}
 	$('#card-new input').prop('disabled', true);
@@ -91,8 +91,8 @@ $(document).ready(function() {
 	$('#card-new select').prop('disabled', true);
 {% endif %}
 	});
-//--></script>
-<script type="text/javascript"><!--
+//--></script>{% endautoescape %}
+{% autoescape 'js' %}<script type="text/javascript"><!--
 	$('input[name=\'new-existing\']').on('change', function() {
 		if (this.value === 'existing') {
 			$('#card-existing').show();
@@ -110,8 +110,8 @@ $(document).ready(function() {
 			$('#card-existing input').prop('disabled', true);
 		}
 	});
-//--></script>
-<script type="text/javascript">
+//--></script>{% endautoescape %}
+{% autoescape 'js' %}<script type="text/javascript">
 	$('#button-confirm').bind('click', function() {
 		$.ajax({
 			url: 'index.php?route=extension/payment/bluepay_redirect/send',
@@ -136,4 +136,4 @@ $(document).ready(function() {
 			}
 		});
 	});
-//</script>
+//</script>{% endautoescape %}

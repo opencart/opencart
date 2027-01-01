@@ -131,7 +131,7 @@
     </div>
   </div>
 
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-opencart').on('click', function(e) {
 	$('#modal-opencart').remove();
 	
@@ -154,8 +154,8 @@ $('#button-opencart').on('click', function(e) {
 		}
 	});
 });
-//--></script> 
-<script type="text/javascript"><!--
+//--></script>{% endautoescape %}
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-filter').on('click', function(e) {
 	var url = 'index.php?route=marketplace/marketplace&user_token={{ user_token }}';
 
@@ -177,5 +177,5 @@ $('input[name="filter_search"]').keydown(function(e) {
 		$('#button-filter').trigger('click');
 	}
 });
-//--></script></div>
+//--></script>{% endautoescape %}</div>
 {{ footer }} 

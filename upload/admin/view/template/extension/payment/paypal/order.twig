@@ -133,7 +133,7 @@
 	</div>
 	{% endif %}
 </div>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 
 window.addEventListener('load', function () {
 	$('#tab-paypal').on('click', '.button-capture-payment', function() {
@@ -397,4 +397,4 @@ function updateTabPayPal() {
 	$('#history').load('{{ info_order_history_url }}');
 }
 
-</script>
+</script>{% endautoescape %}

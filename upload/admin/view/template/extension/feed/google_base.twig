@@ -65,7 +65,7 @@
       </div>
     </div>
   </div>
-  <script type="text/javascript"><!--
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 // Google Category
 $('input[name=\'google_base_category\']').autocomplete({
     'source': function(request, response) {
@@ -242,6 +242,6 @@ $('#button-import').on('click', function() {
 		}
 	}, 500);
 });
-//--></script>
+//--></script>{% endautoescape %}
 </div>
 {{ footer }}

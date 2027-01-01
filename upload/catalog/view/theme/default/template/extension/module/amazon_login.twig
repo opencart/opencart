@@ -7,7 +7,7 @@
 	}
 </style>
 
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 (function($) {
 	$(document).ready(function() {
 		var script;
@@ -42,4 +42,4 @@
 		});
 	});
 })(jQuery);
-</script>
+</script>{% endautoescape %}

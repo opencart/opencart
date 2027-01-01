@@ -70,7 +70,7 @@
       </table></td>
   </tr>
 </table>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 	$('#button-inquire-all').click(function() {
 		$('.button-inquire').trigger('click');
 	});
@@ -242,4 +242,4 @@
 			}
 		});
 	});
-//--></script>
+//--></script>{% endautoescape %}

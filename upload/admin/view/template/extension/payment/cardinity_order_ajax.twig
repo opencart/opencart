@@ -67,7 +67,7 @@
 Unable to find transaction for this order.
 {% endif %}
 
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 $('.button-command').on('click', function() {
 	var confirm_text = '';
 
@@ -114,4 +114,4 @@ $('.button-command').on('click', function() {
 		});
 	}
 });
-</script>
+</script>{% endautoescape %}

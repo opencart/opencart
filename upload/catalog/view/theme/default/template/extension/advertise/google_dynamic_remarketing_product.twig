@@ -1,4 +1,4 @@
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 (function($) {
     var option_map = {{ option_map }};
 
@@ -48,4 +48,4 @@
         }).trigger('change');
     }
 })(jQuery);
-</script>
+</script>{% endautoescape %}

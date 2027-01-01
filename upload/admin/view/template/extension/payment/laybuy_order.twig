@@ -248,7 +248,7 @@
 }
 </style>
 
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 var token = '';
 
 // Login to the API
@@ -277,9 +277,9 @@ $.ajax({
 		alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
 	}
 });
-//--></script>
+//--></script>{% endautoescape %}
 
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#cancel-plan').on('click', function(e) {
 	e.preventDefault();
 
@@ -330,9 +330,9 @@ $('#cancel-plan').on('click', function(e) {
 		}
 	});
 });
-//--></script>
+//--></script>{% endautoescape %}
 
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#revise-plan').on('click', function(e) {
 	e.preventDefault();
 
@@ -366,9 +366,9 @@ $('#revise-plan').on('click', function(e) {
 		}
 	});
 });
-//--></script>
+//--></script>{% endautoescape %}
 
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#payment-type').on('change', function() {
 	var payment_type = $('#payment-type').val();
 
@@ -378,9 +378,9 @@ $('#payment-type').on('change', function() {
 		$('.laybuy_section').hide();
 	}
 });
-//--></script>
+//--></script>{% endautoescape %}
 
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $(document).ready(function() {
 	$('#tab-modify').on('click', 'select', function() {
    		calculate($('#down-payment').val(), $('#months').val());
@@ -388,7 +388,7 @@ $(document).ready(function() {
 
 	var symbol_left = "{{ currency_symbol_left }}";
 	var symbol_right = "{{ currency_symbol_right }}";
-	var order = {{ order_info|json_encode() }};
+	var order = {{ order_info|json_encode(constant('JSON_HEX_TAG'))|raw }};
 	var total = parseFloat(parseFloat({{ total }}) * parseFloat(order.currency_value)).toFixed(4);
 
 	calculate($('#down-payment').val(), $('#months').val());
@@ -454,4 +454,4 @@ $(document).ready(function() {
 		$('#payment-table').find('tbody').append(row);
 	}
 });
-//--></script>
+//--></script>{% endautoescape %}

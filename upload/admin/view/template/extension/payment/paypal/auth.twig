@@ -93,7 +93,7 @@
 	</div>
 </div>
 <script src="https://www.paypal.com/webapps/merchantboarding/js/lib/lightbox/partner.js"></script>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 
 $('#input_authorization_type').on('change', function() {
 	var authorization_type = $(this).val();
@@ -197,5 +197,5 @@ function onBoardedCallback(authorization_code, shared_id) {
 	});
 }
 
-</script>
+</script>{% endautoescape %}
 {{ footer }}

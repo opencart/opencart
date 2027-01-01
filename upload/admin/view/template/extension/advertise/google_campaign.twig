@@ -327,7 +327,7 @@
         <i class="fa fa-{icon}" aria-hidden="true"></i>&nbsp;{message}
     </div>
 </script>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 (function($) {
     var allowed_targets = {{ json_allowed_targets }};
 
@@ -801,5 +801,5 @@
         });
     });
 })(jQuery);
-</script>
+</script>{% endautoescape %}
 {{ footer }}

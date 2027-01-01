@@ -10,7 +10,7 @@
     <div class="swiper-button-prev"></div>
   </div>
 </div>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#carousel{{ module }}').swiper({
 	mode: 'horizontal',
 	slidesPerView: 5,
@@ -21,4 +21,4 @@ $('#carousel{{ module }}').swiper({
 	autoplay: 2500,
 	loop: true
 });
---></script>
+--></script>{% endautoescape %}

@@ -27,7 +27,7 @@
     }
 </style>
 <input type="hidden" name="addressSelected" value="0" />
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 (function($) {
     $(document).ready(function() {
         var AmazonOrderReferenceId;
@@ -130,4 +130,4 @@
         }).bind("addressBookWidget");
     });
 })(jQuery);
-</script>
+</script>{% endautoescape %}

@@ -943,7 +943,7 @@
       </div>
     </div>
   </div>
-  <script type="text/javascript"><!--
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 // Disable the tabs
 $('#order a[data-toggle=\'tab\']').on('click', function(e) {
 	return false;
@@ -2266,8 +2266,8 @@ $('.time').datetimepicker({
 	language: '{{ datepicker }}',
 	pickDate: false
 });
-//--></script>
-  <script type="text/javascript"><!--
+//--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 // Sort the custom fields
 $('#tab-customer .form-group[data-sort]').detach().each(function() {
 	if ($(this).attr('data-sort') >= 0 && $(this).attr('data-sort') <= $('#tab-customer .form-group').length) {
@@ -2497,5 +2497,5 @@ $('#button-refresh').on('click', function() {
 		}
 	});
 });
-//--></script></div>
+//--></script>{% endautoescape %}</div>
 {{ footer }}

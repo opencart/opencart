@@ -276,9 +276,9 @@
 		</div>
 	</div>
 </div>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 
-var googlepay_button_width = JSON.parse('{{ setting['googlepay_button_width']|json_encode() }}');
+var googlepay_button_width = {{ setting['googlepay_button_width']|json_encode(constant('JSON_HEX_TAG'))|raw }};
 
 updateGooglePayButton('checkout', function() {
 	setTimeout(function() {
@@ -368,5 +368,5 @@ function updateGooglePayButton(googlepay_button_page_code, paypal_callback = '')
 	PayPalAPI.init(paypal_data, paypal_callback);
 }
 
-</script>
+</script>{% endautoescape %}
 {{ footer }}

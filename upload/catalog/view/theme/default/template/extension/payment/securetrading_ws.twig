@@ -59,7 +59,7 @@
     <input id="button-confirm" type="submit" value="{{ button_confirm }}" class="btn btn-primary" />
   </div>
 </div>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 $('#button-confirm').bind('click', function() {
 	$.ajax({
 		url: 'index.php?route=extension/payment/securetrading_ws/process',
@@ -91,4 +91,4 @@ $('#button-confirm').bind('click', function() {
 		}
 	});
 });
-</script>
+</script>{% endautoescape %}

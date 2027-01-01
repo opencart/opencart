@@ -462,7 +462,7 @@
     </div>
   </div>
 </div>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 	function downloadTransactions() {
 		$('#download-iframe').remove();
 		$('#transaction-form').after('<iframe name="download-iframe" id="download-iframe" style="display: none;" src="" />');
@@ -497,5 +497,5 @@
 		language: '{{ datepicker }}',
 		pickTime: false
 	});
-</script> 
+</script>{% endautoescape %}
 {{ footer }} 

@@ -203,7 +203,7 @@
   </div>
 </div>
 
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 	$('#input-pilibaba-warehouse').change(function() {
 		var value = $(this).val();
 
@@ -240,7 +240,7 @@
 			}
 		});
 	});
-//--></script>
+//--></script>{% endautoescape %}
 
 <style>
 @media (min-width: 768px) {

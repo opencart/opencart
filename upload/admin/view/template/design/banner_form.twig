@@ -89,7 +89,7 @@
                 <tfoot>
                   <tr>
                     <td colspan="4"></td>
-                    <td class="text-left"><button type="button" onclick="addImage('{{ language.language_id }}');" data-toggle="tooltip" title="{{ button_banner_add }}" class="btn btn-primary"><i class="fa fa-plus-circle"></i></button></td>
+                    <td class="text-left"><button type="button" onclick="addImage('{{ language.language_id|escape('js') }}');" data-toggle="tooltip" title="{{ button_banner_add }}" class="btn btn-primary"><i class="fa fa-plus-circle"></i></button></td>
                   </tr>
                 </tfoot>
               </table>
@@ -100,7 +100,7 @@
       </div>
     </div>
   </div>
-  <script type="text/javascript"><!--
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 var image_row = {{ image_row }};
 
 function addImage(language_id) {
@@ -116,7 +116,7 @@ function addImage(language_id) {
 	
 	image_row++;
 }
-//--></script> 
+//--></script>{% endautoescape %}
   <script type="text/javascript"><!--
 $('#language a:first').tab('show');
 //--></script> 

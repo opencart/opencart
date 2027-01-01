@@ -73,7 +73,7 @@
     </div>
   </div>
 </div>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-filter').on('click', function() {
 	var url = '';
 	
@@ -91,10 +91,10 @@ $('#button-filter').on('click', function() {
 
 	location = 'index.php?route=report/report&code=sale_coupon&user_token={{ user_token }}' + url;
 });
-//--></script> 
-<script type="text/javascript"><!--
+//--></script>{% endautoescape %}
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('.date').datetimepicker({
 	language: '{{ datepicker }}',
 	pickTime: false
 });
-//--></script>
+//--></script>{% endautoescape %}

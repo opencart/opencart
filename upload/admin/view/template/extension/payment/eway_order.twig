@@ -54,7 +54,7 @@
   </tr>
 </table>
 
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 	$("#btn-refund").bind('click', function () {
 		if ($('#eway-refund-amount').val() != '' && confirm('{{ text_confirm_refund }}')) {
 			$.ajax({
@@ -106,8 +106,8 @@
 		}
 	});
 //-->
-</script>
-<script type="text/javascript"><!--
+</script>{% endautoescape %}
+{% autoescape 'js' %}<script type="text/javascript"><!--
 	$("#btn-capture").bind('click', function () {
 		if ($('#eway-capture-amount').val() != '' && confirm('{{ text_confirm_capture }}')) {
 			$.ajax({
@@ -159,4 +159,4 @@
 		}
 	});
 //-->
-</script>
+</script>{% endautoescape %}

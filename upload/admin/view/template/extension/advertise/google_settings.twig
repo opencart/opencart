@@ -104,7 +104,7 @@
         top: 0;
     }
 </style>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 (function($) {
     var randomString = function() {
         return $.map(window.crypto.getRandomValues(new Uint8Array(16)), function(value) {
@@ -135,4 +135,4 @@
         setCronUrl();
     });
 })(jQuery);
-</script>
+</script>{% endautoescape %}

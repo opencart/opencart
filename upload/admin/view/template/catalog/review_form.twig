@@ -119,14 +119,14 @@
       </div>
     </div>
   </div>
-  <script type="text/javascript"><!--
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 $('.datetime').datetimepicker({
 	language: '{{ datepicker }}',
 	pickDate: true,
 	pickTime: true
 });
-//--></script> 
-  <script type="text/javascript"><!--
+//--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 $('input[name=\'product\']').autocomplete({
 	'source': function(request, response) {
 		$.ajax({
@@ -147,5 +147,5 @@ $('input[name=\'product\']').autocomplete({
 		$('input[name=\'product_id\']').val(item['value']);		
 	}	
 });
-//--></script></div>
+//--></script>{% endautoescape %}</div>
 {{ footer }}

@@ -66,7 +66,7 @@
     </div>
   </fieldset>
 </form>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 	$('input[name=\'CreateToken\']').on('change', function() {
 		if (this.value === '0') {
 			$('#card-existing').show();
@@ -80,8 +80,8 @@
 			$('#card-save :input').prop('disabled', false);
 		}
 	});
-//</script> 
-<script type="text/javascript"><!--
+//</script>{% endautoescape %}
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-confirm').bind('click', function() {
 	$.ajax({
 		url: 'index.php?route=extension/payment/sagepay_server/send',
@@ -116,8 +116,8 @@ $('#button-confirm').bind('click', function() {
 		}
 	});
 });
-//--></script> 
-<script type="text/javascript"><!--
+//--></script>{% endautoescape %}
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-delete').bind('click', function () {
   if (confirm('{{ text_confirm_delete }}')) {
 	$.ajax({
@@ -153,4 +153,4 @@ $('#button-delete').bind('click', function () {
 	});
   }
 });
-//--></script>
+//--></script>{% endautoescape %}

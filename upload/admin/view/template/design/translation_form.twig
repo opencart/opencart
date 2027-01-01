@@ -94,7 +94,7 @@
       </div>
     </div>
   </div>
-  <script type="text/javascript"><!--
+  {% autoescape 'js' %}<script type="text/javascript"><!--
     {% if key %}
     $('select[name="store_id"]').attr('readonly', 'readonly');
     $('select[name="language_id"]').attr('readonly', 'readonly');
@@ -214,6 +214,6 @@
       }
     });
     {% endif %}
-  //--></script> 
+  //--></script>{% endautoescape %}
 </div>
 {{ footer }} 

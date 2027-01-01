@@ -30,7 +30,7 @@
     }
 </style>
 <input type="hidden" name="payment_method" value="" />
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 (function($) {
     $(document).ready(function() {
         var showError = function(message) {
@@ -87,4 +87,4 @@
         walletWidgetP.bind("walletWidget");
     });
 })(jQuery);
-</script>
+</script>{% endautoescape %}

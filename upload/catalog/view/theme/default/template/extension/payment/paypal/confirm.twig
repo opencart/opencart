@@ -216,7 +216,7 @@
 		{{ column_right }}
 	</div>
 </div>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 
 $('input[name=\'shipping_method\']').change(function() {
 	$('#shipping_form').submit();
@@ -596,5 +596,5 @@ function onLoadShippingAddress() {
 	});
 }
 
-</script>
+</script>{% endautoescape %}
 {{ footer }}

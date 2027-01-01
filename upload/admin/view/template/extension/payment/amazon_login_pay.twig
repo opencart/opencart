@@ -350,7 +350,7 @@
 	  </div>
 	</div>
   </div>
-  <script type="text/javascript">
+  {% autoescape 'js' %}<script type="text/javascript">
       $('#button-credentials').on('click', function () {
         var json = $('#input-credentials').val();
         try {
@@ -370,8 +370,8 @@
           $('.container-fluid:eq(1)').prepend('<div class="alert alert-danger alert-dismissible"><button type="button" class="close" data-dismiss="alert">&times;</button><i class="fa fa-exclamation-circle"></i> {{ error_credentials }}</div>')
         }
       });
-      //</script>
-  <script type="text/javascript">
+      //</script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript">
       $('input[name=\'payment_amazon_login_pay_ipn_token\']').change(function () {
         var base = '{{ https_catalog }}index.php?route=extension/payment/amazon_login_pay/ipn&token=';
         var allowedLength = 150 - base.length;
@@ -379,8 +379,8 @@
         $(this).val(newVal);
         $('#input-ipn-url').val(base + newVal);
       });
-      //</script>
-  <script type="text/javascript">
+      //</script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript">
       $('#amazon-login-pay-payment_region').on('change', function () {
         switch ($(this).val()) {
           case 'EUR':
@@ -401,21 +401,21 @@
         }).appendTo('#form-amazon-login-pay');
         $("#form-amazon-login-pay").submit();
       });
-      //</script>
-  <script type="text/javascript">
+      //</script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript">
       $('#amazon-login-pay-language').on('change', function () {
         var language = $(this).val();
         var mod_lang = language.replace("-", "_");
         $('input[name="language"]').val(mod_lang);
       });
-      //</script>
-  <script type="text/javascript">
+      //</script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript">
       $('#sign-up').on('click', function () {
         $("#registration-form").submit();
         $("#container-credentials").show();
       });
-      //</script>
-<script type="text/javascript">
+      //</script>{% endautoescape %}
+{% autoescape 'js' %}<script type="text/javascript">
 	$(document).on('click', '.toggle-password', function(e) {
 	    let target = $(this).closest('.form-group').find('input[data-toggle-password]');
 
@@ -432,6 +432,6 @@
             $('#buyer-multi-currency').hide();
         }
     });
-</script>
+</script>{% endautoescape %}
 </div>
 {{ footer }}

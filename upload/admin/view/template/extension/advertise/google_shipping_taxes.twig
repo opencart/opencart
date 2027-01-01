@@ -193,7 +193,7 @@
         margin-top: 10px;
     }
 </style>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 (function($) {
     var selector = {
         shipping_type: '[name="advertise_google_shipping_taxes[shipping_type]"]',
@@ -227,5 +227,5 @@
         $(selector.form).submit();
     });
 })(jQuery);
-</script>
+</script>{% endautoescape %}
 {{ footer }}

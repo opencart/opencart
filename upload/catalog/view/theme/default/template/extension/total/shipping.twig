@@ -36,7 +36,7 @@
         </div>
         <button type="button" id="button-quote" data-loading-text="{{ text_loading }}" class="btn btn-primary">{{ button_quote }}</button>
       </div>
-      <script type="text/javascript"><!--
+      {% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-quote').on('click', function() {
 	$.ajax({
 		url: 'index.php?route=extension/total/shipping/quote',
@@ -164,8 +164,8 @@ $(document).delegate('#button-shipping', 'click', function() {
 		}
 	});
 });
-//--></script>
-<script type="text/javascript"><!--
+//--></script>{% endautoescape %}
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('select[name=\'country_id\']').on('change', function() {
 	$.ajax({
 		url: 'index.php?route=extension/total/shipping/country&country_id=' + this.value,
@@ -208,7 +208,7 @@ $('select[name=\'country_id\']').on('change', function() {
 });
 
 $('select[name=\'country_id\']').trigger('change');
-//--></script>
+//--></script>{% endautoescape %}
     </div>
   </div>
 </div>

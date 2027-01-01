@@ -3,8 +3,8 @@
     <input type="button" value="{{ button_confirm }}" id="button-confirm" class="btn btn-primary" />
   </div>
 </div>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
   $('#button-confirm').bind('click', function() {
     location.href = "{{ redirect }}";
   });
-//--></script>
+//--></script>{% endautoescape %}

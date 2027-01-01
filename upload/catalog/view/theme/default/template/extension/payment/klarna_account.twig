@@ -129,7 +129,7 @@
     <input type="button" value="{{ button_confirm }}" id="button-confirm" data-loading-text="{{ text_loading }}" class="btn btn-primary" />
   </div>
 </div>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-confirm').on('click', function() {
 	$.ajax({
 		url: 'index.php?route=extension/payment/klarna_account/send',
@@ -156,4 +156,4 @@ $('#button-confirm').on('click', function() {
 		}
 	});
 });
-//--></script> 
+//--></script>{% endautoescape %}

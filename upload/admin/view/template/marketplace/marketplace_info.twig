@@ -159,7 +159,7 @@
       </div>
     </div>
   </div>
-  <script type="text/javascript"><!--
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-opencart').on('click', function(e) {
 	$('#modal-opencart').remove();
 	
@@ -182,8 +182,8 @@ $('#button-opencart').on('click', function(e) {
 		}
 	});
 });
-//--></script> 
-  <script type="text/javascript"><!--
+//--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-buy').on('click', function(e) {
 	e.preventDefault();
 
@@ -516,7 +516,7 @@ $('#comment').on('click', '.reply-refresh', function(e) {
 		}
 	});
 });
-//--></script> 
+//--></script>{% endautoescape %}
   <script type="text/javascript"><!--
 $(document).ready(function() {
 	$('.thumbnails').magnificPopup({

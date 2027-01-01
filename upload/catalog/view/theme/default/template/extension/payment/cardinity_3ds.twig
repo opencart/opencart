@@ -9,7 +9,7 @@ $('#cardinity-3ds-form').submit();
 //--></script>
 {% endif %}
 {% if redirect %}
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 location = '{{ redirect }}';
-//--></script>
+//--></script>{% endautoescape %}
 {% endif %}

@@ -100,7 +100,7 @@
 		</div>
 	</div>
 </div>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 
 $('.payment-paypal').on('click', '.button-save', function() {
     $.ajax({
@@ -142,5 +142,5 @@ $('.payment-paypal').on('click', '.button-agree', function() {
 	});
 });
 
-</script>
+</script>{% endautoescape %}
 {{ footer }}

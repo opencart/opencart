@@ -65,7 +65,7 @@ if (typeof PayPalAPI !== 'undefined') {
 		<button type="button" id="button-confirm" class="btn btn-primary paypal-button-confirm" data-loading-text="{{ text_loading }}" onClick="loadPayPalModal()">{{ button_confirm }}</button>
 	</div>
 </div>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 
 function loadPayPalModal() {
 	$('.paypal-button-confirm').prop('disabled', true).button('loading');
@@ -85,5 +85,5 @@ function loadPayPalModal() {
 	});
 }
 
-</script>
+</script>{% endautoescape %}
 {% endif %}

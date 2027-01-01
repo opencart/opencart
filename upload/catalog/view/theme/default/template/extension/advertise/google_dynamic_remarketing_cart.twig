@@ -1,4 +1,4 @@
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
     gtag('event', 'page_view', {
         'send_to': '{{ send_to }}',
         'name': 'cart',
@@ -8,4 +8,4 @@
         'value': {{ ecomm_totalvalue }},
         'items': {{ items }}
     });
-</script>
+</script>{% endautoescape %}

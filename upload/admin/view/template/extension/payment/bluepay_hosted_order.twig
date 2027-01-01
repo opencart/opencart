@@ -71,7 +71,7 @@
       </table></td>
   </tr>
 </table>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
   $(document).on('click', '#button-void', function(){
 		if (confirm('{{ text_confirm_void }}')) {
 			$.ajax({
@@ -216,4 +216,4 @@
 			});
 		}
 	});
-//--></script>
+//--></script>{% endautoescape %}

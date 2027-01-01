@@ -22,7 +22,7 @@
       <div class="col-sm-3">
         <h5>{{ text_extra }}</h5>
         <ul class="list-unstyled">
-          <li><a href="catalog/manufacturer_list.js" :click="link">{{ text_manufacturer }}</a></li>
+          <li><a href="catalog/manufacturer_list.js" @bind="link">{{ text_manufacturer }}</a></li>
           <li><a href="catalog/special.js" @bind="link">{{ text_special }}</a></li>
         </ul>
       </div>

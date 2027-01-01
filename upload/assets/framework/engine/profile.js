@@ -187,13 +187,21 @@ class Dialog {
 	onClick(e) {
 		e.preventDefault();
 
-		console.log('Dialog clicked');
+		let link = e.composedPath().find(element => element.tagName === 'A');
+	
+		if (!link) return;
 
-		let href = this.element.getAttribute('href');
-		
+		let href = link.getAttribute('href');
+
 		if (href == null) return;
+
+		let dialog = Global.get('dialog');
 		
-		Global.get('dialog').setAttribute('src', href);
+		let element = dialog.querySelector('nav-dialog');
+
+		element.setAttribute('src', href);
+			
+		dialog.show();
 	}
 
 	destroy() {

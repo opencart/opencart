@@ -17,8 +17,8 @@
         {% set product_row = 0 %}
         {% for product in products %}
         <tr>
-          <td class="text-center"><a href="catalog/product.js?product_id={{ product.product_id }}" :click="link" {% if not product.thumb %} hidden{% endif %}><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" style="width: 60px" /></a></td>
-          <td><a href="catalog/product.js?product_id={{ product.product_id }}" :click="link">{{ product.name }}</a>
+          <td class="text-center"><a href="catalog/product.js?product_id={{ product.product_id }}" @bind="link" {% if not product.thumb %} hidden{% endif %}><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" style="width: 60px" /></a></td>
+          <td><a href="catalog/product.js?product_id={{ product.product_id }}" @bind="link">{{ product.name }}</a>
             <form id="form-product-{{ product_row }}" @submit="handleSubmit">
               <input type="hidden" name="product_id" value="{{ product.product_id }}" />
               <input type="hidden" name="quantity" value="{{ product.minimum }}" />
@@ -49,4 +49,4 @@
   <p>{{ text_no_results }}</p>
   {% endif %}
 </div>
-<div class="text-end"><a href="account/account.js" :click="link" class="btn btn-primary">{{ button_continue }}</a></div>
+<div class="text-end"><a href="account/account.js" @bind="link" class="btn btn-primary">{{ button_continue }}</a></div>

@@ -1,20 +1,20 @@
 <h1>{{ text_my_account }}</h1>
 <ul class="list-unstyled">
-  <li><a href="account/edit.js" :click="dialog">{{ text_edit }}</a></li>
-  <li><a href="account/password.js" :click="dialog">{{ text_password }}</a></li>
-  <li><a href="account/payment_method.js" :click="link">{{ text_payment_method }}</a></li>
-  <li><a href="account/address_list.js" :click="link">{{ text_address }}</a></li>
-  <li><a href="account/wishlist.js" :click="dialog">{{ text_wishlist }}</a></li>
+  <li><a href="account/edit.js" @bind="dialog">{{ text_edit }}</a></li>
+  <li><a href="account/password.js" @bind="dialog">{{ text_password }}</a></li>
+  <li><a href="account/payment_method.js" @bind="link">{{ text_payment_method }}</a></li>
+  <li><a href="account/address_list.js" @bind="link">{{ text_address }}</a></li>
+  <li><a href="account/wishlist.js" @bind="dialog">{{ text_wishlist }}</a></li>
 </ul>
 <h2>{{ text_my_orders }}</h2>
 <ul class="list-unstyled">
-  <li><a href="account/order.js" :click="link">{{ text_order }}</a></li>
-  <li><a href="account/subscription.js" :click="link">{{ text_subscription }}</a></li>
-  <li><a href="account/download.js" :click="link">{{ text_download }}</a></li>
-  <li><a href="account/return.js" :click="link">{{ text_return }}</a></li>
-  <li><a href="account/transaction.js" :click="link">{{ text_transaction }}</a></li>
+  <li><a href="account/order.js" @bind="link">{{ text_order }}</a></li>
+  <li><a href="account/subscription.js" @bind="link">{{ text_subscription }}</a></li>
+  <li><a href="account/download.js" @bind="link">{{ text_download }}</a></li>
+  <li><a href="account/return.js" @bind="link">{{ text_return }}</a></li>
+  <li><a href="account/transaction.js" @bind="link">{{ text_transaction }}</a></li>
 </ul>
 <h2>{{ text_my_newsletter }}</h2>
 <ul class="list-unstyled">
-  <li><a href="account/newsletter.js" :click="dialog">{{ text_newsletter }}</a></li>
+  <li><a href="account/newsletter.js" @bind="dialog">{{ text_newsletter }}</a></li>
 </ul>

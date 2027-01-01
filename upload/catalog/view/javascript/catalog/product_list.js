@@ -87,6 +87,36 @@ class ProductList extends WebComponent {
         return loader.template('catalog/product_list', [ data, language, config ]);
     }
 
+	handleDisplay() {
+		/*
+		$(document).ready(function() {
+		// Product List
+		$('#button-list').on('click', function() {
+			var element = this;
+
+			$('#product-list').attr('class', 'row row-cols-1 product-list');
+
+			$('#button-grid').removeClass('active');
+			$('#button-list').addClass('active');
+
+			localStorage.setItem('display', 'list');
+		});
+
+		// Product Grid
+		$('#button-grid').on('click', function() {
+			var element = this;
+
+			// What a shame bootstrap does not take into account dynamically loaded columns
+			$('#product-list').attr('class', 'row row-cols-1 row-cols-sm-2 row-cols-md-2 row-cols-lg-3');
+
+			$('#button-list').removeClass('active');
+			$('#button-grid').addClass('active');
+
+			localStorage.setItem('display', 'grid');
+		});
+		*/
+	}
+
     handleFilter(e) {
         this.getAttribute('filter', e.target.value);
     }
@@ -115,31 +145,3 @@ class ProductList extends WebComponent {
 }
 
 customElements.define('product-list', ProductList);
-
-/*
-$(document).ready(function() {
-// Product List
-$('#button-list').on('click', function() {
-    var element = this;
-
-    $('#product-list').attr('class', 'row row-cols-1 product-list');
-
-    $('#button-grid').removeClass('active');
-    $('#button-list').addClass('active');
-
-    localStorage.setItem('display', 'list');
-});
-
-// Product Grid
-$('#button-grid').on('click', function() {
-    var element = this;
-
-    // What a shame bootstrap does not take into account dynamically loaded columns
-    $('#product-list').attr('class', 'row row-cols-1 row-cols-sm-2 row-cols-md-2 row-cols-lg-3');
-
-    $('#button-list').removeClass('active');
-    $('#button-grid').addClass('active');
-
-    localStorage.setItem('display', 'grid');
-});
-*/

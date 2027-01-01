@@ -8,7 +8,7 @@
       <td>
         <strong {% if not address.default %}hidden{% endif %}>{{ text_default }}</strong>
       </td>
-      <td class="text-end"><a href="account/address.js?address_id={{ address.address.id }}" :click="dialog" title="{{ button_edit }}" class="btn btn-primary"><i class="fa-regular fa-solid fa-pencil"></i></a> <button type="button" value="{{ address.address_id }}" @click="handleDelete" title="{{ button_delete }}" class="btn btn-danger"><i class="fa-regular fa-trash-can"></i></button></td>
+      <td class="text-end"><a href="account/address.js?address_id={{ address.address.id }}" @bind="dialog" title="{{ button_edit }}" class="btn btn-primary"><i class="fa-regular fa-solid fa-pencil"></i></a> <button type="button" value="{{ address.address_id }}" @click="handleDelete" title="{{ button_delete }}" class="btn btn-danger"><i class="fa-regular fa-trash-can"></i></button></td>
     </tr>
     {% endfor %}
   </table>
@@ -18,9 +18,9 @@
 {% endif %}
 <div class="row">
   <div class="col">
-    <a href="account/account.js" :click="link" class="btn btn-light">{{ button_back }}</a>
+    <a href="account/account.js" @bind="link" class="btn btn-light">{{ button_back }}</a>
   </div>
   <div class="col text-end">
-    <a href="account/address_form.js" :click="dialog" class="btn btn-primary">{{ button_address_add }}</a>
+    <a href="account/address_form.js" @bind="dialog" class="btn btn-primary">{{ button_address_add }}</a>
   </div>
 </div>

@@ -2,14 +2,14 @@
   <div class="col mb-3">
     <div class="form-control" style="min-height: 64px;">
       <strong class="lead">{{ text_return_id }}</strong>
-      <br/>
+      <br />
       {{ return_id }}
     </div>
   </div>
   <div class="col mb-3">
     <div class="form-control" style="min-height: 64px;">
       <strong class="lead">{{ text_date_added }}</strong>
-      <br/>
+      <br />
       {{ date_added }}
     </div>
   </div>
@@ -18,14 +18,14 @@
   <div class="col mb-3">
     <div class="form-control" style="min-height: 64px;">
       <strong class="lead">{{ text_order_id }}</strong>
-      <br/>
+      <br />
       {{ order_id }}
     </div>
   </div>
   <div class="col mb-3">
     <div class="form-control" style="min-height: 64px;">
       <strong class="lead">{{ text_date_ordered }}</strong>
-      <br/>
+      <br />
       {{ date_ordered }}
     </div>
   </div>
@@ -52,32 +52,32 @@
   <div class="col mb-3">
     <div class="form-control" style="min-height: 64px;">
       <strong class="lead">{{ text_reason }}</strong>
-      <br/>
+      <br />
       {{ reason }}
     </div>
   </div>
   <div class="col mb-3">
     <div class="form-control" style="min-height: 64px;">
       <strong class="lead">{{ text_opened }}</strong>
-      <br/>
+      <br />
       {{ opened }}
     </div>
   </div>
   <div class="col mb-3">
     <div class="form-control" style="min-height: 64px;">
       <strong class="lead">{{ text_action }}</strong>
-      <br/>
+      <br />
       {% if action %}{{ action }}{% else %}{{ text_tbc }}{% endif %}
     </div>
   </div>
 </div>
 {% if comment %}
-  <div class="form-control mb-3" style="min-height: 64px;">
-    <strong class="lead">{{ text_comment }}</strong>
-    <br/>
-    {{ comment }}
-  </div>
+<div class="form-control mb-3" style="min-height: 64px;">
+  <strong class="lead">{{ text_comment }}</strong>
+  <br />
+  {{ comment }}
+</div>
 {% endif %}
 <h2>{{ text_history }}</h2>
 <div id="history">{{ history }}</div>
-<div class="text-end mt-3"><a href="account/returns.js" :click="link" class="btn btn-primary">{{ button_continue }}</a></div>
+<div class="text-end mt-3"><a href="account/returns.js" @bind="link" class="btn btn-primary">{{ button_continue }}</a></div>

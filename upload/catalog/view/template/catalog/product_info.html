@@ -187,7 +187,7 @@
           <div class="input-group">
             <div class="input-group-text">{{ entry_qty }}</div>
             <input type="number" name="quantity" value="{{ minimum }}" size="2" id="input-quantity" @ref="quantity" class="form-control" />
-            <button type="submit" @bind="button">{{ button_cart }}</button>
+            <button type="submit" @ref="submitter" @bind="button" class="btn btn-primary">{{ button_cart }}</button>
           </div>
           <div id="error-quantity" class="form-text"></div>
           <input type="hidden" name="product_id" value="{{ product_id }}" id="input-product-id" />

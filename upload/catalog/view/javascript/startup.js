@@ -83,44 +83,6 @@ const length = await loader.library('length');
 
 template.addFilter('length', length.format.bind(length));
 
-// Register Global Events
-Global.addListener('link', (e) => {
-    e.preventDefault();
-
-    let link = e.composedPath().find(element => element.tagName === 'A');
-
-    // If element clicked has no A tag in the DOM path.
-    if (!link) return;
-
-    let href = link.getAttribute('href');
-
-    if (href == null) return;
-
-    Global.get('content').setAttribute('src', href);
-});
-
-// Opens a link's page in a modal instead of the content area:
-// <a href="account/register.js" :click="modal">Register</a>
-Global.addListener('dialog', async (e) => {
-    e.preventDefault();
-
-    let link = e.composedPath().find(element => element.tagName === 'A');
-  
-    if (!link) return;
-
-    let href = link.getAttribute('href');
-
-    if (href == null) return;
-
-    let dialog = Global.get('dialog');
-	
-	let element = dialog.querySelector('nav-dialog');
-
-	element.setAttribute('src', href);
-		
-	dialog.show();
-});
-
 // Start the root path
 let promise = import('./common/layout.js');
 

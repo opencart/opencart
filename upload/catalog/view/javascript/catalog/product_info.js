@@ -155,18 +155,14 @@ export default class ProductInfo extends WebComponent {
                     // Code to use [] with js
 					let option = {};
 
-                    for (let [key, value] of form.entries()) {
+					for (let [key, value] of form.entries().filter(input => input[0].startsWith('option['))) {
                         let option_id = Number(key.match(/\[([^\]]*)\]/)[1]);
 
-						console.log(key.substr(-2))
-						
                         if (key.substr(-2) !== '[]') {
                             option[option_id] = value;
 						} else if (option_id in option[option_id]) {
                             option[option_id] = [value];
 						} else {
-							console.log(option[option_id]);
-
                             option[option_id] = [...option[option_id], value];
                         }
                     }

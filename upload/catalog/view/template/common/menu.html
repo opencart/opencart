@@ -17,13 +17,13 @@
         {% assign column = total | divide: 5 | round %}
         {% endif %}
 
-        <li class="nav-item dropdown"><a href="catalog/category.js?path={{ category.path }}" :click="link" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">{{ category.name }}</a>
+        <li class="nav-item dropdown"><a href="catalog/category.js?path={{ category.path }}" @bind="link" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">{{ category.name }}</a>
           <div class="dropdown-menu dropdown-column-{{ column }}">
             <div class="dropdown-inner">
               {% for children in category.children | batch: batch %}
               <ul class="list-unstyled">
                 {% for child in children %}
-                <li><a href="catalog/category.js?path={{ child.path }}" :click="link" class="dropdown-item">{{ child.name }}{% if config_product_count %} ({{ child.product_total }}){% endif %}</a></li>
+                <li><a href="catalog/category.js?path={{ child.path }}" @bind="link" class="dropdown-item">{{ child.name }}{% if config_product_count %} ({{ child.product_total }}){% endif %}</a></li>
                 {% endfor %}
               </ul>
               {% endfor %}
@@ -34,14 +34,14 @@
               <li>
                 <hr class="dropdown-divider">
               </li>
-              <li><a href="catalog/category.js?path={{ category.path }}" :click="link" class="dropdown-item">{{ text_all }} {{ category.name }}</a></li>
+              <li><a href="catalog/category.js?path={{ category.path }}" @bind="link" class="dropdown-item">{{ text_all }} {{ category.name }}</a></li>
             </ul>
 
           </div>
         </li>
 
         {% else %}
-        <li class="nav-item"><a href="catalog/category.js?path={{ category.path }}" :click="link" class="dropdown-item">{{ category.name }}</a></li>
+        <li class="nav-item"><a href="catalog/category.js?path={{ category.path }}" @bind="link" class="dropdown-item">{{ category.name }}</a></li>
         {% endif %}
 
         {% endfor %}

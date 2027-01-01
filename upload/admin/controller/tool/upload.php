@@ -304,6 +304,11 @@ class Upload extends \Opencart\System\Engine\Controller {
 				$json['error'] = $this->language->get('error_file_type');
 			}
 
+			// Allowed file size
+			if ($this->request->files['file']['size'] > ((int)$this->config->get('upload_max_size') * 1024 * 1024)) {
+				$json['error'] = $this->language->get('error_file_type');
+			}
+
 			// Return any upload error
 			if ($this->request->files['file']['error'] != UPLOAD_ERR_OK) {
 				$json['error'] = $this->language->get('error_upload_' . $this->request->files['file']['error']);

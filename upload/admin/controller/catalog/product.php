@@ -1229,6 +1229,45 @@ class Product extends \Opencart\System\Engine\Controller {
 			$json['error']['model'] = $this->language->get('error_model');
 		}
 
+		// Numbers
+		$decimals = [];
+		$integers = [];
+
+		foreach (['price', 'weight', 'length', 'width', 'height'] as $key) {
+			$decimals[$key] = $post_info[$key] ?? '';
+		}
+
+		foreach (['quantity', 'minimum', 'points'] as $key) {
+			$integers[$key] = $post_info[$key] ?? '';
+		}
+
+		foreach ($post_info['product_subscription'] ?? [] as $row => $product_subscription) {
+			$decimals['subscription_trial_price_' . $row] = $product_subscription['trial_price'] ?? '';
+			$decimals['subscription_price_' . $row] = $product_subscription['price'] ?? '';
+		}
+
+		foreach ($post_info['product_discount'] ?? [] as $row => $product_discount) {
+			$integers['discount_quantity_' . $row] = $product_discount['quantity'] ?? '';
+			$integers['discount_priority_' . $row] = $product_discount['priority'] ?? '';
+			$decimals['discount_price_' . $row] = $product_discount['price'] ?? '';
+		}
+
+		foreach ($post_info['product_reward'] ?? [] as $customer_group_id => $product_reward) {
+			$integers['reward_points_' . $customer_group_id] = $product_reward['points'] ?? '';
+		}
+
+		foreach ($decimals as $key => $value) {
+			if ($value !== '' && !is_numeric($value)) {
+				$json['error'][$key] = $this->language->get('error_number');
+			}
+		}
+
+		foreach ($integers as $key => $value) {
+			if ($value !== '' && !oc_validate_regex($value, '/^-?[0-9]+$/')) {
+				$json['error'][$key] = $this->language->get('error_integer');
+			}
+		}
+
 		// Identifier
 		$this->load->model('catalog/identifier');
 
@@ -1257,6 +1296,20 @@ class Product extends \Opencart\System\Engine\Controller {
 			foreach ($post_info['product_option'] as $row_idx => $option) {
 				if ((in_array($option['type'], ['select', 'radio', 'checkbox'])) && empty($option['product_option_value'])) {
 					$json['error']['option-row-' . $row_idx] = sprintf($this->language->get('error_option_value'), $option['name']);
+				}
+
+				foreach ($option['product_option_value'] ?? [] as $product_option_value) {
+					foreach (['price', 'weight'] as $key) {
+						if (!empty($product_option_value[$key]) && !is_numeric($product_option_value[$key])) {
+							$json['error']['option-row-' . $row_idx] = $this->language->get('entry_' . $key) . ': ' . $this->language->get('error_number');
+						}
+					}
+
+					foreach (['quantity', 'points'] as $key) {
+						if (!empty($product_option_value[$key]) && !oc_validate_regex($product_option_value[$key], '/^-?[0-9]+$/')) {
+							$json['error']['option-row-' . $row_idx] = $this->language->get('entry_' . $key) . ': ' . $this->language->get('error_integer');
+						}
+					}
 				}
 			}
 		}

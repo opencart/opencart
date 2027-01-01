@@ -20,6 +20,13 @@
 //                               --email youremail@example.com \
 //                               --http_server http://localhost/opencart/
 //
+// If the connection to the database has to be encrypted, add the path of the CA certificate, and the paths of the client
+// certificate and its key if the server asks for them:
+//
+//                               --db_ssl_ca /path/to/ca.pem \
+//                               --db_ssl_cert /path/to/client-cert.pem \
+//                               --db_ssl_key /path/to/client-key.pem
+//
 
 ini_set('display_errors', 1);
 
@@ -85,6 +92,9 @@ function get_options($argv) {
 		'db_prefix' => 'oc_',
 		'db_driver' => 'mysqli',
 		'db_port' => '3306',
+		'db_ssl_ca' => '',
+		'db_ssl_cert' => '',
+		'db_ssl_key' => '',
 		'username' => 'admin',
 	);
 
@@ -180,7 +190,7 @@ function check_requirements() {
 
 
 function setup_db($data) {
-	$db = new DB($data['db_driver'], htmlspecialchars_decode($data['db_hostname']), htmlspecialchars_decode($data['db_username']), htmlspecialchars_decode($data['db_password']), htmlspecialchars_decode($data['db_database']), $data['db_port']);
+	$db = new DB($data['db_driver'], htmlspecialchars_decode($data['db_hostname']), htmlspecialchars_decode($data['db_username']), htmlspecialchars_decode($data['db_password']), htmlspecialchars_decode($data['db_database']), $data['db_port'], array('ca' => $data['db_ssl_ca'], 'cert' => $data['db_ssl_cert'], 'key' => $data['db_ssl_key']));
 
 	$file = DIR_APPLICATION . 'opencart.sql';
 
@@ -268,6 +278,12 @@ function write_config_files($options) {
 	$output .= 'define(\'DB_PREFIX\', \'' . addslashes($options['db_prefix']) . '\');' . "\n";
 	$output .= 'define(\'DB_PORT\', \'' . addslashes($options['db_port']) . '\');' . "\n";
 
+	foreach (array('db_ssl_ca', 'db_ssl_cert', 'db_ssl_key') as $key) {
+		if ($options[$key]) {
+			$output .= 'define(\'' . strtoupper($key) . '\', \'' . addslashes($options[$key]) . '\');' . "\n";
+		}
+	}
+
 
 	$file = fopen(DIR_OPENCART . 'config.php', 'w');
 
@@ -308,6 +324,12 @@ function write_config_files($options) {
 	$output .= 'define(\'DB_DATABASE\', \'' . addslashes($options['db_database']) . '\');' . "\n";
 	$output .= 'define(\'DB_PREFIX\', \'' . addslashes($options['db_prefix']) . '\');' . "\n";
 	$output .= 'define(\'DB_PORT\', \'' . addslashes($options['db_port']) . '\');' . "\n";
+
+	foreach (array('db_ssl_ca', 'db_ssl_cert', 'db_ssl_key') as $key) {
+		if ($options[$key]) {
+			$output .= 'define(\'' . strtoupper($key) . '\', \'' . addslashes($options[$key]) . '\');' . "\n";
+		}
+	}
 
 	$output .= '// OpenCart API' . "\n";
 	$output .= 'define(\'OPENCART_SERVER\', \'https://www.opencart.com/\');' . "\n";

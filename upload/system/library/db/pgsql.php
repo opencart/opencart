@@ -3,13 +3,25 @@ namespace DB;
 class PgSQL {
 	private $connection;
 
-	public function __construct($hostname, $username, $password, $database, $port = '') {
+	public function __construct($hostname, $username, $password, $database, $port = '', $ssl = array()) {
 		if (!$port) {
 			$port = '5432';
 		}
 
+		$option = '';
+
+		if ($ssl) {
+			$option .= ' sslmode=verify-full';
+
+			foreach (array('ca' => 'sslrootcert', 'cert' => 'sslcert', 'key' => 'sslkey') as $key => $value) {
+				if (isset($ssl[$key])) {
+					$option .= ' ' . $value . "='" . addcslashes($ssl[$key], "'\\") . "'";
+				}
+			}
+		}
+
 		try {
-			$pg = @pg_connect('host=' . $hostname . ' port=' . $port . ' user=' . $username . ' password=' . $password . ' dbname=' . $database . ' options=\'--client_encoding=UTF8\' ');
+			$pg = @pg_connect('host=' . $hostname . ' port=' . $port . ' user=' . $username . ' password=' . $password . ' dbname=' . $database . ' options=\'--client_encoding=UTF8\' ' . $option);
 		} catch (\Exception $e) {
 			throw new \Exception('Error: Could not make a database link using ' . $username . '@' . $hostname);
 		}

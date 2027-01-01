@@ -126,7 +126,7 @@ $registry->set('response', $response);
 
 // Database
 if ($config->get('db_autostart')) {
-	$db = new DB($config->get('db_engine'), $config->get('db_hostname'), $config->get('db_username'), $config->get('db_password'), $config->get('db_database'), $config->get('db_port'));
+	$db = new DB($config->get('db_engine'), $config->get('db_hostname'), $config->get('db_username'), $config->get('db_password'), $config->get('db_database'), $config->get('db_port'), array('ca' => $config->get('db_ssl_ca'), 'cert' => $config->get('db_ssl_cert'), 'key' => $config->get('db_ssl_key')));
 	$registry->set('db', $db);
 
 	// Set time zone

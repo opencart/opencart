@@ -59,6 +59,13 @@ It seems godaddy has started changing the industry standard names of files.
 
 ----------------------------
 
+## Encrypted connection to the database
+If the database is on another server, add the path of its CA certificate to config.php and admin/config.php. The certificate of the server has to be valid for DB_HOSTNAME:
+
+		define('DB_SSL_CA', '/path/to/ca.pem');
+
+If the server asks for a client certificate, also add DB_SSL_CERT and DB_SSL_KEY. The command line installer has the options --db_ssl_ca, --db_ssl_cert and --db_ssl_key.
+
 ## Going live
 When your site is ready to go live open file system/config/default.php 
 

@@ -15,6 +15,9 @@ $_['db_username']        = DB_USERNAME;
 $_['db_password']        = DB_PASSWORD;
 $_['db_database']        = DB_DATABASE;
 $_['db_port']            = DB_PORT;
+$_['db_ssl_ca']          = defined('DB_SSL_CA') ? DB_SSL_CA : '';
+$_['db_ssl_cert']        = defined('DB_SSL_CERT') ? DB_SSL_CERT : '';
+$_['db_ssl_key']         = defined('DB_SSL_KEY') ? DB_SSL_KEY : '';
 
 // Session
 $_['session_autostart']  = false;

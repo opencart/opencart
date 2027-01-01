@@ -22,13 +22,32 @@ class DB {
      * @param	string	$password
 	 * @param	string	$database
 	 * @param	int		$port
+	 * @param	array	$ssl		paths of the files for an encrypted connection: ca, cert and key
 	 *
  	*/
-	public function __construct($adaptor, $hostname, $username, $password, $database, $port = NULL) {
+	public function __construct($adaptor, $hostname, $username, $password, $database, $port = NULL, $ssl = array()) {
 		$class = 'DB\\' . $adaptor;
 
+		// Only a CA makes sure that this is the right server
+		$ssl = array_filter($ssl);
+
+		if ($ssl && !isset($ssl['ca'])) {
+			throw new \Exception('Error: DB_SSL_CERT and DB_SSL_KEY also need DB_SSL_CA!');
+		}
+
+		foreach ($ssl as $file) {
+			if (!is_readable($file)) {
+				throw new \Exception('Error: Could not read ' . $file . ' for the database connection!');
+			}
+		}
+
 		if (class_exists($class)) {
-			$this->adaptor = new $class($hostname, $username, $password, $database, $port);
+			// The adaptor of an extension would connect without encryption
+			if ($ssl && (new \ReflectionMethod($class, '__construct'))->getNumberOfParameters() < 6) {
+				throw new \Exception('Error: The database adaptor ' . $adaptor . ' does not support DB_SSL_CA!');
+			}
+
+			$this->adaptor = new $class($hostname, $username, $password, $database, $port, $ssl);
 		} else {
 			throw new \Exception('Error: Could not load database adaptor ' . $adaptor . '!');
 		}

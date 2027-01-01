@@ -12,8 +12,6 @@ export default class AccountLogin extends WebComponent {
     async render() {
 		let data = new Map();
 		
-		console.log('render', this);
-		
 		data.set('success', this.success || customer.isLogged());
 
         return loader.template('account/login', [ language ]);
@@ -27,6 +25,8 @@ export default class AccountLogin extends WebComponent {
 		if (json.token) {
             this.#token = json.token;
 		}
+
+		console.log(this.alert);
     }
 
     async handleSubmit(e) {

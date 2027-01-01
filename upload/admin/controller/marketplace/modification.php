@@ -69,43 +69,8 @@ class ControllerMarketplaceModification extends Controller {
 			//Log
 			$log = array();
 
-			// Clear all modification files
-			$files = array();
-
-			// Make path into an array
-			$path = array(DIR_MODIFICATION . '*');
-
-			// While the path array is still populated keep looping through
-			while (count($path) != 0) {
-				$next = array_shift($path);
-
-				foreach (glob($next) as $file) {
-					// If directory add to path array
-					if (is_dir($file)) {
-						$path[] = $file . '/*';
-					}
-
-					// Add the file to the files to be deleted array
-					$files[] = $file;
-				}
-			}
-
-			// Reverse sort the file array
-			rsort($files);
-
-			// Clear all modification files
-			foreach ($files as $file) {
-				if ($file != DIR_MODIFICATION . 'index.html') {
-					// If file just delete
-					if (is_file($file)) {
-						unlink($file);
-
-					// If directory use the remove directory function
-					} elseif (is_dir($file)) {
-						rmdir($file);
-					}
-				}
-			}
+			// Clear all modification files without following symlinks
+			Archive::removeDirectory(DIR_MODIFICATION, array(DIR_MODIFICATION . 'index.html'), false);
 
 			// Begin
 			$xml = array();
@@ -138,12 +103,17 @@ class ControllerMarketplaceModification extends Controller {
 					continue;
 				}
 				
-				$dom = new DOMDocument('1.0', 'UTF-8');
-				$dom->preserveWhiteSpace = false;
-				$dom->loadXml($xml);
+				try {
+					$dom = Archive::loadSafeXml($xml, false);
+				} catch (Exception $exception) {
+					$log[] = 'MOD ERROR: ' . $exception->getMessage();
+
+					continue;
+				}
 
 				// Log
-				$log[] = 'MOD: ' . $dom->getElementsByTagName('name')->item(0)->textContent;
+				$name_node = $dom->getElementsByTagName('name')->item(0);
+				$log[] = 'MOD: ' . ($name_node ? $name_node->textContent : '');
 
 				// Wipe the past modification store in the backup array
 				$recovery = array();
@@ -165,18 +135,23 @@ class ControllerMarketplaceModification extends Controller {
 
 					foreach ($files as $file) {
 						$path = '';
+						$base_dir = '';
+
+						// Reject traversal patterns (including brace-hidden '..' like '{..,a}' or '.{.,}') before globbing
+						if (strpos($file, "\0") !== false || strpos($file, '..') !== false || preg_match('/\.\{|\}\./', $file)) {
+							continue;
+						}
 
 						// Get the full path of the files that are going to be used for modification
-						if ((substr($file, 0, 7) == 'catalog')) {
+						if (substr($file, 0, 8) == 'catalog/') {
 							$path = DIR_CATALOG . substr($file, 8);
-						}
-
-						if ((substr($file, 0, 5) == 'admin')) {
+							$base_dir = DIR_CATALOG;
+						} elseif (substr($file, 0, 6) == 'admin/') {
 							$path = DIR_APPLICATION . substr($file, 6);
-						}
-
-						if ((substr($file, 0, 6) == 'system')) {
+							$base_dir = DIR_APPLICATION;
+						} elseif (substr($file, 0, 7) == 'system/') {
 							$path = DIR_SYSTEM . substr($file, 7);
+							$base_dir = DIR_SYSTEM;
 						}
 
 						if ($path) {
@@ -184,17 +159,23 @@ class ControllerMarketplaceModification extends Controller {
 
 							if ($files) {
 								foreach ($files as $file) {
+									if (!is_file($file) || !Archive::isPathWithin($file, $base_dir)) {
+										continue;
+									}
+
 									// Get the key to be used for the modification cache filename.
+									$key = '';
+
 									if (substr($file, 0, strlen(DIR_CATALOG)) == DIR_CATALOG) {
 										$key = 'catalog/' . substr($file, strlen(DIR_CATALOG));
-									}
-
-									if (substr($file, 0, strlen(DIR_APPLICATION)) == DIR_APPLICATION) {
+									} elseif (substr($file, 0, strlen(DIR_APPLICATION)) == DIR_APPLICATION) {
 										$key = 'admin/' . substr($file, strlen(DIR_APPLICATION));
+									} elseif (substr($file, 0, strlen(DIR_SYSTEM)) == DIR_SYSTEM) {
+										$key = 'system/' . substr($file, strlen(DIR_SYSTEM));
 									}
 
-									if (substr($file, 0, strlen(DIR_SYSTEM)) == DIR_SYSTEM) {
-										$key = 'system/' . substr($file, strlen(DIR_SYSTEM));
+									if ($key === '') {
+										continue;
 									}
 
 									// If file contents is not already in the modification array we need to load it.
@@ -416,23 +397,50 @@ class ControllerMarketplaceModification extends Controller {
 			foreach ($modification as $key => $value) {
 				// Only create a file if there are changes
 				if ($original[$key] != $value) {
+					if (!Archive::isSafeRelativePath($key, false)) {
+						continue;
+					}
+
 					$path = '';
+					$dir_ok = true;
 
 					$directories = explode('/', dirname($key));
 
 					foreach ($directories as $directory) {
-						$path = $path . '/' . $directory;
+						if ($directory === '' || $directory === '.') {
+							continue;
+						}
 
-						if (!is_dir(DIR_MODIFICATION . $path)) {
-							@mkdir(DIR_MODIFICATION . $path, 0777);
+						$path = $path === '' ? $directory : ($path . '/' . $directory);
+						$dir_target = DIR_MODIFICATION . $path;
+
+						if (!Archive::isPathWithin($dir_target, DIR_MODIFICATION)) {
+							$dir_ok = false;
+							break;
+						}
+
+						if (!is_dir($dir_target)) {
+							@mkdir($dir_target, 0755);
 						}
 					}
 
-					$handle = fopen(DIR_MODIFICATION . $key, 'w');
+					if (!$dir_ok) {
+						continue;
+					}
 
-					fwrite($handle, $value);
+					$target = DIR_MODIFICATION . $key;
 
-					fclose($handle);
+					if (!Archive::isPathWithin($target, DIR_MODIFICATION)) {
+						continue;
+					}
+
+					$handle = fopen($target, 'w');
+
+					if ($handle !== false) {
+						fwrite($handle, $value);
+
+						fclose($handle);
+					}
 				}
 			}
 
@@ -470,42 +478,7 @@ class ControllerMarketplaceModification extends Controller {
 		$this->load->model('setting/modification');
 
 		if ($this->validate()) {
-			$files = array();
-
-			// Make path into an array
-			$path = array(DIR_MODIFICATION . '*');
-
-			// While the path array is still populated keep looping through
-			while (count($path) != 0) {
-				$next = array_shift($path);
-
-				foreach (glob($next) as $file) {
-					// If directory add to path array
-					if (is_dir($file)) {
-						$path[] = $file . '/*';
-					}
-
-					// Add the file to the files to be deleted array
-					$files[] = $file;
-				}
-			}
-
-			// Reverse sort the file array
-			rsort($files);
-
-			// Clear all modification files
-			foreach ($files as $file) {
-				if ($file != DIR_MODIFICATION . 'index.html') {
-					// If file just delete
-					if (is_file($file)) {
-						unlink($file);
-
-					// If directory use the remove directory function
-					} elseif (is_dir($file)) {
-						rmdir($file);
-					}
-				}
-			}
+			Archive::removeDirectory(DIR_MODIFICATION, array(DIR_MODIFICATION . 'index.html'), false);
 
 			$this->session->data['success'] = $this->language->get('text_success');
 

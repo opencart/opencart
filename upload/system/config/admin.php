@@ -13,7 +13,16 @@ $_['db_database']       = DB_DATABASE;
 $_['db_port']           = DB_PORT;
 
 // Session
+// The admin has a session of its own, and its cookie is only sent to the admin directory. If config.php has another path
+// than the browser, for example behind a proxy, the cookie is sent to the whole site, so that the login still works.
 $_['session_autostart'] = true;
+$_['session_admin']     = true;
+$_['session_name']      = 'OCADMINSESSID';
+$_['session_path']      = str_replace('%2F', '/', rawurlencode(rawurldecode((string)parse_url(HTTP_SERVER, PHP_URL_PATH))));
+
+if (!$_['session_path'] || !isset($_SERVER['REQUEST_URI']) || strpos($_SERVER['REQUEST_URI'], $_['session_path']) !== 0) {
+	$_['session_path']  = '/';
+}
 
 // Template
 $_['template_cache']    = true;

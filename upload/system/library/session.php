@@ -16,6 +16,7 @@ class Session {
 	protected $session_id;
 	protected $stored = array();
 	protected $cookie = false;
+	protected $admin = false;
 	public $data = array();
 
 	/**
@@ -52,6 +53,67 @@ class Session {
 	}
 
 	/**
+	 * Makes this a session of the admin. Call it before start(). Sessions that the admin opens for the API do not get this,
+	 * because the storefront uses them.
+ 	*/
+	public function setAdmin() {
+		$this->admin = true;
+	}
+	
+	/**
+	 * The name of a session in the storage. For the admin it is a hash of the ID. So an ID from the storefront does not open
+	 * a session of the admin, and neither do the names in the storage.
+	 *
+	 * @param	string	$session_id
+	 *
+	 * @return	string
+ 	*/
+	protected function getKey($session_id) {
+		return $this->admin ? $this->getAdminKey($this->getPreview($session_id)) : $session_id;
+	}
+	
+	protected function getAdminKey($preview) {
+		return substr(hash('sha256', 'admin:' . $preview), 0, 32);
+	}
+	
+	/**
+	 * The token with which the storefront finds out who is logged in to the admin, see setPreview(). It is a hash of the ID, so
+	 * it does not open the admin.
+	 *
+	 * @param	string	$session_id	the ID of this session if it is empty
+	 *
+	 * @return	string
+ 	*/
+	public function getPreview($session_id = '') {
+		return substr(hash('sha256', $session_id ? $session_id : $this->session_id), 0, 32);
+	}
+	
+	/**
+	 * Adds the user who is logged in to the admin to a session of the storefront, for example to show the store in maintenance
+	 * mode. This is done on every page, so the user is also removed when the session of the admin has ended.
+	 *
+	 * @param	string	$preview	the token from getPreview()
+ 	*/
+	public function setPreview($preview) {
+		$data = array();
+		
+		if (is_string($preview) && preg_match('/^[0-9a-f]{32}$/', $preview)) {
+			$data = $this->adaptor->read($this->getAdminKey($preview));
+		}
+		
+		foreach (array('user_id', 'user_hash') as $key) {
+			if (isset($data[$key])) {
+				$this->data[$key] = $data[$key];
+			} else {
+				unset($this->data[$key]);
+			}
+		}
+		
+		// From a session that the admin and the storefront have shared before
+		unset($this->data['user_token']);
+	}
+	
+	/**
 	 *
 	 *
 	 * @param	string	$session_id
@@ -76,7 +138,7 @@ class Session {
 			exit('Error: Invalid session ID!');
 		}
 		
-		$this->data = $this->adaptor->read($session_id);
+		$this->data = $this->adaptor->read($this->getKey($session_id));
 		
 		$this->stored = $this->data;
 		
@@ -99,7 +161,7 @@ class Session {
 		if ($this->cookie && preg_grep($pattern, $cookies) && !headers_sent()) {
 			$data = $this->data;
 			
-			$this->adaptor->destroy($this->session_id);
+			$this->adaptor->destroy($this->getKey($this->session_id));
 			
 			$this->start();
 			
@@ -132,16 +194,16 @@ class Session {
 		if (!$this->stored) {
 			// A new session, it does not have to be in the storage as long as it is empty
 			if ($this->data) {
-				$this->adaptor->write($this->session_id, $this->data);
+				$this->adaptor->write($this->getKey($this->session_id), $this->data);
 			}
 		} elseif (method_exists($this->adaptor, 'update')) {
-			$this->adaptor->update($this->session_id, ($this->data !== $this->stored) ? $this->data : null);
+			$this->adaptor->update($this->getKey($this->session_id), ($this->data !== $this->stored) ? $this->data : null);
 		} else {
 			// The adaptor of an extension does not have to have the method update()
-			$data = $this->adaptor->read($this->session_id);
+			$data = $this->adaptor->read($this->getKey($this->session_id));
 			
 			if ($data) {
-				$this->adaptor->write($this->session_id, ($this->data !== $this->stored) ? $this->data : $data);
+				$this->adaptor->write($this->getKey($this->session_id), ($this->data !== $this->stored) ? $this->data : $data);
 			}
 		}
 		
@@ -156,6 +218,6 @@ class Session {
 		
 		$this->stored = array();
 		
-		$this->adaptor->destroy($this->session_id);
+		$this->adaptor->destroy($this->getKey($this->session_id));
 	}
 }

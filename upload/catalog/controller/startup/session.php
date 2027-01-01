@@ -22,6 +22,9 @@ class ControllerStartupSession extends Controller {
 			
 			$this->session->start($session_id);
 			
+			// The admin has a session of its own, this only adds the user who is logged in there
+			$this->session->setPreview(isset($_COOKIE['OCADMINPREVIEW']) ? $_COOKIE['OCADMINPREVIEW'] : '');
+			
 			setcookie($this->config->get('session_name'), $this->session->getId(), (ini_get('session.cookie_lifetime') ? time() + ini_get('session.cookie_lifetime') : 0), ini_get('session.cookie_path'), ini_get('session.cookie_domain'));	
 		}
 	}

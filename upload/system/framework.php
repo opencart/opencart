@@ -163,9 +163,23 @@ if ($config->get('session_autostart')) {
 		$session_id = '';
 	}
 
+	if ($config->get('session_admin')) {
+		$session->setAdmin();
+	}
+
 	$session->start($session_id);
 
-	setcookie($config->get('session_name'), $session->getId(), (ini_get('session.cookie_lifetime') ? time() + ini_get('session.cookie_lifetime') : 0), ini_get('session.cookie_path'), ini_get('session.cookie_domain'));
+	if ($config->get('session_admin')) {
+		setcookie($config->get('session_name'), $session->getId(), array(
+			'expires'  => (ini_get('session.cookie_lifetime') ? time() + ini_get('session.cookie_lifetime') : 0),
+			'path'     => $config->get('session_path'),
+			'secure'   => ($_SERVER['HTTPS'] && substr($config->get('site_ssl'), 0, 8) == 'https://'),
+			'httponly' => true,
+			'samesite' => 'Lax'
+		));
+	} else {
+		setcookie($config->get('session_name'), $session->getId(), (ini_get('session.cookie_lifetime') ? time() + ini_get('session.cookie_lifetime') : 0), ini_get('session.cookie_path'), ini_get('session.cookie_domain'));
+	}
 }
 
 // Cache

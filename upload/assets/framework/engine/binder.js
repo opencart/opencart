@@ -96,18 +96,7 @@ export class Binder {
 	addBind(element, value) {
 		if (!profile.has(value)) return;
 		
-		let instance = profile.create(value, element);
-
-		let proxy = new Proxy(instance, {
-            get: (target, key, receiver) => {				
-				if (key in target) return Reflect.get(target, key, receiver);
-			
-                return this.#refs.get(key);
-			},
-			has: (target, key) => {
-				return key in target || this.#refs.has(key);
-			}
-		});
+		let instance = profile.create(value, element, this.#refs);
 	}
 
 	/** Remove all attached event listeners (call in disconnectedCallback). */

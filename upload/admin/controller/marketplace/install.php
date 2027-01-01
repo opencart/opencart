@@ -6,7 +6,7 @@ class ControllerMarketplaceInstall extends Controller {
 		$json = array();
 			
 		if (isset($this->request->get['extension_install_id'])) {
-			$extension_install_id = $this->request->get['extension_install_id'];
+			$extension_install_id = (int)$this->request->get['extension_install_id'];
 		} else {
 			$extension_install_id = 0;
 		}
@@ -16,10 +16,14 @@ class ControllerMarketplaceInstall extends Controller {
 		}
 
 		// Make sure the file name is stored in the session.
-		if (!isset($this->session->data['install'])) {
+		if (!isset($this->session->data['install']) || !is_string($this->session->data['install']) || !preg_match('/^[A-Za-z0-9_-]+$/D', $this->session->data['install'])) {
 			$json['error'] = $this->language->get('error_file');
-		} elseif (!is_file(DIR_UPLOAD . $this->session->data['install'] . '.tmp')) {
-			$json['error'] = $this->language->get('error_file');
+		} else {
+			$install_file = DIR_UPLOAD . $this->session->data['install'] . '.tmp';
+
+			if (is_link($install_file) || !is_file($install_file)) {
+				$json['error'] = $this->language->get('error_file');
+			}
 		}
 
 		if (!$json) {
@@ -38,7 +42,7 @@ class ControllerMarketplaceInstall extends Controller {
 		$json = array();
 
 		if (isset($this->request->get['extension_install_id'])) {
-			$extension_install_id = $this->request->get['extension_install_id'];
+			$extension_install_id = (int)$this->request->get['extension_install_id'];
 		} else {
 			$extension_install_id = 0;
 		}
@@ -47,32 +51,36 @@ class ControllerMarketplaceInstall extends Controller {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
-		if (!isset($this->session->data['install'])) {
+		if (!isset($this->session->data['install']) || !is_string($this->session->data['install']) || !preg_match('/^[A-Za-z0-9_-]+$/D', $this->session->data['install'])) {
 			$json['error'] = $this->language->get('error_file');
-		} elseif (!is_file(DIR_UPLOAD . $this->session->data['install'] . '.tmp')) {
-			$json['error'] = $this->language->get('error_file');
+		} else {
+			$file = DIR_UPLOAD . $this->session->data['install'] . '.tmp';
+
+			if (is_link($file) || !is_file($file)) {
+				$json['error'] = $this->language->get('error_file');
+			}
 		}
 		
 		// Sanitize the filename
 		if (!$json) {
 			$file = DIR_UPLOAD . $this->session->data['install'] . '.tmp';
-					
-			// Unzip the files
-			$zip = new ZipArchive();
 
-			if ($zip->open($file)) {
-				$zip->extractTo(DIR_UPLOAD . 'tmp-' . $this->session->data['install']);
-				$zip->close();
-			} else {
+			// Safely unzip the files (blocks Zip Slip, symlinks, duplicate entries, and archive bombs)
+			if (!Archive::extractZip($file, DIR_UPLOAD . 'tmp-' . $this->session->data['install'])) {
 				$json['error'] = $this->language->get('error_unzip');
+				unset($this->session->data['install']);
 			}
 
 			// Remove Zip
-			unlink($file);
+			if (!is_link($file) && is_file($file)) {
+				unlink($file);
+			}
 
-			$json['text'] = $this->language->get('text_move');
+			if (!$json) {
+				$json['text'] = $this->language->get('text_move');
 
-			$json['next'] = str_replace('&amp;', '&', $this->url->link('marketplace/install/move', 'user_token=' . $this->session->data['user_token'] . '&extension_install_id=' . $extension_install_id, true));
+				$json['next'] = str_replace('&amp;', '&', $this->url->link('marketplace/install/move', 'user_token=' . $this->session->data['user_token'] . '&extension_install_id=' . $extension_install_id, true));
+			}
 		}
 
 		$this->response->addHeader('Content-Type: application/json');
@@ -85,7 +93,7 @@ class ControllerMarketplaceInstall extends Controller {
 		$json = array();
 
 		if (isset($this->request->get['extension_install_id'])) {
-			$extension_install_id = $this->request->get['extension_install_id'];
+			$extension_install_id = (int)$this->request->get['extension_install_id'];
 		} else {
 			$extension_install_id = 0;
 		}
@@ -94,16 +102,20 @@ class ControllerMarketplaceInstall extends Controller {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
-		if (!isset($this->session->data['install'])) {
+		if (!isset($this->session->data['install']) || !is_string($this->session->data['install']) || !preg_match('/^[A-Za-z0-9_-]+$/D', $this->session->data['install'])) {
 			$json['error'] = $this->language->get('error_directory');
-		} elseif (!is_dir(DIR_UPLOAD . 'tmp-' . $this->session->data['install'] . '/')) {
-			$json['error'] = $this->language->get('error_directory');
+		} else {
+			$tmp_root = DIR_UPLOAD . 'tmp-' . $this->session->data['install'];
+
+			if (is_link($tmp_root) || !is_dir($tmp_root)) {
+				$json['error'] = $this->language->get('error_directory');
+			}
 		}
 
 		if (!$json) {
 			$directory = DIR_UPLOAD . 'tmp-' . $this->session->data['install'] . '/';
 		
-			if (is_dir($directory . 'upload/')) {
+			if (is_dir($directory . 'upload/') && !is_link($directory . 'upload')) {
 				$files = array();
 	
 				// Get a list of files ready to upload
@@ -113,7 +125,7 @@ class ControllerMarketplaceInstall extends Controller {
 					$next = array_shift($path);
 	
 					foreach ((array)glob($next) as $file) {
-						if (is_dir($file)) {
+						if (!is_link($file) && is_dir($file)) {
 							$path[] = $file . '/*';
 						}
 	
@@ -121,65 +133,30 @@ class ControllerMarketplaceInstall extends Controller {
 					}
 				}
 	
-				// A list of allowed directories to be written to
-				$allowed = array(
-					'admin/controller/extension/',
-					'admin/language/',
-					'admin/model/extension/',
-					'admin/view/image/',
-					'admin/view/javascript/',
-					'admin/view/stylesheet/',
-					'admin/view/template/extension/',
-					'catalog/controller/extension/',
-					'catalog/language/',
-					'catalog/model/extension/',
-					'catalog/view/javascript/',
-					'catalog/view/theme/',
-					'system/config/',
-					'system/library/',
-					'image/catalog/'
-				);
+				$allowed = $this->getAllowedInstallPrefixes();
 	
 				// First we need to do some checks
 				foreach ($files as $file) {
-					$destination = str_replace('\\', '/', substr($file, strlen($directory . 'upload/')));
-	
-					$safe = false;
-	
-					foreach ($allowed as $value) {
-						if (strlen($destination) < strlen($value) && substr($value, 0, strlen($destination)) == $destination) {
-							$safe = true;
-	
-							break;
-						}
-	
-						if (strlen($destination) > strlen($value) && substr($destination, 0, strlen($value)) == $value) {
-							$safe = true;
-	
-							break;
-						}
+					if (is_link($file)) {
+						$json['error'] = sprintf($this->language->get('error_allowed'), basename($file));
+
+						break;
 					}
-					
-					if ($safe) {
-						// Check if the copy location exists or not
-						if (substr($destination, 0, 5) == 'admin') {
-							$destination = DIR_APPLICATION . substr($destination, 6);
-						}
-	
-						if (substr($destination, 0, 7) == 'catalog') {
-							$destination = DIR_CATALOG . substr($destination, 8);
-						}
-	
-						if (substr($destination, 0, 5) == 'image') {
-							$destination = DIR_IMAGE . substr($destination, 6);
-						}
-	
-						if (substr($destination, 0, 6) == 'system') {
-							$destination = DIR_SYSTEM . substr($destination, 7);
-						}
-					} else {
+
+					$destination = str_replace('\\', '/', substr($file, strlen($directory . 'upload/')));
+					$is_dir = is_dir($file);
+
+					if (!Archive::isAllowedInstallPath($destination, $is_dir, $allowed)) {
 						$json['error'] = sprintf($this->language->get('error_allowed'), $destination);
-	
+
+						break;
+					}
+
+					list($target_path, $base_dir) = $this->resolveInstallPath($destination);
+
+					if ($target_path === '' || !Archive::isPathWithin($target_path, $base_dir)) {
+						$json['error'] = sprintf($this->language->get('error_allowed'), $destination);
+
 						break;
 					}
 				}
@@ -188,33 +165,24 @@ class ControllerMarketplaceInstall extends Controller {
 					$this->load->model('setting/extension');
 	
 					foreach ($files as $file) {
+						if (is_link($file)) {
+							continue;
+						}
+
 						$destination = str_replace('\\', '/', substr($file, strlen($directory . 'upload/')));
-	
-						$path = '';
-	
-						if (substr($destination, 0, 5) == 'admin') {
-							$path = DIR_APPLICATION . substr($destination, 6);
-						}
-	
-						if (substr($destination, 0, 7) == 'catalog') {
-							$path = DIR_CATALOG . substr($destination, 8);
-						}
-	
-						if (substr($destination, 0, 5) == 'image') {
-							$path = DIR_IMAGE . substr($destination, 6);
-						}
-	
-						if (substr($destination, 0, 6) == 'system') {
-							$path = DIR_SYSTEM . substr($destination, 7);
+						list($path, $base_dir) = $this->resolveInstallPath($destination);
+
+						if ($path === '' || !Archive::isPathWithin($path, $base_dir)) {
+							continue;
 						}
 	
 						if (is_dir($file) && !is_dir($path)) {
-							if (mkdir($path, 0777)) {
+							if (mkdir($path, 0755)) {
 								$this->model_setting_extension->addExtensionPath($extension_install_id, $destination);
 							}
 						}
 	
-						if (is_file($file)) {
+						if (!is_link($file) && is_file($file)) {
 							if (rename($file, $path)) {
 								$this->model_setting_extension->addExtensionPath($extension_install_id, $destination);
 							}
@@ -240,7 +208,7 @@ class ControllerMarketplaceInstall extends Controller {
 		$json = array();
 		
 		if (isset($this->request->get['extension_install_id'])) {
-			$extension_install_id = $this->request->get['extension_install_id'];
+			$extension_install_id = (int)$this->request->get['extension_install_id'];
 		} else {
 			$extension_install_id = 0;
 		}
@@ -249,16 +217,20 @@ class ControllerMarketplaceInstall extends Controller {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
-		if (!isset($this->session->data['install'])) {
+		if (!isset($this->session->data['install']) || !is_string($this->session->data['install']) || !preg_match('/^[A-Za-z0-9_-]+$/D', $this->session->data['install'])) {
 			$json['error'] = $this->language->get('error_directory');
-		} elseif (!is_dir(DIR_UPLOAD . 'tmp-' . $this->session->data['install'] . '/')) {
-			$json['error'] = $this->language->get('error_directory');
+		} else {
+			$tmp_root = DIR_UPLOAD . 'tmp-' . $this->session->data['install'];
+
+			if (is_link($tmp_root) || !is_dir($tmp_root)) {
+				$json['error'] = $this->language->get('error_directory');
+			}
 		}
 
 		if (!$json) {
 			$file = DIR_UPLOAD . 'tmp-' . $this->session->data['install'] . '/install.xml';
 
-			if (is_file($file)) {
+			if (is_file($file) && !is_link($file)) {
 				$this->load->model('setting/modification');
 				
 				// If xml file just put it straight into the DB
@@ -266,8 +238,7 @@ class ControllerMarketplaceInstall extends Controller {
 	
 				if ($xml) {
 					try {
-						$dom = new DOMDocument('1.0', 'UTF-8');
-						$dom->loadXml($xml);
+						$dom = Archive::loadSafeXml($xml);
 	
 						$name = $dom->getElementsByTagName('name')->item(0);
 	
@@ -358,55 +329,25 @@ class ControllerMarketplaceInstall extends Controller {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
-		if (!isset($this->session->data['install'])) {
+		if (!isset($this->session->data['install']) || !is_string($this->session->data['install']) || !preg_match('/^[A-Za-z0-9_-]+$/D', $this->session->data['install'])) {
 			$json['error'] = $this->language->get('error_directory');
 		}
 
 		if (!$json) {
-			$directory = DIR_UPLOAD . 'tmp-' . $this->session->data['install'] . '/';
-			
-			if (is_dir($directory)) {
-				// Get a list of files ready to upload
-				$files = array();
-	
-				$path = array($directory);
-	
-				while (count($path) != 0) {
-					$next = array_shift($path);
-	
-					// We have to use scandir function because glob will not pick up dot files.
-					foreach (array_diff(scandir($next), array('.', '..')) as $file) {
-						$file = $next . '/' . $file;
-	
-						if (is_dir($file)) {
-							$path[] = $file;
-						}
-	
-						$files[] = $file;
-					}
-				}
-	
-				rsort($files);
-	
-				foreach ($files as $file) {
-					if (is_file($file)) {
-						unlink($file);
-					} elseif (is_dir($file)) {
-						rmdir($file);
-					}
-				}
-	
-				if (is_dir($directory)) {
-					rmdir($directory);
-				}
+			$directory = DIR_UPLOAD . 'tmp-' . $this->session->data['install'];
+
+			if (!is_link($directory) && is_dir($directory)) {
+				Archive::removeDirectory($directory, array(), true);
 			}
-			
+
 			$file = DIR_UPLOAD . $this->session->data['install'] . '.tmp';
-			
-			if (is_file($file)) {
+
+			if (!is_link($file) && is_file($file)) {
 				unlink($file);
 			}
-							
+
+			unset($this->session->data['install']);
+
 			$json['success'] = $this->language->get('text_success');
 		}
 		
@@ -420,7 +361,7 @@ class ControllerMarketplaceInstall extends Controller {
 		$json = array();
 
 		if (isset($this->request->get['extension_install_id'])) {
-			$extension_install_id = $this->request->get['extension_install_id'];
+			$extension_install_id = (int)$this->request->get['extension_install_id'];
 		} else {
 			$extension_install_id = 0;
 		}
@@ -432,74 +373,62 @@ class ControllerMarketplaceInstall extends Controller {
 		if (!$json) {
 			$this->load->model('setting/extension');
 
+			$allowed = $this->getAllowedInstallPrefixes();
 			$results = $this->model_setting_extension->getExtensionPathsByExtensionInstallId($extension_install_id);
 
 			rsort($results);
 
 			foreach ($results as $result) {
 				$source = '';
+				$base_dir = '';
+				$rel_path = isset($result['path']) ? (string)$result['path'] : '';
 
-				// Check if the copy location exists or not
-				if (substr($result['path'], 0, 5) == 'admin') {
-					$source = DIR_APPLICATION . substr($result['path'], 6);
+				// Only allow deleting paths strictly inside the allowed extension prefixes
+				if (Archive::isAllowedInstallPath($rel_path, false, $allowed)) {
+					list($source, $base_dir) = $this->resolveInstallPath($rel_path);
 				}
 
-				if (substr($result['path'], 0, 7) == 'catalog') {
-					$source = DIR_CATALOG . substr($result['path'], 8);
-				}
-
-				if (substr($result['path'], 0, 5) == 'image') {
-					$source = DIR_IMAGE . substr($result['path'], 6);
-				}
-				
-				if (substr($result['path'], 0, 14) == 'system/library') {
-					$source = DIR_SYSTEM . 'library/' . substr($result['path'], 15);
-				}
-				
-				if (is_file($source)) {
-					unlink($source);
-				}
-
-				if (is_dir($source)) {
-					// Get a list of files ready to upload
-					$files = array();
-
-					$path = array($source);
-
-					while (count($path) != 0) {
-						$next = array_shift($path);
-
-						// We have to use scandir function because glob will not pick up dot files.
-						foreach (array_diff(scandir($next), array('.', '..')) as $file) {
-							$file = $next . '/' . $file;
-
-							if (is_dir($file)) {
-								$path[] = $file;
-							}
-
-							$files[] = $file;
-						}
+				if ($source !== '' && Archive::isPathWithin($source, $base_dir)) {
+					if (is_file($source) && !is_link($source)) {
+						unlink($source);
 					}
 
-					rsort($files);
+					if (is_dir($source) && !is_link($source)) {
+						// Collect subdirectories without following symlinks
+						$files = array();
+						$path = array($source);
 
-					foreach ($files as $file) {
-						if (is_dir($file)) {
-							if ($this->isDirEmpty($file)) {
+						while (count($path) != 0) {
+							$next = array_shift($path);
+							$entries = scandir($next);
+
+							if ($entries === false) {
+								continue;
+							}
+
+							foreach (array_diff($entries, array('.', '..')) as $file) {
+								$file = $next . '/' . $file;
+
+								if (!is_link($file) && is_dir($file)) {
+									$path[] = $file;
+								}
+
+								$files[] = $file;
+							}
+						}
+
+						rsort($files);
+
+						foreach ($files as $file) {
+							if (!is_link($file) && is_dir($file) && $this->isDirEmpty($file)) {
 								rmdir($file);
 							}
 						}
-					}
 
-					if (is_file($source)) {
-						unlink($source);
-					}
-		
-					if (is_dir($source)) {
-						if ($this->isDirEmpty($source)) {
+						if (!is_link($source) && is_dir($source) && $this->isDirEmpty($source)) {
 							rmdir($source);
 						}
-					}					
+					}
 				}
 
 				$this->model_setting_extension->deleteExtensionPath($result['extension_path_id']);
@@ -519,16 +448,79 @@ class ControllerMarketplaceInstall extends Controller {
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
 	}	
-	private function isDirEmpty ($dir_name) {
-		if (!is_dir($dir_name)) {
+	private function getAllowedInstallPrefixes() {
+		return array(
+			'admin/controller/extension/',
+			'admin/language/',
+			'admin/model/extension/',
+			'admin/view/image/',
+			'admin/view/javascript/',
+			'admin/view/stylesheet/',
+			'admin/view/template/extension/',
+			'catalog/controller/extension/',
+			'catalog/language/',
+			'catalog/model/extension/',
+			'catalog/view/javascript/',
+			'catalog/view/theme/',
+			'system/config/',
+			'system/library/',
+			'image/catalog/'
+		);
+	}
+
+	private function resolveInstallPath($destination) {
+		if (substr($destination, 0, 6) == 'admin/') {
+			return array(DIR_APPLICATION . substr($destination, 6), DIR_APPLICATION);
+		}
+
+		if (substr($destination, 0, 8) == 'catalog/') {
+			return array(DIR_CATALOG . substr($destination, 8), DIR_CATALOG);
+		}
+
+		if (substr($destination, 0, 6) == 'image/') {
+			return array(DIR_IMAGE . substr($destination, 6), DIR_IMAGE);
+		}
+
+		if (substr($destination, 0, 7) == 'system/') {
+			return array(DIR_SYSTEM . substr($destination, 7), DIR_SYSTEM);
+		}
+
+		if ($destination == 'admin') {
+			return array(rtrim(DIR_APPLICATION, '/\\'), DIR_APPLICATION);
+		}
+
+		if ($destination == 'catalog') {
+			return array(rtrim(DIR_CATALOG, '/\\'), DIR_CATALOG);
+		}
+
+		if ($destination == 'image') {
+			return array(rtrim(DIR_IMAGE, '/\\'), DIR_IMAGE);
+		}
+
+		if ($destination == 'system') {
+			return array(rtrim(DIR_SYSTEM, '/\\'), DIR_SYSTEM);
+		}
+
+		return array('', '');
+	}
+
+	private function isDirEmpty($dir_name) {
+		if (is_link($dir_name) || !is_dir($dir_name)) {
 			return false;
 		}
-		foreach (scandir($dir_name) as $dir_file)
-		{
-			if (!in_array($dir_file, array('.','..'))) {
+
+		$entries = scandir($dir_name);
+
+		if ($entries === false) {
+			return false;
+		}
+
+		foreach ($entries as $dir_file) {
+			if (!in_array($dir_file, array('.', '..'))) {
 				return false;
 			}
 		}
+
 		return true;
 	}
 }

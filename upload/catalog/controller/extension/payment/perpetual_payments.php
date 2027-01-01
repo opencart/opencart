@@ -61,7 +61,7 @@ class ControllerExtensionPaymentPerpetualPayments extends Controller {
 			'cust_ip'       => $this->request->server['REMOTE_ADDR'],
 			'cust_email'    => $order_info['email'],
 			'tran_ref'      => $order_info['order_id'],
-			'tran_amount'   => $this->currency->format($order_info['total'], $order_info['currency_code'], 1.00000, false),
+			'tran_amount'   => $this->currency->format($order_info['total'], $order_info['currency_code'], $order_info['currency_value'], false),
 			'tran_currency' => $order_info['currency_code'],
 			'tran_testmode' => $this->config->get('payment_perpetual_payments_test'),
 			'tran_type'     => 'Sale',

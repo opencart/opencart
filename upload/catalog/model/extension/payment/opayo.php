@@ -212,12 +212,12 @@ class ModelExtensionPaymentOpayo extends Model {
 					$order_info = $this->model_checkout_order->getOrder($recurring['order_id']);
 						
 					if ((date_format($today, 'Y-m-d H:i:s') > date_format($next_payment, 'Y-m-d H:i:s')) && (date_format($trial_end, 'Y-m-d H:i:s') > date_format($today, 'Y-m-d H:i:s') || date_format($trial_end, 'Y-m-d H:i:s') == date_format($unlimited, 'Y-m-d H:i:s'))) {
-						$price = $this->currency->format($recurring['trial_price'], $order_info['currency_code'], false, false);
+						$price = $recurring['trial_price'];
 						$frequency = $recurring['trial_frequency'];
 						$cycle = $recurring['trial_cycle'];
 						$next_payment = $this->calculateSchedule($frequency, $next_payment, $cycle);
 					} elseif ((date_format($today, 'Y-m-d H:i:s') > date_format($next_payment, 'Y-m-d H:i:s')) && (date_format($subscription_end, 'Y-m-d H:i:s') > date_format($today, 'Y-m-d H:i:s') || date_format($subscription_end, 'Y-m-d H:i:s') == date_format($unlimited, 'Y-m-d H:i:s'))) {
-						$price = $this->currency->format($recurring['recurring_price'], $order_info['currency_code'], false, false);
+						$price = $recurring['recurring_price'];
 						$frequency = $recurring['recurring_frequency'];
 						$cycle = $recurring['recurring_cycle'];
 						$next_payment = $this->calculateSchedule($frequency, $next_payment, $cycle);
@@ -277,8 +277,8 @@ class ModelExtensionPaymentOpayo extends Model {
 		$payment_data['TxType'] = 'REPEAT';
 		$payment_data['Vendor'] = $this->config->get('payment_opayo_vendor');
 		$payment_data['VendorTxCode'] = $order_recurring_id . 'RSD' . strftime("%Y%m%d%H%M%S") . mt_rand(1, 999);
-		$payment_data['Amount'] = $this->currency->format($price, $this->session->data['currency'], false, false);
-		$payment_data['Currency'] = $this->session->data['currency'];
+		$payment_data['Amount'] = $this->currency->format($price, $order_info['currency_code'], false, false);
+		$payment_data['Currency'] = $order_info['currency_code'];
 		$payment_data['Description'] = substr($recurring_name, 0, 100);
 		$payment_data['RelatedVPSTxId'] = trim($opayo_order_info['VPSTxId'], '{}');
 		$payment_data['RelatedVendorTxCode'] = $opayo_order_info['VendorTxCode'];

@@ -15,7 +15,7 @@ class User {
 		$this->session = $registry->get('session');
 
 		if (isset($this->session->data['user_id'])) {
-			$user_query = $this->db->query("SELECT * FROM " . DB_PREFIX . "user WHERE user_id = '" . (int)$this->session->data['user_id'] . "' AND status = '1'");
+			$user_query = $this->db->query("SELECT * FROM " . DB_PREFIX . "user WHERE user_id = ? AND status = '1'", array((int)$this->session->data['user_id']));
 
 			// The session ends when the password was changed
 			$user_query = (new Password($this->db))->session($user_query, $this->session, 'user_hash');
@@ -25,9 +25,9 @@ class User {
 				$this->username = $user_query->row['username'];
 				$this->user_group_id = $user_query->row['user_group_id'];
 
-				$this->db->query("UPDATE " . DB_PREFIX . "user SET ip = '" . $this->db->escape($this->request->server['REMOTE_ADDR']) . "' WHERE user_id = '" . (int)$this->session->data['user_id'] . "'");
+				$this->db->query("UPDATE " . DB_PREFIX . "user SET ip = ? WHERE user_id = ?", array($this->request->server['REMOTE_ADDR'], (int)$this->session->data['user_id']));
 
-				$user_group_query = $this->db->query("SELECT permission FROM " . DB_PREFIX . "user_group WHERE user_group_id = '" . (int)$user_query->row['user_group_id'] . "'");
+				$user_group_query = $this->db->query("SELECT permission FROM " . DB_PREFIX . "user_group WHERE user_group_id = ?", array((int)$user_query->row['user_group_id']));
 
 				$permissions = json_decode($user_group_query->row['permission'], true);
 
@@ -46,7 +46,7 @@ class User {
 	}
 
 	public function login($username, $password) {
-		$user_query = $this->db->query("SELECT * FROM " . DB_PREFIX . "user WHERE username = '" . $this->db->escape($username) . "' AND status = '1'");
+		$user_query = $this->db->query("SELECT * FROM " . DB_PREFIX . "user WHERE username = ? AND status = '1'", array($username));
 
 		$user_query = (new Password($this->db))->login(DB_PREFIX . 'user', 'user_id', $user_query, $password);
 
@@ -56,7 +56,7 @@ class User {
 
 			$this->session->regenerate();
 
-			$this->db->query("UPDATE " . DB_PREFIX . "cart SET session_id = '" . $this->db->escape($this->session->getId()) . "' WHERE api_id = '0' AND customer_id = '0' AND session_id = '" . $this->db->escape($session_id) . "'");
+			$this->db->query("UPDATE " . DB_PREFIX . "cart SET session_id = ? WHERE api_id = '0' AND customer_id = '0' AND session_id = ?", array($this->session->getId(), $session_id));
 
 			$this->session->data['user_id'] = $user_query->row['user_id'];
 			$this->session->data['user_hash'] = hash('sha256', $user_query->row['password']);
@@ -65,7 +65,7 @@ class User {
 			$this->username = $user_query->row['username'];
 			$this->user_group_id = $user_query->row['user_group_id'];
 
-			$user_group_query = $this->db->query("SELECT permission FROM " . DB_PREFIX . "user_group WHERE user_group_id = '" . (int)$user_query->row['user_group_id'] . "'");
+			$user_group_query = $this->db->query("SELECT permission FROM " . DB_PREFIX . "user_group WHERE user_group_id = ?", array((int)$user_query->row['user_group_id']));
 
 			$permissions = json_decode($user_group_query->row['permission'], true);
 

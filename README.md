@@ -84,6 +84,8 @@ This project includes a Docker-based environment for local development.
 
 After the process is complete, your OpenCart store will be available at `http://localhost`.
 
+The store, the database and the other services can only be reached from your own computer. To open them to your network, for example to test with a phone, set `EXPOSE_ADDRESS=0.0.0.0` in `docker/.env.docker`. Change the default passwords in this file first.
+
 ### Common Commands
 
 * **To stop the environment:**

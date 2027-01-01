@@ -61,7 +61,7 @@
         </div>
     </div>
 </div>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 (function($) {
     var selector = {
         acknowledge: '.acknowledge',
@@ -84,5 +84,5 @@
         $(selector.form).submit();
     });
 })(jQuery);
-</script>
+</script>{% endautoescape %}
 {{ footer }}

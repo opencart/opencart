@@ -73,7 +73,7 @@
       </table></td>
   </tr>
 </table>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-void').bind('click', function () {
 	if (confirm('{{ text_confirm_void }}')) {
 		$.ajax({
@@ -209,4 +209,4 @@ $('#button-refund').bind('click', function () {
 		});
 	}
 });
-//--></script>
+//--></script>{% endautoescape %}

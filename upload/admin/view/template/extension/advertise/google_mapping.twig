@@ -103,7 +103,7 @@
         top: 8px;
     }
 </style>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 (function($) {
     var selector = {
         save: '#proceed',
@@ -196,5 +196,5 @@
         });
     });
 })(jQuery);
-</script>
+</script>{% endautoescape %}
 {{ footer }}

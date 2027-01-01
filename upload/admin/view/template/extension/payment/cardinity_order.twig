@@ -2,7 +2,7 @@
 <div class="alert alert-success" style="display: none;"><i class="fa fa-check-circle"></i></div>
 <div id="table-action"></div>
 
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 function getPayment() {
 	$.ajax({
 		url: 'index.php?route=extension/payment/cardinity/getPayment&user_token={{ user_token }}',
@@ -25,4 +25,4 @@ function getPayment() {
 }
 
 getPayment();
-//--></script>
+//--></script>{% endautoescape %}

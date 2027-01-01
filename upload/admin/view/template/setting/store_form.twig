@@ -565,7 +565,7 @@
       </div>
     </div>
   </div>
-  <script type="text/javascript"><!--
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 $('select[name=\'config_theme\']').on('change', function() {
 	$.ajax({
 		url: 'index.php?route=setting/setting/theme&user_token={{ user_token }}&theme=' + this.value,
@@ -586,7 +586,8 @@ $('select[name=\'config_theme\']').on('change', function() {
 });
 
 $('select[name=\'config_theme\']').trigger('change');
-//--></script>   <script type="text/javascript"><!--
+//--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 $('select[name=\'config_country_id\']').on('change', function() {
 	$.ajax({
 		url: 'index.php?route=localisation/country/country&user_token={{ user_token }}&country_id=' + this.value,
@@ -623,5 +624,5 @@ $('select[name=\'config_country_id\']').on('change', function() {
 });
 
 $('select[name=\'config_country_id\']').trigger('change');
-//--></script></div>
+//--></script>{% endautoescape %}</div>
 {{ footer }} 

@@ -57,7 +57,7 @@
 
 </form>
 <div id="cardinity-3ds"></div>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-confirm').on('click', function() {
 
 	document.getElementById("screen_width").value = screen.availWidth;
@@ -139,4 +139,4 @@ $('#button-confirm').on('click', function() {
 		}
 	});
 });
-//--></script>
+//--></script>{% endautoescape %}

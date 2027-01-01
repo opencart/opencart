@@ -38,7 +38,7 @@
     </div>
   </div>
   {% if categories %}
-  <script type="text/javascript"><!--
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 $('select[name="type"]').on('change', function() {
 	$.ajax({
 		url: $('select[name="type"]').val(),
@@ -126,7 +126,7 @@ $('#extension').on('click', '.btn-danger, .btn-warning', function(e) {
 		});
 	}
 });
-//--></script>
+//--></script>{% endautoescape %}
   {% endif %}
 </div>
 {{ footer }} 

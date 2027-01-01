@@ -46,7 +46,7 @@
       </table></td>
   </tr>
 </table>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $("#btn_refund").click(function () {
   if (confirm('{{ text_confirm_refund }}')) {
 	$.ajax({
@@ -93,4 +93,4 @@ $("#btn_refund").click(function () {
 	});
   }
 });
-//--></script>
+//--></script>{% endautoescape %}

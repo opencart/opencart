@@ -3,7 +3,7 @@
     <input type="button" value="{{ button_confirm }}" id="button-confirm" class="btn btn-primary" data-loading-text="{{ text_loading }}" />
   </div>
 </div>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-confirm').on('click', function() {
 	$.ajax({
 		type: 'get',
@@ -23,4 +23,4 @@ $('#button-confirm').on('click', function() {
 		}
 	});
 });
-//--></script>
+//--></script>{% endautoescape %}

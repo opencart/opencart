@@ -71,7 +71,7 @@
     <input type="button" value="{{ button_confirm }}" id="button-confirm" data-loading-text="{{ text_loading }}" class="btn btn-primary" />
   </div>
 </div>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-confirm').bind('click', function() {
   $.ajax({
     url: 'index.php?route=extension/payment/globalpay_remote/send',
@@ -113,4 +113,4 @@ $('#button-confirm').bind('click', function() {
     }
   });
 });
-//--></script>
+//--></script>{% endautoescape %}

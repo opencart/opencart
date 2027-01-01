@@ -42,7 +42,7 @@
       {{ content_bottom }}</div>
     {{ column_right }}</div>
 </div>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('input[name=\'product\']').autocomplete({
 	'source': function(request, response) {
 		$.ajax({
@@ -63,5 +63,5 @@ $('input[name=\'product\']').autocomplete({
 		$('textarea[name=\'link\']').val(item['value']);
 	}
 });
-//--></script>
+//--></script>{% endautoescape %}
 {{ footer }}

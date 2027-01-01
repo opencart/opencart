@@ -219,7 +219,7 @@
 		</div>
 	</div>
 </div>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 
 $('.payment-paypal .switch').bootstrapSwitch({
     'onColor': 'success',
@@ -290,5 +290,5 @@ $('.payment-paypal').on('click', '.button-agree', function() {
 	});
 });
 
-</script>
+</script>{% endautoescape %}
 {{ footer }}

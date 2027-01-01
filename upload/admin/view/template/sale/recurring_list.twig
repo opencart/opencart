@@ -125,7 +125,7 @@
       </div>
     </div>
   </div>
-  <script type="text/javascript"><!--
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-filter').on('click', function() {
 	url = 'index.php?route=sale/recurring&user_token={{ user_token }}';
 
@@ -178,8 +178,8 @@ $('.date').datetimepicker({
 	language: '{{ datepicker }}',
 	pickTime: false 
 });
-//--></script> 
-  <script type="text/javascript"><!--
+//--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 $('input[name=\'filter_customer\']').autocomplete({
 	'source': function(request, response) {
 		$.ajax({
@@ -199,5 +199,5 @@ $('input[name=\'filter_customer\']').autocomplete({
 		$('input[name=\'filter_customer\']').val(item['label']);
 	}
 });
-//--></script></div>
+//--></script>{% endautoescape %}</div>
 {{ footer }} 

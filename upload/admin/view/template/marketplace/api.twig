@@ -20,7 +20,7 @@
     </div>
   </div>
 </div>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-save').on('click', function(e) {
 	$.ajax({
 		url: 'index.php?route=marketplace/api/save&user_token={{ user_token }}',
@@ -61,4 +61,4 @@ $('#button-save').on('click', function(e) {
 		}
 	});
 });
-//--></script> 
+//--></script>{% endautoescape %}

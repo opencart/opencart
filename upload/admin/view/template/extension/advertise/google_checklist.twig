@@ -80,7 +80,7 @@
         cursor: pointer;
     }
 </style>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 (function($) {
     $('input[name^=acknowledge]').change(function(e) {
         $(this).closest('tr').toggleClass('success', $(this).is(':checked'));
@@ -98,5 +98,5 @@
         $(checkbox).prop('checked', !$(checkbox).prop('checked')).trigger('change');
     });
 })(jQuery);
-</script>
+</script>{% endautoescape %}
 {{ footer }}

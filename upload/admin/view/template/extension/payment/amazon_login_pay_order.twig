@@ -92,7 +92,7 @@
 	</td>
   </tr>
 </table>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
   $("#button-cancel").click(function () {
       if (confirm('{{ text_confirm_cancel }}')) {
         $.ajax({
@@ -246,4 +246,4 @@
         });
       }
     });
-//--></script>
+//--></script>{% endautoescape %}

@@ -105,7 +105,7 @@ function select_eWAYPaymentOption(v) {
 }
 
 //--></script>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-confirm').bind('click', function() {
 
 	if ($('#eway-radio-cc').is(':checked')) {
@@ -165,5 +165,5 @@ var luhn10 = function(a, b, c, d, e) {
 	return !(d % 10)
 };
 
-//--></script>
+//--></script>{% endautoescape %}
 {% endif %}

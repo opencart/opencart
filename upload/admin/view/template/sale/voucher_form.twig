@@ -136,7 +136,7 @@
     </div>
   </div>
   {% if voucher_id %}
-  <script type="text/javascript"><!--
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-send').on('click', function() {
 	$.ajax({
 		url: 'index.php?route=sale/voucher/send&user_token={{ user_token }}',
@@ -167,8 +167,8 @@ $('#button-send').on('click', function() {
 		}
 	});	
 })
-//--></script> 
-  <script type="text/javascript"><!--
+//--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 $('#history').delegate('.pagination a', 'click', function(e) {
 	e.preventDefault();
 
@@ -176,7 +176,7 @@ $('#history').delegate('.pagination a', 'click', function(e) {
 });			
 
 $('#history').load('index.php?route=sale/voucher/history&user_token={{ user_token }}&voucher_id={{ voucher_id }}');
-//--></script>
+//--></script>{% endautoescape %}
 {% endif %}
 </div>
 {{ footer }}

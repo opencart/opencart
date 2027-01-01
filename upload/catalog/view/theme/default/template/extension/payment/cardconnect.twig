@@ -114,7 +114,7 @@
     <input type="button" value="{{ button_confirm }}" id="button-confirm" class="btn btn-primary" data-loading-text="{{ text_loading }}">
   </div>
 </div>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('select[name="method"]').on('change', function() {
 	if ($(this).val() == 'card') {
 		$('#payment legend').text('{{ text_card_details }}');
@@ -126,8 +126,8 @@ $('select[name="method"]').on('change', function() {
 		$('.echeck_container').show();
 	}
 });
-//--></script> 
-<script type="text/javascript"><!--
+//--></script>{% endautoescape %}
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('input[name="card_new"]').on('change', function() {
 	if ($(this).val() == '1') {
 		$('.card_new_container').show();
@@ -137,8 +137,8 @@ $('input[name="card_new"]').on('change', function() {
 		$('.card_old_container').show();
 	}
 });
-//--></script> 
-<script type="text/javascript"><!--
+//--></script>{% endautoescape %}
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-delete').bind('click', function() {
 	if (confirm('{{ text_confirm_delete }}')) {
 		$.ajax({
@@ -176,8 +176,8 @@ $('#button-delete').bind('click', function() {
 		});
 	}
 });
-//--></script> 
-<script type="text/javascript"><!--
+//--></script>{% endautoescape %}
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-confirm').bind('click', function() {
 	$.ajax({
 		url: 'index.php?route=extension/payment/cardconnect/send',
@@ -244,4 +244,4 @@ $('#button-confirm').bind('click', function() {
 		}
 	});
 });
-//--></script>
+//--></script>{% endautoescape %}

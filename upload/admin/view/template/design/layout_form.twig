@@ -356,7 +356,7 @@
       </div>
     </div>
   </div>
-  <script type="text/javascript"><!--
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 var route_row = {{ route_row }};
 
 function addRoute() {
@@ -422,6 +422,6 @@ $('#module-column-left, #module-column-right, #module-content-top, #module-conte
 });
 
 $('#module-column-left, #module-column-right, #module-content-top, #module-content-bottom').trigger('change');
-//--></script> 
+//--></script>{% endautoescape %}
 </div>
 {{ footer }}

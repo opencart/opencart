@@ -147,7 +147,7 @@
       </div>
     </div>
   </div>
-  <script type="text/javascript"><!--
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 $('#button-generate').on('click', function() {
 	rand = '';
 
@@ -161,8 +161,8 @@ $('#button-generate').on('click', function() {
 
 	$('#input-key').val(rand);
 });
-//--></script> 
-  <script type="text/javascript"><!--
+//--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 var ip_row = {{ ip_row }};
 
 function addIp() {
@@ -175,8 +175,8 @@ function addIp() {
 
 	ip_row++;
 }
-//--></script> 
-  <script type="text/javascript"><!--
+//--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 $('#session button').on('click', function(e) {
 	e.preventDefault();
 
@@ -210,6 +210,6 @@ $('#session button').on('click', function(e) {
 		}
 	});
 });
-//--></script>
+//--></script>{% endautoescape %}
 </div>
 {{ footer }} 

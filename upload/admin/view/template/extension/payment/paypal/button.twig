@@ -296,9 +296,9 @@
 		</div>
 	</div>
 </div>
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 
-var button_width = JSON.parse('{{ setting['button_width']|json_encode() }}');
+var button_width = {{ setting['button_width']|json_encode(constant('JSON_HEX_TAG'))|raw }};
 
 updatePayPalButton('checkout', function() {
 	updatePayPalButton('cart', function() {
@@ -405,5 +405,5 @@ function updatePayPalButton(button_page_code, paypal_callback = '') {
 	PayPalAPI.init(paypal_data, paypal_callback);
 }
 
-</script>
+</script>{% endautoescape %}
 {{ footer }}

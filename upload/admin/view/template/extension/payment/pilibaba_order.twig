@@ -31,7 +31,7 @@
     </td>
   </tr>
 </table>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 	$('#button-tracking').click(function() {
 		if (confirm('{{ text_confirm }}')) {
 			$.ajax({
@@ -60,4 +60,4 @@
 			});
 		}
 	});
-//--></script>
+//--></script>{% endautoescape %}

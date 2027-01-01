@@ -229,8 +229,8 @@
                                     <div class="col-sm-10">
                                         <textarea class="form-control" name="payment_squareup_content_security" id="input_payment_squareup_content_security" rows="8" style="white-space:pre;overflow-x:auto;">{{ payment_squareup_content_security }}</textarea>
                                         <p>{{ help_content_security }}</p>
-                                        <button type="button" data-toggle="tooltip" title="{{ button_default_csp }}" class="btn btn-primary" onclick="confirm('{{ text_confirm }}') ? $('#input_payment_squareup_content_security').val('{{ payment_square_default_csp|e('js') }}') : false;">{{ text_reset }}</button>
-                                        <button type="button" data-toggle="tooltip" title="{{ button_clear }}" class="btn btn-primary" onclick="confirm('{{ text_confirm }}') ? $('#input_payment_squareup_content_security').val('') : false;">{{ text_clear }}</button>
+                                        <button type="button" data-toggle="tooltip" title="{{ button_default_csp }}" class="btn btn-primary" onclick="confirm('{{ text_confirm|escape('js') }}') ? $('#input_payment_squareup_content_security').val('{{ payment_square_default_csp|e('js') }}') : false;">{{ text_reset }}</button>
+                                        <button type="button" data-toggle="tooltip" title="{{ button_clear }}" class="btn btn-primary" onclick="confirm('{{ text_confirm|escape('js') }}') ? $('#input_payment_squareup_content_security').val('') : false;">{{ text_clear }}</button>
                                     </div>
                                 </div>
                             </fieldset>
@@ -546,6 +546,7 @@
         </div>
     </div>
 </div>
+
 {% autoescape 'js' %}
 <script type="text/javascript">
 $(document).ready(function() {

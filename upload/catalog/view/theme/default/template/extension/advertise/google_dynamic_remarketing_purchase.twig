@@ -1,4 +1,4 @@
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
     gtag('event', 'purchase', {
         'send_to': '{{ send_to }}',
         'transaction_id': '{{ transaction_id }}',
@@ -14,4 +14,4 @@
     if (typeof gtag_report_conversion == 'function') {
         gtag_report_conversion();
     }
-</script>
+</script>{% endautoescape %}

@@ -5,7 +5,7 @@
       <div class="pull-right">
         <button type="button" data-toggle="tooltip" title="{{ button_filter }}" onclick="$('#filter-customer').toggleClass('hidden-sm hidden-xs');" class="btn btn-default hidden-md hidden-lg"><i class="fa fa-filter"></i></button>
         <a href="{{ add }}" data-toggle="tooltip" title="{{ button_add }}" class="btn btn-primary"><i class="fa fa-plus"></i></a>
-        <button type="button" data-toggle="tooltip" title="{{ button_delete }}" class="btn btn-danger" onclick="confirm('{{ text_confirm }}') ? $('#form-customer').submit() : false;"><i class="fa fa-trash-o"></i></button>
+        <button type="button" data-toggle="tooltip" title="{{ button_delete }}" class="btn btn-danger" onclick="confirm('{{ text_confirm|escape('js') }}') ? $('#form-customer').submit() : false;"><i class="fa fa-trash-o"></i></button>
       </div>
       <h1>{{ heading_title }}</h1>
       <ul class="breadcrumb">
@@ -164,7 +164,7 @@
       </div>
     </div>
   </div>
-  <script type="text/javascript"><!--
+  {% autoescape 'js' %}<script type="text/javascript"><!--
   $('.table-responsive').on('shown.bs.dropdown', function (e) {
     var t = $(this),
       m = $(e.target).find('.dropdown-menu'),
@@ -181,8 +181,8 @@
   }).on('hidden.bs.dropdown', function () {
     $(this).css({'padding-bottom': '', 'overflow': ''});
   });
-  //--></script>
-  <script type="text/javascript"><!--
+  //--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
   $('#button-filter').on('click', function() {
     url = 'index.php?route=customer/customer&user_token={{ user_token }}';
     var filter_name = $('input[name=\'filter_name\']').val();
@@ -211,8 +211,8 @@
     }
     location = url;
   });
-  //--></script>
-  <script type="text/javascript"><!--
+  //--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
   $('input[name=\'filter_name\']').autocomplete({
     'source': function(request, response) {
       $.ajax({
@@ -251,12 +251,12 @@
       $('input[name=\'filter_email\']').val(item['label']);
     }
   });
-  //--></script>
-  <script type="text/javascript"><!--
+  //--></script>{% endautoescape %}
+  {% autoescape 'js' %}<script type="text/javascript"><!--
   $('.date').datetimepicker({
     language: '{{ datepicker }}',
     pickTime: false
   });
-  //--></script>
+  //--></script>{% endautoescape %}
 </div>
 {{ footer }}

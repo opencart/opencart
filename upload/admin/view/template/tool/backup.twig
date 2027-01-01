@@ -81,7 +81,7 @@
       </div>
     </div>
   </div>
-  <script type="text/javascript"><!--
+  {% autoescape 'js' %}<script type="text/javascript"><!--
 // The enter key would send the password as a part of the address
 $('#input-current-password').closest('form').on('submit', function(e) {
 	e.preventDefault();
@@ -200,6 +200,6 @@ function next(url) {
 		}
 	});
 }
-  //--></script> 
+  //--></script>{% endautoescape %}
 </div>
 {{ footer }} 

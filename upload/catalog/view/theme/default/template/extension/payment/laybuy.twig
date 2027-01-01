@@ -51,7 +51,7 @@
     <input type="submit" form="laybuy-form" value="{{ button_confirm }}" id="button-confirm" class="btn btn-primary" data-loading-text="{{ text_loading }}">
   </div>
 </div>
-<script type="text/javascript"><!--
+{% autoescape 'js' %}<script type="text/javascript"><!--
 $(document).ready(function() {
 	$('#laybuy-form').on('change', 'select', function() {
    		calculate($('#input-down-payment').val(), $('#input-months').val());
@@ -59,7 +59,7 @@ $(document).ready(function() {
 
 	var symbol_left = "{{ currency_symbol_left }}";
 	var symbol_right = "{{ currency_symbol_right }}";
-	var order = {{ order_info|json_encode() }};
+	var order = {{ order_info|json_encode(constant('JSON_HEX_TAG'))|raw }};
 	var total = parseFloat(parseFloat({{ total }}) * parseFloat(order.currency_value)).toFixed(4);
 
 	calculate($('#input-down-payment').val(), $('#input-months').val());
@@ -125,7 +125,7 @@ $(document).ready(function() {
 		$('#payment-table').find('tbody').append(row);
 	}
 });
-//--></script> 
+//--></script>{% endautoescape %}
 <script type="text/javascript"><!--
 $('#button-confirm').on('click', function() {
 	$('#button-confirm').button('loading');

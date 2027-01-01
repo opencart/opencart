@@ -6,7 +6,7 @@
 	{% endif %}
 </div>
 <br />
-<script type="text/javascript">
+{% autoescape 'js' %}<script type="text/javascript">
 
 $('#paypal_recurring').on('click', '.button-enable-recurring', function() {
 	$.ajax({
@@ -78,4 +78,4 @@ $('#paypal_recurring').on('click', '.button-disable-recurring', function() {
 	});
 });
 
-</script>
+</script>{% endautoescape %}

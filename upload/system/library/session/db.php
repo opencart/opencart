@@ -61,25 +61,48 @@ class DB {
 	}
 
 	/**
-	 * Update
+	 * Change
 	 *
-	 * Changes a session and extends its time, but only if it still exists.
+	 * Changes a session and extends its time, but only if it still exists. No other request can change the session between
+	 * the moment when its data is read and the moment when the new data is written.
 	 *
-	 * @param string            $session_id
-	 * @param array<mixed>|null $data       null does not change the data
+	 * @param string                               $session_id
+	 * @param callable(array<mixed>): array<mixed> $change     gets the data and returns the new data, it can be called more than once
 	 *
-	 * @return bool
+	 * @return bool false if the session does not exist or could not be changed
 	 */
-	public function update(string $session_id, ?array $data): bool {
-		$sql = "UPDATE `" . DB_PREFIX . "session` SET `expire` = '" . $this->db->escape(gmdate('Y-m-d H:i:s', time() + $this->config->get('session_expire'))) . "'";
+	public function change(string $session_id, callable $change): bool {
+		$expire = gmdate('Y-m-d H:i:s', time() + $this->config->get('session_expire'));
 
-		if ($data !== null) {
-			$sql .= ", `data` = '" . $this->db->escape($data ? json_encode($data) : '') . "'";
+		// It only fails if another request has changed the session in between, so then try it again with the new data
+		for ($i = 0; $i < 100; $i++) {
+			$query = $this->db->query("SELECT `data` FROM `" . DB_PREFIX . "session` WHERE `session_id` = '" . $this->db->escape($session_id) . "'");
+
+			if (!$query->num_rows) {
+				return false;
+			}
+
+			$stored = (string)$query->row['data'];
+
+			$data = json_decode($stored, true);
+			$data = is_array($data) ? $data : [];
+
+			$new = $change($data);
+
+			if ($new === $data) {
+				$this->db->query("UPDATE `" . DB_PREFIX . "session` SET `expire` = '" . $this->db->escape($expire) . "' WHERE `session_id` = '" . $this->db->escape($session_id) . "'");
+
+				return true;
+			}
+
+			$this->db->query("UPDATE `" . DB_PREFIX . "session` SET `data` = '" . $this->db->escape($new ? json_encode($new) : '') . "', `expire` = '" . $this->db->escape($expire) . "' WHERE `session_id` = '" . $this->db->escape($session_id) . "' AND MD5(`data`) = '" . $this->db->escape(md5($stored)) . "'");
+
+			if ($this->db->countAffected()) {
+				return true;
+			}
 		}
 
-		$this->db->query($sql . " WHERE `session_id` = '" . $this->db->escape($session_id) . "'");
-
-		return true;
+		return false;
 	}
 
 	/**

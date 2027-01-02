@@ -195,10 +195,14 @@ class Session {
 			if ($this->data) {
 				$this->adaptor->write($session_id, $this->data);
 			}
-		} elseif (method_exists($this->adaptor, 'update')) {
-			$this->adaptor->update($session_id, ($this->data !== $this->stored) ? $this->data : null);
+		} elseif (method_exists($this->adaptor, 'change')) {
+			$removed = array_diff_key($this->stored, $this->data);
+			$changed = array_filter($this->data, fn ($value, $key): bool => !array_key_exists($key, $this->stored) || $value !== $this->stored[$key], ARRAY_FILTER_USE_BOTH);
+
+			// Another request can have changed other values since this one has read the session, so keep these
+			$this->adaptor->change($session_id, fn (array $data): array => $changed + array_diff_key($data, $removed));
 		} else {
-			// The adaptor of an extension does not have to have the method update()
+			// The adaptor of an extension does not have to have the method change()
 			$data = $this->adaptor->read($session_id);
 
 			if ($data) {
@@ -207,6 +211,41 @@ class Session {
 		}
 
 		$this->stored = $this->data;
+	}
+
+	/**
+	 * Take
+	 *
+	 * Removes a value from the session and returns it. If several requests take the same value at the same time, only one of
+	 * them gets it. So use this for values that are only valid once, such as the code of a captcha.
+	 *
+	 * @param string $key
+	 *
+	 * @return mixed null if there is no such value, or if another request has already taken it
+	 */
+	public function take(string $key) {
+		$value = $this->data[$key] ?? null;
+
+		// A value that this request has set itself is not in the storage yet
+		if (isset($this->stored[$key]) && $value === $this->stored[$key] && method_exists($this->adaptor, 'change')) {
+			$taken = null;
+
+			$success = $this->adaptor->change($this->getHash(), function(array $data) use ($key, &$taken): array {
+				$taken = $data[$key] ?? null;
+
+				unset($data[$key]);
+
+				return $data;
+			});
+
+			$value = $success ? $taken : null;
+
+			unset($this->stored[$key]);
+		}
+
+		unset($this->data[$key]);
+
+		return $value;
 	}
 
 	/**

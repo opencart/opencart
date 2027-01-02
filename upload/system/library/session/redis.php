@@ -72,24 +72,46 @@ class Redis {
 	}
 
 	/**
-	 * Update
+	 * Change
 	 *
-	 * Changes a session and extends its time, but only if it still exists.
+	 * Changes a session and extends its time, but only if it still exists. No other request can change the session between
+	 * the moment when its data is read and the moment when the new data is written.
 	 *
-	 * @param string            $session_id
-	 * @param array<mixed>|null $data       null does not change the data
+	 * @param string                               $session_id
+	 * @param callable(array<mixed>): array<mixed> $change     gets the data and returns the new data, it can be called more than once
 	 *
-	 * @return bool
+	 * @return bool false if the session does not exist or could not be changed
 	 */
-	public function update(string $session_id, ?array $data): bool {
+	public function change(string $session_id, callable $change): bool {
+		$key = $this->prefix . $session_id;
 		$expire = (int)$this->config->get('session_expire');
 
-		if ($data === null) {
-			return (bool)$this->redis->expire($this->prefix . $session_id, $expire);
+		// It only fails if another request has changed the session in between, so then try it again with the new data
+		for ($i = 0; $i < 100; $i++) {
+			$this->redis->watch($key);
+
+			$stored = $this->redis->get($key);
+
+			if ($stored === false) {
+				$this->redis->unwatch();
+
+				return false;
+			}
+
+			$data = json_decode($stored, true);
+
+			$new = $change(is_array($data) ? $data : []);
+
+			$this->redis->multi();
+			$this->redis->set($key, $new ? json_encode($new) : '', $expire);
+
+			// Redis does not do this if the key has changed since watch()
+			if ($this->redis->exec()) {
+				return true;
+			}
 		}
 
-		// With xx, Redis does not create the key
-		return (bool)$this->redis->set($this->prefix . $session_id, $data ? json_encode($data) : '', ['xx', 'ex' => $expire]);
+		return false;
 	}
 
 	/**

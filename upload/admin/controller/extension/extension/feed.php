@@ -71,7 +71,9 @@ class ControllerExtensionExtensionFeed extends Controller {
 
 		foreach ($extensions as $key => $value) {
 			if (!is_file(DIR_APPLICATION . 'controller/extension/feed/' . $value . '.php') && !is_file(DIR_APPLICATION . 'controller/feed/' . $value . '.php')) {
-				$this->model_setting_extension->uninstall('feed', $value);
+				if ($this->user->hasPermission('modify', 'extension/extension/feed')) {
+					$this->model_setting_extension->uninstall('feed', $value);
+				}
 
 				unset($extensions[$key]);
 			}

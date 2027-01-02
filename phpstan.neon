@@ -1,3 +1,5 @@
+includes:
+    - tools/phpstan/modify-permission.neon
 services:
     -
         class: \Tools\PHPStan\RegistryPropertyReflectionExtension
@@ -18,4 +20,44 @@ parameters:
         - '#Constant [A-Z_]+ not found\.#'
         - '#might not be defined\.#'
         - '#invoked with \d+ parameters?, \d+ required\.#'
+        -
+            # Nobody is logged in yet, or the framework calls these methods and not a user
+            identifier: opencart.modifyPermission
+            paths:
+                - ./upload/admin/controller/common/forgotten.php
+                - ./upload/admin/controller/common/login.php
+                - ./upload/admin/controller/common/logout.php
+                - ./upload/admin/controller/common/reset.php
+                - ./upload/admin/controller/startup/sass.php
+                - ./upload/admin/controller/startup/startup.php
+        -
+            # These methods only read, but their names do not say it
+            message: '#^The page \w+\(\) calls model_extension_payment_(cardinity->(createClient|verifyCredentials)|firstdata->mapCurrency|squareup->inferOrderStatusId)\(\) #'
+            paths:
+                - ./upload/admin/controller/extension/payment/cardinity.php
+                - ./upload/admin/controller/extension/payment/firstdata.php
+                - ./upload/admin/controller/extension/payment/squareup.php
+        -
+            # Create missing tables, or adapt the settings to the server, when somebody opens the page of the extension
+            message: '#^The page index\(\) calls (model_extension_\w+->(createMissingTables|createTables|ensurePaymentIdUniqueKey|fixColumns|install|renameTables)|model_setting_setting->editSetting(Value)?)\(\) #'
+            paths:
+                - ./upload/admin/controller/common/developer.php
+                - ./upload/admin/controller/extension/advertise/google.php
+                - ./upload/admin/controller/extension/payment/amazon_login_pay.php
+                - ./upload/admin/controller/extension/payment/cardinity.php
+                - ./upload/admin/controller/extension/payment/squareup.php
+        -
+            # Adds the products that are missing in the list before it shows the list
+            message: '#^The page list_ads\(\) calls model_extension_advertise_google->insertNewProducts\(\) #'
+            path: ./upload/admin/controller/extension/advertise/google.php
+        -
+            # Saves the state of a payment that it got from PayPal
+            message: '#^The page getPaymentInfo\(\) calls model_extension_payment_paypal->editPayPalOrder\(\) #'
+            path: ./upload/admin/controller/extension/payment/paypal.php
+        -
+            # Only remove the temporary files of an earlier upload
+            message: '#^The page (download|upload)\(\) calls (rmdir|unlink)\(\) #'
+            paths:
+                - ./upload/admin/controller/marketplace/installer.php
+                - ./upload/admin/controller/marketplace/marketplace.php
     reportUnmatchedIgnoredErrors: false

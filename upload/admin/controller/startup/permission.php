@@ -69,6 +69,8 @@ class ControllerStartupPermission extends Controller {
 			// These change something without sending data, so a link is enough to start them.
 			$change = array(
 				'customer/customer/login',
+				'extension/advertise/google/callback_connect',
+				'extension/advertise/google/callback_merchant',
 				'extension/currency/ecb/currency',
 				'extension/currency/fixer/currency',
 				'extension/payment/klarna_account/clear',

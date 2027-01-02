@@ -71,7 +71,9 @@ class ControllerExtensionExtensionDashboard extends Controller {
 
 		foreach ($extensions as $key => $value) {
 			if (!is_file(DIR_APPLICATION . 'controller/extension/dashboard/' . $value . '.php')) {
-				$this->model_setting_extension->uninstall('dashboard', $value);
+				if ($this->user->hasPermission('modify', 'extension/extension/dashboard')) {
+					$this->model_setting_extension->uninstall('dashboard', $value);
+				}
 
 				unset($extensions[$key]);
 			}

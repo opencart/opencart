@@ -71,7 +71,9 @@ class ControllerExtensionExtensionReport extends Controller {
 
 		foreach ($extensions as $key => $value) {
 			if (!is_file(DIR_APPLICATION . 'controller/extension/report/' . $value . '.php') && !is_file(DIR_APPLICATION . 'controller/report/' . $value . '.php')) {
-				$this->model_setting_extension->uninstall('report', $value);
+				if ($this->user->hasPermission('modify', 'extension/extension/report')) {
+					$this->model_setting_extension->uninstall('report', $value);
+				}
 
 				unset($extensions[$key]);
 			}

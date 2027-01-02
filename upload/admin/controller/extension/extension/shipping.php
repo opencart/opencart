@@ -73,7 +73,9 @@ class ControllerExtensionExtensionShipping extends Controller {
 		
 		foreach ($extensions as $key => $value) {
 			if (!is_file(DIR_APPLICATION . 'controller/extension/shipping/' . $value . '.php') && !is_file(DIR_APPLICATION . 'controller/shipping/' . $value . '.php')) {
-				$this->model_setting_extension->uninstall('shipping', $value);
+				if ($this->user->hasPermission('modify', 'extension/extension/shipping')) {
+					$this->model_setting_extension->uninstall('shipping', $value);
+				}
 
 				unset($extensions[$key]);
 			}

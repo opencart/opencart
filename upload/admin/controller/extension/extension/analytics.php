@@ -76,7 +76,9 @@ class ControllerExtensionExtensionAnalytics extends Controller {
 
 		foreach ($extensions as $key => $value) {
 			if (!is_file(DIR_APPLICATION . 'controller/extension/analytics/' . $value . '.php') && !is_file(DIR_APPLICATION . 'controller/analytics/' . $value . '.php')) {
-				$this->model_setting_extension->uninstall('analytics', $value);
+				if ($this->user->hasPermission('modify', 'extension/extension/analytics')) {
+					$this->model_setting_extension->uninstall('analytics', $value);
+				}
 
 				unset($extensions[$key]);
 			}

@@ -76,7 +76,9 @@ class ControllerExtensionExtensionCaptcha extends Controller {
 
 		foreach ($extensions as $key => $value) {
 			if (!is_file(DIR_APPLICATION . 'controller/extension/captcha/' . $value . '.php') && !is_file(DIR_APPLICATION . 'controller/captcha/' . $value . '.php')) {
-				$this->model_setting_extension->uninstall('captcha', $value);
+				if ($this->user->hasPermission('modify', 'extension/extension/captcha')) {
+					$this->model_setting_extension->uninstall('captcha', $value);
+				}
 
 				unset($extensions[$key]);
 			}

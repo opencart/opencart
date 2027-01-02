@@ -73,7 +73,9 @@ class ControllerExtensionExtensionMenu extends Controller {
 
 		foreach ($extensions as $key => $value) {
 			if (!is_file(DIR_APPLICATION . 'controller/extension/menu/' . $value . '.php') && !is_file(DIR_APPLICATION . 'controller/menu/' . $value . '.php')) {
-				$this->model_setting_extension->uninstall('menu', $value);
+				if ($this->user->hasPermission('modify', 'extension/extension/menu')) {
+					$this->model_setting_extension->uninstall('menu', $value);
+				}
 
 				unset($extensions[$key]);
 			}

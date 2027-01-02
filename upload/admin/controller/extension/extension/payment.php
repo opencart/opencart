@@ -73,7 +73,9 @@ class ControllerExtensionExtensionPayment extends Controller {
 
 		foreach ($extensions as $key => $value) {
 			if (!is_file(DIR_APPLICATION . 'controller/extension/payment/' . $value . '.php') && !is_file(DIR_APPLICATION . 'controller/payment/' . $value . '.php')) {
-				$this->model_setting_extension->uninstall('payment', $value);
+				if ($this->user->hasPermission('modify', 'extension/extension/payment')) {
+					$this->model_setting_extension->uninstall('payment', $value);
+				}
 
 				unset($extensions[$key]);
 			}

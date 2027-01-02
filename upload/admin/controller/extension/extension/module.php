@@ -117,11 +117,12 @@ class ControllerExtensionExtensionModule extends Controller {
 
 		foreach ($extensions as $key => $value) {
 			if (!is_file(DIR_APPLICATION . 'controller/extension/module/' . $value . '.php') && !is_file(DIR_APPLICATION . 'controller/module/' . $value . '.php')) {
-				$this->model_setting_extension->uninstall('module', $value);
+				if ($this->user->hasPermission('modify', 'extension/extension/module')) {
+					$this->model_setting_extension->uninstall('module', $value);
+					$this->model_setting_module->deleteModulesByCode($value);
+				}
 
 				unset($extensions[$key]);
-				
-				$this->model_setting_module->deleteModulesByCode($value);
 			}
 		}
 

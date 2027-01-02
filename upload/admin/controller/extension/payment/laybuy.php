@@ -55,7 +55,7 @@ class ControllerExtensionPaymentLaybuy extends Controller {
 		} elseif ($this->config->has('payment_laybuy_token')) {
 			$data['payment_laybuy_token'] = $this->config->get('payment_laybuy_token');
 		} else {
-			$data['payment_laybuy_token'] = md5(time());
+			$data['payment_laybuy_token'] = token(32);
 		}
 
 		if (isset($this->request->post['payment_laybuy_min_deposit'])) {

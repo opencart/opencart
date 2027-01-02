@@ -356,7 +356,7 @@ class ControllerExtensionAdvertiseGoogle extends Controller {
         if ($this->request->server['REQUEST_METHOD'] == 'POST' && $this->validatePermission()) {
             try {
                 $redirect_uri = html_entity_decode($this->url->link('extension/advertise/google/callback_merchant', 'store_id=' . $this->store_id . '&user_token=' . $this->session->data['user_token'], true), ENT_QUOTES, 'UTF-8');
-                $state = md5(microtime(true) . $redirect_uri . microtime(true));
+                $state = token(32);
 
                 $auth_url_data = array(
                     'account_type' => $this->request->post['advertise_google_gmc_account_type'],
@@ -1062,8 +1062,9 @@ class ControllerExtensionAdvertiseGoogle extends Controller {
     public function callback_merchant() {
         $state_verified =
             !empty($this->session->data['advertise_google']['state']) &&
-            !empty($this->request->get['state']) && 
-            $this->request->get['state'] == $this->session->data['advertise_google']['state'];
+            !empty($this->request->get['state']) &&
+            is_string($this->request->get['state']) &&
+            hash_equals((string)$this->session->data['advertise_google']['state'], $this->request->get['state']);
 
         $error = isset($this->request->get['error']) ? $this->request->get['error'] : null;
         $merchant_id = isset($this->request->get['merchant_id']) ? $this->request->get['merchant_id'] : null;
@@ -1113,7 +1114,7 @@ class ControllerExtensionAdvertiseGoogle extends Controller {
             } catch (\RuntimeException $e) {
                 $this->session->data['error'] = $e->getMessage();
             }
-        } else if (!is_null($error)) {
+        } else if ($state_verified && !is_null($error)) {
             $this->session->data['error'] = $error;
 
             $setting = $this->model_setting_setting->getSetting('advertise_google', $this->store_id);
@@ -1135,8 +1136,9 @@ class ControllerExtensionAdvertiseGoogle extends Controller {
     public function callback_connect() {
         $state_verified =
             !empty($this->session->data['advertise_google']['state']) &&
-            !empty($this->request->get['state']) && 
-            $this->request->get['state'] == $this->session->data['advertise_google']['state'];
+            !empty($this->request->get['state']) &&
+            is_string($this->request->get['state']) &&
+            hash_equals((string)$this->session->data['advertise_google']['state'], $this->request->get['state']);
 
         if ($state_verified) {
             $this->load->language('extension/advertise/google');
@@ -1203,7 +1205,7 @@ class ControllerExtensionAdvertiseGoogle extends Controller {
             $this->session->data['advertise_google']['cron_token'] = $this->request->post['advertise_google_cron_token'];
             $this->session->data['advertise_google']['cron_acknowledge'] = isset($this->request->post['advertise_google_cron_acknowledge']);
             $this->session->data['advertise_google']['redirect_uri'] = html_entity_decode($this->url->link('extension/advertise/google/callback_connect', 'store_id=' . $this->store_id . '&user_token=' . $this->session->data['user_token'], true), ENT_QUOTES, 'UTF-8');
-            $this->session->data['advertise_google']['state'] = md5(microtime(true) . json_encode($this->session->data['advertise_google']) . microtime(true));
+            $this->session->data['advertise_google']['state'] = token(32);
 
             $url = $this->googleshopping->authorize($this->session->data['advertise_google']);
 

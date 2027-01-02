@@ -639,6 +639,6 @@ You've now learned how to:
 * [Mail](/broken/pages/vJIjWZ7oLoUJogBSJYlm) - Send coupon codes to customers via email campaigns
 * [Affiliates](/broken/pages/Te57sd1Oj7BDxJFbBVdo) - Provide special coupons for affiliate promotions
 * [Customer Groups](/broken/pages/LAO0SyfaDGHgMwDovS2i) - Create group-specific coupon offers
-* [Reports](https://github.com/wilsonatb/docs-oc-new/blob/main/admin-interface/system/reports.md) - Analyze coupon performance and sales impact
+* [Reports](../reports/README.md) - Analyze coupon performance and sales impact
 * [Extensions](https://github.com/wilsonatb/docs-oc-new/blob/main/admin-interface/extensions/README.md) - Explore advanced coupon and promotion extensions
 {% endhint %}

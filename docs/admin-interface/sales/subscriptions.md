@@ -305,4 +305,4 @@ After mastering subscription management, explore:
 * [**Orders Management**](/broken/pages/vX2XfJLpz2JaWq7Q1chJ) - Complete order processing system
 * [**Returns Processing**](/broken/pages/zolHwG44CZrAZRfYgUfn) - Handling product returns
 * [**Payment Gateway Configuration**](https://github.com/wilsonatb/docs-oc-new/blob/main/admin-interface/extensions/payments/README.md) - Setting up recurring billing
-* [**Customer Management**](https://github.com/wilsonatb/docs-oc-new/blob/main/admin-interface/customers/README.md) - Comprehensive customer relationship management
+* [**Customer Management**](../customers/README.md) - Comprehensive customer relationship management

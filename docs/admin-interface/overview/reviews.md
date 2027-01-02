@@ -470,7 +470,7 @@ Let's walk through a complete example of moderating a customer review for an iPh
 {% hint style="info" %}
 **Continue Learning:**
 
-* [Learn about product management](https://github.com/wilsonatb/docs-oc-new/blob/main/admin-interface/products/README.md) - Configure review settings for individual products
-* [Explore customer management](https://github.com/wilsonatb/docs-oc-new/blob/main/customer/customers/README.md) - Manage customer review permissions
-* [Understand order processing](https://github.com/wilsonatb/docs-oc-new/blob/main/sales/orders/README.md) - Verify purchase requirements for reviews
+* [Learn about product management](products/README.md) - Configure review settings for individual products
+* [Explore customer management](../customers/README.md) - Manage customer review permissions
+* [Understand order processing](../sales/orders.md) - Verify purchase requirements for reviews
 {% endhint %}

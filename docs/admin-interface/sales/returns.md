@@ -329,4 +329,4 @@ After mastering returns processing, explore:
 
 * [**Orders Management**](/broken/pages/vX2XfJLpz2JaWq7Q1chJ) - Complete order management system
 * [**Subscription Management**](/broken/pages/G5UHirojsEns7SW2aNYG) - Handling recurring orders
-* [**Customer Service**](https://github.com/wilsonatb/docs-oc-new/blob/main/admin-interface/customers/README.md) - Comprehensive customer management
+* [**Customer Service**](../customers/README.md) - Comprehensive customer management

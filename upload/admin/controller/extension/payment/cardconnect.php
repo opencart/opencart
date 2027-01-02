@@ -63,7 +63,7 @@ class ControllerExtensionPaymentCardConnect extends Controller {
 		} elseif ($this->config->has('cardconnect_token')) {
 			$data['cardconnect_token'] = $this->config->get('cardconnect_token');
 		} else {
-			$data['cardconnect_token'] = md5(time());
+			$data['cardconnect_token'] = token(32);
 		}
 
 		if (isset($this->request->post['cardconnect_transaction'])) {

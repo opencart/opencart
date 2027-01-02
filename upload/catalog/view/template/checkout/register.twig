@@ -462,7 +462,7 @@
         </div>
       </fieldset>
     </div>
-    <div class="col mb-3 required">{{ captcha }}</div>
+    <div id="register-captcha" class="col mb-3 required">{{ captcha }}</div>
   </div>
   <div id class="row">
     <div class="col">
@@ -496,6 +496,15 @@ $('input[name=\'account\']').on('click', function() {
         // If guest hide register agree field
         $('#register-agree').addClass('d-none');
     }
+
+    {% if captcha_hide_guest %}
+    if ($(this).val() == 1) {
+        $('#register-captcha').removeClass('d-none');
+    } else {
+        // If guest hide captcha field
+        $('#register-captcha').addClass('d-none');
+    }
+    {% endif %}
 });
 
 $('input[name=\'account\']:checked').trigger('click');

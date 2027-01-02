@@ -29,10 +29,8 @@ class Basic extends \Opencart\System\Engine\Controller {
 	public function validate(): string {
 		$this->load->language('extension/opencart/captcha/basic');
 
-		$code = $this->session->data['captcha'] ?? '';
-
 		// Each code can only be used once, the page loads a new image after every attempt
-		unset($this->session->data['captcha']);
+		$code = $this->session->take('captcha');
 
 		if (!$code || !isset($this->request->post['captcha']) || ($code !== $this->request->post['captcha'])) {
 			return $this->language->get('error_captcha');

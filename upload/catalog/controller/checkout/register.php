@@ -174,11 +174,17 @@ class Register extends \Opencart\System\Engine\Controller {
 
 		$extension_info = $this->model_setting_extension->getExtensionByCode('captcha', $this->config->get('config_captcha'));
 
-		if ($extension_info && $this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && in_array('guest', (array)$this->config->get('config_captcha_page'))) {
+		$captcha_page = (array)$this->config->get('config_captcha_page');
+
+		// The form is for new accounts and for guests, so it needs the captcha if one of them does
+		if ($extension_info && $this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && (in_array('register', $captcha_page) || in_array('guest', $captcha_page))) {
 			$data['captcha'] = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code']);
 		} else {
 			$data['captcha'] = '';
 		}
+
+		// Hide the captcha for guests if only new accounts need it
+		$data['captcha_hide_guest'] = !in_array('guest', $captcha_page);
 
 		// Information
 		$this->load->model('catalog/information');
@@ -462,7 +468,10 @@ class Register extends \Opencart\System\Engine\Controller {
 			if (!$this->customer->isLogged()) {
 				$extension_info = $this->model_setting_extension->getExtensionByCode('captcha', $this->config->get('config_captcha'));
 
-				if ($extension_info && $this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && in_array('guest', (array)$this->config->get('config_captcha_page'))) {
+				$captcha_page = (array)$this->config->get('config_captcha_page');
+
+				// A new account also needs the captcha if it is selected for the register page
+				if ($extension_info && $this->config->get('captcha_' . $this->config->get('config_captcha') . '_status') && (in_array('guest', $captcha_page) || ($post_info['account'] && in_array('register', $captcha_page)))) {
 					$captcha = $this->load->controller('extension/' . $extension_info['extension'] . '/captcha/' . $extension_info['code'] . '.validate');
 
 					if ($captcha) {

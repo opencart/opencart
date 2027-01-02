@@ -283,12 +283,8 @@ class Register extends \Opencart\System\Engine\Controller {
 				$json['error']['email'] = $this->language->get('error_email');
 			}
 
-			// Total Customers
+			// Customer
 			$this->load->model('account/customer');
-
-			if ($post_info['account'] && $this->model_account_customer->getTotalCustomersByEmail($post_info['email'])) {
-				$json['error']['warning'] = $this->language->get('error_exists');
-			}
 
 			// Logged in, so add customer details
 			if ($this->customer->isLogged()) {
@@ -469,6 +465,11 @@ class Register extends \Opencart\System\Engine\Controller {
 						$json['error']['captcha'] = $captcha;
 					}
 				}
+			}
+
+			// Total Customers, after the captcha to prevent probing for registered emails
+			if ($post_info['account'] && !isset($json['error']['warning']) && !isset($json['error']['captcha']) && $this->model_account_customer->getTotalCustomersByEmail($post_info['email'])) {
+				$json['error']['warning'] = $this->language->get('error_exists');
 			}
 		}
 

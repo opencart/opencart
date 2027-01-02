@@ -71,7 +71,9 @@ class ControllerExtensionExtensionTotal extends Controller {
 
 		foreach ($extensions as $key => $value) {
 			if (!is_file(DIR_APPLICATION . 'controller/extension/total/' . $value . '.php') && !is_file(DIR_APPLICATION . 'controller/total/' . $value . '.php')) {
-				$this->model_setting_extension->uninstall('total', $value);
+				if ($this->user->hasPermission('modify', 'extension/extension/total')) {
+					$this->model_setting_extension->uninstall('total', $value);
+				}
 
 				unset($extensions[$key]);
 			}

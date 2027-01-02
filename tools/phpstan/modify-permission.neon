@@ -1,0 +1,7 @@
+# Checks that the pages of the admin only change data for users with the modify permission, see ModifyPermissionRule
+services:
+    -
+        class: \Tools\PHPStan\ModifyPermissionRule
+        tags:
+            - phpstan.rules.rule
+            - phpstan.resultCacheMetaExtension

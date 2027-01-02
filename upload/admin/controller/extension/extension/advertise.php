@@ -76,7 +76,9 @@ class ControllerExtensionExtensionAdvertise extends Controller {
 
 		foreach ($extensions as $key => $value) {
 			if (!is_file(DIR_APPLICATION . 'controller/extension/advertise/' . $value . '.php') && !is_file(DIR_APPLICATION . 'controller/advertise/' . $value . '.php')) {
-				$this->model_setting_extension->uninstall('advertise', $value);
+				if ($this->user->hasPermission('modify', 'extension/extension/advertise')) {
+					$this->model_setting_extension->uninstall('advertise', $value);
+				}
 
 				unset($extensions[$key]);
 			}

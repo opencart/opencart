@@ -1,0 +1,15 @@
+includes:
+    - ../modify-permission.neon
+services:
+    -
+        class: \Tools\PHPStan\RegistryPropertyReflectionExtension
+        tags:
+            - phpstan.broker.propertiesClassReflectionExtension
+parameters:
+    level: 1
+    paths:
+        - ./
+    scanDirectories:
+        - ../../../upload/system/engine/
+        - ../../../upload/system/library/
+        - ../../../upload/admin/model/tool/

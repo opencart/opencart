@@ -71,7 +71,9 @@ class ControllerExtensionExtensionTheme extends Controller {
 
 		foreach ($extensions as $key => $value) {
 			if (!is_file(DIR_APPLICATION . 'controller/extension/theme/' . $value . '.php') && !is_file(DIR_APPLICATION . 'controller/theme/' . $value . '.php')) {
-				$this->model_setting_extension->uninstall('theme', $value);
+				if ($this->user->hasPermission('modify', 'extension/extension/theme')) {
+					$this->model_setting_extension->uninstall('theme', $value);
+				}
 
 				unset($extensions[$key]);
 			}

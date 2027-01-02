@@ -71,7 +71,9 @@ class ControllerExtensionExtensionCurrency extends Controller {
 
 		foreach ($extensions as $key => $value) {
 			if (!is_file(DIR_APPLICATION . 'controller/extension/currency/' . $value . '.php') && !is_file(DIR_APPLICATION . 'controller/currency/' . $value . '.php')) {
-				$this->model_setting_extension->uninstall('currency', $value);
+				if ($this->user->hasPermission('modify', 'extension/extension/currency')) {
+					$this->model_setting_extension->uninstall('currency', $value);
+				}
 
 				unset($extensions[$key]);
 			}

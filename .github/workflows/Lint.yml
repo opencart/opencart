@@ -54,6 +54,7 @@ jobs:
       - name: PHPStan
         run: |
           composer require phpstan/phpstan 2.1.17
+          ./upload/system/storage/vendor/bin/phpstan analyze -c tools/phpstan/tests/phpstan.neon --no-progress
           ./upload/system/storage/vendor/bin/phpstan analyze --no-progress
 
       - name: Code style

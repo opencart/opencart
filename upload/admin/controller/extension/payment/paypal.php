@@ -28,7 +28,7 @@ class ControllerExtensionPaymentPayPal extends Controller {
 		
 		$this->cache->delete('paypal');
 		
-		if (!empty($cache_data['environment']) && !empty($cache_data['authorization_code']) && !empty($cache_data['shared_id']) && !empty($cache_data['seller_nonce']) && !empty($this->request->get['merchantIdInPayPal'])) {							
+		if (!empty($cache_data['environment']) && !empty($cache_data['authorization_code']) && !empty($cache_data['shared_id']) && !empty($cache_data['seller_nonce']) && !empty($this->request->get['merchantIdInPayPal']) && $this->user->hasPermission('modify', 'extension/payment/paypal')) {							
 			$this->load->language('extension/payment/paypal');
 			
 			$this->load->model('extension/payment/paypal');

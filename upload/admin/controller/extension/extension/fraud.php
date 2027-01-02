@@ -71,7 +71,9 @@ class ControllerExtensionExtensionFraud extends Controller {
 
 		foreach ($extensions as $key => $value) {
 			if (!is_file(DIR_APPLICATION . 'controller/extension/fraud/' . $value . '.php') && !is_file(DIR_APPLICATION . 'controller/fraud/' . $value . '.php')) {
-				$this->model_setting_extension->uninstall('fraud', $value);
+				if ($this->user->hasPermission('modify', 'extension/extension/fraud')) {
+					$this->model_setting_extension->uninstall('fraud', $value);
+				}
 
 				unset($extensions[$key]);
 			}

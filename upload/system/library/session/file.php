@@ -61,16 +61,17 @@ class File {
 	}
 
 	/**
-	 * Update
+	 * Change
 	 *
-	 * Changes a session and extends its time, but only if it still exists.
+	 * Changes a session and extends its time, but only if it still exists. No other request can change the session between
+	 * the moment when its data is read and the moment when the new data is written.
 	 *
-	 * @param string            $session_id
-	 * @param array<mixed>|null $data       null does not change the data
+	 * @param string                               $session_id
+	 * @param callable(array<mixed>): array<mixed> $change     gets the data and returns the new data, it can be called more than once
 	 *
-	 * @return bool
+	 * @return bool false if the session does not exist or could not be changed
 	 */
-	public function update(string $session_id, ?array $data): bool {
+	public function change(string $session_id, callable $change): bool {
 		$file = DIR_SESSION . 'sess_' . basename($session_id);
 
 		// The mode r+ does not create the file
@@ -82,7 +83,9 @@ class File {
 
 		flock($handle, LOCK_EX);
 
-		$json = ($data === null) ? (string)stream_get_contents($handle) : (string)json_encode($data);
+		$data = json_decode((string)stream_get_contents($handle), true);
+
+		$json = (string)json_encode($change(is_array($data) ? $data : []));
 
 		ftruncate($handle, 0);
 		rewind($handle);
